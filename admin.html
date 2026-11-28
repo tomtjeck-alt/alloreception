@@ -48,7 +48,7 @@
             </div>
           </div>
           <nav class="admin-nav" aria-label="Pages du tableau de bord">
-            <a href="#systeme" data-vers="systeme">Système</a><a href="#clients" data-vers="clients">Clients</a><a href="#prospects" data-vers="prospects">Prospects</a><a href="#visiteurs" data-vers="visiteurs">Visiteurs</a><a href="#travaux" data-vers="travaux">Travaux</a><a href="#a-realiser" data-vers="a-realiser">À réaliser</a><a href="#comptes" data-vers="comptes">Comptes à payer</a><a href="#evolution" data-vers="evolution">Évolution</a>
+            <a href="#systeme" data-vers="systeme">Système</a><a href="#clients" data-vers="clients">Clients</a><a href="#prospects" data-vers="prospects">Prospects</a><a href="#visiteurs" data-vers="visiteurs">Visiteurs</a><a href="#sondage" data-vers="sondage">Sondage</a><a href="#travaux" data-vers="travaux">Travaux</a><a href="#a-realiser" data-vers="a-realiser">À réaliser</a><a href="#comptes" data-vers="comptes">Comptes à payer</a><a href="#evolution" data-vers="evolution">Évolution</a>
           </nav>
           <section class="etat-systeme admin-page" data-page="systeme" aria-labelledby="titre-etat">
             <div class="etat-entete">
@@ -94,6 +94,36 @@
               </table>
             </div>
             <p class="note-compte">Compteur GoatCounter (visiteurs ayant accepté les témoins) · <a href="https://alloreception.goatcounter.com/" target="_blank" rel="noopener">Ouvrir les graphiques détaillés</a></p>
+          </section>
+
+          <section class="admin-page" data-page="sondage" aria-labelledby="titre-sondage">
+            <h2 class="admin-titre" id="titre-sondage">Sondage de prix</h2>
+            <div class="grille-stats grille-admin">
+              <div class="stat"><p class="mono">Réponses</p><p class="stat-val" id="s-total">—</p></div>
+              <div class="stat"><p class="mono">Nouvelles depuis le dernier rapport</p><p class="stat-val" id="s-nouvelles">—</p></div>
+              <div class="stat"><p class="mono">Prix jugé juste moyen</p><p class="stat-val" id="s-moyen">—</p></div>
+              <div class="stat"><p class="mono">Prix jugé juste médian</p><p class="stat-val" id="s-median">—</p></div>
+            </div>
+            <p class="message" id="s-fiable" hidden></p>
+            <h3>Perception de chaque forfait</h3>
+            <div class="tableau-conteneur tableau-admin">
+              <table class="comparatif tableau-texte">
+                <thead><tr><th scope="col">Forfait</th><th scope="col">Réponses</th><th scope="col">Trop bas</th><th scope="col">Correct</th><th scope="col">Un peu cher</th><th scope="col">Beaucoup trop cher</th><th scope="col">Prix jugé juste (moyen / médian)</th></tr></thead>
+                <tbody id="s-forfaits"></tbody>
+              </table>
+            </div>
+            <h3>Par type d'entreprise</h3>
+            <div class="tableau-conteneur tableau-admin">
+              <table class="comparatif tableau-texte">
+                <thead><tr><th scope="col">Secteur</th><th scope="col">Réponses</th><th scope="col">Prix jugé juste moyen</th><th scope="col">Trouvent trop cher</th><th scope="col">Forfait préféré</th></tr></thead>
+                <tbody id="s-secteurs"></tbody>
+              </table>
+            </div>
+            <h3>Hésitations (commentaires classés par mots-clés)</h3>
+            <p id="s-hesitations">—</p>
+            <h3>Recommandations</h3>
+            <div id="s-recos"><p>—</p></div>
+            <p class="note-compte">Le sondage demande le forfait choisi et le prix jugé juste : la perception est déduite en comparant ce prix au prix réel. Rapport automatique chaque lundi à 8 h par courriel. Aucun prix n'est modifié sans votre confirmation écrite. <span id="s-maj"></span></p>
           </section>
 
           <p class="message message-erreur" id="tb-erreur" hidden></p>
@@ -262,6 +292,6 @@
   <script src="script.js?v=24"></script>
   <script src="anim.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="admin.js?v=12"></script>
+  <script src="admin.js?v=13"></script>
 </body>
 </html>

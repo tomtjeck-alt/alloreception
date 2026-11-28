@@ -305,8 +305,55 @@
     }
   }
 
+  // ----- Sondage de prix (fonction « analyse-sondage » : comptes et moyennes, jamais les courriels) -----
+  async function chargerSondage() {
+    var fiable = document.getElementById("s-fiable");
+    if (!fiable) return;
+    var pct = function (a, b) { return b ? Math.round(a / b * 100) + " %" : "—"; };
+    var dollars = function (v) { return v == null ? "—" : Math.round(v) + " $"; };
+    var noms = { essentiel: "Essentiel", pro: "Pro", premium: "Premium" };
+    try {
+      var r = await sb.functions.invoke("analyse-sondage?forceFunctionRegion=ca-central-1", { body: {} });
+      if (r.error) throw r.error;
+      var d = r.data, s = d.stats;
+      document.getElementById("s-total").textContent = s.total;
+      document.getElementById("s-nouvelles").textContent = s.nouvelles;
+      document.getElementById("s-moyen").textContent = dollars(s.prix_juste_moyen);
+      document.getElementById("s-median").textContent = dollars(s.prix_juste_median);
+      fiable.className = "message " + (d.fiable ? "message-succes" : "message-info");
+      fiable.textContent = d.fiable ? "Assez de réponses pour une analyse fiable (30 ou plus)."
+        : "Pas encore fiable : " + s.total + " réponse(s) sur 30 minimum. Aucun changement de prix recommandé.";
+      fiable.hidden = false;
+      document.getElementById("s-forfaits").innerHTML = s.forfaits.map(function (f) {
+        return "<tr><th scope=\"row\">" + esc(f.nom) + " (" + f.prix + " $)</th><td>" + f.n + "</td><td>" + pct(f.trop_bas, f.n) + "</td><td>" + pct(f.correct, f.n) +
+          "</td><td>" + pct(f.un_peu_cher, f.n) + "</td><td>" + pct(f.beaucoup_trop_cher, f.n) + "</td><td>" + dollars(f.prix_juste_moyen) + " / " + dollars(f.prix_juste_median) + "</td></tr>";
+      }).join("");
+      document.getElementById("s-secteurs").innerHTML = s.secteurs.length ? s.secteurs.map(function (x) {
+        return "<tr><th scope=\"row\">" + esc(x.secteur) + "</th><td>" + x.n + "</td><td>" + dollars(x.prix_juste_moyen) + "</td><td>" + pct(x.trop_cher, x.n) + "</td><td>" + esc(noms[x.forfait_prefere] || "—") + "</td></tr>";
+      }).join("") : ligneVide(5, "Aucune réponse pour l'instant.");
+      var h = s.hesitations || {};
+      document.getElementById("s-hesitations").textContent = h.commentaires
+        ? h.commentaires + " commentaire(s) : prix " + h.prix + ", confiance envers l'IA " + h.confiance_ia + ", voix " + h.voix + ", autre " + h.autre + "."
+        : "Aucun commentaire pour l'instant.";
+      var recos = d.recommandations || [];
+      document.getElementById("s-recos").innerHTML = !d.fiable ? "<p>Aucune tant qu'il y a moins de 30 réponses.</p>"
+        : !recos.length ? "<p>Aucun forfait n'est jugé trop cher par plus de 50 % des répondants : garder les prix actuels.</p>"
+        : recos.map(function (x) {
+          return "<p><strong>" + esc(x.sujet) + "</strong></p><ul>" + x.propositions.map(function (p) {
+            return "<li>" + esc(p.titre) + "<br><span class=\"note-compte\">Pour : " + esc(p.pour) + "<br>Contre : " + esc(p.contre) + "</span></li>";
+          }).join("") + "</ul>";
+        }).join("");
+      document.getElementById("s-maj").textContent = d.derniere_analyse
+        ? "Dernier rapport envoyé le " + new Date(d.derniere_analyse).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" }) + "." : "Aucun rapport hebdomadaire envoyé pour l'instant.";
+    } catch (e) {
+      fiable.className = "message message-erreur";
+      fiable.textContent = "Impossible de charger les résultats du sondage. Réessayez avec « Actualiser ».";
+      fiable.hidden = false;
+    }
+  }
+
   // ----- Une page par titre : le menu montre une seule section à la fois (rien n'est supprimé) -----
-  var PAGES = ["systeme", "clients", "prospects", "visiteurs", "travaux", "a-realiser", "comptes", "evolution"];
+  var PAGES = ["systeme", "clients", "prospects", "visiteurs", "sondage", "travaux", "a-realiser", "comptes", "evolution"];
   function montrerPage(nom, garderPosition) {
     if (PAGES.indexOf(nom) === -1) nom = "systeme";
     document.querySelectorAll(".admin-page").forEach(function (el) { el.hidden = el.getAttribute("data-page") !== nom; });
@@ -460,11 +507,11 @@
     });
   }
 
-  document.getElementById("bouton-actualiser").addEventListener("click", function () { charger().catch(function () {}); chargerEtat(); chargerTableau(); chargerVisiteurs(); chargerProspects(); });
+  document.getElementById("bouton-actualiser").addEventListener("click", function () { charger().catch(function () {}); chargerEtat(); chargerTableau(); chargerVisiteurs(); chargerProspects(); chargerSondage(); });
   document.getElementById("bouton-deconnexion").addEventListener("click", async function () {
     await sb.auth.signOut(); location.replace("connexion.html");
   });
   message("Chargement…", "info");
-  charger().then(function () { if (!document.getElementById("admin").hidden) { chargerEtat(); chargerTableau(); chargerVisiteurs(); chargerProspects(); } })
+  charger().then(function () { if (!document.getElementById("admin").hidden) { chargerEtat(); chargerTableau(); chargerVisiteurs(); chargerProspects(); chargerSondage(); } })
     .catch(function () { message("Impossible de charger les clients.", "erreur"); });
 })();
