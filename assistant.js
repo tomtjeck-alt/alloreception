@@ -140,7 +140,7 @@
     try {
       var cfg = window.ALLO_CONFIG;
       if (!cfg || !cfg.supabaseUrl) throw new Error("config");
-      var rep = await fetch(cfg.supabaseUrl + "/functions/v1/assistant-site", {
+      var rep = await fetch(cfg.supabaseUrl + "/functions/v1/assistant-site?forceFunctionRegion=ca-central-1", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ page: page, messages: historiqueIA }),

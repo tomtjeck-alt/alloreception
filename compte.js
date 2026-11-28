@@ -521,8 +521,11 @@
             '<style>body{font-family:system-ui,sans-serif;text-align:center;padding:40px;color:#0F1733}img{width:240px;height:240px;margin:20px 0}.num{font-size:1.5rem;font-weight:800}</style></head>' +
             '<body><h1>' + esc(e.nom) + '</h1><p>Scannez pour joindre notre réceptionniste 24/7 (appels et rendez-vous)</p>' +
             '<img src="' + qrUrl + '" alt="Code QR"><p class="num">' + esc(tel(e.numero_vapi)) + '</p>' +
-            '<script>window.onload=function(){window.print();}</script></body></html>');
+            '</body></html>');
           w.document.close();
+          // Impression lancée d'ici : la fenêtre hérite de la CSP, qui bloque les scripts intégrés.
+          w.focus();
+          setTimeout(function () { w.print(); }, 300);
         });
       }
       nom("e-minutes").textContent = utilise.toLocaleString("fr-CA") + " / " + limite.toLocaleString("fr-CA") + " min";

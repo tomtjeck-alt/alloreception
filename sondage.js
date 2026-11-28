@@ -50,7 +50,7 @@
         "Plus de 15 appels": "souvent plus de 6 000 $ par mois",
         "Je ne sais pas": "souvent plusieurs clients perdus chaque semaine"
       }[appels] || "plusieurs clients potentiels par mois";
-      apercu.innerHTML = "<strong>Aperçu pour votre secteur (" + esc(secteur) + ") :</strong> " + appels.toLowerCase() + " manqués par semaine représentent " + estimation + " qui risquent d'aller chez un concurrent.";
+      apercu.innerHTML = "<strong>Aperçu pour votre secteur (" + esc(secteur) + ") :</strong> " + esc(appels.toLowerCase()) + " manqués par semaine représentent " + estimation + " qui risquent d'aller chez un concurrent.";
       apercu.hidden = false;
     }
   }
