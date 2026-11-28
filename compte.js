@@ -536,6 +536,27 @@
       if (pct >= 80) nom("e-jauge").classList.add("jauge-alerte");
       if (e.minutes_pack > 0) nom("e-minutes-detail").textContent += " · Pack : " + e.minutes_pack.toLocaleString("fr-CA") + " min en réserve";
 
+      // Essai gratuit : bouton « Passer au forfait payant maintenant » (fin de l'essai, carte débitée)
+      if (e.statut === "essai") {
+        var essaiUtilise = utilise >= limite;
+        nom("essai-texte").textContent = essaiUtilise
+          ? "Vos " + limite + " minutes d'essai sont utilisées. La réceptionniste prend maintenant vos messages. Passez au forfait payant pour qu'elle réponde à nouveau normalement."
+          : "Vous êtes en essai gratuit. Vous pouvez passer au forfait payant quand vous voulez : votre carte est débitée tout de suite et votre premier mois commence aujourd'hui.";
+        nom("passer-payant").hidden = false;
+        if (essaiUtilise) nom("passer-payant").classList.add("alerte-forte");
+        if (location.hash === "#passer-payant") nom("passer-payant").scrollIntoView({ block: "center" });
+        nom("bouton-passer-payant").addEventListener("click", async function () {
+          if (!confirm("Votre essai gratuit va se terminer maintenant et votre carte sera débitée du prix de votre forfait. Continuer ?")) return;
+          var bouton = this;
+          occupe(bouton, true, "Un instant…");
+          try {
+            await fonction("portail-stripe", { action: "terminer-essai" });
+            message("C'est fait : votre forfait payant est actif. Votre réceptionniste répond à nouveau normalement.", "succes");
+            setTimeout(function () { location.replace("espace-client.html"); }, 2500);
+          } catch (err) { occupe(bouton, false); message(enFrancais(err), "erreur"); }
+        });
+      }
+
       // Forfaits sans facturation à la minute (annuels) : packs de minutes et forfait supérieur
       if (e.statut === "actif" && !e.minutes_a_l_usage) {
         var epuise = utilise >= limite && e.minutes_pack < 1;
