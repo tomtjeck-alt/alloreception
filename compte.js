@@ -506,8 +506,12 @@
       nom("e-numero").textContent = tel(e.numero_vapi) || (e.numero_en_attente ? "En préparation" : "—");
       if (e.numero_en_attente && !e.numero_vapi) nom("en-preparation").hidden = false;
       var blocQr = nom("bloc-qr"), imgQr = nom("img-qr"), btnQr = nom("bouton-imprimer-qr");
-      if (e.numero_vapi && blocQr && imgQr && btnQr) {
-        var qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent("tel:" + e.numero_vapi);
+      if (e.numero_vapi && blocQr && imgQr && btnQr && typeof window.qrcode === "function") {
+        // Code QR fabriqué dans le navigateur (qrcode.js) : le numéro n'est envoyé à aucun service extérieur.
+        var qr = window.qrcode(0, "M");
+        qr.addData("tel:" + e.numero_vapi);
+        qr.make();
+        var qrUrl = qr.createDataURL(8, 2);
         imgQr.src = qrUrl;
         blocQr.hidden = false;
         btnQr.addEventListener("click", function () {

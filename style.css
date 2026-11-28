@@ -554,8 +554,12 @@ details.detail-tableau[open] summary { margin-bottom: 14px; }
 .temoins[hidden] { display: none; }
 .temoins p { margin: 0 0 14px; }
 .temoins .temoins-titre { color: var(--titre); font-weight: 800; font-size: 1.05rem; margin-bottom: 6px; }
-.temoins-boutons { display: flex; gap: 10px; }
-.temoins-boutons .bouton { flex: 1; padding: 10px 16px; font-size: 0.92rem; }
+.temoins-choix { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; cursor: pointer; line-height: 1.45; }
+.temoins-choix input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--jaune); cursor: pointer; }
+.temoins-choix strong { display: block; color: var(--titre); font-weight: 700; }
+.temoins-choix + .temoins-boutons { margin-top: 14px; }
+.temoins-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+.temoins-boutons .bouton { flex: 1 1 auto; padding: 10px 14px; font-size: 0.88rem; }
 
 /* Page de confidentialité */
 .texte-long h2 { font-size: 1.4rem; margin: 2.4rem 0 0.6rem; }

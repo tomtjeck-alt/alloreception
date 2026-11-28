@@ -149,9 +149,9 @@ if (formDevis) {
     }
     var utm = {};
     try { utm = JSON.parse(sessionStorage.getItem("allo_utm") || "{}") || {}; } catch (_) {}
-    // fbclid : joint SEULEMENT si le visiteur a accepté les témoins.
+    // fbclid : joint SEULEMENT si le visiteur a accepté les témoins publicitaires (Meta).
     var clic = {};
-    if (lireChoix() === "accepte") {
+    if (accordPub()) {
       try { clic = JSON.parse(sessionStorage.getItem("allo_fbclid") || "{}") || {}; } catch (_) {}
     }
     var fbclid = /^[A-Za-z0-9_-]{1,500}$/.test(String(clic.v || "")) ? String(clic.v) : "";
@@ -291,15 +291,23 @@ if (formDevis) {
   });
 }
 
-// ===== Témoins (cookies) : consentement des visiteurs =====
-// Choix gardé dans le navigateur : "accepte" ou "refuse".
-// Si vous ajoutez un jour une mesure d'audience, mettez-la dans chargerMesureAudience() :
-// elle ne sera lancée que si le visiteur a accepté.
-var CLE_TEMOINS = "allo-temoins";
-function lireChoix() { try { return localStorage.getItem(CLE_TEMOINS); } catch (e) { return null; } }
-function garderChoix(c) { try { localStorage.setItem(CLE_TEMOINS, c); } catch (e) {} }
-// GoatCounter + pixels publicitaires : lancés SEULEMENT si le visiteur a accepté les témoins.
-function chargerMesureAudience() {
+// ===== Témoins (cookies) : consentement des visiteurs, deux choix séparés =====
+// Choix gardé dans le navigateur : {"stats": true|false, "pub": true|false}
+//   stats = GoatCounter (statistiques de visite) ; pub = pixel Meta (et Google Ads s'il est configuré).
+// L'ancien choix unique ("allo-temoins") n'informait pas du pixel Meta : il n'est plus pris en compte,
+// la bannière est donc montrée à nouveau aux visiteurs qui avaient répondu avant.
+var CLE_TEMOINS = "allo-temoins-v2";
+function lireConsentement() {
+  try {
+    var c = JSON.parse(localStorage.getItem(CLE_TEMOINS) || "null");
+    return c && typeof c === "object" ? { stats: c.stats === true, pub: c.pub === true } : null;
+  } catch (e) { return null; }
+}
+function garderConsentement(c) { try { localStorage.setItem(CLE_TEMOINS, JSON.stringify(c)); } catch (e) {} }
+function accordPub() { var c = lireConsentement(); return !!(c && c.pub); }
+
+// GoatCounter : lancé SEULEMENT si le visiteur a coché « Statistiques ».
+function chargerStatistiques() {
   var code = regle("goatcounterCode");
   if (code && !document.getElementById("goatcounter")) {
     var s = document.createElement("script");
@@ -309,6 +317,10 @@ function chargerMesureAudience() {
     s.dataset.goatcounter = "https://" + code + ".goatcounter.com/count";
     document.head.appendChild(s);
   }
+}
+
+// Pixel Meta (et Google Ads s'il est configuré) : lancés SEULEMENT si le visiteur a coché « Publicité ».
+function chargerPublicite() {
   var pixel = regle("metaPixelId");
   if (pixel && !document.getElementById("allo-meta-pixel")) {
     !function (f, b, e, v, n, t, s) {
@@ -334,20 +346,40 @@ function chargerMesureAudience() {
   }
 }
 
+function appliquerConsentement(c) {
+  if (c && c.stats) chargerStatistiques();
+  if (c && c.pub) chargerPublicite();
+}
+
 var bandeau = document.getElementById("temoins");
 if (bandeau) {
-  var choix = lireChoix();
-  if (choix === "accepte") chargerMesureAudience();
-  if (!choix) bandeau.hidden = false;
+  var caseStats = bandeau.querySelector('[data-temoin="stats"]');
+  var casePub = bandeau.querySelector('[data-temoin="pub"]');
+  var avant = lireConsentement();
+  appliquerConsentement(avant);
+  if (!avant) bandeau.hidden = false;
+  var montrerBandeau = function () {
+    var c = lireConsentement() || { stats: false, pub: false };
+    if (caseStats) caseStats.checked = c.stats;
+    if (casePub) casePub.checked = c.pub;
+    bandeau.hidden = false;
+  };
   bandeau.querySelectorAll("[data-choix]").forEach(function (b) {
     b.addEventListener("click", function () {
-      garderChoix(b.dataset.choix);
+      var nouveau;
+      if (b.dataset.choix === "accepte") nouveau = { stats: true, pub: true };
+      else if (b.dataset.choix === "refuse") nouveau = { stats: false, pub: false };
+      else nouveau = { stats: !!(caseStats && caseStats.checked), pub: !!(casePub && casePub.checked) };
+      var precedent = lireConsentement() || { stats: false, pub: false };
+      garderConsentement(nouveau);
       bandeau.hidden = true;
-      if (b.dataset.choix === "accepte") chargerMesureAudience();
+      // Un outil déjà chargé ne peut pas être « déchargé » : on recharge la page pour le retirer.
+      if ((precedent.stats && !nouveau.stats) || (precedent.pub && !nouveau.pub)) { location.reload(); return; }
+      appliquerConsentement(nouveau);
     });
   });
   document.querySelectorAll(".gerer-temoins").forEach(function (lien) {
-    lien.addEventListener("click", function (e) { e.preventDefault(); bandeau.hidden = false; });
+    lien.addEventListener("click", function (e) { e.preventDefault(); montrerBandeau(); });
   });
 }
 
@@ -355,6 +387,6 @@ if (bandeau) {
 if (!document.getElementById("allo-langues-script")) {
   var sLang = document.createElement("script");
   sLang.id = "allo-langues-script";
-  sLang.src = "langues.js?v=4";
+  sLang.src = "langues.js?v=5";
   document.body.appendChild(sLang);
 }
