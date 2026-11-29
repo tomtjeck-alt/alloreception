@@ -679,6 +679,7 @@ details.detail-tableau[open] summary { margin-bottom: 14px; }
 .pastille-statut { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); }
 .statut-actif { background: rgba(52, 211, 153, 0.15); color: var(--vert); }
 .statut-essai { background: rgba(250, 204, 21, 0.15); color: var(--jaune); }
+.statut-gratuit { background: rgba(96, 165, 250, 0.15); color: #93c5fd; }
 .statut-suspendu, .statut-annule { background: rgba(248, 113, 113, 0.15); color: #FCA5A5; }
 .jauge { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.07); overflow: hidden; }
 .jauge i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--jaune-fonce), var(--jaune)); transition: width 1s ease; }
@@ -2529,3 +2530,44 @@ summary {
   }
 }
 
+
+/* ===== Forfait Gratuit (page Forfaits) ===== */
+@media (min-width: 1025px) {
+  .grille-forfaits.grille-forfaits-4 { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .grille-forfaits-4 .forfait { padding: 30px 22px; }
+}
+.prix .montant-fixe { font-family: var(--police-titre); font-size: 3.2rem; font-weight: 800; color: var(--titre); letter-spacing: -0.03em; }
+dialog.inscription-gratuite { max-width: 520px; }
+.inscription-gratuite-corps { padding: 34px 30px 28px; }
+.inscription-gratuite-corps h2 { margin: 6px 0 10px; }
+.note-gratuit { margin: 0; font-size: 0.92rem; }
+.note-gratuit.succes { color: #7ee2a8; }
+.note-gratuit.erreur { color: #ff9b9b; }
+@media (max-width: 760px) { .inscription-gratuite-corps { padding: 28px 22px 24px; } }
+
+/* ===== Guide de renvoi d'appels ===== */
+.etapes-guide { padding-left: 22px; display: grid; gap: 10px; margin: 0 0 18px; }
+.tableau-codes { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+.tableau-codes th, .tableau-codes td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bordure); }
+.tableau-codes code { font-size: 1rem; font-weight: 700; color: var(--titre); white-space: nowrap; }
+
+/* ===== Page Solution : vidéo + bloc « forfait Gratuit » côte à côte ===== */
+.video-promo-bloc-large { max-width: 1180px; }
+.video-promo-duo { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.bloc-gratuit {
+  background: var(--carte);
+  border: 1px solid var(--bordure-forte);
+  border-radius: 22px;
+  padding: 26px 24px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.bloc-gratuit h3 { margin: 0; font-size: 1.35rem; }
+.bloc-gratuit p { margin: 0; color: var(--texte-doux); }
+.bloc-gratuit .surtitre { margin: 0; }
+.bloc-gratuit .liste-coches { margin: 4px 0; }
+.bloc-gratuit .bouton { align-self: flex-start; margin-top: auto; }
+.bloc-gratuit-note { font-size: 0.85rem; }
+@media (max-width: 960px) {
+  .video-promo-duo { grid-template-columns: 1fr; }
+  .bloc-gratuit .bouton { align-self: stretch; text-align: center; }
+}

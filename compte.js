@@ -409,11 +409,50 @@
       form.hidden = false;
       if (e.installation_complete) document.getElementById("titre-installation").textContent = "Mes réglages";
 
+      // Forfait Gratuit : un seul compte par entreprise → numéro de l'entreprise vérifié par code (SMS ou appel)
+      var aVerifier = e.statut === "gratuit" && !e.telephone_verifie_le;
+      var blocVerif = document.getElementById("bloc-verif");
+      if (blocVerif && e.statut === "gratuit") {
+        blocVerif.hidden = false;
+        var etatV = document.getElementById("verif-etat"), telV = document.getElementById("verif-tel");
+        var afficherEtat = function (texte, ok) { etatV.textContent = texte; etatV.hidden = false; etatV.style.color = ok ? "#7ee2a8" : ""; };
+        if (!aVerifier) {
+          blocVerif.querySelector(".grille-2").hidden = true;
+          afficherEtat("Numéro de l'entreprise vérifié ✔ " + (tel(e.telephone_verifie) || ""), true);
+        } else {
+          telV.value = form.telephone_entreprise.value;
+          var envoyerCode = async function (bouton, canal) {
+            occupe(bouton, true, "Envoi…");
+            try {
+              var r = await fonction("verifier-telephone", { action: "envoyer", telephone: telV.value.trim(), canal: canal });
+              document.getElementById("verif-zone-code").hidden = false;
+              afficherEtat(r.message || "Code envoyé. Entrez-le ci-dessous.", true);
+            } catch (err) { afficherEtat(enFrancais(err), false); }
+            finally { occupe(bouton, false); }
+          };
+          document.getElementById("verif-sms").addEventListener("click", function () { envoyerCode(this, "sms"); });
+          document.getElementById("verif-appel").addEventListener("click", function () { envoyerCode(this, "appel"); });
+          document.getElementById("verif-confirmer").addEventListener("click", async function () {
+            occupe(this, true, "Vérification…");
+            try {
+              var r = await fonction("verifier-telephone", { action: "confirmer", code: document.getElementById("verif-code").value.trim() });
+              aVerifier = false;
+              form.telephone_entreprise.value = r.telephone_lisible || telV.value;
+              blocVerif.querySelector(".grille-2").hidden = true;
+              document.getElementById("verif-zone-code").hidden = true;
+              afficherEtat("Numéro de l'entreprise vérifié ✔ Vous pouvez maintenant activer votre réceptionniste.", true);
+            } catch (err) { afficherEtat(enFrancais(err), false); }
+            finally { occupe(this, false); }
+          });
+        }
+      }
+
       var envoiEnCours = false;      // empêche tout double envoi (double clic, touche Entrée…)
       var mdpEnregistre = null;      // mot de passe déjà enregistré pendant cette visite
       form.addEventListener("submit", async function (ev) {
         ev.preventDefault();
         if (envoiEnCours) return;
+        if (aVerifier) return message("Vérifiez d'abord le numéro de téléphone de votre entreprise (encadré « Forfait Gratuit » juste au-dessus du bouton).", "erreur");
         var b = form.querySelector("button[type=submit]");
         var mdp = form.motdepasse.value;
         if (mdp && mdp.length < 8) return message("Le mot de passe doit avoir au moins 8 caractères.", "erreur");
@@ -495,7 +534,8 @@
       if (!e) { message("Aucun abonnement n'est associé à " + s.user.email + ". Écrivez-nous : contact@alloreception.ca", "erreur"); return; }
       if (!e.installation_complete) { location.replace("installation.html"); return; }
 
-      var STATUTS = { essai: "Essai gratuit", actif: "Actif", suspendu: "Suspendu (paiement en attente)", annule: "Annulé" };
+      var STATUTS = { essai: "Essai gratuit", actif: "Actif", gratuit: "Gratuit", suspendu: "Suspendu (paiement en attente)", annule: "Annulé" };
+      var gratuit = e.statut === "gratuit";
       var utilise = Number(e.minutes_utilisees), limite = Number(e.minutes_limite);
       var pct = Math.min(100, Math.round(utilise / limite * 100));
       var nom = function (id) { return document.getElementById(id); };
@@ -529,6 +569,36 @@
       if (pct >= 80) nom("e-jauge").classList.add("jauge-alerte");
       if (e.minutes_pack > 0) nom("e-minutes-detail").textContent += " · Pack : " + e.minutes_pack.toLocaleString("fr-CA") + " min en réserve";
 
+      // Forfait Gratuit : 20 messages au total (une seule fois), messages gardés 30 jours, numéro libéré après 30 jours sans appel
+      if (gratuit) {
+        var maxMsg = Number(e.messages_gratuits_max) || 20, nbMsg = Number(e.messages_gratuits_utilises) || 0;
+        var pleine = nbMsg >= maxMsg;
+        if (nom("e-minutes-titre")) nom("e-minutes-titre").textContent = "Messages gratuits utilisés";
+        nom("e-minutes").textContent = Math.min(nbMsg, maxMsg) + " / " + maxMsg;
+        nom("e-minutes-detail").textContent = pleine ? "Tous vos messages gratuits sont utilisés." : "Il vous en reste " + (maxMsg - nbMsg) + ". Ils ne se renouvellent pas.";
+        nom("e-jauge").style.width = Math.min(100, Math.round(nbMsg / maxMsg * 100)) + "%";
+        nom("e-jauge").classList.toggle("jauge-alerte", maxMsg - nbMsg <= 5);
+        nom("alerte-texte").textContent = (pleine
+          ? "Vos " + maxMsg + " messages gratuits sont utilisés : votre réceptionniste ne prend plus de messages. Vos appelants entendent une courte phrase, et vous recevez leur numéro et l'heure de leur appel par courriel. Passez à Essentiel pour qu'elle réponde de nouveau à tous vos appels. "
+          : "Forfait Gratuit : votre réceptionniste prend seulement des messages (nom, numéro et raison de l'appel), en français, jusqu'à " + maxMsg + " messages au total. ") +
+          "Les messages du forfait Gratuit sont supprimés automatiquement après 30 jours. Votre numéro est libéré 15 jours après l'utilisation de vos 20 messages, sauf si vous passez au payant (nous vous avertissons par courriel 3 jours avant).";
+        nom("alerte-minutes").hidden = false;
+        if (pleine) nom("alerte-minutes").classList.add("alerte-forte");
+        // Parrainage : 5 messages de plus par entreprise recommandée (inscrite + numéro vérifié), 3 au maximum
+        if (e.code_parrainage) {
+          var nbParr = Number(e.parrainages_valides) || 0;
+          var lienParr = location.origin + "/forfaits.html?parrain=" + encodeURIComponent(e.code_parrainage) + "#gratuit";
+          var pParr = document.createElement("p");
+          pParr.innerHTML = "<strong>Parrainage :</strong> " + (nbParr >= 3
+            ? "vous avez utilisé vos 3 parrainages. Merci !"
+            : "recommandez Allo Réception à une autre entreprise. Quand elle s'inscrit au forfait Gratuit et vérifie son numéro, vous recevez <strong>5 messages gratuits de plus</strong> (" + nbParr + " / 3 parrainages). Votre lien : <a href=\"" + esc(lienParr) + "\">" + esc(lienParr) + "</a>");
+          nom("alerte-minutes").insertBefore(pParr, nom("alerte-minutes").querySelector(".actions-espace"));
+        }
+        nom("bouton-superieur").textContent = "Passer à Essentiel";
+        nom("bouton-superieur").hidden = false;
+        if (nom("titre-appels")) nom("titre-appels").textContent = "Derniers messages";
+      }
+
       // Forfaits sans facturation à la minute (annuels) : packs de minutes et forfait supérieur
       if (e.statut === "actif" && !e.minutes_a_l_usage) {
         var epuise = utilise >= limite && e.minutes_pack < 1;
@@ -561,6 +631,8 @@
         catch (err) { occupe(this, false); message(enFrancais(err), "erreur"); }
       });
       nom("bouton-superieur").addEventListener("click", async function () {
+        // Forfait Gratuit : pas encore d'abonnement Stripe → page Forfaits, avec le même courriel
+        if (gratuit) { location.href = "forfaits.html#essentiel"; return; }
         occupe(this, true, "Ouverture…");
         try { location.href = (await fonction("portail-stripe", { action: "changer-forfait" })).url; }
         catch (err) { occupe(this, false); message(enFrancais(err), "erreur"); }

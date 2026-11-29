@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=34">
+  <link rel="stylesheet" href="style.css?v=35">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=17">
 </head>
@@ -61,8 +61,8 @@
 
           <div class="grille-stats">
             <div class="stat"><p class="mono">Forfait</p><p class="stat-val" id="e-forfait"></p><span id="e-statut" class="pastille-statut"></span></div>
-            <div class="stat"><p class="mono">Numéro de la réceptionniste</p><p class="stat-val" id="e-numero"></p></div>
-            <div class="stat stat-large"><p class="mono">Minutes utilisées</p><p class="stat-val" id="e-minutes"></p>
+            <div class="stat"><p class="mono">Numéro de la réceptionniste</p><p class="stat-val" id="e-numero"></p><p class="stat-detail"><a href="renvoi-appels.html">Renvoyer mes appels vers ce numéro (2 min)</a></p></div>
+            <div class="stat stat-large"><p class="mono" id="e-minutes-titre">Minutes utilisées</p><p class="stat-val" id="e-minutes"></p>
               <div class="jauge"><i id="e-jauge"></i></div><p class="stat-detail" id="e-minutes-detail"></p></div>
             <div class="stat stat-large"><p class="mono">Valeur récupérée (estimation ce mois-ci)</p><p class="stat-val" id="e-roi">0 $</p>
               <p class="stat-detail" id="e-roi-detail">0 appel(s) · 0 rendez-vous</p></div>
@@ -82,7 +82,7 @@
           </div>
 
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <h2 class="titre-appels" style="margin:0">Derniers appels</h2>
+            <h2 class="titre-appels" id="titre-appels" style="margin:0">Derniers appels</h2>
             <button type="button" id="bouton-export-csv" class="bouton bouton-contour-clair bouton-petit" hidden>Exporter CSV</button>
           </div>
           <div id="liste-appels" class="liste-appels"></div>
@@ -160,6 +160,6 @@
   <script src="anim.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script>document.body.dataset.page = "espace";</script>
-  <script src="compte.js?v=27"></script>
+  <script src="compte.js?v=29"></script>
 </body>
 </html>

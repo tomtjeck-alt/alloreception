@@ -96,6 +96,22 @@
             <label>Webhook Slack / Zapier / Make / HubSpot / Notion (facultatif, URL https://)<input name="webhook_url" type="url" maxlength="400" placeholder="https://hooks.slack.com/... ou https://hooks.zapier.com/..." pattern="https://.*"></label>
             <label id="bloc-enregistrement" class="case-condition" hidden><input type="checkbox" name="enregistrement_actif"> Enregistrer l'audio des appels (option Premium — une annonce prévient automatiquement l'appelant)</label>
             <label>Choisir un mot de passe (pour vous reconnecter plus tard)<input name="motdepasse" type="password" autocomplete="new-password" minlength="8" placeholder="Laisser vide pour ne pas le changer"></label>
+            <div id="bloc-verif" class="alerte-minutes" hidden>
+              <p class="mono" style="margin:0 0 6px">Forfait Gratuit · vérification du numéro de votre entreprise</p>
+              <p style="margin:0 0 10px">Un seul compte Gratuit par entreprise : confirmez le numéro de téléphone de votre entreprise avec un code reçu par SMS (ou par appel pour une ligne fixe).</p>
+              <div class="grille-2">
+                <label>Numéro de l'entreprise<input id="verif-tel" type="tel" maxlength="20" placeholder="819 555-1234"></label>
+                <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+                  <button type="button" id="verif-sms" class="bouton bouton-contour-clair bouton-petit">Recevoir le code par SMS</button>
+                  <button type="button" id="verif-appel" class="bouton bouton-contour-clair bouton-petit">Recevoir le code par appel</button>
+                </div>
+              </div>
+              <div class="grille-2" id="verif-zone-code" hidden>
+                <label>Code à 6 chiffres<input id="verif-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+                <div style="display:flex;align-items:flex-end"><button type="button" id="verif-confirmer" class="bouton bouton-jaune bouton-petit">Confirmer le code</button></div>
+              </div>
+              <p id="verif-etat" style="margin:10px 0 0;font-weight:600" hidden></p>
+            </div>
             <button type="submit" class="bouton bouton-jaune">Enregistrer et activer ma réceptionniste</button>
           </form>
         </div>
@@ -140,6 +156,6 @@
   <script src="anim.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script>document.body.dataset.page = "installation";</script>
-  <script src="compte.js?v=27"></script>
+  <script src="compte.js?v=29"></script>
 </body>
 </html>

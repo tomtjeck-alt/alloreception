@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=36">
+  <link rel="stylesheet" href="style.css?v=37">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -43,7 +43,7 @@
     <section class="hero hero-court">
       <div class="conteneur">
         <h1>Des prix simples, sans surprise</h1>
-        <p class="sous-titre">Tous les forfaits : 14 jours d'essai gratuit (jusqu'à 40 minutes d'appel) et installation incluse, en mensuel comme en annuel.</p>
+        <p class="sous-titre">Commencez gratuitement, sans carte. Forfaits payants : 14 jours d'essai gratuit (jusqu'à 40 minutes d'appel) et installation incluse, en mensuel comme en annuel.</p>
         <div class="bascule" role="group" aria-label="Période de facturation">
           <button type="button" data-periode="mensuel" aria-pressed="false">Mensuel</button>
           <button type="button" data-periode="annuel" aria-pressed="true">Annuel <span class="economie">2 mois gratuits</span></button>
@@ -53,8 +53,18 @@
 
     <section class="section section-claire section-forfaits">
       <div class="conteneur">
-        <div class="grille-forfaits">
-          <div class="forfait">
+        <div class="grille-forfaits grille-forfaits-4">
+          <div class="forfait forfait-gratuit" id="gratuit">
+            <h3>Gratuit</h3>
+            <p class="forfait-pour">Pour ne plus perdre un message.</p>
+            <p class="prix"><span class="montant-fixe">0 $</span><span class="par">/mois</span></p>
+            <p class="prix-detail" data-mensuel="Sans carte bancaire" data-annuel="Sans carte bancaire">Sans carte bancaire</p>
+            <p class="minutes"><strong>20 messages</strong> au total, une seule fois</p>
+            <button type="button" class="bouton bouton-contour-clair ouvrir-gratuit">Commencer gratuitement</button>
+            <p class="mention-essai">Aucune carte demandée</p>
+            <ul class="liste-coches petite"><li>Votre propre numéro canadien</li><li>Prise de message : nom, numéro, raison de l'appel</li><li>Chaque message par courriel et dans l'espace client</li><li>En français · 1 minute par appel</li><li>Messages gardés 30 jours</li><li>Parrainage : 5 messages de plus par entreprise recommandée (3 max)</li><li>Un compte Gratuit par entreprise (numéro vérifié par code)</li></ul>
+          </div>
+          <div class="forfait" id="essentiel">
             <h3>Essentiel</h3>
             <p class="forfait-pour">Pour ne plus rater d'appel.</p>
             <p class="prix"><span class="montant" data-mensuel="199" data-annuel="166">199 $</span><span class="par">/mois</span></p>
@@ -312,10 +322,32 @@
     </div>
   </dialog>
 
+  <!-- ===== Inscription au forfait Gratuit (sans carte) ===== -->
+  <dialog class="paiement inscription-gratuite" id="inscription-gratuite" aria-labelledby="gratuit-titre">
+    <button type="button" class="paiement-fermer" aria-label="Fermer">✕</button>
+    <div class="inscription-gratuite-corps">
+      <p class="mono paiement-etiquette">Forfait Gratuit · sans carte</p>
+      <h2 id="gratuit-titre">Commencez gratuitement</h2>
+      <p>Entrez votre courriel : vous recevrez un lien pour confirmer votre adresse, choisir votre mot de passe et obtenir votre numéro.</p>
+      <form id="form-gratuit" class="formulaire">
+        <label>Nom de l'entreprise<input type="text" name="entreprise" maxlength="120" autocomplete="organization" required></label>
+        <label>Courriel<input type="email" name="courriel" maxlength="180" autocomplete="email" required></label>
+        <label class="accepte-conditions">
+          <input type="checkbox" name="conditions" required>
+          <span>J'accepte les <a href="conditions.html" target="_blank" rel="noopener">conditions d'utilisation</a> et la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</span>
+        </label>
+        <button type="submit" class="bouton bouton-jaune">Recevoir mon lien</button>
+        <p class="note-gratuit" id="gratuit-message" role="status" hidden></p>
+      </form>
+      <p class="note">Forfait Gratuit : 20 messages au total (une seule fois, sans renouvellement), en français, 1 minute par appel. Les messages sont supprimés après 30 jours. Le numéro est libéré 15 jours après l'utilisation des 20 messages, sauf si vous passez au payant (vous êtes averti 3 jours avant).</p>
+    </div>
+  </dialog>
+
   <script src="config.js?v=18"></script>
   <script src="script.js?v=22"></script>
   <script src="assistant.js?v=22"></script>
   <script src="anim.js?v=18"></script>
-  <script src="paiement.js?v=4"></script>
+  <script src="paiement.js?v=5"></script>
+  <script src="gratuit.js?v=3"></script>
 </body>
 </html>
