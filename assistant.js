@@ -21,7 +21,7 @@
       choix: ["Moins de 10", "10 à 25", "Plus de 25"] }
   ];
   var FORFAITS = {
-    demarrage: { nom: "Démarrage", prix: 33, min: "75" },
+    demarrage: { nom: "Solo", prix: 33, min: "75" },
     essentiel: { nom: "Essentiel", prix: 89, min: "300" },
     pro: { nom: "Pro", prix: 199, min: "700" },
     premium: { nom: "Premium", prix: 399, min: "1 500" }
@@ -115,7 +115,7 @@
   function reponseLocaleSecours(texte) {
     var t = texte.toLowerCase();
     if (/prix|tarif|forfait|co[uû]t|essai|combien/.test(t)) {
-      return "Prix de lancement : Gratuit (20 messages, sans carte), Démarrage 33 $/mois (75 min), Essentiel 89 $/mois (300 min), Pro 199 $/mois (700 min, bilingue + Google Agenda + SMS) et Premium 399 $/mois (1 500 min). En annuel, 2 mois offerts.";
+      return "Prix de lancement : Gratuit (20 messages, sans carte), Solo 33 $/mois (75 min), Essentiel 89 $/mois (300 min), Pro 199 $/mois (700 min, bilingue + Google Agenda + SMS) et Premium 399 $/mois (1 500 min). En annuel, 2 mois offerts.";
     }
     if (/d[eé]mo|tester|appeler|num[eé]ro/.test(t)) {
       return "Vous pouvez appeler notre réceptionniste de démonstration 24/7 au +1 782 223-3839.";

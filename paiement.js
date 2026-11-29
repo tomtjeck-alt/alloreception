@@ -11,7 +11,7 @@
   if (!dialog || typeof dialog.showModal !== "function") return; // vieux navigateur : les liens de secours restent
 
   var FORFAITS = {
-    demarrage: { nom: "Démarrage", mensuel: 33,  annuel: 330 },
+    demarrage: { nom: "Solo", mensuel: 33,  annuel: 330 },
     essentiel: { nom: "Essentiel", mensuel: 89,  annuel: 890 },
     pro:       { nom: "Pro",       mensuel: 199, annuel: 1990 },
     premium:   { nom: "Premium",   mensuel: 399, annuel: 3990 }
