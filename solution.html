@@ -50,7 +50,7 @@
       </div>
     </section>
 
-    <section class="section" id="video-promo">
+    <section class="section" id="video-promo" hidden>
       <div class="conteneur">
         <div class="video-promo-bloc video-promo-bloc-large">
           <div class="video-promo-entete">
@@ -235,5 +235,23 @@
   <script src="script.js?v=25"></script>
   <script src="assistant.js?v=24"></script>
   <script src="anim.js?v=18"></script>
+  <script>
+    // La section vidéo reste cachée jusqu'au clic sur « Regarder la présentation ».
+    (function () {
+      var section = document.getElementById('video-promo');
+      if (!section) return;
+      function afficherVideo(e) {
+        if (e) e.preventDefault();
+        section.hidden = false;
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var video = section.querySelector('video');
+        if (video) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+      }
+      document.querySelectorAll('a[href="#video-promo"]').forEach(function (lien) {
+        lien.addEventListener('click', afficherVideo);
+      });
+      if (location.hash === '#video-promo') afficherVideo();
+    })();
+  </script>
 </body>
 </html>
