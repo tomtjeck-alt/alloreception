@@ -83,9 +83,6 @@
     $("checkout").innerHTML = '<p class="checkout-chargement">Chargement du paiement sécurisé…</p>';
     var numero = ++demande;
     var choix = { forfait: etat.forfait, periode: etat.periode, conditions: VERSION_CONDITIONS };
-    // Offre « premier mois à prix réduit » reçue par courriel (forfait Gratuit terminé) : forfaits.html?offre=CODE
-    var offre = (new URLSearchParams(location.search).get("offre") || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 32);
-    if (offre) choix.offre = offre;
 
     chargerStripe().then(function (stripe) {
       return stripe.initEmbeddedCheckout({

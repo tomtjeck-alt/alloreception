@@ -1,28 +1,15 @@
 // Inscription au forfait Gratuit (page Forfaits) : sans carte bancaire.
 // Le serveur (fonction inscription-gratuite) envoie un lien par courriel : le client confirme son adresse,
 // choisit son mot de passe, puis obtient son numéro sur la page d'installation.
+// 5 nouveaux comptes Gratuit par mois : quand les places sont prises, le bouton l'indique et mène aux forfaits payants.
 (function () {
   var C = window.ALLO_CONFIG || {};
   var dialog = document.getElementById("inscription-gratuite");
   var form = document.getElementById("form-gratuit");
   if (!dialog || !form) return;
   var info = document.getElementById("gratuit-message");
-  // Offre « premier mois à prix réduit » (lien du courriel de fin du forfait Gratuit) : rappel au-dessus des forfaits
-  if (new URLSearchParams(location.search).get("offre")) {
-    var grille = document.querySelector(".grille-forfaits");
-    if (grille) {
-      var avis = document.createElement("p");
-      avis.className = "note note-offre";
-      avis.textContent = "Votre offre de premier mois à prix réduit sera appliquée automatiquement au paiement du forfait Essentiel mensuel, jusqu'à la date indiquée dans votre courriel.";
-      grille.parentNode.insertBefore(avis, grille);
-    }
-  }
-  // Lien de parrainage (forfaits.html?parrain=CODE) : transmis à l'inscription
-  var parrain = (new URLSearchParams(location.search).get("parrain") || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 16);
-  // Lien de parrainage ou bouton « Commencer gratuitement » d'une autre page : la fenêtre s'ouvre directement
-  if ((parrain || new URLSearchParams(location.search).get("commencer")) && location.hash === "#gratuit") {
-    setTimeout(function () { var b = document.querySelector(".ouvrir-gratuit"); if (b) b.click(); }, 400);
-  }
+  var URL_FONCTION = C.supabaseUrl + "/functions/v1/inscription-gratuite?forceFunctionRegion=ca-central-1";   // Loi 25 : au Canada
+  var complet = false;
 
   function afficher(texte, type) {
     info.textContent = texte;
@@ -30,8 +17,35 @@
     info.hidden = false;
   }
 
+  // Places gratuites complètes : le bouton devient un lien vers les forfaits payants
+  function marquerComplet() {
+    complet = true;
+    document.querySelectorAll(".ouvrir-gratuit").forEach(function (b) {
+      var lien = document.createElement("a");
+      lien.href = "#demarrage";
+      lien.className = b.className.replace("ouvrir-gratuit", "").trim();
+      lien.textContent = "Places gratuites complètes ce mois-ci";
+      b.parentNode.replaceChild(lien, b);
+      var mention = lien.nextElementSibling;
+      if (mention && mention.classList.contains("mention-essai")) mention.textContent = "Voir les forfaits payants, sans engagement";
+    });
+    if (dialog.open) dialog.close();
+  }
+
+  fetch(URL_FONCTION, { headers: { apikey: C.supabaseCleAnon } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (d && d.complet) { marquerComplet(); return; }
+      // Bouton « Commencer gratuitement » d'une autre page : la fenêtre s'ouvre directement
+      if (new URLSearchParams(location.search).get("commencer") && location.hash === "#gratuit") {
+        var b = document.querySelector(".ouvrir-gratuit"); if (b) b.click();
+      }
+    })
+    .catch(function () {});
+
   document.querySelectorAll(".ouvrir-gratuit").forEach(function (b) {
     b.addEventListener("click", function () {
+      if (complet) return;
       info.hidden = true;
       if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "");
     });
@@ -46,17 +60,17 @@
     var texteBouton = bouton.textContent;
     bouton.textContent = "Envoi…";
     try {
-      var rep = await fetch(C.supabaseUrl + "/functions/v1/inscription-gratuite?forceFunctionRegion=ca-central-1", {   // Loi 25 : au Canada
+      var rep = await fetch(URL_FONCTION, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: C.supabaseCleAnon },
         body: JSON.stringify({
           courriel: form.courriel.value.trim(),
           entreprise: form.entreprise.value.trim(),
           conditions: form.conditions.checked,
-          parrain: parrain || undefined,
         }),
       });
       var d = await rep.json().catch(function () { return {}; });
+      if (d.complet) { marquerComplet(); throw new Error(d.erreur); }
       if (!rep.ok) throw new Error(d.erreur || "L'inscription n'a pas pu être faite. Réessayez dans quelques minutes.");
       form.reset();
       afficher(d.message || "C'est parti ! Vérifiez vos courriels : cliquez sur le lien reçu pour confirmer votre adresse.", "succes");

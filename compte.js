@@ -584,16 +584,6 @@
           "Les messages du forfait Gratuit sont supprimés automatiquement après 30 jours. Votre numéro est libéré 15 jours après l'utilisation de vos 20 messages, sauf si vous passez au payant (nous vous avertissons par courriel 3 jours avant).";
         nom("alerte-minutes").hidden = false;
         if (pleine) nom("alerte-minutes").classList.add("alerte-forte");
-        // Parrainage : 5 messages de plus par entreprise recommandée (inscrite + numéro vérifié), 3 au maximum
-        if (e.code_parrainage) {
-          var nbParr = Number(e.parrainages_valides) || 0;
-          var lienParr = location.origin + "/forfaits.html?parrain=" + encodeURIComponent(e.code_parrainage) + "#gratuit";
-          var pParr = document.createElement("p");
-          pParr.innerHTML = "<strong>Parrainage :</strong> " + (nbParr >= 3
-            ? "vous avez utilisé vos 3 parrainages. Merci !"
-            : "recommandez Allo Réception à une autre entreprise. Quand elle s'inscrit au forfait Gratuit et vérifie son numéro, vous recevez <strong>5 messages gratuits de plus</strong> (" + nbParr + " / 3 parrainages). Votre lien : <a href=\"" + esc(lienParr) + "\">" + esc(lienParr) + "</a>");
-          nom("alerte-minutes").insertBefore(pParr, nom("alerte-minutes").querySelector(".actions-espace"));
-        }
         nom("bouton-superieur").textContent = "Passer à Essentiel";
         nom("bouton-superieur").hidden = false;
         if (nom("titre-appels")) nom("titre-appels").textContent = "Derniers messages";
