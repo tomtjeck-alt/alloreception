@@ -2573,3 +2573,10 @@ dialog.inscription-gratuite { max-width: 520px; }
   .video-promo-duo { grid-template-columns: 1fr; }
   .bloc-gratuit .bouton { align-self: stretch; text-align: center; }
 }
+
+/* ===== Page Solution : vidéo verticale des forfaits (même cadre que la vidéo existante) ===== */
+.video-promo-vertical { max-width: 440px; margin: 0 auto; }
+.video-promo-vertical video { aspect-ratio: 9 / 16; }
+.video-forfaits-resume { margin: 26px auto 0; max-width: 760px; }
+.video-forfaits-resume p { margin-bottom: 10px; }
+.video-forfaits-resume .boutons-centre { margin-top: 18px; }

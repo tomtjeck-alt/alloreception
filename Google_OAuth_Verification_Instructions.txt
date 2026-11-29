@@ -1,0 +1,30 @@
+GOOGLE OAUTH VERIFICATION — NAVIGATION & TECHNICAL DOCUMENTATION
+Application: Allo Réception (https://alloreception.ca)
+Privacy Policy & Limited Use Statement: https://alloreception.ca/confidentialite.html
+
+1. OAUTH SCOPES REQUESTED (exact match in _commun/agenda.ts):
+- https://www.googleapis.com/auth/calendar.readonly
+  Endpoint: POST https://www.googleapis.com/calendar/v3/freeBusy
+  Purpose: Check busy/free intervals during a live customer phone call before offering an appointment slot.
+- https://www.googleapis.com/auth/calendar.events
+  Endpoint: POST https://www.googleapis.com/calendar/v3/calendars/primary/events
+  Purpose: Create the confirmed customer appointment in Google Calendar (summary, phone, reason, start/end).
+- https://www.googleapis.com/auth/userinfo.email
+  Endpoint: GET https://www.googleapis.com/oauth2/v2/userinfo
+  Purpose: Display the connected Google email address in the client's installation dashboard.
+
+2. AI PROVIDERS & DATA ISOLATION:
+- Vapi (Voice orchestration) + Anthropic Claude (claude-sonnet-4-6):
+  Receives only free/busy time slots from freeBusy (no event titles, descriptions, or attendee lists are read) and passes booking confirmation parameters to Google Calendar.
+- Google Gemini API (gemini-3.5-flash-lite / gemini-3.8-flash):
+  Used only by sms-webhook for SMS conversations; does not read or receive Google Calendar data.
+- Privacy/Training controls in vendor dashboards (Anthropic/Vapi/Gemini): UNVERIFIED from source code — confirm commercial zero-training terms before replying.
+
+3. NAVIGATION STEPS FOR REVIEWER:
+1. Open https://alloreception.ca/connexion.html
+2. Sign in with the approved test account (note: check 2FA TOTP requirement in compte.js before submitting).
+3. Open https://alloreception.ca/installation.html
+4. Scroll to the "Google Agenda" section (#bloc-agenda) and click "Connecter mon Google Agenda".
+5. Review and approve the Google OAuth consent screen (expand all scopes via "See all services").
+6. Return to installation.html?agenda=ok showing "Connecté (<email>)".
+7. Place a test call to the client's assigned number (or demo line) to check free/busy availability and book an appointment in Google Calendar.
