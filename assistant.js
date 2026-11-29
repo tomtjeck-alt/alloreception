@@ -21,9 +21,10 @@
       choix: ["Moins de 10", "10 à 25", "Plus de 25"] }
   ];
   var FORFAITS = {
-    essentiel: { nom: "Essentiel", prix: 199, min: "200" },
-    pro: { nom: "Pro", prix: 399, min: "500" },
-    premium: { nom: "Premium", prix: 699, min: "1 000" }
+    demarrage: { nom: "Démarrage", prix: 33, min: "75" },
+    essentiel: { nom: "Essentiel", prix: 89, min: "300" },
+    pro: { nom: "Pro", prix: 199, min: "700" },
+    premium: { nom: "Premium", prix: 399, min: "1 500" }
   };
 
   var page = (document.body && document.body.dataset && document.body.dataset.page) || "";
@@ -114,7 +115,7 @@
   function reponseLocaleSecours(texte) {
     var t = texte.toLowerCase();
     if (/prix|tarif|forfait|co[uû]t|essai|combien/.test(t)) {
-      return "Nos forfaits démarrent à 199 $/mois (Essentiel, 200 min), 399 $/mois (Pro, 500 min, bilingue + Google Agenda + SMS) et 699 $/mois (Premium, 1 000 min), avec 14 jours d'essai gratuit (0 $ aujourd'hui).";
+      return "Prix de lancement : Gratuit (20 messages, sans carte), Démarrage 33 $/mois (75 min), Essentiel 89 $/mois (300 min), Pro 199 $/mois (700 min, bilingue + Google Agenda + SMS) et Premium 399 $/mois (1 500 min). En annuel, 2 mois offerts.";
     }
     if (/d[eé]mo|tester|appeler|num[eé]ro/.test(t)) {
       return "Vous pouvez appeler notre réceptionniste de démonstration 24/7 au +1 782 223-3839.";
@@ -217,7 +218,7 @@
       "• " + f.min + " minutes d'appel incluses par mois<br>" +
       "• <strong>" + total + " $/mois</strong>, ou 2 mois gratuits en payant à l'année<br>" +
       (r.succursales ? "• Plusieurs succursales ? <a href=\"contact.html\">Écrivez-nous</a> : on prépare une offre sur mesure.<br>" : "") +
-      "• 14 jours d'essai gratuit (jusqu'à 40 minutes d'appel)";
+      "• Sans engagement, annulable en un clic. Ou commencez avec le forfait Gratuit (20 messages, sans carte)";
     var resume = "Bonjour,\n\nVoici mes réponses à l'assistante du site :\n" +
       QUESTIONS.map(function (q) { return "- " + q.court + " : " + reponses[q.id]; }).join("\n") +
       "\n\nForfait recommandé : " + f.nom + " (" + total + " $/mois)" +
@@ -226,7 +227,7 @@
     try { sessionStorage.setItem("allo_resume", resume); } catch (_) {}
     ecrire(texte, function () {
       boutons([
-        { texte: "Essayer 14 jours gratuit →", href: "forfaits.html", principal: true },
+        { texte: "Commencer gratuitement →", href: "forfaits.html?commencer=1#gratuit", principal: true },
         { texte: "Demander un devis / partenaire", href: "contact.html" },
         { texte: "Recommencer", action: function () { etape = 0; reponses = {}; poser(); } }
       ]);

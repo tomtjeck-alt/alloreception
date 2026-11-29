@@ -2533,8 +2533,10 @@ summary {
 
 /* ===== Forfait Gratuit (page Forfaits) ===== */
 @media (min-width: 1025px) {
-  .grille-forfaits.grille-forfaits-4 { grid-template-columns: repeat(4, 1fr); gap: 16px; }
-  .grille-forfaits-4 .forfait { padding: 30px 22px; }
+  .grille-forfaits.grille-forfaits-5 { grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .grille-forfaits-5 .forfait { padding: 28px 18px; }
+  .grille-forfaits-5 .prix { white-space: nowrap; }
+  .grille-forfaits-5 .prix .montant, .grille-forfaits-5 .prix .montant-fixe { font-size: 2.25rem; }
 }
 .prix .montant-fixe { font-family: var(--police-titre); font-size: 3.2rem; font-weight: 800; color: var(--titre); letter-spacing: -0.03em; }
 dialog.inscription-gratuite { max-width: 520px; }

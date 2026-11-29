@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La solution — Alloreception.ca</title>
-  <meta name="description" content="Découvrez simplement comment Alloreception.ca accueille vos clients 24/7, réserve dans Google Agenda et vous envoie un résumé clair après chaque appel. Essai gratuit de 14 jours.">
+  <meta name="description" content="Découvrez simplement comment Alloreception.ca accueille vos clients 24/7, réserve dans Google Agenda et vous envoie un résumé clair après chaque appel. Forfait Gratuit : 20 messages, sans carte.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=34">
+  <link rel="stylesheet" href="style.css?v=37">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -27,7 +27,7 @@
         <a href="faq.html">FAQ</a>
         <a href="contact.html">Contact</a>
         <a href="espace-client.html" class="lien-compte">Espace client</a>
-        <a href="forfaits.html" class="bouton bouton-jaune bouton-petit">Essai gratuit</a>
+        <a href="forfaits.html" class="bouton bouton-jaune bouton-petit">Commencer gratuitement</a>
       </nav>
     </div>
   </header>
@@ -45,19 +45,20 @@
         <p class="sous-titre">Quand vous ne pouvez pas décrocher, Alloreception.ca répond à vos clients, note leurs rendez-vous et vous envoie un résumé clair.</p>
         <div class="boutons-centre">
           <a href="#video-promo" class="bouton bouton-jaune">Regarder la présentation (37 s)</a>
-          <a href="forfaits.html" class="bouton bouton-contour-clair">Essai gratuit de 14 jours</a>
+          <a href="forfaits.html" class="bouton bouton-contour-clair">Commencer gratuitement</a>
         </div>
       </div>
     </section>
 
     <section class="section" id="video-promo">
       <div class="conteneur">
-        <div class="video-promo-bloc">
+        <div class="video-promo-bloc video-promo-bloc-large">
           <div class="video-promo-entete">
             <p class="surtitre">Comprendre en 37 secondes</p>
             <h2>Comment fonctionne Alloreception.ca</h2>
             <p>De votre inscription jusqu'au premier rendez-vous réservé automatiquement.</p>
           </div>
+          <div class="video-promo-duo">
           <div class="video-promo-cadre">
             <video controls preload="metadata" playsinline poster="solution-video-poster.jpg" aria-label="Vidéo promotionnelle expliquant simplement le fonctionnement d'Alloreception.ca">
               <source src="videos/solution-promo.mp4" type="video/mp4">
@@ -66,6 +67,19 @@
               <span><strong>Simple et rapide</strong> · Aucun équipement à acheter, aucune application à installer</span>
               <a href="tel:+17822233839">Écouter la démo : +1 782 223-3839</a>
             </div>
+          </div>
+          <aside class="bloc-gratuit" aria-labelledby="bloc-gratuit-titre">
+            <p class="surtitre">Pour essayer, sans carte</p>
+            <h3 id="bloc-gratuit-titre">Commencez avec le forfait Gratuit</h3>
+            <p>Votre réceptionniste répond quand vous êtes occupé, et prend vos <strong>20 premiers messages</strong> gratuitement. Aucune carte bancaire.</p>
+            <ul class="liste-coches petite">
+              <li>Elle note le <strong>nom</strong>, le <strong>numéro</strong> et la <strong>raison</strong> de l'appel.</li>
+              <li>Chaque message arrive dans votre <strong>boîte courriel</strong>.</li>
+              <li>Quand vous êtes prêt, passez au payant : elle prend les <strong>rendez-vous</strong> et parle vraiment avec vos clients.</li>
+            </ul>
+            <a href="forfaits.html?commencer=1#gratuit" class="bouton bouton-jaune">Commencer gratuitement</a>
+            <p class="bloc-gratuit-note">Aucune carte demandée · Un compte par entreprise</p>
+          </aside>
           </div>
           <div class="solution-promesses">
             <div class="solution-promesse">
@@ -78,7 +92,7 @@
             </div>
             <div class="solution-promesse">
               <span class="carte-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></span>
-              <div><strong>Prêt en 5 minutes</strong><span>14 jours d'essai gratuit, sans contrat</span></div>
+              <div><strong>Prêt en 5 minutes</strong><span>Forfait Gratuit, sans carte</span></div>
             </div>
           </div>
         </div>
@@ -175,7 +189,7 @@
 
     <section class="section cta-final">
       <div class="conteneur">
-        <h2>Essayez gratuitement pendant 14 jours</h2>
+        <h2>Essayez gratuitement, sans carte</h2>
         <p>0 $ aujourd'hui, installation incluse, sans engagement.</p>
         <div class="boutons-centre">
           <a href="forfaits.html" class="bouton bouton-jaune">Choisir mon forfait</a>
@@ -218,8 +232,8 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=22"></script>
-  <script src="assistant.js?v=22"></script>
+  <script src="script.js?v=23"></script>
+  <script src="assistant.js?v=23"></script>
   <script src="anim.js?v=18"></script>
 </body>
 </html>

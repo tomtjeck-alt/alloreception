@@ -51,6 +51,9 @@ function choisirPeriode(periode) {
   document.querySelectorAll(".prix-detail").forEach(function (el) {
     el.textContent = el.dataset[periode];
   });
+  document.querySelectorAll(".par[data-mensuel]").forEach(function (el) {
+    el.textContent = el.dataset[periode];
+  });
   // La fenêtre de paiement (paiement.js) s'ouvre sur la même période
   window.periodeChoisie = periode;
 }
@@ -73,7 +76,7 @@ function calculer() {
   document.getElementById("calc-appels-val").textContent = appels;
   document.getElementById("calc-valeur-val").textContent = nombre(valeur) + " $";
   document.getElementById("calc-perdu").textContent = nombre(perdu) + " $";
-  var ratio = perdu / 399;
+  var ratio = perdu / 199;   // forfait Pro : 199 $/mois
   document.getElementById("calc-ratio").textContent =
     ratio >= 1.5 ? nombre(ratio) + " fois moins" : "moins que vos pertes";
 }
@@ -85,7 +88,8 @@ if (calcAppels && calcValeur) {
 
 // ===== Page Contact : afficher le forfait choisi =====
 var noms = {
-  "essentiel": "Essentiel (mensuel)", "pro": "Pro (mensuel)", "premium": "Premium (mensuel)",
+  "demarrage": "Démarrage (mensuel)", "essentiel": "Essentiel (mensuel)", "pro": "Pro (mensuel)", "premium": "Premium (mensuel)",
+  "demarrage-annuel": "Démarrage (annuel)",
   "essentiel-annuel": "Essentiel (annuel)", "pro-annuel": "Pro (annuel)", "premium-annuel": "Premium (annuel)"
 };
 var forfait = new URLSearchParams(location.search).get("forfait");
@@ -96,7 +100,7 @@ if (etiquette && noms[forfait]) {
   var courriel = document.getElementById("lien-courriel");
   if (courriel) {
     courriel.href = "mailto:contact@alloreception.ca?subject=" +
-      encodeURIComponent("Essai gratuit Allo Réception — forfait " + noms[forfait]);
+      encodeURIComponent("Allo Réception — forfait " + noms[forfait]);
   }
 }
 
@@ -355,6 +359,6 @@ if (bandeau) {
 if (!document.getElementById("allo-langues-script")) {
   var sLang = document.createElement("script");
   sLang.id = "allo-langues-script";
-  sLang.src = "langues.js?v=4";
+  sLang.src = "langues.js?v=5";
   document.body.appendChild(sLang);
 }

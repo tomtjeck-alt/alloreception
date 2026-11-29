@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Forfaits — Alloreception.ca</title>
-  <meta name="description" content="Alloreception.ca, la réceptionniste IA qui répond à vos clients 24 h sur 24, 7 jours sur 7. Bilingue avec les forfaits Pro et Premium. Pour les garages et les PME partout au Canada. Essai gratuit de 14 jours.">
+  <meta name="description" content="Alloreception.ca, la réceptionniste IA qui répond à vos clients 24 h sur 24, 7 jours sur 7. Bilingue avec les forfaits Pro et Premium. Pour les garages et les PME partout au Canada. Forfait Gratuit : 20 messages, sans carte.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://alloreception.ca/forfaits.html">
   <meta property="og:title" content="Forfaits — Alloreception.ca">
-  <meta property="og:description" content="Essentiel 199 $/mois, Pro 399 $/mois (Google Agenda + SMS + bilingue), Premium 699 $/mois. Essai gratuit de 14 jours.">
+  <meta property="og:description" content="Prix de lancement : Gratuit (20 messages, sans carte), Démarrage 33 $/mois, Essentiel 89 $/mois, Pro 199 $/mois (Google Agenda + SMS + bilingue), Premium 399 $/mois.">
   <meta property="og:image" content="https://alloreception.ca/icon-512.png">
   <link rel="canonical" href="https://alloreception.ca/forfaits.html">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=37">
+  <link rel="stylesheet" href="style.css?v=39">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -33,7 +33,7 @@
           <a href="faq.html">FAQ</a>
           <a href="contact.html">Contact</a>
         <a href="espace-client.html" class="lien-compte">Espace client</a>
-        <a href="forfaits.html" class="bouton bouton-jaune bouton-petit">Essai gratuit</a>
+        <a href="forfaits.html" class="bouton bouton-jaune bouton-petit">Commencer gratuitement</a>
       </nav>
     </div>
   </header>
@@ -43,17 +43,17 @@
     <section class="hero hero-court">
       <div class="conteneur">
         <h1>Des prix simples, sans surprise</h1>
-        <p class="sous-titre">Commencez gratuitement, sans carte. Forfaits payants : 14 jours d'essai gratuit (jusqu'à 40 minutes d'appel) et installation incluse, en mensuel comme en annuel.</p>
+        <p class="sous-titre">Prix de lancement. Commencez gratuitement, sans carte. Forfaits payants : paiement dès le premier jour, sans engagement, annulables en un clic, installation incluse.</p>
         <div class="bascule" role="group" aria-label="Période de facturation">
           <button type="button" data-periode="mensuel" aria-pressed="false">Mensuel</button>
-          <button type="button" data-periode="annuel" aria-pressed="true">Annuel <span class="economie">2 mois gratuits</span></button>
+          <button type="button" data-periode="annuel" aria-pressed="true">Annuel <span class="economie">2 mois offerts</span></button>
         </div>
       </div>
     </section>
 
     <section class="section section-claire section-forfaits">
       <div class="conteneur">
-        <div class="grille-forfaits grille-forfaits-4">
+        <div class="grille-forfaits grille-forfaits-5">
           <div class="forfait forfait-gratuit" id="gratuit">
             <h3>Gratuit</h3>
             <p class="forfait-pour">Pour ne plus perdre un message.</p>
@@ -64,38 +64,49 @@
             <p class="mention-essai">Aucune carte demandée</p>
             <ul class="liste-coches petite"><li>Votre propre numéro canadien</li><li>Prise de message : nom, numéro, raison de l'appel</li><li>Chaque message par courriel et dans l'espace client</li><li>En français · 1 minute par appel</li><li>Messages gardés 30 jours</li><li>Parrainage : 5 messages de plus par entreprise recommandée (3 max)</li><li>Un compte Gratuit par entreprise (numéro vérifié par code)</li></ul>
           </div>
+          <div class="forfait" id="demarrage">
+            <h3>Démarrage</h3>
+            <p class="forfait-pour">Pour les petits volumes d'appels.</p>
+            <p class="prix"><span class="montant" data-mensuel="33" data-annuel="330">33 $</span><span class="par" data-mensuel="/mois" data-annuel="/an">/mois</span></p>
+            <p class="prix-detail" data-mensuel="Facturé chaque mois" data-annuel="Facturé 330 $ par an · 2 mois offerts">Facturé chaque mois</p>
+            <p class="minutes"><strong>75 minutes</strong> d'appel incluses par mois</p>
+            <button type="button" class="bouton bouton-bleu ouvrir-paiement" data-forfait="demarrage" data-mensuel-href="https://buy.stripe.com/eVq00k0kk17Nb4m4q2d3i06" data-annuel-href="https://buy.stripe.com/aFaeVed768Af6O6e0Cd3i07">Choisir Démarrage</button>
+            <p class="mention-essai">Sans engagement · annulable en un clic</p>
+            <a href="contact.html?forfait=demarrage" class="lien-abonner">Une question avant ? Écrivez-nous →</a>
+            <ul class="liste-coches petite"><li>Réponse aux appels 24/7</li><li>Gardez votre numéro actuel</li><li>Résumé de chaque appel par courriel</li><li>Idéal pour un travailleur autonome</li></ul>
+          </div>
           <div class="forfait" id="essentiel">
             <h3>Essentiel</h3>
             <p class="forfait-pour">Pour ne plus rater d'appel.</p>
-            <p class="prix"><span class="montant" data-mensuel="199" data-annuel="166">199 $</span><span class="par">/mois</span></p>
-            <p class="prix-detail" data-mensuel="Facturé chaque mois" data-annuel="Facturé 1 990 $ par an · 2 mois gratuits">Facturé chaque mois</p>
-            <p class="minutes"><strong>200 minutes</strong> d'appel incluses par mois</p>
-            <button type="button" class="bouton bouton-bleu ouvrir-paiement" data-forfait="essentiel" data-mensuel-href="https://buy.stripe.com/14A5kEffe3fVgoG09Md3i02" data-annuel-href="https://buy.stripe.com/6oUdRa4AA17NgoGe0Cd3i03">Essai gratuit de 14 jours</button>
-            <p class="mention-essai">Carte demandée · 0 $ aujourd'hui</p>
+            <p class="prix"><span class="montant" data-mensuel="89" data-annuel="890">89 $</span><span class="par" data-mensuel="/mois" data-annuel="/an">/mois</span></p>
+            <p class="prix-detail" data-mensuel="Facturé chaque mois" data-annuel="Facturé 890 $ par an · 2 mois offerts">Facturé chaque mois</p>
+            <p class="minutes"><strong>300 minutes</strong> d'appel incluses par mois</p>
+            <button type="button" class="bouton bouton-bleu ouvrir-paiement" data-forfait="essentiel" data-mensuel-href="https://buy.stripe.com/3cIcN64AA6s7c8q4q2d3i08" data-annuel-href="https://buy.stripe.com/28E14ogjidUzdcu4q2d3i09">Choisir Essentiel</button>
+            <p class="mention-essai">Sans engagement · annulable en un clic</p>
             <a href="contact.html?forfait=essentiel" class="lien-abonner">Une question avant ? Écrivez-nous →</a>
             <ul class="liste-coches petite"><li>Réponse aux appels 24/7 (appels simultanés)</li><li>Gardez votre numéro actuel</li><li>Résumé par courriel + Mini-CRM &amp; export CSV</li><li>Compteur ROI &amp; suggestions IA</li><li>Webhook Slack, Zapier, Make, CRM</li></ul>
           </div>
           <div class="forfait forfait-vedette">
             <p class="badge">Le plus populaire</p><h3>Pro</h3>
             <p class="forfait-pour">Pour ne manquer aucune demande de rendez-vous.</p>
-            <p class="prix"><span class="montant" data-mensuel="399" data-annuel="333">399 $</span><span class="par">/mois</span></p>
-            <p class="prix-detail" data-mensuel="Facturé chaque mois" data-annuel="Facturé 3 990 $ par an · 2 mois gratuits">Facturé chaque mois</p>
-            <p class="minutes"><strong>500 minutes</strong> d'appel incluses par mois</p>
-            <button type="button" class="bouton bouton-jaune ouvrir-paiement" data-forfait="pro" data-mensuel-href="https://buy.stripe.com/6oU00k4AA7wbb4maOqd3i01" data-annuel-href="https://buy.stripe.com/28EeVed762bRfkC1dQd3i04">Essai gratuit de 14 jours</button>
-            <p class="mention-essai">Carte demandée · 0 $ aujourd'hui</p>
+            <p class="prix"><span class="montant" data-mensuel="199" data-annuel="1 990">199 $</span><span class="par" data-mensuel="/mois" data-annuel="/an">/mois</span></p>
+            <p class="prix-detail" data-mensuel="Facturé chaque mois" data-annuel="Facturé 1 990 $ par an · 2 mois offerts">Facturé chaque mois</p>
+            <p class="minutes"><strong>700 minutes</strong> d'appel incluses par mois</p>
+            <button type="button" class="bouton bouton-jaune ouvrir-paiement" data-forfait="pro" data-mensuel-href="https://buy.stripe.com/7sYfZi9UU4jZ8We3lYd3i0a" data-annuel-href="https://buy.stripe.com/00w28sd76eYDgoGe0Cd3i0b">Choisir Pro</button>
+            <p class="mention-essai">Sans engagement · annulable en un clic</p>
             <a href="contact.html?forfait=pro" class="lien-abonner">Une question avant ? Écrivez-nous →</a>
             <ul class="liste-coches petite"><li>Tout l'Essentiel</li><li>Prise de rendez-vous (Google Agenda)</li><li>Confirmation &amp; rappel SMS la veille</li><li>Conversation IA &amp; rattrapage SMS (Text-Back)</li><li>Routage intelligent des urgences &amp; demandes</li><li>Lecture SMS en direct pendant l'appel</li><li>Bilingue français-anglais</li></ul>
           </div>
           <div class="forfait">
             <h3>Premium</h3>
             <p class="forfait-pour">Pour les entreprises occupées.</p>
-            <p class="prix"><span class="montant" data-mensuel="699" data-annuel="583">699 $</span><span class="par">/mois</span></p>
-            <p class="prix-detail" data-mensuel="Facturé chaque mois" data-annuel="Facturé 6 990 $ par an · 2 mois gratuits">Facturé chaque mois</p>
-            <p class="minutes"><strong>1 000 minutes</strong> d'appel incluses par mois</p>
-            <button type="button" class="bouton bouton-bleu ouvrir-paiement" data-forfait="premium" data-mensuel-href="https://buy.stripe.com/aFa4gAd76bMr6O61dQd3i00" data-annuel-href="https://buy.stripe.com/7sYbJ27MM2bRb4mcWyd3i05">Essai gratuit de 14 jours</button>
-            <p class="mention-essai">Carte demandée · 0 $ aujourd'hui</p>
+            <p class="prix"><span class="montant" data-mensuel="399" data-annuel="3 990">399 $</span><span class="par" data-mensuel="/mois" data-annuel="/an">/mois</span></p>
+            <p class="prix-detail" data-mensuel="Facturé chaque mois" data-annuel="Facturé 3 990 $ par an · 2 mois offerts">Facturé chaque mois</p>
+            <p class="minutes"><strong>1 500 minutes</strong> d'appel incluses par mois</p>
+            <button type="button" class="bouton bouton-bleu ouvrir-paiement" data-forfait="premium" data-mensuel-href="https://buy.stripe.com/8x28wQ4AAcQvegybSud3i0c" data-annuel-href="https://buy.stripe.com/bJe3cw2ssbMrb4m2hUd3i0d">Choisir Premium</button>
+            <p class="mention-essai">Sans engagement · annulable en un clic</p>
             <a href="contact.html?forfait=premium" class="lien-abonner">Une question avant ? Écrivez-nous →</a>
-            <ul class="liste-coches petite"><li>Tout le Pro</li><li>Routage avancé multi-équipes &amp; prioritaire</li><li>Enregistrement audio optionnel (Loi 25)</li><li>Le meilleur prix par minute (0,70 $)</li></ul>
+            <ul class="liste-coches petite"><li>Tout le Pro</li><li>Routage avancé multi-équipes &amp; prioritaire</li><li>Enregistrement audio optionnel (Loi 25)</li><li>Le meilleur prix par minute (environ 0,27 $)</li></ul>
           </div>
         </div>
         <p class="note note-conditions">En vous abonnant, vous acceptez nos <a href="conditions.html">conditions d'utilisation</a> et notre <a href="confidentialite.html">politique de confidentialité</a>.</p>
@@ -219,9 +230,9 @@
     <section class="section">
       <div class="conteneur conteneur-etroit">
         <h2>Questions sur la facturation</h2>
-        <details id="essai"><summary>Comment fonctionne l'essai gratuit ?</summary><p>Alloreception.ca répond gratuitement pendant 14 jours, jusqu'à 40 minutes d'appel (environ 20 appels). L'essai finit à la première de ces deux limites. Pas convaincu ? Vous arrêtez et ne payez rien.</p></details>
+        <details id="essai"><summary>Comment fonctionne le forfait Gratuit ?</summary><p>Votre réceptionniste prend vos 20 premiers messages, sans carte bancaire. Quand vous êtes prêt, vous passez au forfait payant de votre choix : le paiement commence ce jour-là, sans engagement.</p></details>
         <details><summary>Puis-je changer de forfait ?</summary><p>Oui, à tout moment. La différence de prix est facturée tout de suite, au prorata.</p></details>
-        <details id="annuler"><summary>Mensuel ou annuel ? Puis-je annuler ?</summary><p><strong>Mensuel :</strong> sans contrat, annulable en tout temps et sans frais.</p><p><strong>Annuel :</strong> vous payez 10 mois et profitez de 12 (2 mois gratuits). L'abonnement est payé d'avance pour 12 mois. Annulé dans les 30 jours suivant le premier paiement, il est remboursé au prorata des jours non utilisés.</p><p>Un seul essai gratuit par entreprise. <a href="conditions.html">Conditions d'utilisation</a></p></details>
+        <details id="annuler"><summary>Mensuel ou annuel ? Puis-je annuler ?</summary><p><strong>Mensuel :</strong> sans contrat, annulable en tout temps et sans frais.</p><p><strong>Annuel :</strong> vous payez 10 mois et profitez de 12 (2 mois gratuits). L'abonnement est payé d'avance pour 12 mois. Annulé dans les 30 jours suivant le premier paiement, il est remboursé au prorata des jours non utilisés.</p><p>Un seul compte Gratuit par entreprise. <a href="conditions.html">Conditions d'utilisation</a></p></details>
         <details><summary>Que se passe-t-il si je dépasse mes minutes ?</summary><p>Votre réceptionniste continue de répondre. Prix et détails : <a href="#depassement">Options</a>.</p></details>
       </div>
     </section>
@@ -274,7 +285,7 @@
     <button type="button" class="paiement-fermer" aria-label="Fermer">✕</button>
     <div class="paiement-grille">
       <div class="paiement-resume">
-        <p class="mono paiement-etiquette">Essai gratuit de 14 jours</p>
+        <p class="mono paiement-etiquette">Sans engagement · annulable en un clic</p>
         <h2 id="paiement-titre">Forfait <span id="p-nom">Pro</span></h2>
         <div class="paiement-periodes" role="radiogroup" aria-label="Période de facturation">
           <label class="periode-choix">
@@ -290,18 +301,18 @@
         <ol class="ligne-temps">
           <li class="lt-actif">
             <span class="lt-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h1.9c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm0 12H6V10h12v10z"/></svg></span>
-            <div><strong>Aujourd'hui · 0 $</strong>Votre réceptionniste est installée et répond à vos clients (jusqu'à 40 minutes d'appel).</div>
+            <div><strong>Aujourd'hui</strong>Premier paiement : <span id="p-montant"></span> (taxes en sus).</div>
           </li>
           <li>
             <span class="lt-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span>
-            <div><strong id="p-date-rappel">Jour 7</strong>On vous envoie un rappel par courriel. Annulez en 1 clic si ça ne vous convient pas.</div>
+            <div><strong id="p-date-rappel">Le jour même</strong>Vous recevez votre numéro et votre réceptionniste répond à vos clients.</div>
           </li>
           <li>
             <span class="lt-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></span>
-            <div><strong id="p-date-paiement">Jour 15</strong>Premier paiement : <span id="p-montant"></span> (taxes en sus).</div>
+            <div><strong id="p-date-paiement">En tout temps</strong>Vous annulez en un clic depuis votre espace client.</div>
           </li>
         </ol>
-        <p class="paiement-garanties">✓ Aucun frais avant le 15<sup>e</sup> jour &nbsp;·&nbsp; ✓ Sans contrat en mensuel &nbsp;·&nbsp; ✓ Paiement sécurisé par Stripe</p>
+        <p class="paiement-garanties">✓ Sans engagement en mensuel &nbsp;·&nbsp; ✓ Annulable en un clic &nbsp;·&nbsp; ✓ Paiement sécurisé par Stripe</p>
       </div>
 
       <div class="paiement-carte">
@@ -313,8 +324,8 @@
         <div id="checkout" class="checkout-zone"></div>
         <div id="checkout-secours" class="checkout-secours">
           <p class="mono">Paiement sécurisé</p>
-          <h3>Entrez votre carte, payez 0 $ aujourd'hui</h3>
-          <p>Vous serez redirigé vers la page sécurisée de Stripe pour entrer votre carte. Aucun montant n'est prélevé avant la fin de l'essai.</p>
+          <h3>Payez en toute sécurité</h3>
+          <p>Vous serez redirigé vers la page sécurisée de Stripe pour entrer votre carte. Le premier paiement est prélevé aujourd'hui.</p>
           <a href="#" id="p-lien-stripe" class="bouton bouton-jaune" target="_blank" rel="noopener">Continuer vers le paiement sécurisé</a>
           <p class="paiement-logos">Paiement chiffré · Visa · Mastercard · Amex · Apple Pay · Google Pay</p>
         </div>
@@ -344,10 +355,10 @@
   </dialog>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=22"></script>
-  <script src="assistant.js?v=22"></script>
+  <script src="script.js?v=23"></script>
+  <script src="assistant.js?v=23"></script>
   <script src="anim.js?v=18"></script>
-  <script src="paiement.js?v=5"></script>
+  <script src="paiement.js?v=6"></script>
   <script src="gratuit.js?v=3"></script>
 </body>
 </html>

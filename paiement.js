@@ -1,6 +1,6 @@
 // ===== Fenêtre de paiement « style Canva » (page Forfaits) =====
-// Le client choisit Mensuel/Annuel, voit la ligne du temps de son essai,
-// puis entre sa carte. 0 $ aujourd'hui, premier paiement au 15e jour.
+// Le client choisit Mensuel/Annuel, voit ce qui se passe après son paiement,
+// puis entre sa carte. Paiement dès aujourd'hui, sans engagement, annulable en un clic.
 //
 // Deux modes :
 //  - Paiement intégré (Stripe Embedded Checkout) : si config.js contient
@@ -11,13 +11,13 @@
   if (!dialog || typeof dialog.showModal !== "function") return; // vieux navigateur : les liens de secours restent
 
   var FORFAITS = {
-    essentiel: { nom: "Essentiel", mensuel: 199, annuel: 1990 },
-    pro:       { nom: "Pro",       mensuel: 399, annuel: 3990 },
-    premium:   { nom: "Premium",   mensuel: 699, annuel: 6990 }
+    demarrage: { nom: "Démarrage", mensuel: 33,  annuel: 330 },
+    essentiel: { nom: "Essentiel", mensuel: 89,  annuel: 890 },
+    pro:       { nom: "Pro",       mensuel: 199, annuel: 1990 },
+    premium:   { nom: "Premium",   mensuel: 399, annuel: 3990 }
   };
-  var JOURS_ESSAI = 14, JOURS_RAPPEL = 7;
   // Version des conditions et de la politique : la même que dans la fonction creer-paiement
-  var VERSION_CONDITIONS = "2026-11-14";
+  var VERSION_CONDITIONS = "2026-11-28";
 
   var C = window.ALLO_CONFIG || {};
   var cleStripe = C.stripeClePublique && C.stripeClePublique !== "A_REMPLACER" ? C.stripeClePublique : "";
@@ -39,8 +39,6 @@
     $("p-prix-annuel").textContent = argent(f.annuel) + " par an · " + argent(Math.round(f.annuel / 12)) + "/mois";
     $("p-prix-mensuel").textContent = argent(f.mensuel) + " par mois";
     dialog.querySelector('input[value="' + etat.periode + '"]').checked = true;
-    $("p-date-rappel").textContent = "Le " + dans(JOURS_RAPPEL) + " · rappel";
-    $("p-date-paiement").textContent = "Le " + dans(JOURS_ESSAI) + " · fin de l'essai";
     $("p-montant").textContent = etat.periode === "annuel"
       ? argent(f.annuel) + " pour l'année"
       : argent(f.mensuel) + " par mois";
