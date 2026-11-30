@@ -110,7 +110,7 @@
     "le soir": "in the evening",
     "Elle répond à vos clients 24 h sur 24, note leurs demandes de rendez-vous et vous envoie un résumé par courriel.": "She answers your customers 24/7, takes down appointment requests, and emails you a summary after every call.",
     "Gardez votre numéro actuel · Appels simultanés illimités · Données hébergées au Canada, chiffrées · 14 jours ou 40 minutes gratuits": "Keep your current number · Unlimited simultaneous calls · Data hosted & encrypted in Canada · 14 days or 40 minutes free",
-    "Gardez votre numéro actuel · Appels simultanés illimités · Données hébergées au Canada, chiffrées · Prix en dollars canadiens, taxes en sus.": "Keep your current number · Unlimited simultaneous calls · Data hosted & encrypted in Canada · Prices in Canadian dollars, taxes extra.",
+    "Français et anglais sur tous les forfaits payants · Gardez votre numéro actuel · Appels simultanés illimités · Base de données hébergée à Montréal · Prix en dollars canadiens, taxes en sus.": "French and English on all paid plans · Keep your current number · Unlimited simultaneous calls · Database hosted in Montréal · Prices in Canadian dollars, taxes extra.",
     "Essai gratuit de 14 jours": "14-day free trial",
     "Tester la réceptionniste : +1 782 223-3839": "Test the receptionist live: +1 782 223-3839",
     "Voir une démo ▶": "Watch a demo ▶",
@@ -726,6 +726,10 @@
     }
   }
 
+  // Pages privées (transcriptions, numéros des appelants, réglages) : jamais de Google Traduction,
+  // seulement le français et l'anglais traduits dans le navigateur (Loi 25).
+  var PAGE_PRIVEE = /(espace-client|installation|admin|connexion)(\.html)?$/.test(location.pathname);
+
   function injecterSelecteur() {
     var menu = document.getElementById("menu");
     if (!menu || document.getElementById("allo-langues")) return;
@@ -752,7 +756,7 @@
       sel.appendChild(o);
     });
 
-    LANGUES_AUTRES.forEach(function (pair) {
+    if (!PAGE_PRIVEE) LANGUES_AUTRES.forEach(function (pair) {
       var o = document.createElement("option");
       o.value = pair[0];
       o.textContent = pair[1];
@@ -780,6 +784,9 @@
         minuterie = setTimeout(appliquerAnglais, 80);
       });
       obs.observe(document.body, { childList: true, subtree: true });
+    } else if (lang !== "fr" && PAGE_PRIVEE) {
+      effacerCookieGoogtrans();
+      majBoutons("fr");
     } else if (lang !== "fr") {
       definirCookieGoogtrans(lang);
       chargerGoogleTranslate();

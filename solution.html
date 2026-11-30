@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=41">
+  <link rel="stylesheet" href="style.css?v=42">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -250,15 +250,18 @@
 
   <div class="temoins" id="temoins" role="dialog" aria-labelledby="temoins-titre" hidden>
     <p class="temoins-titre" id="temoins-titre">Témoins (cookies)</p>
-    <p>Ce site n'utilise que ce qui est nécessaire à son fonctionnement. Avec votre accord, nous pourrions mesurer les visites de façon anonyme pour améliorer le site. <a href="confidentialite.html">En savoir plus</a></p>
+    <p>Le site fonctionne sans témoins. Vous pouvez en accepter deux, séparément. <a href="confidentialite.html#temoins-politique">En savoir plus</a></p>
+    <label class="temoins-choix"><input type="checkbox" data-temoin="stats"><span><strong>Statistiques (GoatCounter)</strong>Compter les visites pour améliorer le site. Aucune publicité.</span></label>
+    <label class="temoins-choix"><input type="checkbox" data-temoin="pub"><span><strong>Publicité (Meta)</strong>Le pixel Meta mesure nos annonces Facebook et Instagram et peut vous les montrer à nouveau.</span></label>
     <div class="temoins-boutons">
-      <button type="button" class="bouton bouton-contour" data-choix="refuse">Refuser</button>
-      <button type="button" class="bouton bouton-bleu" data-choix="accepte">Accepter</button>
+      <button type="button" class="bouton bouton-contour" data-choix="refuse">Tout refuser</button>
+      <button type="button" class="bouton bouton-contour" data-choix="selection">Enregistrer mes choix</button>
+      <button type="button" class="bouton bouton-bleu" data-choix="accepte">Tout accepter</button>
     </div>
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=26"></script>
+  <script src="script.js?v=27"></script>
   <script src="assistant.js?v=24"></script>
   <script src="anim.js?v=18"></script>
   <script>
