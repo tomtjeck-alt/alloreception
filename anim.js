@@ -211,4 +211,45 @@
     window.addEventListener("scroll", demanderMaj, { passive: true });
     window.addEventListener("resize", demanderMaj, { passive: true });
   }
+  // Mot du fondateur : les lettres apparaissent au fur et à mesure, quand le bloc arrive à l'écran.
+  // Le texte complet reste dans la page (lecteurs d'écran, Google) ; seule son opacité change.
+  // Seule l'opacité change (aucun mouvement) : l'effet reste actif même si les animations sont réduites.
+  // Page en anglais : texte affiché d'un coup.
+  var paragraphesMot = document.querySelectorAll(".mot-fondateur > p");
+  function ecrireLettres(paragraphes) {
+    var lettres = [];
+    paragraphes.forEach(function (p) {
+      var texte = p.textContent;
+      p.dataset.texteOriginal = texte;
+      p.textContent = "";
+      for (var i = 0; i < texte.length; i++) {
+        var s = document.createElement("span");
+        s.className = "lettre-cachee";
+        s.textContent = texte[i];
+        p.appendChild(s);
+        lettres.push(s);
+      }
+    });
+    var i = 0;
+    var minuterie = setInterval(function () {
+      for (var k = 0; k < 2 && i < lettres.length; k++, i++) lettres[i].className = "";
+      if (i >= lettres.length) {
+        clearInterval(minuterie);
+        // Texte remis d'un seul bloc à la fin (la traduction anglaise peut ensuite le trouver)
+        paragraphes.forEach(function (p) { p.textContent = p.dataset.texteOriginal; });
+      }
+    }, 28);
+  }
+  if (paragraphesMot.length && "IntersectionObserver" in window && !/^en/.test(document.documentElement.lang)) {
+    var blocMot = document.querySelector(".mot-fondateur");
+    paragraphesMot.forEach(function (p) { p.classList.add("texte-attente"); });
+    var obsMot = new IntersectionObserver(function (entrees) {
+      if (!entrees[0].isIntersecting) return;
+      obsMot.disconnect();
+      paragraphesMot.forEach(function (p) { p.classList.remove("texte-attente"); });
+      if (/^en/.test(document.documentElement.lang)) return;
+      ecrireLettres(paragraphesMot);
+    }, { threshold: 0.35 });
+    obsMot.observe(blocMot);
+  }
 })();

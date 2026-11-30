@@ -1195,6 +1195,9 @@ details {
 .mot-fondateur .fondateur-entete { padding-bottom: 16px; border-bottom: 1px solid var(--bordure); }
 .mot-fondateur { justify-content: flex-start; }
 .mot-fondateur .signature-fondateur { margin-top: auto; }
+/* Effet « machine à écrire » du mot du fondateur (anim.js) */
+.mot-fondateur .lettre-cachee { opacity: 0; }
+.mot-fondateur .texte-attente { opacity: 0; }
 .signature-fondateur {
   margin-top: 8px;
   padding-top: 18px;
