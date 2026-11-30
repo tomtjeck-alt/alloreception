@@ -645,7 +645,8 @@ details.detail-tableau[open] summary { margin-bottom: 14px; }
   width: 100%;
   resize: vertical;
 }
-.formulaire input::placeholder, .formulaire textarea::placeholder { color: #5E6A88; }
+.formulaire input::placeholder, .formulaire textarea::placeholder { color: #8390B0; }
+.sans-coupure { white-space: nowrap; }
 .formulaire input:focus, .formulaire textarea:focus { outline: none; border-color: var(--jaune); box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.18); }
 .formulaire button[type=submit] { margin-top: 6px; }
 .formulaire button:disabled { opacity: 0.6; cursor: wait; transform: none; }

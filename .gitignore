@@ -9,3 +9,12 @@ Thumbs.db
 supabase/.temp/
 supabase/.branches/
 Presentation/
+
+# Statistiques du skill engagement (privées)
+.claude/skills/engagement-allo-reception/stats.csv
+
+# Vidéos promo AR01 à AR10 : gardées sur l ordinateur, pas publiées sur le site
+videos/AR*.mp4
+
+# Notes internes de vérification Google (ne pas publier)
+Google_OAuth_Verification_Instructions.txt

@@ -84,7 +84,7 @@
             "<div><strong>Appels ce mois :</strong> " + esc(c.appels_ce_mois) + "</div>" +
             '<div><strong>ID client Stripe :</strong> <span class="mono">' + esc(cid) + "</span></div>";
           document.getElementById("stripe-lien-zone").innerHTML =
-            c.stripe_url ? 'Note : Stripe bloque l\'affichage intégré ; <a href="' + esc(c.stripe_url) + '" target="_blank" rel="noopener">ouvrir quand même dans Stripe ↗</a>' : "";
+            /^https:\/\/dashboard\.stripe\.com\//.test(c.stripe_url || "") ? 'Note : Stripe bloque l\'affichage intégré ; <a href="' + esc(c.stripe_url) + '" target="_blank" rel="noopener">ouvrir quand même dans Stripe ↗</a>' : "";
           dlgStripe.showModal();
         });
       });

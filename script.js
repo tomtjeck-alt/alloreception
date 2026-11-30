@@ -36,6 +36,7 @@ if (boutonMenu && menu) {
   boutonMenu.addEventListener("click", function () {
     var ouvert = menu.classList.toggle("ouvert");
     boutonMenu.setAttribute("aria-expanded", ouvert);
+    boutonMenu.setAttribute("aria-label", ouvert ? "Fermer le menu" : "Ouvrir le menu");
     boutonMenu.innerHTML = ouvert ? svgFermer : svgMenu;
   });
 }
