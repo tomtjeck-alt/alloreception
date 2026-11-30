@@ -1191,7 +1191,10 @@ details {
   line-height: 1.72;
   color: #E8EEF9;
 }
-.mot-fondateur .fondateur-titre { font-family: var(--police-titre); font-weight: 800; font-size: 1.15rem; color: var(--titre); line-height: 1.3; }
+/* Même étiquette que l'en-tête « Exemple d'appel » de l'accueil (.agent-entete) */
+.mot-fondateur .fondateur-entete { padding-bottom: 16px; border-bottom: 1px solid var(--bordure); }
+.mot-fondateur { justify-content: flex-start; }
+.mot-fondateur .signature-fondateur { margin-top: auto; }
 .signature-fondateur {
   margin-top: 8px;
   padding-top: 18px;
