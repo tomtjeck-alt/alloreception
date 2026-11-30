@@ -484,7 +484,7 @@
     "Inclus": "Included",
     "Pour démarrer": "Getting started",
     "Votre réceptionniste vous attend": "Your receptionist is waiting for you",
-    "Forfait Gratuit : 20 messages offerts. Ensuite, dès 33 $/mois, sans engagement.": "Free plan: 20 messages included. Then from $33/month, no commitment.",
+    "Forfait Gratuit : 20 messages offerts. Ensuite, dès 33 $/mois, sans engagement en mensuel.": "Free plan: 20 messages included. Then from $33/month, no commitment on monthly plans.",
     "Appeler la démo : 782 223-3839": "Call the demo: 782 223-3839",
     "Bilingue français-anglais sur tous les forfaits payants.": "Bilingual French-English on all paid plans.",
     "La réceptionniste virtuelle des garages et PME de partout au Canada. Bilingue français-anglais sur tous les forfaits payants.": "The virtual receptionist for auto shops and small businesses across Canada. Bilingual French-English on all paid plans.",
