@@ -218,7 +218,7 @@
       "• " + f.min + " minutes d'appel incluses par mois<br>" +
       "• <strong>" + total + " $/mois</strong>, ou 2 mois gratuits en payant à l'année<br>" +
       (r.succursales ? "• Plusieurs succursales ? <a href=\"contact.html\">Écrivez-nous</a> : on prépare une offre sur mesure.<br>" : "") +
-      "• Sans engagement, annulable en un clic. Ou commencez avec le forfait Gratuit (20 messages, sans carte)";
+      "• Sans engagement en mensuel, annulable en un clic. Ou commencez avec le forfait Gratuit (20 messages, sans carte)";
     var resume = "Bonjour,\n\nVoici mes réponses à l'assistante du site :\n" +
       QUESTIONS.map(function (q) { return "- " + q.court + " : " + reponses[q.id]; }).join("\n") +
       "\n\nForfait recommandé : " + f.nom + " (" + total + " $/mois)" +

@@ -27,7 +27,7 @@
       lien.textContent = "Places gratuites complètes ce mois-ci";
       b.parentNode.replaceChild(lien, b);
       var mention = lien.nextElementSibling;
-      if (mention && mention.classList.contains("mention-essai")) mention.textContent = "Voir les forfaits payants, sans engagement";
+      if (mention && mention.classList.contains("mention-essai")) mention.textContent = "Voir les forfaits payants, sans engagement en mensuel";
     });
     if (dialog.open) dialog.close();
   }
