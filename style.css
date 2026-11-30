@@ -536,6 +536,7 @@ details.detail-tableau[open] summary { margin-bottom: 14px; }
 .pied-grille a { display: block; color: var(--texte-doux); text-decoration: none; margin-bottom: 7px; word-break: break-all; }
 .pied-grille a:hover { color: var(--jaune); }
 .pied .pied-bas { text-align: center; margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--bordure); font-size: 0.85rem; }
+.pied .pied-legal { text-align: center; margin: 8px 0 0; font-size: 0.8rem; color: var(--texte-doux); }
 .pied-bas a { color: var(--texte-doux); }
 
 /* ===== Bandeau des témoins (cookies) ===== */
@@ -1189,6 +1190,11 @@ details {
   line-height: 1.72;
   color: #E8EEF9;
 }
+.fondateur-entete { display: flex; align-items: center; gap: 16px; }
+.fondateur-photo { flex: none; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(250, 204, 21, 0.55); }
+.fondateur-photo-vide { background: var(--carte-2); border-style: dashed; }
+.mot-fondateur .fondateur-titre { font-family: var(--police-titre); font-weight: 800; font-size: 1.15rem; color: var(--titre); line-height: 1.3; }
+.mot-fondateur .fondateur-lieu { font-size: 0.9rem; color: var(--texte-doux); line-height: 1.4; }
 .signature-fondateur {
   margin-top: 8px;
   padding-top: 18px;
