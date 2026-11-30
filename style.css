@@ -2580,3 +2580,122 @@ dialog.inscription-gratuite { max-width: 520px; }
 .video-forfaits-resume { margin: 26px auto 0; max-width: 760px; }
 .video-forfaits-resume p { margin-bottom: 10px; }
 .video-forfaits-resume .boutons-centre { margin-top: 18px; }
+
+/* ===== Page Solution (refonte) : même charte, icônes toujours centrées ===== */
+.sol-entete { text-align: center; max-width: 760px; margin: 0 auto 44px; }
+.sol-entete h2 { margin-bottom: 0; }
+
+/* Promesse : photo plus visible, en parallaxe */
+.sol-hero .parallaxe-img { opacity: 0.72; filter: saturate(1); }
+.sol-hero .hero-fondu-voile {
+  background:
+    radial-gradient(ellipse 70% 65% at 50% 45%, rgba(7, 11, 26, 0.55), rgba(7, 11, 26, 0.86) 88%),
+    linear-gradient(180deg, rgba(7, 11, 26, 0.7) 0%, rgba(7, 11, 26, 0.35) 50%, rgba(7, 11, 26, 0.95) 100%);
+}
+.sol-etapes a { white-space: nowrap; }
+.sol-puces {
+  list-style: none; padding: 0; margin: 34px auto 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px;
+}
+.sol-puces li {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 16px 8px 8px; border-radius: 999px;
+  background: rgba(15, 23, 51, 0.72); border: 1px solid var(--bordure);
+  color: var(--texte); font-size: 0.95rem; font-weight: 600;
+}
+.sol-puce-icone, .sol-rond, .sol-marque, .sol-fleche, .sol-video-play {
+  display: grid; place-items: center; flex: 0 0 auto;
+}
+.sol-puce-icone svg, .sol-rond svg, .sol-marque svg, .sol-fleche svg, .sol-video-play svg { display: block; fill: currentColor; }
+.sol-puce-icone {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(250, 204, 21, 0.14); color: var(--jaune);
+}
+.sol-puce-icone svg { width: 17px; height: 17px; }
+.sol-bouton-icone { display: inline-flex; align-items: center; gap: 10px; }
+.sol-rond { width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); }
+.sol-rond svg { width: 15px; height: 15px; }
+
+/* Le problème, puis la réponse */
+.sol-avant-apres {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 22px;
+  max-width: 960px; margin: 0 auto;
+}
+.sol-colonne {
+  background: var(--carte); border: 1px solid var(--bordure); border-radius: var(--rayon);
+  padding: 28px 30px;
+}
+.sol-colonne-titre {
+  font-family: var(--police-titre); font-weight: 800; font-size: 1.15rem;
+  color: var(--titre); margin: 0 0 18px;
+}
+.sol-colonne ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.sol-colonne li { display: flex; align-items: center; gap: 12px; color: var(--texte); font-size: 1.02rem; }
+.sol-marque { width: 28px; height: 28px; border-radius: 50%; }
+.sol-marque svg { width: 16px; height: 16px; }
+.sol-sans { opacity: 0.88; }
+.sol-sans .sol-colonne-titre { color: var(--texte-doux); }
+.sol-sans .sol-marque { background: rgba(255, 255, 255, 0.07); color: var(--texte-doux); }
+.sol-avec { border-color: rgba(250, 204, 21, 0.55); background: var(--carte-2); box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.06); }
+.sol-avec .sol-marque { background: var(--jaune); color: var(--bleu-fonce); }
+.sol-fleche {
+  width: 46px; height: 46px; border-radius: 50%;
+  background: rgba(250, 204, 21, 0.14); color: var(--jaune);
+}
+.sol-fleche svg { width: 22px; height: 22px; }
+
+/* Parcours d'un appel : précision du forfait */
+.sol-forfait {
+  display: inline-block; margin: 12px 0 0; padding: 4px 12px; border-radius: 999px;
+  font-size: 0.8rem; font-weight: 700; color: var(--bleu);
+  background: rgba(110, 139, 255, 0.12); border: 1px solid rgba(110, 139, 255, 0.28);
+}
+
+/* Vidéo : texte à gauche, lecteur à droite, bouton lecture centré */
+.sol-video { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 48px; align-items: center; }
+.sol-video-texte h2 { margin-bottom: 1rem; }
+.sol-video-texte p:not(.surtitre) { color: var(--texte-doux); font-size: 1.08rem; margin: 0; }
+.sol-video-cadre {
+  position: relative; border-radius: 20px; overflow: hidden;
+  border: 1px solid var(--bordure); box-shadow: var(--ombre); background: var(--fond-2);
+}
+.sol-video-cadre video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.sol-video-play {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 78px; height: 78px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--jaune); color: var(--bleu-fonce);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 10px rgba(250, 204, 21, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sol-video-play svg { width: 34px; height: 34px; } /* le tracé du triangle est déjà décalé : son centre de gravité tombe au centre */
+.sol-video-play:hover { transform: translate(-50%, -50%) scale(1.06); }
+.sol-video-play:focus-visible { outline: 3px solid var(--titre); outline-offset: 4px; }
+.sol-video-cadre.en-lecture .sol-video-play { display: none; }
+
+/* Inclus : 4 cartes alignées, icône centrée au-dessus du texte */
+.sol-fonctions { grid-template-columns: repeat(4, 1fr); }
+.sol-fonctions li { text-align: center; }
+.sol-fonctions .carte-icone { margin-left: auto; margin-right: auto; }
+
+/* Démarrer : numéro centré au-dessus du texte */
+.sol-etapes li { text-align: center; }
+.sol-etapes .etape-num { margin: 0 auto 16px; }
+.sol-etapes a { color: var(--jaune); font-weight: 600; }
+
+@media (max-width: 1000px) {
+  .sol-fonctions { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 860px) {
+  .sol-video { grid-template-columns: 1fr; gap: 26px; text-align: center; }
+  .sol-avant-apres { grid-template-columns: 1fr; gap: 14px; }
+  .sol-fleche { margin: 0 auto; transform: rotate(90deg); }
+  .sol-etapes { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .sol-fonctions { grid-template-columns: 1fr; }
+  .sol-puces li { font-size: 0.88rem; }
+  .sol-colonne { padding: 22px; }
+  .sol-video-play { width: 64px; height: 64px; }
+  .sol-video-play svg { width: 28px; height: 28px; }
+  .sol-bouton-icone { justify-content: center; }
+}

@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La solution — Alloreception.ca</title>
-  <meta name="description" content="Découvrez simplement comment Alloreception.ca accueille vos clients 24/7, réserve dans Google Agenda et vous envoie un résumé clair après chaque appel. Forfait Gratuit : 20 messages, sans carte.">
+  <meta name="description" content="Comment fonctionne Allo Réception : votre réceptionniste répond à vos clients 24/7, prend leurs rendez-vous et vous envoie un résumé. Prête en 3 étapes.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=37">
+  <link rel="stylesheet" href="style.css?v=41">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -34,75 +34,64 @@
 
   <main>
 
-    <section class="hero hero-court hero-fondu parallaxe-zone">
+    <!-- 1. La promesse -->
+    <section class="hero hero-court hero-fondu parallaxe-zone sol-hero">
       <div class="parallaxe-media">
         <img src="solution-bureau.jpg" alt="Réceptionniste souriante portant un casque à son bureau d'accueil" width="1376" height="768" loading="eager" decoding="async" class="parallaxe-img">
       </div>
       <div class="hero-fondu-voile" aria-hidden="true"></div>
       <div class="conteneur">
-        <p class="surtitre surtitre-hero">La solution · Accueil 24 h/24</p>
+        <p class="surtitre surtitre-hero">La solution</p>
         <h1>Une réception qui ne prend jamais de pause</h1>
-        <p class="sous-titre">Quand vous ne pouvez pas décrocher, Alloreception.ca répond à vos clients, note leurs rendez-vous et vous envoie un résumé clair.</p>
+        <p class="sous-titre">Quand vous ne pouvez pas décrocher, votre réceptionniste répond à vos clients, prend leurs rendez-vous et vous envoie un résumé.</p>
         <div class="boutons-centre">
-          <a href="#video-promo" class="bouton bouton-jaune">Regarder la présentation (50 s)</a>
-          <a href="forfaits.html" class="bouton bouton-contour-clair">Commencer gratuitement</a>
+          <a href="forfaits.html?commencer=1#gratuit" class="bouton bouton-jaune">Commencer gratuitement</a>
+          <a href="#video-promo" class="bouton bouton-contour-clair sol-bouton-icone"><span class="sol-rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>Voir en 50 secondes</a>
         </div>
+        <ul class="sol-puces">
+          <li><span class="sol-puce-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg></span>Répond en moins de 2 secondes</li>
+          <li><span class="sol-puce-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg></span>24 h/24, 7 jours sur 7</li>
+          <li><span class="sol-puce-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg></span>Aucune application à installer</li>
+        </ul>
       </div>
     </section>
 
-    <section class="section" id="video-promo" hidden>
+    <!-- 2. Le problème, puis la réponse -->
+    <section class="section">
       <div class="conteneur">
-        <div class="video-promo-bloc video-promo-bloc-large">
-          <div class="video-promo-entete">
-            <p class="surtitre">Comprendre en 50 secondes</p>
-            <h2>Comment fonctionne Alloreception.ca</h2>
-            <p>De votre inscription jusqu'au premier rendez-vous réservé automatiquement.</p>
-          </div>
-          <div class="video-promo-duo">
-          <div class="video-promo-cadre">
-            <video controls preload="metadata" playsinline poster="solution-video-poster.jpg?v=20261129b" aria-label="Vidéo promotionnelle expliquant simplement le fonctionnement d'Alloreception.ca">
-              <source src="videos/solution-promo.mp4?v=20261129b" type="video/mp4">
-            </video>
-            <div class="video-promo-legende">
-              <span><strong>Simple et rapide</strong> · Aucun équipement à acheter, aucune application à installer</span>
-              <a href="tel:+17822233839">Écouter la démo : +1 782 223-3839</a>
-            </div>
-          </div>
-          <aside class="bloc-gratuit" aria-labelledby="bloc-gratuit-titre">
-            <p class="surtitre">Pour essayer, sans carte</p>
-            <h3 id="bloc-gratuit-titre">Commencez avec le forfait Gratuit</h3>
-            <p>Votre réceptionniste répond quand vous êtes occupé, et prend vos <strong>20 premiers messages</strong> gratuitement. Aucune carte bancaire.</p>
-            <ul class="liste-coches petite">
-              <li>Elle note le <strong>nom</strong>, le <strong>numéro</strong> et la <strong>raison</strong> de l'appel.</li>
-              <li>Chaque message arrive dans votre <strong>boîte courriel</strong>.</li>
-              <li>Quand vous êtes prêt, passez au payant : elle prend les <strong>rendez-vous</strong> et parle vraiment avec vos clients.</li>
+        <div class="sol-entete">
+          <p class="surtitre">Le problème</p>
+          <h2>Un appel manqué, c'est souvent un client perdu</h2>
+        </div>
+        <div class="sol-avant-apres">
+          <div class="sol-colonne sol-sans">
+            <p class="sol-colonne-titre">Sans réceptionniste</p>
+            <ul>
+              <li><span class="sol-marque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></span>Le client tombe sur la boîte vocale</li>
+              <li><span class="sol-marque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></span>Il raccroche et appelle ailleurs</li>
+              <li><span class="sol-marque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></span>Vous rappelez le soir, souvent trop tard</li>
             </ul>
-            <a href="forfaits.html?commencer=1#gratuit" class="bouton bouton-jaune">Commencer gratuitement</a>
-            <p class="bloc-gratuit-note">Aucune carte demandée · Un compte par entreprise</p>
-          </aside>
           </div>
-          <div class="solution-promesses">
-            <div class="solution-promesse">
-              <span class="carte-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>
-              <div><strong>Vous gardez votre numéro</strong><span>Un simple renvoi d'appel suffit</span></div>
-            </div>
-            <div class="solution-promesse">
-              <span class="carte-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg></span>
-              <div><strong>Réponse en &lt; 2 secondes</strong><span>Jour, nuit, soirs et fins de semaine</span></div>
-            </div>
-            <div class="solution-promesse">
-              <span class="carte-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></span>
-              <div><strong>Prêt en 5 minutes</strong><span>Forfait Gratuit, sans carte</span></div>
-            </div>
+          <span class="sol-fleche" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></span>
+          <div class="sol-colonne sol-avec">
+            <p class="sol-colonne-titre">Avec Allo Réception</p>
+            <ul>
+              <li><span class="sol-marque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>Chaque appel reçoit une réponse</li>
+              <li><span class="sol-marque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>Le client reste chez vous</li>
+              <li><span class="sol-marque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>Vous travaillez sans être dérangé</li>
+            </ul>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- 3. Comment ça marche -->
     <section class="section section-claire">
       <div class="conteneur">
-        <p class="surtitre">Le parcours d'un appel</p>
-        <h2>Ce qui se passe dès que votre téléphone sonne</h2>
+        <div class="sol-entete">
+          <p class="surtitre">Comment ça marche</p>
+          <h2>Ce qui se passe quand votre téléphone sonne</h2>
+        </div>
         <div class="parcours-3">
 
           <article class="illustration-carte">
@@ -110,7 +99,7 @@
               <svg viewBox="0 0 320 175" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <rect x="14" y="14" width="292" height="147" rx="14" fill="#0F1733" stroke="rgba(255,255,255,0.1)"/>
                 <circle class="svg-anneau" cx="76" cy="88" r="28" fill="rgba(250,204,21,0.14)" stroke="#FACC15" stroke-width="1.5"/>
-                <path d="M68 80.5a11.5 11.5 0 0 0 5 5l1.6-1.6c.2-.2.5-.27.78-.18.85.28 1.77.43 2.72.43.42 0 .76.34.76.76v2.65c0 .42-.34.76-.76.76-7.14 0-12.92-5.78-12.92-12.92 0-.42.34-.76.76-.76h2.65c.42 0 .76.34.76.76 0 .95.15 1.87.43 2.72.09.28.02.58-.18.78l-1.6 1.6z" fill="#FACC15" transform="translate(4,4)"/>
+                <path d="M68 80.5a11.5 11.5 0 0 0 5 5l1.6-1.6c.2-.2.5-.27.78-.18.85.28 1.77.43 2.72.43.42 0 .76.34.76.76v2.65c0 .42-.34.76-.76.76-7.14 0-12.92-5.78-12.92-12.92 0-.42.34-.76.76-.76h2.65c.42 0 .76.34.76.76 0 .95.15 1.87.43 2.72.09.28.02.58-.18.78l-1.6 1.6z" fill="#FACC15" transform="translate(4,6.5)"/>
                 <path class="svg-flux" d="M114 88 H142" stroke="#FACC15" stroke-width="2"/>
                 <g class="svg-flotte">
                   <rect x="148" y="42" width="142" height="92" rx="12" fill="#152043" stroke="rgba(110,139,255,0.4)"/>
@@ -145,7 +134,8 @@
             <div class="illustration-texte">
               <p class="illustration-etape">Étape 02</p>
               <h3>Le rendez-vous est pris</h3>
-              <p>Le créneau libre est réservé dans votre Google Agenda et un SMS de confirmation part au client.</p>
+              <p>Le créneau libre est réservé dans votre Google Agenda et un texto de confirmation part au client.</p>
+              <p class="sol-forfait">Avec Pro et Premium</p>
             </div>
           </article>
 
@@ -166,7 +156,7 @@
             <div class="illustration-texte">
               <p class="illustration-etape">Étape 03</p>
               <h3>Vous gardez le contrôle</h3>
-              <p>Vous recevez un résumé clair par courriel. En cas d'urgence, l'appel est transféré vers vous.</p>
+              <p>Vous recevez un résumé clair de chaque appel, par courriel et dans votre espace client.</p>
             </div>
           </article>
 
@@ -174,26 +164,62 @@
       </div>
     </section>
 
-    <section class="section">
+    <!-- 4. La vidéo (chargée seulement au clic) -->
+    <section class="section" id="video-promo">
+      <div class="conteneur sol-video">
+        <div class="sol-video-texte">
+          <p class="surtitre">En vidéo</p>
+          <h2>Tout comprendre en 50 secondes</h2>
+          <p>De votre inscription jusqu'au premier rendez-vous pris par votre réceptionniste.</p>
+        </div>
+        <div class="sol-video-cadre">
+          <video preload="none" playsinline poster="solution-video-poster.jpg?v=20261129b" aria-label="Vidéo de présentation d'Allo Réception">
+            <source src="videos/solution-promo.mp4?v=20261129b" type="video/mp4">
+          </video>
+          <button type="button" class="sol-video-play" aria-label="Lire la vidéo de présentation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Ce qui est inclus -->
+    <section class="section section-claire">
       <div class="conteneur">
-        <p class="surtitre">Pensé pour le terrain</p>
-        <h2>Simple pour vous, rassurant pour vos clients</h2>
-        <ul class="fonctions">
+        <div class="sol-entete">
+          <p class="surtitre">Inclus</p>
+          <h2>Simple pour vous, rassurant pour vos clients</h2>
+        </div>
+        <ul class="fonctions sol-fonctions">
           <li><span class="carte-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span><strong>Plusieurs appels en même temps</strong>Même aux heures de pointe, aucune ligne occupée ni attente.</li>
           <li><span class="carte-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg></span><strong>Bilingue français et anglais</strong>Répond naturellement dans la langue de votre client (Pro et Premium).</li>
           <li><span class="carte-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/></svg></span><strong>Rappel SMS la veille</strong>Réduit les oublis et les rendez-vous manqués sans effort.</li>
-          <li><span class="carte-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></span><strong>Hébergé au Canada · Loi 25</strong>Données protégées à Montréal, zéro enregistrement audio par défaut.</li>
+          <li><span class="carte-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></span><strong>Hébergé au Canada · Loi&nbsp;25</strong>Données protégées à Montréal, zéro enregistrement audio par défaut.</li>
         </ul>
       </div>
     </section>
 
+    <!-- 6. Comment démarrer -->
+    <section class="section">
+      <div class="conteneur">
+        <div class="sol-entete">
+          <p class="surtitre">Pour démarrer</p>
+          <h2>Prête en 3 étapes, sans technicien</h2>
+        </div>
+        <ol class="etapes sol-etapes">
+          <li><span class="etape-num">1</span><strong>Créez votre compte</strong>Gratuit, sans carte bancaire. Un courriel suffit.</li>
+          <li><span class="etape-num">2</span><strong>Donnez vos informations</strong>Vos heures, vos services et vos prix, en 5 minutes.</li>
+          <li><span class="etape-num">3</span><strong>Activez le renvoi d'appel</strong>Vous gardez votre numéro. <a href="renvoi-appels.html">Voir comment faire</a></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 7. Passer à l'action -->
     <section class="section cta-final">
       <div class="conteneur">
-        <h2>Essayez gratuitement, sans carte</h2>
-        <p>0 $ aujourd'hui, installation incluse, sans engagement.</p>
+        <h2>Votre réceptionniste vous attend</h2>
+        <p>Forfait Gratuit : 20 messages offerts. Ensuite, dès 33 $/mois, sans engagement.</p>
         <div class="boutons-centre">
-          <a href="forfaits.html" class="bouton bouton-jaune">Choisir mon forfait</a>
-          <a href="contact.html" class="bouton bouton-contour-clair">Poser une question</a>
+          <a href="forfaits.html?commencer=1#gratuit" class="bouton bouton-jaune">Commencer gratuitement</a>
+          <a href="tel:+17822233839" class="bouton bouton-contour-clair sol-bouton-icone"><span class="sol-rond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Appeler la démo : 782 223-3839</a>
         </div>
       </div>
     </section>
@@ -236,21 +262,25 @@
   <script src="assistant.js?v=24"></script>
   <script src="anim.js?v=18"></script>
   <script>
-    // La section vidéo reste cachée jusqu'au clic sur « Regarder la présentation ».
+    // La vidéo ne se charge qu'au clic (bouton central ou lien « Voir en 50 secondes »).
     (function () {
-      var section = document.getElementById('video-promo');
-      if (!section) return;
-      function afficherVideo(e) {
-        if (e) e.preventDefault();
-        section.hidden = false;
-        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        var video = section.querySelector('video');
-        if (video) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+      var cadre = document.querySelector('.sol-video-cadre');
+      if (!cadre) return;
+      var video = cadre.querySelector('video');
+      function lire() {
+        cadre.classList.add('en-lecture');
+        video.controls = true;
+        var p = video.play(); if (p && p.catch) p.catch(function () {});
       }
+      cadre.querySelector('.sol-video-play').addEventListener('click', lire);
       document.querySelectorAll('a[href="#video-promo"]').forEach(function (lien) {
-        lien.addEventListener('click', afficherVideo);
+        lien.addEventListener('click', function (e) {
+          e.preventDefault();
+          document.getElementById('video-promo').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          lire();
+        });
       });
-      if (location.hash === '#video-promo') afficherVideo();
+      if (location.hash === '#video-promo') lire();
     })();
   </script>
 </body>
