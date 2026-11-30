@@ -1191,11 +1191,7 @@ details {
   line-height: 1.72;
   color: #E8EEF9;
 }
-.fondateur-entete { display: flex; align-items: center; gap: 16px; }
-.fondateur-photo { flex: none; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(250, 204, 21, 0.55); }
-.fondateur-photo-vide { background: var(--carte-2); border-style: dashed; }
 .mot-fondateur .fondateur-titre { font-family: var(--police-titre); font-weight: 800; font-size: 1.15rem; color: var(--titre); line-height: 1.3; }
-.mot-fondateur .fondateur-lieu { font-size: 0.9rem; color: var(--texte-doux); line-height: 1.4; }
 .signature-fondateur {
   margin-top: 8px;
   padding-top: 18px;
