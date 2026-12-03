@@ -591,8 +591,9 @@
           "Les messages du forfait Gratuit sont supprimés automatiquement après 30 jours. Votre numéro est libéré 15 jours après l'utilisation de vos 20 messages, sauf si vous passez au payant (nous vous avertissons par courriel 3 jours avant).";
         nom("alerte-minutes").hidden = false;
         if (pleine) nom("alerte-minutes").classList.add("alerte-forte");
-        nom("bouton-superieur").textContent = "Passer à Essentiel";
+        nom("bouton-superieur").textContent = "Passer à un forfait payant";
         nom("bouton-superieur").hidden = false;
+        if (nom("bouton-portail")) nom("bouton-portail").hidden = true;
         if (nom("titre-appels")) nom("titre-appels").textContent = "Derniers messages";
       }
 
@@ -629,7 +630,7 @@
       });
       nom("bouton-superieur").addEventListener("click", async function () {
         // Forfait Gratuit : pas encore d'abonnement Stripe → page Forfaits, avec le même courriel
-        if (gratuit) { location.href = "forfaits.html#essentiel"; return; }
+        if (gratuit) { location.href = "forfaits.html#demarrage"; return; }
         occupe(this, true, "Ouverture…");
         try { location.href = (await fonction("portail-stripe", { action: "changer-forfait" })).url; }
         catch (err) { occupe(this, false); message(enFrancais(err), "erreur"); }

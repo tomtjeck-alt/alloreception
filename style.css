@@ -2712,3 +2712,95 @@ dialog.inscription-gratuite { max-width: 520px; }
   .sol-video-play svg { width: 28px; height: 28px; }
   .sol-bouton-icone { justify-content: center; }
 }
+
+/* ===== Ambiance Noël & Temps des Fêtes sur le site (1er au 26 décembre, ou ?saison=noel) ===== */
+html.saison-noel {
+  --fond: #061811;
+  --fond-2: #0A2319;
+  --carte: #0E2D20;
+  --carte-2: #143B2B;
+  --bordure: rgba(250, 204, 21, 0.14);
+  --bordure-forte: rgba(250, 204, 21, 0.30);
+  --bleu-marque: #145337;
+  --bleu: #6EE7B7;
+  --bleu-fonce: #071F15;
+  --lueur-bleue: 0 0 60px rgba(220, 38, 38, 0.22);
+}
+html.saison-noel .entete {
+  background: rgba(6, 24, 17, 0.86);
+  border-bottom: 1.5px solid rgba(250, 204, 21, 0.28);
+}
+html.saison-noel .badge,
+html.saison-noel .forfait-vedette .badge {
+  background: #B91C1C;
+  color: #FFFBEB;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+}
+html.saison-noel .forfait-vedette {
+  border-color: #DC2626;
+  box-shadow: 0 24px 60px rgba(185, 28, 28, 0.22), 0 0 0 1px rgba(250, 204, 21, 0.35);
+}
+.noel-guirlande-entete {
+  display: block;
+  width: 100%;
+  height: 22px;
+  pointer-events: none;
+  overflow: hidden;
+  margin-bottom: -6px;
+}
+.noel-ampoule {
+  animation: noelScintille 2.2s ease-in-out infinite;
+}
+.noel-ampoule:nth-child(2n) { animation-delay: 0.7s; }
+.noel-ampoule:nth-child(3n) { animation-delay: 1.3s; }
+@keyframes noelScintille {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.noel-neige-ecran {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  overflow: hidden;
+}
+.noel-flocon {
+  position: absolute;
+  top: -18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.75);
+  opacity: 0.55;
+  animation: noelChuteNeige linear infinite;
+}
+@keyframes noelChuteNeige {
+  0% { transform: translate3d(0, -20px, 0); }
+  50% { transform: translate3d(18px, 52vh, 0); }
+  100% { transform: translate3d(-10px, 105vh, 0); }
+}
+.noel-pied-sapins {
+  display: block;
+  width: 100%;
+  height: 76px;
+  margin-bottom: -2px;
+  pointer-events: none;
+}
+.noel-ruban-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: rgba(185, 28, 28, 0.92);
+  border: 1px solid rgba(250, 204, 21, 0.65);
+  color: #FFFBEB;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .noel-flocon, .noel-ampoule { animation: none !important; }
+  .noel-neige-ecran { display: none !important; }
+}

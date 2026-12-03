@@ -32,10 +32,14 @@
 
   function recommander(r) {
     var cle = "essentiel", raisons = [];
-    if (r.rdv === "Oui") { cle = "pro"; raisons.push("les demandes de rendez-vous"); }
-    if (r.langue === "Oui") { cle = "pro"; raisons.push("le service bilingue"); }
-    if (r.appels === "Plus de 15") { if (cle === "essentiel") cle = "pro"; raisons.push("votre volume d'appels"); }
-    if (r.extra === "Plus de 25") { cle = "premium"; raisons.push("votre grand volume d'appels (1 000 minutes par mois, au meilleur prix)"); }
+    if (r.appels === "Moins de 5" && r.extra === "Moins de 10" && r.rdv !== "Oui") {
+      cle = "demarrage";
+      raisons.push("un volume léger à petit prix");
+    }
+    if (r.rdv === "Oui") { cle = "pro"; raisons.push("les demandes de rendez-vous dans Google Agenda et par SMS"); }
+    if (r.langue === "Oui") { raisons.push("le service bilingue français-anglais"); }
+    if (r.appels === "Plus de 15") { if (cle === "essentiel" || cle === "demarrage") cle = "pro"; raisons.push("votre volume d'appels"); }
+    if (r.extra === "Plus de 25") { cle = "premium"; raisons.push("votre grand volume d'appels (1 500 minutes par mois, au meilleur prix)"); }
     return { cle: cle, raisons: raisons, succursales: r.numeros !== "Un seul" };
   }
 

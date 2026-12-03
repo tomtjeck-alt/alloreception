@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=46">
+  <link rel="stylesheet" href="style.css?v=47">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -67,9 +67,12 @@
             <label>Forfait qui vous intéresse
               <select name="forfait" id="champ-forfait">
                 <option value="Je ne sais pas encore">Je ne sais pas encore</option>
+                <option value="gratuit">Gratuit (20 messages, sans carte)</option>
+                <option value="demarrage">Solo (mensuel)</option>
                 <option value="essentiel">Essentiel (mensuel)</option>
                 <option value="pro">Pro (mensuel)</option>
                 <option value="premium">Premium (mensuel)</option>
+                <option value="demarrage-annuel">Solo (annuel)</option>
                 <option value="essentiel-annuel">Essentiel (annuel)</option>
                 <option value="pro-annuel">Pro (annuel)</option>
                 <option value="premium-annuel">Premium (annuel)</option>
@@ -99,7 +102,7 @@
           <span class="carte-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
           <h2>Par courriel</h2>
           <p>Pour un devis, un partenariat ou une question rapide.</p>
-          <a href="mailto:contact@alloreception.ca?subject=Essai%20gratuit%20Allo%20R%C3%A9ception" class="bouton bouton-bleu" id="lien-courriel">contact@alloreception.ca</a>
+          <a href="mailto:contact@alloreception.ca?subject=Question%20Allo%20R%C3%A9ception" class="bouton bouton-bleu" id="lien-courriel">contact@alloreception.ca</a>
         </div>
         <div class="contact-carte" id="carte-rdv" hidden>
           <span class="carte-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg></span>
@@ -147,8 +150,8 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=27"></script>
-  <script src="assistant.js?v=24"></script>
-  <script src="anim.js?v=19"></script>
+  <script src="script.js?v=28"></script>
+  <script src="assistant.js?v=25"></script>
+  <script src="anim.js?v=20"></script>
 </body>
 </html>

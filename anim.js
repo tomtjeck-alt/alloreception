@@ -252,4 +252,94 @@
     }, { threshold: 0.35 });
     obsMot.observe(blocMot);
   }
+
+  // 5. Décorations de Noël & flocons de neige sur tout le site public (1er au 26 décembre, ou ?saison=noel)
+  (function () {
+    var pagePriv = (document.body && document.body.dataset && document.body.dataset.page) || "";
+    if (pagePriv === "admin") return;
+    var p = new URLSearchParams(window.location.search).get("saison");
+    if (p === "normal") return;
+    var now = new Date();
+    var m = now.getMonth() + 1, j = now.getDate();
+    if (p !== "noel" && !(m === 12 && j <= 26)) return;
+
+    document.documentElement.classList.add("saison-noel");
+
+    // Guirlande de sapin, lumières chaudes et boules rouge & or sous l'en-tête
+    var entete = document.querySelector(".entete");
+    if (entete && !document.querySelector(".noel-guirlande-entete")) {
+      var g = document.createElement("div");
+      g.className = "noel-guirlande-entete";
+      g.setAttribute("aria-hidden", "true");
+      g.innerHTML =
+        '<svg viewBox="0 0 1200 26" preserveAspectRatio="none" style="width:100%;height:100%;display:block">' +
+          '<path d="M0,2 Q150,20 300,3 Q450,20 600,3 Q750,20 900,3 Q1050,20 1200,2" fill="none" stroke="#FACC15" stroke-width="1.6" opacity="0.75"/>' +
+          '<circle class="noel-ampoule" cx="95" cy="10" r="4" fill="#EF4444"/>' +
+          '<circle class="noel-ampoule" cx="215" cy="11" r="4" fill="#FDE047"/>' +
+          '<circle class="noel-ampoule" cx="385" cy="11" r="4" fill="#34D399"/>' +
+          '<circle class="noel-ampoule" cx="515" cy="11" r="4" fill="#EF4444"/>' +
+          '<polygon class="noel-ampoule" points="600,2 603,9 610,9 604,13 606,20 600,16 594,20 596,13 590,9 597,9" fill="#FDE047"/>' +
+          '<circle class="noel-ampoule" cx="685" cy="11" r="4" fill="#FDE047"/>' +
+          '<circle class="noel-ampoule" cx="815" cy="11" r="4" fill="#34D399"/>' +
+          '<circle class="noel-ampoule" cx="985" cy="11" r="4" fill="#EF4444"/>' +
+          '<circle class="noel-ampoule" cx="1105" cy="10" r="4" fill="#FDE047"/>' +
+        '</svg>';
+      entete.appendChild(g);
+    }
+
+    // Petit ruban des Fêtes au-dessus du titre principal (hero) sur les pages publiques
+    var heroConteneur = document.querySelector(".hero .conteneur");
+    if (heroConteneur && !pagePriv && !heroConteneur.querySelector(".noel-ruban-hero")) {
+      var ruban = document.createElement("div");
+      ruban.className = "noel-ruban-hero";
+      var estEn = /^en/i.test(document.documentElement.lang || "");
+      ruban.textContent = estEn ? "🎄 Holiday Season · Answering 24/7" : "🎄 Temps des Fêtes · Réponse 24/7";
+      heroConteneur.insertBefore(ruban, heroConteneur.firstChild);
+    }
+
+    // Sapins enneigés et manteau de neige juste au-dessus du pied de page
+    var pied = document.querySelector(".pied");
+    if (pied && !document.querySelector(".noel-pied-sapins")) {
+      var sapins = document.createElement("div");
+      sapins.className = "noel-pied-sapins";
+      sapins.setAttribute("aria-hidden", "true");
+      sapins.innerHTML =
+        '<svg viewBox="0 0 1200 84" preserveAspectRatio="none" style="width:100%;height:100%;display:block">' +
+          '<polygon points="70,12 36,48 104,48" fill="#0F3D29"/>' +
+          '<polygon points="70,30 24,74 116,74" fill="#145337"/>' +
+          '<circle cx="70" cy="10" r="3.5" fill="#FDE047"/>' +
+          '<circle cx="58" cy="44" r="2.5" fill="#EF4444"/>' +
+          '<circle cx="82" cy="58" r="2.5" fill="#FACC15"/>' +
+          '<polygon points="155,32 132,62 178,62" fill="#145337" opacity="0.85"/>' +
+          '<polygon points="155,46 125,76 185,76" fill="#0F3D29" opacity="0.85"/>' +
+          '<polygon points="1130,14 1096,50 1164,50" fill="#0F3D29"/>' +
+          '<polygon points="1130,32 1084,74 1176,74" fill="#145337"/>' +
+          '<circle cx="1130" cy="12" r="3.5" fill="#FDE047"/>' +
+          '<circle cx="1118" cy="46" r="2.5" fill="#FACC15"/>' +
+          '<circle cx="1142" cy="58" r="2.5" fill="#EF4444"/>' +
+          '<polygon points="1045,34 1022,64 1068,64" fill="#145337" opacity="0.85"/>' +
+          '<polygon points="1045,48 1015,76 1075,76" fill="#0F3D29" opacity="0.85"/>' +
+          '<path d="M0,72 Q300,56 600,71 Q900,82 1200,66 L1200,84 L0,84 Z" fill="rgba(248,250,252,0.16)"/>' +
+        '</svg>';
+      pied.parentNode.insertBefore(sapins, pied);
+    }
+
+    // Flocons de neige légers et fluides sur l'écran (désactivés si animations réduites)
+    if (!calme && !document.querySelector(".noel-neige-ecran")) {
+      var couche = document.createElement("div");
+      couche.className = "noel-neige-ecran";
+      couche.setAttribute("aria-hidden", "true");
+      for (var k = 0; k < 32; k++) {
+        var fl = document.createElement("span");
+        fl.className = "noel-flocon";
+        var taille = (3 + (k % 4) * 1.8).toFixed(1);
+        var gauche = ((k * 37) % 100).toFixed(1);
+        var dureeFl = (9 + (k % 7) * 2.1).toFixed(1);
+        var delaiFl = (-((k * 1.7) % 14)).toFixed(1);
+        fl.style.cssText = "width:" + taille + "px;height:" + taille + "px;left:" + gauche + "%;animation-duration:" + dureeFl + "s;animation-delay:" + delaiFl + "s;opacity:" + (0.28 + (k % 5) * 0.11).toFixed(2);
+        couche.appendChild(fl);
+      }
+      document.body.appendChild(couche);
+    }
+  })();
 })();

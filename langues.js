@@ -82,10 +82,22 @@
 
     // Bandeau témoins
     "Témoins (cookies)": "Cookies",
+    "Le site fonctionne sans témoins. Vous pouvez en accepter deux, séparément.": "This site works without cookies. You can opt in to two, separately.",
+    "Statistiques (GoatCounter)": "Analytics (GoatCounter)",
+    "Compter les visites pour améliorer le site. Aucune publicité.": "Count visits to improve the site. No advertising.",
+    "Publicité (Meta)": "Advertising (Meta)",
+    "Le pixel Meta mesure nos annonces Facebook et Instagram et peut vous les montrer à nouveau.": "The Meta Pixel measures our Facebook and Instagram ads and may show them to you again.",
+    "Tout refuser": "Decline all",
+    "Enregistrer mes choix": "Save my choices",
+    "Tout accepter": "Accept all",
     "Ce site n'utilise que ce qui est nécessaire à son fonctionnement. Avec votre accord, nous pourrions mesurer les visites de façon anonyme pour améliorer le site.": "This site only uses cookies essential to its operation. With your consent, we may measure visits anonymously to improve the site.",
     "En savoir plus": "Learn more",
     "Refuser": "Decline",
     "Accepter": "Accept",
+    "Gratuit (20 messages, sans carte)": "Free (20 messages, no card)",
+    "Solo (mensuel)": "Solo (monthly)",
+    "Solo (annuel)": "Solo (annual)",
+    "🎄 Temps des Fêtes · Réponse 24/7": "🎄 Holiday Season · Answering 24/7",
 
     // Titres des pages
     "Alloreception.ca — Réceptionniste virtuelle partout au Canada": "Alloreception.ca — Virtual Receptionist Across Canada",
