@@ -3098,3 +3098,20 @@ html.theme-clair .bento-carte {
 html.theme-clair .bento-tag {
   color: #1D4ED8;
 }
+
+
+/* ===== En-tête adaptatif en verre dépoli au défilement (Floating Glass Navbar) ===== */
+.entete {
+  transition: background .25s ease, box-shadow .25s ease, backdrop-filter .25s ease;
+}
+.entete.entete-verre {
+  background: rgba(7, 11, 26, .76) !important;
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .28);
+  border-bottom: 1px solid rgba(250, 204, 21, .18);
+}
+html.theme-clair .entete.entete-verre {
+  background: rgba(245, 247, 251, .84) !important;
+  border-bottom: 1px solid rgba(15, 23, 51, .12);
+}

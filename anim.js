@@ -428,3 +428,37 @@
     appliquer(document.documentElement.classList.contains("theme-clair") ? "clair" : "sombre");
   }
 })();
+
+
+// ===== En-tête adaptatif en verre dépoli + retour sonore ultra-subtil sur boutons (Web Audio API) =====
+(function () {
+  var entete = document.querySelector(".entete");
+  if (entete) {
+    var majEntete = function () { entete.classList.toggle("entete-verre", window.scrollY > 24); };
+    window.addEventListener("scroll", majEntete, { passive: true });
+    majEntete();
+  }
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var ctxAudio = null;
+  document.addEventListener("click", function (ev) {
+    var cible = ev.target && ev.target.closest ? ev.target.closest(".bouton, .metier-puce, .bouton-theme") : null;
+    if (!cible) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!ctxAudio) ctxAudio = new AC();
+      if (ctxAudio.state === "suspended") ctxAudio.resume();
+      var osc = ctxAudio.createOscillator();
+      var gain = ctxAudio.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(520, ctxAudio.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(680, ctxAudio.currentTime + 0.045);
+      gain.gain.setValueAtTime(0.025, ctxAudio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + 0.055);
+      osc.connect(gain);
+      gain.connect(ctxAudio.destination);
+      osc.start();
+      osc.stop(ctxAudio.currentTime + 0.06);
+    } catch (e) {}
+  }, { passive: true });
+})();
