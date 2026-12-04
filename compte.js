@@ -690,6 +690,29 @@
           });
         }
       }
+
+      // Programme de parrainage (100 minutes offertes pour le parrain et le filleul dès le 1er mois payant)
+      var blocPar = nom("bloc-parrainage");
+      if (blocPar) {
+        var slugPar = String(e.nom || e.id || "client").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "client";
+        var urlPar = "https://alloreception.ca/forfaits.html?parrain=" + encodeURIComponent(slugPar);
+        var txtPar = nom("lien-parrainage-texte");
+        if (txtPar) txtPar.textContent = urlPar;
+        var btnWa = nom("bouton-wa-parrain");
+        if (btnWa) {
+          btnWa.href = "https://wa.me/?text=" + encodeURIComponent("Je te recommande Allo Réception pour ne plus manquer un seul appel 24/7 : " + urlPar + " (100 minutes offertes dès ton inscription payante !)");
+        }
+        var btnCopPar = nom("bouton-copier-parrain");
+        if (btnCopPar && navigator.clipboard) {
+          btnCopPar.addEventListener("click", function () {
+            navigator.clipboard.writeText(urlPar).then(function () {
+              btnCopPar.textContent = "Lien copié ✔";
+              setTimeout(function () { btnCopPar.textContent = "Copier mon lien"; }, 2200);
+            });
+          });
+        }
+        blocPar.hidden = false;
+      }
       nom("e-minutes").textContent = utilise.toLocaleString("fr-CA") + " / " + limite.toLocaleString("fr-CA") + " min";
       nom("e-minutes-detail").textContent = e.statut === "essai"
         ? "Minutes d'essai gratuit" + (e.essai_fin ? " · jusqu'au " + new Date(e.essai_fin).toLocaleDateString("fr-CA", { day: "numeric", month: "long" }) : "")
