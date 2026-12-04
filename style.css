@@ -3078,3 +3078,46 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   box-shadow: 0 10px 30px rgba(0, 0, 0, .28);
   border-bottom: 1px solid rgba(250, 204, 21, .18);
 }
+
+
+/* ===== Alignement uniforme des cartes sur une seule ligne (bureau >= 1025 px, tout le site) ===== */
+@media (min-width: 1025px) {
+  .cartes:not(.cartes-colonne),
+  .fonctions,
+  .options-grille,
+  .grille-forfaits,
+  .bento-preuves,
+  .grille-stats,
+  .grille-admin,
+  .parcours-3,
+  .etapes,
+  .apercu-forfaits,
+  .contact-grille-3,
+  .illustrations-grille {
+    grid-template-columns: none !important;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .options-grille {
+    gap: 14px;
+  }
+  .options-grille .option-carte {
+    padding: 18px 16px;
+  }
+  .cartes:not(.cartes-colonne) > *,
+  .fonctions > *,
+  .options-grille > *,
+  .grille-forfaits > *,
+  .bento-preuves > *,
+  .grille-stats > *,
+  .grille-admin > *,
+  .parcours-3 > *,
+  .etapes > *,
+  .apercu-forfaits > *,
+  .contact-grille-3 > *,
+  .illustrations-grille > * {
+    height: 100%;
+    min-width: 0;
+  }
+}
