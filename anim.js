@@ -370,3 +370,29 @@
     }
   })();
 })();
+
+
+// ===== Micro-interactions premium : barre de progression de lecture + halo magnétique au survol =====
+(function () {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!document.querySelector(".barre-lecture")) {
+    var barre = document.createElement("div");
+    barre.className = "barre-lecture";
+    barre.setAttribute("aria-hidden", "true");
+    document.body.appendChild(barre);
+    var majBarre = function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var p = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+      barre.style.width = p.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", majBarre, { passive: true });
+    majBarre();
+  }
+  document.addEventListener("mousemove", function (ev) {
+    var carte = ev.target && ev.target.closest ? ev.target.closest(".carte, .forfait, .bento-carte") : null;
+    if (!carte) return;
+    var r = carte.getBoundingClientRect();
+    carte.style.setProperty("--mx", (ev.clientX - r.left) + "px");
+    carte.style.setProperty("--my", (ev.clientY - r.top) + "px");
+  }, { passive: true });
+})();

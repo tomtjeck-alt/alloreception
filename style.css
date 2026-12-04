@@ -2991,3 +2991,53 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
     font-size: .86rem;
   }
 }
+
+
+/* ===== Micro-interactions & états de survol premium (toutes les pages) ===== */
+.barre-lecture {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 120;
+  pointer-events: none;
+  background: linear-gradient(90deg, #FACC15, #34D399, #6E8BFF);
+  transition: width .12s linear;
+}
+.carte, .forfait, .option-carte, .bento-carte {
+  position: relative;
+  overflow: hidden;
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1), border-color .22s ease, box-shadow .22s ease;
+}
+.carte::before, .forfait::before, .bento-carte::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(250, 204, 21, .14), transparent 65%);
+  transition: opacity .25s ease;
+}
+.carte:hover::before, .forfait:hover::before, .bento-carte:hover::before {
+  opacity: 1;
+}
+.carte:hover, .forfait:hover, .option-carte:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(7, 11, 26, .24);
+}
+.bouton-jaune {
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1), box-shadow .18s ease, filter .18s ease;
+}
+.bouton-jaune:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(250, 204, 21, .28);
+  filter: brightness(1.04);
+}
+.bouton-jaune:active {
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .carte, .forfait, .option-carte, .bento-carte, .bouton-jaune { transition: none; transform: none !important; }
+  .barre-lecture { display: none; }
+}
