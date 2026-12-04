@@ -677,7 +677,8 @@ details.detail-tableau[open] summary { margin-bottom: 14px; }
 .bienvenue .mono { color: var(--vert); margin: 0 0 8px; }
 .bienvenue p { margin: 6px 0; }
 .bienvenue strong { color: var(--titre); }
-.grille-stats { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 16px; }
+.grille-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1020px) { .grille-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .stat { background: var(--carte); border: 1px solid var(--bordure); border-radius: 18px; padding: 22px; }
 .stat .mono { margin: 0 0 10px; }
 .stat-val { font-family: var(--police-titre); font-size: 1.6rem; font-weight: 800; color: var(--titre); margin: 0 0 8px; }
@@ -2799,6 +2800,32 @@ html.saison-noel .forfait-vedette {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+/* Chapeau de Noël sur la lettre A de Alloreception.ca dans l'en-tête */
+html.noel .entete .logo {
+  position: relative;
+}
+html.noel .entete .logo::after {
+  content: "";
+  position: absolute;
+  left: 38px;
+  top: -10px;
+  width: 24px;
+  height: 20px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 30'%3E%3Cpath d='M6 22 C8 8 20 3 31 11 C25 11 22 14 23 22 Z' fill='%23DC2626' stroke='%23991B1B' stroke-width='1.2'/%3E%3Crect x='3' y='20' width='22' height='6' rx='3' fill='%23FFFFFF' stroke='%23E2E8F0' stroke-width='1'/%3E%3Ccircle cx='31' cy='11' r='4' fill='%23FFFFFF' stroke='%23E2E8F0' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  transform: rotate(-14deg);
+  pointer-events: none;
+  z-index: 3;
+}
+@media (max-width: 640px) {
+  html.noel .entete .logo::after {
+    left: 33px;
+    top: -9px;
+    width: 20px;
+    height: 17px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .noel-flocon, .noel-ampoule { animation: none !important; }
