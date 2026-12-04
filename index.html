@@ -257,6 +257,37 @@
       </div>
     </section>
 
+    <section class="section section-claire" id="simulateur-accueil">
+      <div class="conteneur">
+        <p class="surtitre">Essai instantané · 10 secondes</p>
+        <h2>Écoutez l'accueil de votre propre entreprise</h2>
+        <p style="max-width:640px;margin:0 auto 20px;opacity:.88">Entrez le nom de votre commerce : écoutez tout de suite comment votre réceptionniste virtuelle accueillera vos clients en français canadien ou en anglais.</p>
+        <div class="carte" style="max-width:760px;margin:0 auto;padding:22px;text-align:left">
+          <div class="grille-2" style="gap:12px">
+            <label>Nom de votre entreprise<input type="text" id="sim-nom" maxlength="60" placeholder="Ex. : Garage Tremblay ou Salon Éclat"></label>
+            <label>Votre secteur
+              <select id="sim-secteur">
+                <option value="garage">Garage / Mécanique</option>
+                <option value="salon">Salon de coiffure / Beauté</option>
+                <option value="clinique">Clinique / Santé / Dentaire</option>
+                <option value="plomberie">Plomberie / Chauffage / Artisan</option>
+                <option value="pme">Cabinet / Commerce / PME</option>
+              </select>
+            </label>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px">
+            <button type="button" id="sim-ecouter-fr" class="bouton bouton-jaune bouton-petit">Écouter en français (QC)</button>
+            <button type="button" id="sim-ecouter-en" class="bouton bouton-contour bouton-petit">Listen in English (CA)</button>
+            <a href="forfaits.html?commencer=1#gratuit" class="bouton bouton-bleu bouton-petit">Activer gratuitement →</a>
+          </div>
+          <div id="sim-resultat" hidden style="margin-top:14px;padding:14px 16px;border-radius:10px;background:rgba(15,23,51,.06);border-left:4px solid #FACC15">
+            <p class="mono" style="margin:0 0 6px;font-size:.78rem">APERÇU DE VOTRE RÉCEPTIONNISTE VIRTUELLE</p>
+            <p id="sim-texte" style="margin:0;font-weight:600;line-height:1.5"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="mission-humaine">
       <div class="conteneur">
         <p class="surtitre">Fait à Ottawa</p>
@@ -339,7 +370,7 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=28"></script>
+  <script src="script.js?v=29"></script>
   <script src="assistant.js?v=25"></script>
   <script src="anim.js?v=21"></script>
   <script>

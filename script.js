@@ -388,6 +388,51 @@ if (bandeau) {
   });
 }
 
+// ===== Simulateur vocal instantané (index.html#simulateur-accueil) =====
+(function () {
+  var btnFr = document.getElementById("sim-ecouter-fr");
+  var btnEn = document.getElementById("sim-ecouter-en");
+  if (!btnFr && !btnEn) return;
+  var DETAILS_FR = {
+    garage: "que ce soit pour un changement de pneus, un entretien ou une urgence mécanique",
+    salon: "pour réserver votre prochaine coupe, coloration ou soin",
+    clinique: "pour prendre rendez-vous ou joindre notre équipe rapidement",
+    plomberie: "pour une soumission ou une intervention rapide",
+    pme: "pour répondre à vos questions ou planifier un rendez-vous",
+  };
+  var DETAILS_EN = {
+    garage: "whether it is for tires, maintenance, or an urgent repair",
+    salon: "to book your next haircut, color, or spa appointment",
+    clinique: "to book an appointment or reach our care team",
+    plomberie: "for a quote or fast emergency dispatch",
+    pme: "to answer your questions or schedule an appointment",
+  };
+  function lancer(langue) {
+    var nomInp = document.getElementById("sim-nom");
+    var secSel = document.getElementById("sim-secteur");
+    var box = document.getElementById("sim-resultat");
+    var pTxt = document.getElementById("sim-texte");
+    var nom = (nomInp && nomInp.value.trim()) || "votre entreprise";
+    var sec = (secSel && secSel.value) || "pme";
+    var phrase = langue === "en"
+      ? "Hello! Thank you for calling " + nom + ", virtual receptionist speaking. I can help you right away " + (DETAILS_EN[sec] || DETAILS_EN.pme) + ". How may I help you today?"
+      : "Bonjour ! Merci d'appeler " + nom + ", ici votre réceptionniste virtuelle. Je suis là 24 heures sur 24 pour vous aider " + (DETAILS_FR[sec] || DETAILS_FR.pme) + ". Comment puis-je vous aider aujourd'hui ?";
+    if (pTxt) pTxt.textContent = "« " + phrase + " »";
+    if (box) box.hidden = false;
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(phrase);
+        u.lang = langue === "en" ? "en-CA" : "fr-CA";
+        u.rate = 1.0;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+  }
+  if (btnFr) btnFr.addEventListener("click", function () { lancer("fr"); });
+  if (btnEn) btnEn.addEventListener("click", function () { lancer("en"); });
+})();
+
 // ===== Sélecteur de langue (FR / EN / toutes les langues) =====
 if (!document.getElementById("allo-langues-script")) {
   var sLang = document.createElement("script");
