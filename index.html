@@ -43,7 +43,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=53">
+  <link rel="stylesheet" href="style.css?v=54">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -73,7 +73,13 @@
           <p class="surtitre surtitre-hero">Accueil téléphonique 24/7 · Partout au Canada</p>
           <h1>Ne perdez plus jamais <span class="accent">un appel.</span></h1>
           <p class="rotatif">On répond à vos clients <span class="mot-rotatif" data-mots="le soir|la fin de semaine|quand vous êtes sous une voiture|en français et en anglais|les jours fériés">le soir</span></p>
-          <p class="sous-titre">Votre ligne reste ouverte 24 h/24, vos rendez-vous se prennent seuls et vous gardez vos soirées.</p>
+          <div class="metier-puces" role="group" aria-label="Adapter l'exemple à votre métier">
+            <button type="button" class="metier-puce actif" data-metier-hero="garage">Garage</button>
+            <button type="button" class="metier-puce" data-metier-hero="salon">Coiffure &amp; Spa</button>
+            <button type="button" class="metier-puce" data-metier-hero="clinique">Clinique</button>
+            <button type="button" class="metier-puce" data-metier-hero="plomberie">Plombier</button>
+          </div>
+          <p class="sous-titre" id="hero-sous-titre">Votre ligne reste ouverte 24 h/24, vos rendez-vous se prennent seuls et vous gardez vos soirées.</p>
           <div class="boutons">
             <a href="forfaits.html" class="bouton bouton-jaune">Commencer gratuitement</a>
             <a href="tel:+17822233839" class="bouton bouton-contour-clair">Écouter un exemple : <span class="sans-coupure">+1 782 223-3839</span></a>
@@ -403,9 +409,9 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=29"></script>
+  <script src="script.js?v=30"></script>
   <script src="assistant.js?v=25"></script>
-  <script src="anim.js?v=22"></script>
+  <script src="anim.js?v=23"></script>
   <script>
     var pages = { "#solution": "solution.html", "#videos": "videos.html", "#forfaits": "forfaits.html", "#faq": "faq.html", "#contact": "contact.html" };
     if (pages[location.hash]) location.replace(pages[location.hash]);

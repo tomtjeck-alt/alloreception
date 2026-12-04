@@ -3041,3 +3041,60 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   .carte, .forfait, .option-carte, .bento-carte, .bouton-jaune { transition: none; transform: none !important; }
   .barre-lecture { display: none; }
 }
+
+
+/* ===== Sélecteur de métier dans le Hero + Bascule thème Clair / Sombre ===== */
+.metier-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 10px;
+}
+.metier-puce {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(255, 255, 255, .06);
+  color: inherit;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: .84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.metier-puce:hover, .metier-puce.actif {
+  background: #FACC15;
+  border-color: #FACC15;
+  color: #070B1A;
+}
+.bouton-theme {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(255, 255, 255, .08);
+  color: inherit;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: .95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .18s ease, border-color .18s ease;
+}
+.bouton-theme:hover {
+  transform: scale(1.08);
+  border-color: #FACC15;
+}
+html.theme-clair body {
+  background: #F5F7FB;
+  color: #0F1733;
+}
+html.theme-clair .bento-carte {
+  background: rgba(255, 255, 255, .92);
+  border-color: rgba(15, 23, 51, .12);
+  color: #0F1733;
+}
+html.theme-clair .bento-tag {
+  color: #1D4ED8;
+}

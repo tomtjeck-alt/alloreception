@@ -433,6 +433,50 @@ if (bandeau) {
   if (btnEn) btnEn.addEventListener("click", function () { lancer("en"); });
 })();
 
+// ===== Sélecteur interactif « Votre métier » dans le Hero (index.html) =====
+(function () {
+  var puces = document.querySelectorAll("[data-metier-hero]");
+  if (!puces.length) return;
+  var TEXTES = {
+    garage: {
+      sous: "Pendant que vous êtes sous une voiture, vos rendez-vous de pneus et d'entretien se réservent seuls 24/7.",
+      nom: "Accueil téléphonique · Garage",
+      detail: "Pneus, vidange, urgence mécanique · FR & EN",
+    },
+    salon: {
+      sous: "Pendant que vous coiffez ou soignez une cliente, vos coupes et colorations se réservent avec acompte par SMS.",
+      nom: "Accueil téléphonique · Salon & Spa",
+      detail: "Coupes, colorations, rappels SMS · FR & EN",
+    },
+    clinique: {
+      sous: "Vos patients réservent leurs consultations sans attente, avec rappel la veille et confidentialité Loi 25.",
+      nom: "Accueil téléphonique · Clinique",
+      detail: "Consultations, suivis, multi-praticiens · FR & EN",
+    },
+    plomberie: {
+      sous: "Sur le chantier ou la nuit : chaque urgence de fuite vous alerte immédiatement par SMS prioritaire.",
+      nom: "Accueil téléphonique · Plomberie",
+      detail: "Urgences SMS, soumissions, agenda · FR & EN",
+    },
+  };
+  puces.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var cle = b.getAttribute("data-metier-hero");
+      var t = TEXTES[cle];
+      if (!t) return;
+      puces.forEach(function (x) { x.classList.toggle("actif", x === b); });
+      var st = document.getElementById("hero-sous-titre");
+      var an = document.querySelector(".agent-nom");
+      var as = document.querySelector(".agent-sous-titre");
+      var simSel = document.getElementById("sim-secteur");
+      if (st) st.textContent = t.sous;
+      if (an) an.textContent = t.nom;
+      if (as) as.textContent = t.detail;
+      if (simSel) simSel.value = cle;
+    });
+  });
+})();
+
 // ===== Sélecteur de langue (FR / EN / toutes les langues) =====
 if (!document.getElementById("allo-langues-script")) {
   var sLang = document.createElement("script");

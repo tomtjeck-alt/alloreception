@@ -396,3 +396,35 @@
     carte.style.setProperty("--my", (ev.clientY - r.top) + "px");
   }, { passive: true });
 })();
+
+
+// ===== Bascule thème Clair / Sombre (toutes les pages, mémorisée localement) =====
+(function () {
+  var CLE = "allo-theme-mode";
+  var appliquer = function (mode) {
+    document.documentElement.classList.toggle("theme-clair", mode === "clair");
+    var btn = document.getElementById("allo-btn-theme");
+    if (btn) {
+      btn.textContent = mode === "clair" ? "🌙" : "☀";
+      btn.title = mode === "clair" ? "Passer en mode sombre" : "Passer en mode clair";
+      btn.setAttribute("aria-label", btn.title);
+    }
+  };
+  try {
+    if (localStorage.getItem(CLE) === "clair") appliquer("clair");
+  } catch (e) {}
+  var nav = document.querySelector(".entete .menu");
+  if (nav && !document.getElementById("allo-btn-theme")) {
+    var b = document.createElement("button");
+    b.id = "allo-btn-theme";
+    b.type = "button";
+    b.className = "bouton-theme";
+    b.addEventListener("click", function () {
+      var next = document.documentElement.classList.contains("theme-clair") ? "sombre" : "clair";
+      appliquer(next);
+      try { localStorage.setItem(CLE, next); } catch (e) {}
+    });
+    nav.appendChild(b);
+    appliquer(document.documentElement.classList.contains("theme-clair") ? "clair" : "sombre");
+  }
+})();
