@@ -486,6 +486,14 @@
       document.getElementById("jm-mrr-proj").textContent = "MRR projeté (médiane) : " + (mc.mrr_p50 || 0) + " $/mois";
       document.getElementById("jm-appels").textContent = String(reel.appels_30j || 0);
       document.getElementById("jm-chauds").textContent = String(reel.prospects_chauds_demo || 0) + " prospect(s) chaud(s) · " + String(reel.prospects_b2b_contactes || 0) + " B2B contactés";
+      var ulA = document.getElementById("jm-audits");
+      if (ulA) {
+        ulA.innerHTML = (d.audits_plateformes || []).map(function (a) {
+          var cls = a.etat === "ok" ? "pastille-ok" : a.etat === "attente" ? "pastille-attention" : "pastille-panne";
+          var lien = a.lien ? ' · <a href="' + esc(a.lien) + '" target="_blank" rel="noopener">Ouvrir ↗</a>' : "";
+          return '<li class="etat-item"><div><strong>' + esc(a.plateforme) + '</strong><p class="note-compte" style="margin:4px 0 0">' + esc(a.detail) + lien + '</p></div><span class="etat-pastille ' + cls + '">' + esc(a.statut) + '</span></li>';
+        }).join("");
+      }
       var ulF = document.getElementById("jm-failles");
       ulF.innerHTML = (d.failles || []).map(function (f) {
         var cls = f.severite === "ok" ? "pastille-ok" : f.severite === "alerte" ? "pastille-attention" : "pastille-panne";
