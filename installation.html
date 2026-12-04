@@ -115,13 +115,13 @@
               </label>
             </div>
             <label>Courriel pour recevoir les résumés d'appels<input name="courriel_resumes" type="email" maxlength="200"></label>
-            <label>Webhook Slack / Zapier / Make / HubSpot / QuickBooks / CRM (facultatif, URL https://)<input name="webhook_url" type="url" maxlength="400" placeholder="https://hooks.slack.com/... ou https://hooks.zapier.com/..." pattern="https://.*"></label>
+            <label>Webhook CRM &amp; logiciels métiers (Jobber, Square, Jane App, HubSpot, QuickBooks, Zapier, Make, Slack — URL https://)<input name="webhook_url" type="url" maxlength="400" placeholder="https://hooks.zapier.com/... ou https://hook.us1.make.com/..." pattern="https://.*"></label>
             <details style="margin:-6px 0 14px;padding:10px 14px;border:1px solid rgba(255,255,255,.12);border-radius:10px;font-size:.88rem">
-              <summary style="cursor:pointer;font-weight:600">Guide rapide CRM &amp; comptabilité (2 minutes, sans programmeur)</summary>
+              <summary style="cursor:pointer;font-weight:600">Guide rapide CRM &amp; logiciels métiers canadiens (2 minutes, sans programmeur)</summary>
               <ol style="margin:8px 0 0;padding-left:18px;line-height:1.55;opacity:.9">
-                <li>Dans <strong>Zapier</strong>, <strong>Make</strong>, <strong>HubSpot</strong>, <strong>QuickBooks</strong> ou <strong>Slack</strong>, créez un déclencheur « Webhook entrant » (<em>Catch Hook</em>).</li>
-                <li>Copiez l'adresse qui commence par <code>https://</code> et collez-la dans le champ ci-dessus, puis enregistrez.</li>
-                <li>À chaque fin d'appel ou SMS qualifié, Allo Réception envoie automatiquement le résumé, le score prospect, la satisfaction et l'estimation facturable dans votre outil.</li>
+                <li><strong>Compatible prêt-à-l'emploi</strong> avec <strong>Jobber</strong> (plombiers/artisans), <strong>Square Appointments</strong> (salons), <strong>Jane App</strong> (cliniques), <strong>Clio</strong> (avocats), <strong>HubSpot</strong>, <strong>QuickBooks</strong> et <strong>Slack</strong> via Zapier ou Make.</li>
+                <li>Créez un déclencheur « Webhook entrant » (<em>Catch Hook</em>), copiez l'adresse <code>https://</code> ci-dessus et enregistrez.</li>
+                <li>À chaque fin d'appel ou SMS qualifié, Allo Réception transmet le contact (<code>contact.name</code>, <code>contact.phone</code>), le résumé, le score prospect, la satisfaction et l'estimation facturable.</li>
               </ol>
             </details>
             <label>Lien de signature électronique / devis envoyé par SMS après appel (facultatif, Pro/Premium, URL https://)<input name="lien_signature" type="url" maxlength="300" placeholder="https://na4.docusign.net/... ou lien de formulaire / devis" pattern="https://.*"></label>
