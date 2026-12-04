@@ -430,11 +430,16 @@
       if (btnDoc) {
         btnDoc.addEventListener("click", async function () {
           var inpF = document.getElementById("doc-fichier");
+          var inpU = document.getElementById("doc-url");
           var inpT = document.getElementById("doc-texte");
           var fichier = inpF && inpF.files && inpF.files[0];
+          var urlSite = inpU ? inpU.value.trim() : "";
           var texteColle = inpT ? inpT.value.trim() : "";
-          if (!fichier && !texteColle) {
-            return message("Ajoutez un fichier (PDF, image, TXT) ou collez votre texte dans la zone d'import.", "info");
+          if (!fichier && !urlSite && !texteColle) {
+            return message("Ajoutez un fichier (PDF, image, TXT), l'adresse https:// de votre site ou collez votre texte.", "info");
+          }
+          if (urlSite && !/^https:\/\//i.test(urlSite)) {
+            return message("L'adresse de votre site doit commencer par https://", "erreur");
           }
           if (fichier && fichier.size > 4 * 1024 * 1024) {
             return message("Le fichier dépasse 4 Mo. Compressez-le ou collez le texte directement.", "erreur");
@@ -442,7 +447,7 @@
           occupe(btnDoc, true, "Analyse en cours…");
           message("");
           try {
-            var payload = { texte: texteColle };
+            var payload = { texte: texteColle, url_site: urlSite || undefined };
             if (fichier) {
               var b64 = await new Promise(function (resolve, reject) {
                 var reader = new FileReader();

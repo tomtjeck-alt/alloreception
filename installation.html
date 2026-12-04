@@ -57,13 +57,14 @@
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="logiciel">Éditeur logiciel</button>
             </div>
             <div id="bloc-import-doc" class="alerte-minutes" style="margin:12px 0 18px">
-              <p class="mono" style="margin:0 0 6px">Import rapide · Parseur de documents (PDF, brochure, liste de prix)</p>
-              <p style="margin:0 0 10px;font-size:.9rem">Déposez votre brochure, PDF ou liste de tarifs (ou collez votre texte) : vos horaires, services et consignes se pré-remplissent automatiquement.</p>
+              <p class="mono" style="margin:0 0 6px">Import rapide · Parseur de documents (PDF, brochure) ou synchronisation de votre site web</p>
+              <p style="margin:0 0 10px;font-size:.9rem">Déposez un PDF/brochure, indiquez l'adresse de votre site web ou collez vos tarifs : vos horaires, services et consignes se pré-remplissent automatiquement.</p>
               <div class="grille-2" style="align-items:end">
                 <label style="margin:0">Fichier (PDF, PNG/JPG, TXT — max 4 Mo)<input type="file" id="doc-fichier" accept=".pdf,.txt,.md,.csv,image/png,image/jpeg,image/webp"></label>
-                <div style="display:flex;gap:8px;align-items:flex-end">
-                  <button type="button" id="btn-analyser-doc" class="bouton bouton-contour-clair bouton-petit">Analyser et pré-remplir</button>
-                </div>
+                <label style="margin:0">Ou adresse de votre site web (https://)<input type="url" id="doc-url" maxlength="300" placeholder="https://votreentreprise.ca" pattern="https://.*"></label>
+              </div>
+              <div style="margin:10px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <button type="button" id="btn-analyser-doc" class="bouton bouton-contour-clair bouton-petit">Analyser et pré-remplir</button>
               </div>
               <label style="margin:10px 0 0">Ou collez votre texte / tarifs (facultatif)<textarea id="doc-texte" rows="2" maxlength="20000" placeholder="Collez ici vos tarifs, horaires ou FAQ…"></textarea></label>
             </div>
@@ -174,6 +175,6 @@
   <script src="assistant.js?v=25"></script>
   <script src="anim.js?v=21"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=34"></script>
+  <script src="compte.js?v=35"></script>
 </body>
 </html>
