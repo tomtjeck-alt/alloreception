@@ -477,15 +477,17 @@
       };
       var r = await sb.functions.invoke("jumeau-commercial?forceFunctionRegion=ca-central-1", { body: body });
       if (r.error || !r.data) throw new Error((r.error && r.error.message) || "Réponse vide");
-      var d = r.data, reel = d.reel || {}, mc = d.monte_carlo || {};
+      var d = r.data, reel = d.reel || {}, mc = d.monte_carlo || {}, sat = reel.satisfaction_vocale || {}, churn = d.anti_churn || {};
+      var revAnnuelEstime = (reel.mrr_actuel || 0) * 12;
+      var pctSeuilTps = Math.min(100, Math.round((revAnnuelEstime / 30000) * 100));
       document.getElementById("jm-reel").textContent = String(reel.clients_payants || 0) + " (" + String(reel.clients_gratuits_essai || 0) + " essais)";
-      document.getElementById("jm-mrr-reel").textContent = "MRR actuel : " + (reel.mrr_actuel || 0) + " $/mois · LTV ~" + (reel.ltv_moyen || 0) + " $";
+      document.getElementById("jm-mrr-reel").textContent = "MRR : " + (reel.mrr_actuel || 0) + " $/mois · Anti-Churn : " + (churn.clients_a_risque || 0) + " à risque · Seuil TPS 30 k$ : " + pctSeuilTps + " %";
       document.getElementById("jm-prob").textContent = String(mc.probabilite_10_clients || 0) + " %";
       document.getElementById("jm-p50").textContent = "P10 : " + mc.clients_p10 + " · Médiane : " + mc.clients_p50 + " · P90 : " + mc.clients_p90 + " clients";
       document.getElementById("jm-jours").textContent = (mc.jour_1er_client ? "J" + mc.jour_1er_client : "—") + " / " + (mc.jour_10e_client ? "J" + mc.jour_10e_client : ">60 j");
-      document.getElementById("jm-mrr-proj").textContent = "MRR projeté (médiane) : " + (mc.mrr_p50 || 0) + " $/mois";
-      document.getElementById("jm-appels").textContent = String(reel.appels_30j || 0);
-      document.getElementById("jm-chauds").textContent = String(reel.prospects_chauds_demo || 0) + " prospect(s) chaud(s) · " + String(reel.prospects_b2b_contactes || 0) + " B2B contactés";
+      document.getElementById("jm-mrr-proj").textContent = "MRR projeté : " + (mc.mrr_p50 || 0) + " $/mois · ROI clients 30 j : " + (reel.valeur_roi_estimee_cad || 0) + " $";
+      document.getElementById("jm-appels").textContent = String(reel.appels_30j || 0) + " (" + String(sat.taux_satisfaction_pct != null ? sat.taux_satisfaction_pct : 100) + " % sat.)";
+      document.getElementById("jm-chauds").textContent = String(reel.rdv_30j || 0) + " RDV · " + String(reel.urgences_30j || 0) + " urgence(s) · " + String(reel.prospects_chauds_demo || 0) + " chaud(s)";
       var ulA = document.getElementById("jm-audits");
       if (ulA) {
         ulA.innerHTML = (d.audits_plateformes || []).map(function (a) {
