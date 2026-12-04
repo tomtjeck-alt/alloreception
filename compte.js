@@ -135,7 +135,8 @@
     if (!s) { location.replace("connexion.html?retour=" + encodeURIComponent(location.pathname.split("/").pop())); return null; }
     if (page === "espace" || (page === "installation" && !jetonLien)) {
       var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (!aal.data || aal.data.currentLevel !== "aal2") {
+      // 2FA demandée uniquement si le client l'a lui-même activée (optionnelle pour ne pas bloquer l'installation)
+      if (aal.data && aal.data.nextLevel === "aal2" && aal.data.currentLevel !== "aal2") {
         location.replace("connexion.html?retour=" + encodeURIComponent(location.pathname.split("/").pop()));
         return null;
       }
@@ -170,23 +171,7 @@
         message("Entrez le code à 6 chiffres de votre application d'authentification.", "info");
         return;
       }
-      // 2FA obligatoire : première configuration
-      if (form2faCfg) {
-        formC.hidden = true;
-        var f = await sb.auth.mfa.listFactors();
-        var nonVerifies = (f.data && f.data.all ? f.data.all : []).filter(function (x) { return x.status === "unverified"; });
-        for (var i = 0; i < nonVerifies.length; i++) {
-          await sb.auth.mfa.unenroll({ factorId: nonVerifies[i].id });
-        }
-        var r = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Allo Réception" });
-        if (r.error) return message(enFrancais(r.error), "erreur");
-        enrolementConnexionId = r.data.id;
-        document.getElementById("c-qr-2fa").src = r.data.totp.qr_code;
-        document.getElementById("c-secret-2fa").textContent = r.data.totp.secret;
-        form2faCfg.hidden = false;
-        message("Configurez la double authentification (2FA) obligatoire pour continuer.", "info");
-        return;
-      }
+      // 2FA facultative (activable dans Espace client) : accès direct sans bloquer le client
       location.replace(retour);
     }
 
