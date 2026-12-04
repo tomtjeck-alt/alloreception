@@ -253,19 +253,56 @@
     obsMot.observe(blocMot);
   }
 
-  // 5. Décorations de Noël & flocons de neige sur tout le site public (1er au 26 décembre, ou ?saison=noel)
+  // 5. Calendrier annuel automatique de décorations & thèmes saisonniers sur tout le site public
+  // Noël (1–26 déc), Nouvel An (27 déc–7 janv), Saint-Valentin (7–15 fév), Saint-Patrick (14–18 mars),
+  // Pâques / Printemps (25 mars–15 avr), Saint-Jean & Fête du Canada (22 juin–3 juill),
+  // Action de grâce / Thanksgiving (5–15 oct), Halloween (24–31 oct). Testable via ?saison=<cle>.
   (function () {
     var pagePriv = (document.body && document.body.dataset && document.body.dataset.page) || "";
     if (pagePriv === "admin") return;
-    var p = new URLSearchParams(window.location.search).get("saison");
+    var p = (new URLSearchParams(window.location.search).get("saison") || "").toLowerCase();
     if (p === "normal") return;
     var now = new Date();
     var m = now.getMonth() + 1, j = now.getDate();
-    if (p !== "noel" && !(m === 12 && j <= 26)) return;
 
-    document.documentElement.classList.add("saison-noel");
+    var SAISONS = {
+      "noel":          { fr: "🎄 Temps des Fêtes · Réponse 24/7", en: "🎄 Holiday Season · Answering 24/7" },
+      "nouvel-an":     { fr: "✨ Bonne année · Réponse 24/7", en: "✨ Happy New Year · Answering 24/7" },
+      "st-valentin":   { fr: "❤️ Joyeuse Saint-Valentin · Accueil 24/7", en: "❤️ Happy Valentine's Day · Answering 24/7" },
+      "saint-patrick": { fr: "☘️ Joyeuse Saint-Patrick · Réponse 24/7", en: "☘️ Happy St. Patrick's Day · Answering 24/7" },
+      "paques":        { fr: "🌷 Joyeuses Pâques · Réponse 24/7", en: "🌷 Happy Easter · Answering 24/7" },
+      "ete":           { fr: "🍁 Fête du Canada & Saint-Jean · 24/7", en: "🍁 Canada Day & Summer · Answering 24/7" },
+      "thanksgiving":  { fr: "🍂 Joyeuse Action de grâce · 24/7", en: "🍂 Happy Thanksgiving · Answering 24/7" },
+      "halloween":     { fr: "🎃 Joyeux Halloween · Aucun appel manqué", en: "🎃 Happy Halloween · Zero Missed Calls" },
+    };
 
-    // Guirlande de sapin, lumières chaudes et boules rouge & or sous l'en-tête
+    var cle = SAISONS[p] ? p : (
+      (m === 12 && j <= 26) ? "noel" :
+      ((m === 12 && j >= 27) || (m === 1 && j <= 7)) ? "nouvel-an" :
+      (m === 2 && j >= 7 && j <= 15) ? "st-valentin" :
+      (m === 3 && j >= 14 && j <= 18) ? "saint-patrick" :
+      ((m === 3 && j >= 25) || (m === 4 && j <= 15)) ? "paques" :
+      ((m === 6 && j >= 22) || (m === 7 && j <= 3)) ? "ete" :
+      (m === 10 && j >= 5 && j <= 15) ? "thanksgiving" :
+      (m === 10 && j >= 24) ? "halloween" : ""
+    );
+    if (!cle) return;
+
+    document.documentElement.classList.add("saison-" + cle);
+    var estEn = /^en/i.test(document.documentElement.lang || "");
+
+    // Petit ruban de la fête active juste au-dessus du titre principal (hero)
+    var h1Hero = document.querySelector(".hero h1");
+    if (h1Hero && h1Hero.parentNode && !pagePriv && !document.querySelector(".noel-ruban-hero")) {
+      var ruban = document.createElement("div");
+      ruban.className = "noel-ruban-hero saison-ruban-" + cle;
+      ruban.textContent = estEn ? SAISONS[cle].en : SAISONS[cle].fr;
+      h1Hero.parentNode.insertBefore(ruban, h1Hero);
+    }
+
+    if (cle !== "noel") return;
+
+    // Guirlande de sapin, lumières chaudes et boules rouge & or sous l'en-tête (Noël)
     var entete = document.querySelector(".entete");
     if (entete && !document.querySelector(".noel-guirlande-entete")) {
       var g = document.createElement("div");
@@ -285,16 +322,6 @@
           '<circle class="noel-ampoule" cx="1105" cy="10" r="4" fill="#FDE047"/>' +
         '</svg>';
       entete.appendChild(g);
-    }
-
-    // Petit ruban des Fêtes au-dessus du titre principal (hero) sur les pages publiques
-    var heroConteneur = document.querySelector(".hero .conteneur");
-    if (heroConteneur && !pagePriv && !heroConteneur.querySelector(".noel-ruban-hero")) {
-      var ruban = document.createElement("div");
-      ruban.className = "noel-ruban-hero";
-      var estEn = /^en/i.test(document.documentElement.lang || "");
-      ruban.textContent = estEn ? "🎄 Holiday Season · Answering 24/7" : "🎄 Temps des Fêtes · Réponse 24/7";
-      heroConteneur.insertBefore(ruban, heroConteneur.firstChild);
     }
 
     // Sapins enneigés et manteau de neige juste au-dessus du pied de page

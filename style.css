@@ -1459,6 +1459,22 @@ a.bouton-contour-clair:visited,
     max-width: 100%;
   }
 }
+/* Palettes automatiques des autres fêtes du calendrier annuel */
+html.saison-nouvel-an { --fond: #060b1c; --carte: #0d1633; }
+html.saison-nouvel-an .saison-ruban-nouvel-an { background: #1e3a8a; border-color: #facc15; }
+html.saison-st-valentin { --fond: #1a0812; --carte: #280d1d; }
+html.saison-st-valentin .saison-ruban-st-valentin { background: #be123c; border-color: #fda4af; }
+html.saison-saint-patrick { --fond: #051c12; --carte: #0a2e1e; }
+html.saison-saint-patrick .saison-ruban-saint-patrick { background: #047857; border-color: #facc15; }
+html.saison-paques { --fond: #141229; --carte: #1e1b3a; }
+html.saison-paques .saison-ruban-paques { background: #7c3aed; border-color: #fde68a; }
+html.saison-ete { --fond: #081529; --carte: #102442; }
+html.saison-ete .saison-ruban-ete { background: #b91c1c; border-color: #fef08a; }
+html.saison-thanksgiving { --fond: #1c1008; --carte: #2b190d; }
+html.saison-thanksgiving .saison-ruban-thanksgiving { background: #b45309; border-color: #fde68a; }
+html.saison-halloween { --fond: #140a1f; --carte: #221233; }
+html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-color: #facc15; }
+
 @media (prefers-reduced-motion: reduce) {
   .parallaxe-img {
     transform: none !important;
@@ -1689,6 +1705,22 @@ a.bouton-contour-clair:visited,
   transform: translate3d(0, var(--parallaxe-y, 0px), 0);
   will-change: transform;
 }
+/* Palettes automatiques des autres fêtes du calendrier annuel */
+html.saison-nouvel-an { --fond: #060b1c; --carte: #0d1633; }
+html.saison-nouvel-an .saison-ruban-nouvel-an { background: #1e3a8a; border-color: #facc15; }
+html.saison-st-valentin { --fond: #1a0812; --carte: #280d1d; }
+html.saison-st-valentin .saison-ruban-st-valentin { background: #be123c; border-color: #fda4af; }
+html.saison-saint-patrick { --fond: #051c12; --carte: #0a2e1e; }
+html.saison-saint-patrick .saison-ruban-saint-patrick { background: #047857; border-color: #facc15; }
+html.saison-paques { --fond: #141229; --carte: #1e1b3a; }
+html.saison-paques .saison-ruban-paques { background: #7c3aed; border-color: #fde68a; }
+html.saison-ete { --fond: #081529; --carte: #102442; }
+html.saison-ete .saison-ruban-ete { background: #b91c1c; border-color: #fef08a; }
+html.saison-thanksgiving { --fond: #1c1008; --carte: #2b190d; }
+html.saison-thanksgiving .saison-ruban-thanksgiving { background: #b45309; border-color: #fde68a; }
+html.saison-halloween { --fond: #140a1f; --carte: #221233; }
+html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-color: #facc15; }
+
 @media (prefers-reduced-motion: reduce) {
   .illustration-scene svg,
   .illustration-scene img {
@@ -2827,6 +2859,22 @@ html.saison-noel .entete .logo::after {
     height: 17px;
   }
 }
+/* Palettes automatiques des autres fêtes du calendrier annuel */
+html.saison-nouvel-an { --fond: #060b1c; --carte: #0d1633; }
+html.saison-nouvel-an .saison-ruban-nouvel-an { background: #1e3a8a; border-color: #facc15; }
+html.saison-st-valentin { --fond: #1a0812; --carte: #280d1d; }
+html.saison-st-valentin .saison-ruban-st-valentin { background: #be123c; border-color: #fda4af; }
+html.saison-saint-patrick { --fond: #051c12; --carte: #0a2e1e; }
+html.saison-saint-patrick .saison-ruban-saint-patrick { background: #047857; border-color: #facc15; }
+html.saison-paques { --fond: #141229; --carte: #1e1b3a; }
+html.saison-paques .saison-ruban-paques { background: #7c3aed; border-color: #fde68a; }
+html.saison-ete { --fond: #081529; --carte: #102442; }
+html.saison-ete .saison-ruban-ete { background: #b91c1c; border-color: #fef08a; }
+html.saison-thanksgiving { --fond: #1c1008; --carte: #2b190d; }
+html.saison-thanksgiving .saison-ruban-thanksgiving { background: #b45309; border-color: #fde68a; }
+html.saison-halloween { --fond: #140a1f; --carte: #221233; }
+html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-color: #facc15; }
+
 @media (prefers-reduced-motion: reduce) {
   .noel-flocon, .noel-ampoule { animation: none !important; }
   .noel-neige-ecran { display: none !important; }

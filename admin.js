@@ -504,6 +504,12 @@
       tbB.innerHTML = (d.bandit_secteurs || []).map(function (b) {
         return "<tr><td><strong>" + esc(b.secteur) + "</strong></td><td>" + esc(b.audience) + "</td><td>" + esc(String(b.score_thompson)) + " / 100</td><td>" + esc(b.mode) + "</td><td><strong>" + esc(b.poids_recommande) + "</strong></td></tr>";
       }).join("");
+      var tbV = document.getElementById("jm-veille");
+      if (tbV) {
+        tbV.innerHTML = (d.veille_canada || []).map(function (v) {
+          return "<tr><td><strong>" + esc(v.concurrent) + "</strong></td><td>" + esc(v.prix) + "</td><td>" + esc(v.bilingue) + "</td><td>" + esc(v.loi25) + "</td><td>" + esc(v.avantage) + "</td></tr>";
+        }).join("");
+      }
       if (maj) maj.textContent = "Calculé en direct le " + new Date(d.calcule_le).toLocaleString("fr-CA", { dateStyle: "short", timeStyle: "short" }) + " · " + (mc.iterations || 500) + " tirages";
     } catch (e) {
       err.textContent = "Impossible de calculer le jumeau numérique : " + (e && e.message ? e.message : "erreur");
