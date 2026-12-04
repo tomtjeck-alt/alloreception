@@ -2879,3 +2879,115 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   .noel-flocon, .noel-ampoule { animation: none !important; }
   .noel-neige-ecran { display: none !important; }
 }
+
+
+/* ===== Design 2026 : Onde vocale animée, Bento Grid glassmorphism & barre d'action fixe mobile ===== */
+.onde-vocale {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  margin-left: auto;
+  padding-left: 8px;
+}
+.onde-vocale span {
+  display: block;
+  width: 3px;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FACC15, #34D399);
+  animation: onde-bar 1.15s ease-in-out infinite;
+}
+.onde-vocale span:nth-child(2) { animation-delay: .12s; height: 14px; }
+.onde-vocale span:nth-child(3) { animation-delay: .24s; height: 20px; }
+.onde-vocale span:nth-child(4) { animation-delay: .36s; height: 12px; }
+.onde-vocale span:nth-child(5) { animation-delay: .48s; height: 18px; }
+.onde-vocale span:nth-child(6) { animation-delay: .60s; height: 10px; }
+.onde-vocale span:nth-child(7) { animation-delay: .72s; height: 15px; }
+@keyframes onde-bar {
+  0%, 100% { transform: scaleY(.45); opacity: .7; }
+  50% { transform: scaleY(1.15); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onde-vocale span { animation: none; }
+}
+
+.section-bento {
+  padding: 28px 0 12px;
+}
+.bento-preuves {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.bento-carte {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 16px;
+  padding: 18px 20px;
+  transition: transform .2s ease, border-color .2s ease;
+}
+.bento-carte:hover {
+  transform: translateY(-2px);
+  border-color: rgba(250, 204, 21, .45);
+}
+.bento-carte.bento-accent {
+  background: linear-gradient(135deg, rgba(250, 204, 21, .14), rgba(52, 211, 153, .10));
+  border-color: rgba(250, 204, 21, .35);
+}
+.bento-tag {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #FACC15;
+  margin-bottom: 6px;
+}
+.bento-carte strong {
+  display: block;
+  font-size: 1.15rem;
+  margin-bottom: 6px;
+}
+.bento-carte p {
+  margin: 0;
+  font-size: .88rem;
+  opacity: .84;
+  line-height: 1.45;
+}
+@media (max-width: 960px) {
+  .bento-preuves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .bento-preuves { grid-template-columns: 1fr; }
+}
+
+.barre-mobile-cta {
+  display: none;
+}
+@media (max-width: 760px) {
+  body { padding-bottom: 72px; }
+  .barre-mobile-cta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 95;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(7, 11, 26, .92);
+    border-top: 1px solid rgba(250, 204, 21, .28);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .barre-mobile-cta .bouton {
+    flex: 1;
+    text-align: center;
+    padding: 10px 12px;
+    font-size: .86rem;
+  }
+}
