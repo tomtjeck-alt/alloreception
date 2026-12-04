@@ -713,6 +713,65 @@
         }
         blocPar.hidden = false;
       }
+
+      // Contrôles Pro/Premium : relance clients inactifs, liste d'attente et appels vocaux de confirmation
+      var blocRel = nom("bloc-relance-auto");
+      var etatRel = nom("etat-relance-auto");
+      if (blocRel && e.statut === "actif" && (e.forfait === "pro" || e.forfait === "premium")) {
+        blocRel.hidden = false;
+        var affRel = function (t) { if (etatRel) { etatRel.textContent = t; etatRel.hidden = false; } };
+        var bApIn = nom("btn-apercu-inactifs"), bEnIn = nom("btn-envoyer-inactifs");
+        var bApAt = nom("btn-apercu-attente"), bEnAt = nom("btn-envoyer-attente");
+        var bApCo = nom("btn-apercu-confirm"), bLaCo = nom("btn-lancer-confirm");
+        if (bApIn) bApIn.addEventListener("click", async function () {
+          occupe(bApIn, true, "Recherche…");
+          try {
+            var r = await fonction("relance-clients", { mode: "apercu", type: "inactifs", jours_inactivite: 90 });
+            affRel((r.eligibles || 0) + " client(s) inactif(s) depuis plus de 90 jours (sans SMS récent).");
+            if (bEnIn) bEnIn.hidden = !(r.eligibles > 0);
+          } catch (err) { affRel(enFrancais(err)); } finally { occupe(bApIn, false); }
+        });
+        if (bEnIn) bEnIn.addEventListener("click", async function () {
+          occupe(bEnIn, true, "Envoi…");
+          try {
+            var r = await fonction("relance-clients", { mode: "envoyer", type: "inactifs", jours_inactivite: 90 });
+            affRel((r.envoyes || 0) + " SMS de relance envoyé(s) avec succès ✔");
+            bEnIn.hidden = true;
+          } catch (err) { affRel(enFrancais(err)); } finally { occupe(bEnIn, false); }
+        });
+        if (bApAt) bApAt.addEventListener("click", async function () {
+          occupe(bApAt, true, "Recherche…");
+          try {
+            var r = await fonction("relance-clients", { mode: "apercu", type: "liste_attente" });
+            affRel((r.eligibles || 0) + " client(s) détecté(s) sur votre liste d'attente.");
+            if (bEnAt) bEnAt.hidden = !(r.eligibles > 0);
+          } catch (err) { affRel(enFrancais(err)); } finally { occupe(bApAt, false); }
+        });
+        if (bEnAt) bEnAt.addEventListener("click", async function () {
+          occupe(bEnAt, true, "Envoi…");
+          try {
+            var r = await fonction("relance-clients", { mode: "envoyer", type: "liste_attente" });
+            affRel((r.envoyes || 0) + " alerte(s) liste d'attente envoyée(s) par SMS ✔");
+            bEnAt.hidden = true;
+          } catch (err) { affRel(enFrancais(err)); } finally { occupe(bEnAt, false); }
+        });
+        if (bApCo) bApCo.addEventListener("click", async function () {
+          occupe(bApCo, true, "Vérification…");
+          try {
+            var r = await fonction("appels-confirmation", { mode: "apercu" });
+            affRel((r.eligibles || 0) + " rendez-vous prévu(s) dans les prochaines 24 h.");
+            if (bLaCo) bLaCo.hidden = !(r.eligibles > 0);
+          } catch (err) { affRel(enFrancais(err)); } finally { occupe(bApCo, false); }
+        });
+        if (bLaCo) bLaCo.addEventListener("click", async function () {
+          occupe(bLaCo, true, "Lancement…");
+          try {
+            var r = await fonction("appels-confirmation", { mode: "appeler" });
+            affRel((r.lances || 0) + " appel(s) vocal(aux) de confirmation lancé(s) ✔");
+            bLaCo.hidden = true;
+          } catch (err) { affRel(enFrancais(err)); } finally { occupe(bLaCo, false); }
+        });
+      }
       nom("e-minutes").textContent = utilise.toLocaleString("fr-CA") + " / " + limite.toLocaleString("fr-CA") + " min";
       nom("e-minutes-detail").textContent = e.statut === "essai"
         ? "Minutes d'essai gratuit" + (e.essai_fin ? " · jusqu'au " + new Date(e.essai_fin).toLocaleDateString("fr-CA", { day: "numeric", month: "long" }) : "")

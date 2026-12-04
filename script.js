@@ -419,15 +419,6 @@ if (bandeau) {
       : "Bonjour ! Merci d'appeler " + nom + ", ici votre réceptionniste virtuelle. Je suis là 24 heures sur 24 pour vous aider " + (DETAILS_FR[sec] || DETAILS_FR.pme) + ". Comment puis-je vous aider aujourd'hui ?";
     if (pTxt) pTxt.textContent = "« " + phrase + " »";
     if (box) box.hidden = false;
-    if ("speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(phrase);
-        u.lang = langue === "en" ? "en-CA" : "fr-CA";
-        u.rate = 1.0;
-        window.speechSynthesis.speak(u);
-      } catch (e) {}
-    }
   }
   if (btnFr) btnFr.addEventListener("click", function () { lancer("fr"); });
   if (btnEn) btnEn.addEventListener("click", function () { lancer("en"); });

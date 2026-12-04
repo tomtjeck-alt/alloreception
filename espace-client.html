@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=55">
+  <link rel="stylesheet" href="style.css?v=56">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -101,6 +101,21 @@
             </div>
           </div>
 
+          <div id="bloc-relance-auto" hidden style="margin:24px 0;padding:18px;border:1px solid rgba(110,139,255,.32);border-radius:12px;background:rgba(110,139,255,.06)">
+            <p class="mono" style="margin:0 0 4px;color:#93C5FD">Pro &amp; Premium · Relances &amp; confirmations automatiques</p>
+            <h3 style="margin:0 0 6px">Relancer vos clients inactifs, votre liste d'attente ou confirmer vos rendez-vous</h3>
+            <p style="margin:0 0 12px;opacity:.88;font-size:.9rem">Vérifiez d'abord le nombre de clients admissibles (aperçu sans rien envoyer), puis déclenchez l'envoi quand vous êtes prêt.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <button type="button" id="btn-apercu-inactifs" class="bouton bouton-contour-clair bouton-petit">Aperçu inactifs (&gt; 90 j)</button>
+              <button type="button" id="btn-envoyer-inactifs" class="bouton bouton-jaune bouton-petit" hidden>Envoyer SMS aux inactifs</button>
+              <button type="button" id="btn-apercu-attente" class="bouton bouton-contour-clair bouton-petit">Aperçu liste d'attente</button>
+              <button type="button" id="btn-envoyer-attente" class="bouton bouton-jaune bouton-petit" hidden>Alerter la liste d'attente</button>
+              <button type="button" id="btn-apercu-confirm" class="bouton bouton-contour-clair bouton-petit">Aperçu appels confirmation (24 h)</button>
+              <button type="button" id="btn-lancer-confirm" class="bouton bouton-jaune bouton-petit" hidden>Lancer appels vocaux</button>
+            </div>
+            <p id="etat-relance-auto" class="note-compte" style="margin:0" hidden></p>
+          </div>
+
           <div id="bloc-parrainage" hidden style="margin:24px 0;padding:18px;border:1px solid rgba(52,211,153,.32);border-radius:12px;background:rgba(52,211,153,.06);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
             <div style="flex:1;min-width:220px">
               <p class="mono" style="margin:0 0 4px;color:#34D399">Programme de parrainage · 100 min offertes chacun</p>
@@ -185,11 +200,11 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=30"></script>
+  <script src="script.js?v=31"></script>
   <script src="assistant.js?v=25"></script>
-  <script src="anim.js?v=24"></script>
+  <script src="anim.js?v=25"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="qrcode.js?v=1"></script>
-  <script src="compte.js?v=38"></script>
+  <script src="compte.js?v=39"></script>
 </body>
 </html>

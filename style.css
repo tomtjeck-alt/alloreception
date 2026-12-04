@@ -3067,51 +3067,14 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   border-color: #FACC15;
   color: #070B1A;
 }
-.bouton-theme {
-  appearance: none;
-  border: 1px solid rgba(255, 255, 255, .22);
-  background: rgba(255, 255, 255, .08);
-  color: inherit;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  cursor: pointer;
-  font-size: .95rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform .18s ease, border-color .18s ease;
-}
-.bouton-theme:hover {
-  transform: scale(1.08);
-  border-color: #FACC15;
-}
-html.theme-clair body {
-  background: #F5F7FB;
-  color: #0F1733;
-}
-html.theme-clair .bento-carte {
-  background: rgba(255, 255, 255, .92);
-  border-color: rgba(15, 23, 51, .12);
-  color: #0F1733;
-}
-html.theme-clair .bento-tag {
-  color: #1D4ED8;
-}
-
-
 /* ===== En-tête adaptatif en verre dépoli au défilement (Floating Glass Navbar) ===== */
 .entete {
   transition: background .25s ease, box-shadow .25s ease, backdrop-filter .25s ease;
 }
 .entete.entete-verre {
-  background: rgba(7, 11, 26, .76) !important;
+  background: rgba(7, 11, 26, .78) !important;
   backdrop-filter: blur(16px) saturate(150%);
   -webkit-backdrop-filter: blur(16px) saturate(150%);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .28);
   border-bottom: 1px solid rgba(250, 204, 21, .18);
-}
-html.theme-clair .entete.entete-verre {
-  background: rgba(245, 247, 251, .84) !important;
-  border-bottom: 1px solid rgba(15, 23, 51, .12);
 }
