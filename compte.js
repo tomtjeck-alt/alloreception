@@ -422,6 +422,11 @@
           form.lien_paiement.value = mPay[1];
           txtC = txtC.replace(/\s*\[PAIEMENT:[^\]]*\]\s*/gi, "\n");
         }
+        var mAg = txtC.match(/\[AGENDAS:([^\]]+)\]/i);
+        if (mAg && form.agendas_employes) {
+          form.agendas_employes.value = mAg[1].split(";").map(function (s) { return s.trim(); }).filter(Boolean).join("\n");
+          txtC = txtC.replace(/\s*\[AGENDAS:[^\]]*\]\s*/gi, "\n");
+        }
         form.consignes.value = txtC.trim();
       }
 
@@ -580,6 +585,7 @@
           var baseConsignes = (maj.consignes || "")
             .replace(/\s*\[SIGNATURE:[^\]]*\]\s*/gi, "\n")
             .replace(/\s*\[PAIEMENT:[^\]]*\]\s*/gi, "\n")
+            .replace(/\s*\[AGENDAS:[^\]]*\]\s*/gi, "\n")
             .trim();
           var tagsSpeciaux = [];
           if (form.lien_signature && /^https:\/\//i.test(form.lien_signature.value.trim())) {
@@ -587,6 +593,10 @@
           }
           if (form.lien_paiement && /^https:\/\//i.test(form.lien_paiement.value.trim())) {
             tagsSpeciaux.push("[PAIEMENT:" + form.lien_paiement.value.trim() + "]");
+          }
+          if (form.agendas_employes && form.agendas_employes.value.trim()) {
+            var paires = form.agendas_employes.value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l.indexOf("=") > 0; });
+            if (paires.length) tagsSpeciaux.push("[AGENDAS:" + paires.join(";") + "]");
           }
           if (tagsSpeciaux.length) {
             maj.consignes = (baseConsignes ? baseConsignes + "\n" : "") + tagsSpeciaux.join("\n");
