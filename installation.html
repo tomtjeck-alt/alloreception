@@ -56,6 +56,17 @@
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="finance">Conseil financier</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="logiciel">Éditeur logiciel</button>
             </div>
+            <div id="bloc-import-doc" class="alerte-minutes" style="margin:12px 0 18px">
+              <p class="mono" style="margin:0 0 6px">Import rapide · Parseur de documents (PDF, brochure, liste de prix)</p>
+              <p style="margin:0 0 10px;font-size:.9rem">Déposez votre brochure, PDF ou liste de tarifs (ou collez votre texte) : vos horaires, services et consignes se pré-remplissent automatiquement.</p>
+              <div class="grille-2" style="align-items:end">
+                <label style="margin:0">Fichier (PDF, PNG/JPG, TXT — max 4 Mo)<input type="file" id="doc-fichier" accept=".pdf,.txt,.md,.csv,image/png,image/jpeg,image/webp"></label>
+                <div style="display:flex;gap:8px;align-items:flex-end">
+                  <button type="button" id="btn-analyser-doc" class="bouton bouton-contour-clair bouton-petit">Analyser et pré-remplir</button>
+                </div>
+              </div>
+              <label style="margin:10px 0 0">Ou collez votre texte / tarifs (facultatif)<textarea id="doc-texte" rows="2" maxlength="20000" placeholder="Collez ici vos tarifs, horaires ou FAQ…"></textarea></label>
+            </div>
             <div class="grille-2">
               <label>Nom de l'entreprise *<input name="nom" required maxlength="80" placeholder="Garage Tremblay"></label>
               <label>Secteur<input name="secteur" maxlength="80" placeholder="Garage, mécanique générale"></label>
@@ -95,7 +106,8 @@
               </label>
             </div>
             <label>Courriel pour recevoir les résumés d'appels<input name="courriel_resumes" type="email" maxlength="200"></label>
-            <label>Webhook Slack / Zapier / Make / HubSpot / Notion (facultatif, URL https://)<input name="webhook_url" type="url" maxlength="400" placeholder="https://hooks.slack.com/... ou https://hooks.zapier.com/..." pattern="https://.*"></label>
+            <label>Webhook Slack / Zapier / Make / HubSpot / QuickBooks / CRM (facultatif, URL https://)<input name="webhook_url" type="url" maxlength="400" placeholder="https://hooks.slack.com/... ou https://hooks.zapier.com/..." pattern="https://.*"></label>
+            <label>Lien de signature électronique / devis envoyé par SMS après appel (facultatif, Pro/Premium, URL https://)<input name="lien_signature" type="url" maxlength="300" placeholder="https://na4.docusign.net/... ou lien de formulaire / devis" pattern="https://.*"></label>
             <label id="bloc-enregistrement" class="case-condition" hidden><input type="checkbox" name="enregistrement_actif"> Enregistrer l'audio des appels (option Premium — une annonce prévient automatiquement l'appelant)</label>
             <label>Choisir un mot de passe (pour vous reconnecter plus tard)<input name="motdepasse" type="password" autocomplete="new-password" minlength="8" placeholder="Laisser vide pour ne pas le changer"></label>
             <div id="bloc-verif" class="alerte-minutes" hidden>
@@ -161,6 +173,6 @@
   <script src="assistant.js?v=25"></script>
   <script src="anim.js?v=21"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=32"></script>
+  <script src="compte.js?v=33"></script>
 </body>
 </html>

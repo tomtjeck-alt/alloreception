@@ -409,6 +409,66 @@
       form.hidden = false;
       if (e.installation_complete) document.getElementById("titre-installation").textContent = "Mes réglages";
 
+      // Extrait le lien de signature électronique [SIGNATURE:https://...] des consignes vers son champ dédié
+      if (form.consignes && form.lien_signature) {
+        var mSig = String(form.consignes.value || "").match(/\[SIGNATURE:(https:\/\/[^\s\]]+)\]/i);
+        if (mSig) {
+          form.lien_signature.value = mSig[1];
+          form.consignes.value = form.consignes.value.replace(/\s*\[SIGNATURE:[^\]]*\]\s*/gi, "\n").trim();
+        }
+      }
+
+      // Parseur de documents d'onboarding (PDF, image, TXT ou texte collé)
+      var btnDoc = document.getElementById("btn-analyser-doc");
+      if (btnDoc) {
+        btnDoc.addEventListener("click", async function () {
+          var inpF = document.getElementById("doc-fichier");
+          var inpT = document.getElementById("doc-texte");
+          var fichier = inpF && inpF.files && inpF.files[0];
+          var texteColle = inpT ? inpT.value.trim() : "";
+          if (!fichier && !texteColle) {
+            return message("Ajoutez un fichier (PDF, image, TXT) ou collez votre texte dans la zone d'import.", "info");
+          }
+          if (fichier && fichier.size > 4 * 1024 * 1024) {
+            return message("Le fichier dépasse 4 Mo. Compressez-le ou collez le texte directement.", "erreur");
+          }
+          occupe(btnDoc, true, "Analyse en cours…");
+          message("");
+          try {
+            var payload = { texte: texteColle };
+            if (fichier) {
+              var b64 = await new Promise(function (resolve, reject) {
+                var reader = new FileReader();
+                reader.onload = function () {
+                  var res = String(reader.result || "");
+                  var idx = res.indexOf(",");
+                  resolve(idx >= 0 ? res.slice(idx + 1) : res);
+                };
+                reader.onerror = function () { reject(new Error("Lecture du fichier impossible.")); };
+                reader.readAsDataURL(fichier);
+              });
+              payload.fichier_base64 = b64;
+              payload.mime_type = fichier.type || (fichier.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "text/plain");
+            }
+            var rep = await fonction("extraire-document", payload);
+            var d = rep && rep.donnees ? rep.donnees : {};
+            var nbRemplis = 0;
+            ["nom", "secteur", "adresse", "telephone_entreprise", "heures", "services_prix", "consignes"].forEach(function (k) {
+              if (form[k] && d[k]) { form[k].value = d[k]; nbRemplis++; }
+            });
+            if (nbRemplis > 0) {
+              message("Document analysé ✔ " + nbRemplis + " champ(s) pré-rempli(s). Vérifiez les détails puis enregistrez.", "succes");
+            } else {
+              message("Aucune information exploitable trouvée dans ce document.", "info");
+            }
+          } catch (err) {
+            message(enFrancais(err), "erreur");
+          } finally {
+            occupe(btnDoc, false);
+          }
+        });
+      }
+
       // Forfait Gratuit : un seul compte par entreprise → numéro de l'entreprise vérifié par code (SMS ou appel)
       var aVerifier = e.statut === "gratuit" && !e.telephone_verifie_le;
       var blocVerif = document.getElementById("bloc-verif");
@@ -491,6 +551,13 @@
           b.textContent = "Enregistrement de vos informations…";
           var maj = {};
           CHAMPS.forEach(function (c) { maj[c] = form[c].value.trim(); });
+          if (form.lien_signature && form.lien_signature.value.trim()) {
+            var urlSig = form.lien_signature.value.trim();
+            if (/^https:\/\//i.test(urlSig)) {
+              var baseConsignes = (maj.consignes || "").replace(/\s*\[SIGNATURE:[^\]]*\]\s*/gi, "\n").trim();
+              maj.consignes = (baseConsignes ? baseConsignes + "\n" : "") + "[SIGNATURE:" + urlSig + "]";
+            }
+          }
           if (form.webhook_url) maj.webhook_url = form.webhook_url.value.trim() || null;
           if (form.transfert_actif) maj.transfert_actif = form.transfert_actif.checked;
           if (e.forfait === "premium" && form.enregistrement_actif) maj.enregistrement_actif = form.enregistrement_actif.checked;
