@@ -108,6 +108,7 @@
             <label>Courriel pour recevoir les résumés d'appels<input name="courriel_resumes" type="email" maxlength="200"></label>
             <label>Webhook Slack / Zapier / Make / HubSpot / QuickBooks / CRM (facultatif, URL https://)<input name="webhook_url" type="url" maxlength="400" placeholder="https://hooks.slack.com/... ou https://hooks.zapier.com/..." pattern="https://.*"></label>
             <label>Lien de signature électronique / devis envoyé par SMS après appel (facultatif, Pro/Premium, URL https://)<input name="lien_signature" type="url" maxlength="300" placeholder="https://na4.docusign.net/... ou lien de formulaire / devis" pattern="https://.*"></label>
+            <label>Lien d'acompte / paiement Stripe envoyé par SMS après rendez-vous (facultatif, Pro/Premium, URL https://)<input name="lien_paiement" type="url" maxlength="300" placeholder="https://buy.stripe.com/... (dépôt ou acompte de réservation)" pattern="https://.*"></label>
             <label id="bloc-enregistrement" class="case-condition" hidden><input type="checkbox" name="enregistrement_actif"> Enregistrer l'audio des appels (option Premium — une annonce prévient automatiquement l'appelant)</label>
             <label>Choisir un mot de passe (pour vous reconnecter plus tard)<input name="motdepasse" type="password" autocomplete="new-password" minlength="8" placeholder="Laisser vide pour ne pas le changer"></label>
             <div id="bloc-verif" class="alerte-minutes" hidden>
@@ -173,6 +174,6 @@
   <script src="assistant.js?v=25"></script>
   <script src="anim.js?v=21"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=33"></script>
+  <script src="compte.js?v=34"></script>
 </body>
 </html>

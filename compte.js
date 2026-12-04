@@ -409,13 +409,20 @@
       form.hidden = false;
       if (e.installation_complete) document.getElementById("titre-installation").textContent = "Mes réglages";
 
-      // Extrait le lien de signature électronique [SIGNATURE:https://...] des consignes vers son champ dédié
-      if (form.consignes && form.lien_signature) {
-        var mSig = String(form.consignes.value || "").match(/\[SIGNATURE:(https:\/\/[^\s\]]+)\]/i);
-        if (mSig) {
+      // Extrait les liens spéciaux [SIGNATURE:https://...] et [PAIEMENT:https://...] des consignes vers leurs champs dédiés
+      if (form.consignes) {
+        var txtC = String(form.consignes.value || "");
+        var mSig = txtC.match(/\[SIGNATURE:(https:\/\/[^\s\]]+)\]/i);
+        if (mSig && form.lien_signature) {
           form.lien_signature.value = mSig[1];
-          form.consignes.value = form.consignes.value.replace(/\s*\[SIGNATURE:[^\]]*\]\s*/gi, "\n").trim();
+          txtC = txtC.replace(/\s*\[SIGNATURE:[^\]]*\]\s*/gi, "\n");
         }
+        var mPay = txtC.match(/\[PAIEMENT:(https:\/\/[^\s\]]+)\]/i);
+        if (mPay && form.lien_paiement) {
+          form.lien_paiement.value = mPay[1];
+          txtC = txtC.replace(/\s*\[PAIEMENT:[^\]]*\]\s*/gi, "\n");
+        }
+        form.consignes.value = txtC.trim();
       }
 
       // Parseur de documents d'onboarding (PDF, image, TXT ou texte collé)
@@ -551,12 +558,21 @@
           b.textContent = "Enregistrement de vos informations…";
           var maj = {};
           CHAMPS.forEach(function (c) { maj[c] = form[c].value.trim(); });
-          if (form.lien_signature && form.lien_signature.value.trim()) {
-            var urlSig = form.lien_signature.value.trim();
-            if (/^https:\/\//i.test(urlSig)) {
-              var baseConsignes = (maj.consignes || "").replace(/\s*\[SIGNATURE:[^\]]*\]\s*/gi, "\n").trim();
-              maj.consignes = (baseConsignes ? baseConsignes + "\n" : "") + "[SIGNATURE:" + urlSig + "]";
-            }
+          var baseConsignes = (maj.consignes || "")
+            .replace(/\s*\[SIGNATURE:[^\]]*\]\s*/gi, "\n")
+            .replace(/\s*\[PAIEMENT:[^\]]*\]\s*/gi, "\n")
+            .trim();
+          var tagsSpeciaux = [];
+          if (form.lien_signature && /^https:\/\//i.test(form.lien_signature.value.trim())) {
+            tagsSpeciaux.push("[SIGNATURE:" + form.lien_signature.value.trim() + "]");
+          }
+          if (form.lien_paiement && /^https:\/\//i.test(form.lien_paiement.value.trim())) {
+            tagsSpeciaux.push("[PAIEMENT:" + form.lien_paiement.value.trim() + "]");
+          }
+          if (tagsSpeciaux.length) {
+            maj.consignes = (baseConsignes ? baseConsignes + "\n" : "") + tagsSpeciaux.join("\n");
+          } else {
+            maj.consignes = baseConsignes;
           }
           if (form.webhook_url) maj.webhook_url = form.webhook_url.value.trim() || null;
           if (form.transfert_actif) maj.transfert_actif = form.transfert_actif.checked;
