@@ -2802,10 +2802,10 @@ html.saison-noel .forfait-vedette {
   text-transform: uppercase;
 }
 /* Chapeau de Noël sur la lettre A de Alloreception.ca dans l'en-tête */
-html.noel .entete .logo {
+html.saison-noel .entete .logo {
   position: relative;
 }
-html.noel .entete .logo::after {
+html.saison-noel .entete .logo::after {
   content: "";
   position: absolute;
   left: 38px;
@@ -2820,7 +2820,7 @@ html.noel .entete .logo::after {
   z-index: 3;
 }
 @media (max-width: 640px) {
-  html.noel .entete .logo::after {
+  html.saison-noel .entete .logo::after {
     left: 33px;
     top: -9px;
     width: 20px;
