@@ -460,6 +460,7 @@
     });
   }
 
+  var dernierJumeauData = null;
   // ----- Jumeau numérique commercial (Monte Carlo + Bandit Manchot en direct) -----
   async function chargerJumeau() {
     var err = document.getElementById("jm-err");
@@ -478,6 +479,7 @@
       var r = await sb.functions.invoke("jumeau-commercial?forceFunctionRegion=ca-central-1", { body: body });
       if (r.error || !r.data) throw new Error((r.error && r.error.message) || "Réponse vide");
       var d = r.data, reel = d.reel || {}, mc = d.monte_carlo || {}, sat = reel.satisfaction_vocale || {}, churn = d.anti_churn || {};
+      dernierJumeauData = d;
       var revAnnuelEstime = (reel.mrr_actuel || 0) * 12;
       var pctSeuilTps = Math.min(100, Math.round((revAnnuelEstime / 30000) * 100));
       document.getElementById("jm-reel").textContent = String(reel.clients_payants || 0) + " (" + String(reel.clients_gratuits_essai || 0) + " essais)";
@@ -530,6 +532,34 @@
     document.getElementById("jm-ret").value = 38;
     chargerJumeau();
   });
+
+  var btnT2125 = document.getElementById("btn-export-t2125");
+  if (btnT2125) {
+    btnT2125.addEventListener("click", function () {
+      var reel = (dernierJumeauData && dernierJumeauData.reel) || {};
+      var mrr = Number(reel.mrr_actuel || 0);
+      var annuelEstime = mrr * 12;
+      var pctTps = Math.min(100, Math.round((annuelEstime / 30000) * 100));
+      var lignes = [
+        ["Indicateur fiscal Allo Reception (BIN 1001814814)", "Valeur", "Notes T2125 / ARC"],
+        ["Date d'export", new Date().toISOString().slice(0, 10), "Entreprise individuelle Ontario"],
+        ["Clients payants actifs", String(reel.clients_payants || 0), "Abonnements Stripe actifs"],
+        ["Revenu mensuel recurrent (MRR CAD)", mrr + " $", "A rapprocher avec releve Stripe mensuel"],
+        ["Projection revenu annuel brut (CAD)", annuelEstime + " $", "Seuil petit fournisseur TPS/TVH : 30 000 $"],
+        ["Progression seuil TPS/TVH (30 000 $)", pctTps + " %", pctTps >= 80 ? "Preparer inscription TPS/TVH ARC" : "Sous le seuil petit fournisseur"],
+        ["Appels traites (30 derniers jours)", String(reel.appels_30j || 0), "Historique appels Supabase"],
+        ["ROI estime genere pour clients (30 j)", (reel.valeur_roi_estimee_cad || 0) + " $", "Indicateur commercial"],
+      ];
+      var csv = "\uFEFF" + lignes.map(function (row) {
+        return row.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(",");
+      }).join("\r\n");
+      var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "alloreception-bilan-t2125-" + new Date().toISOString().slice(0, 7) + ".csv";
+      a.click();
+    });
+  }
 
   document.getElementById("bouton-actualiser").addEventListener("click", function () { charger().catch(function () {}); chargerEtat(); chargerJumeau(); chargerTableau(); chargerVisiteurs(); chargerProspects(); });
   document.getElementById("bouton-deconnexion").addEventListener("click", async function () {

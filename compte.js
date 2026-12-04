@@ -425,6 +425,20 @@
         form.consignes.value = txtC.trim();
       }
 
+      // Ajout rapide d'une règle en langage naturel dans les consignes
+      var btnRegle = document.getElementById("btn-ajouter-regle");
+      if (btnRegle && form.consignes) {
+        btnRegle.addEventListener("click", function () {
+          var inpR = document.getElementById("regle-naturelle");
+          var txt = inpR ? inpR.value.trim() : "";
+          if (!txt) return message("Écrivez d'abord une règle simple à ajouter.", "info");
+          var cur = form.consignes.value.trim();
+          form.consignes.value = (cur ? cur + "\n- " : "- ") + txt;
+          inpR.value = "";
+          message("Règle ajoutée à vos consignes ✔ Cliquez sur « Enregistrer » en bas de page pour l'activer.", "succes");
+        });
+      }
+
       // Parseur de documents d'onboarding (PDF, image, TXT ou texte collé)
       var btnDoc = document.getElementById("btn-analyser-doc");
       if (btnDoc) {
@@ -655,6 +669,16 @@
           w.focus();
           setTimeout(function () { w.print(); }, 300);
         });
+        var btnWidget = nom("bouton-copier-widget");
+        if (btnWidget && navigator.clipboard) {
+          btnWidget.addEventListener("click", function () {
+            var code = '<a href="tel:' + e.numero_vapi + '" style="display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;background:#0F1733;color:#FACC15;font-weight:700;text-decoration:none;font-family:system-ui,sans-serif">📞 Parler à notre réceptionniste 24/7 (' + tel(e.numero_vapi) + ')</a>';
+            navigator.clipboard.writeText(code).then(function () {
+              btnWidget.textContent = "Code copié ✔";
+              setTimeout(function () { btnWidget.textContent = "Copier le bouton pour mon site"; }, 2200);
+            });
+          });
+        }
       }
       nom("e-minutes").textContent = utilise.toLocaleString("fr-CA") + " / " + limite.toLocaleString("fr-CA") + " min";
       nom("e-minutes-detail").textContent = e.statut === "essai"

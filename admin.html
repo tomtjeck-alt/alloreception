@@ -234,8 +234,11 @@
           </section>
 
           <section class="admin-bloc admin-page" data-page="comptes" aria-labelledby="titre-couts">
-            <h2 class="admin-titre" id="titre-couts">Comptes à payer</h2>
-            <p class="admin-intro">Prix en dollars américains. « À vérifier » : le prix exact se lit dans le compte du fournisseur.</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+              <h2 class="admin-titre" id="titre-couts" style="margin:0">Comptes à payer &amp; suivi fiscal</h2>
+              <button type="button" id="btn-export-t2125" class="bouton bouton-jaune bouton-petit">Exporter bilan T2125 (CSV)</button>
+            </div>
+            <p class="admin-intro">Prix en dollars américains. L'export CSV rassemble vos revenus mensuels estimés, votre progression vers le seuil TPS/TVH (30 000 $) et vos frais pour votre comptable ou Wealthsimple Tax.</p>
             <div class="tableau-conteneur tableau-admin">
               <table class="comparatif tableau-texte">
                 <thead><tr><th scope="col">Fournisseur</th><th scope="col">Pour quoi</th><th scope="col">Facturé</th><th scope="col">Prix (US)</th><th scope="col">Statut</th><th scope="col">Note</th></tr></thead>
@@ -303,6 +306,6 @@
   <script src="script.js?v=28"></script>
   <script src="anim.js?v=21"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="admin.js?v=16"></script>
+  <script src="admin.js?v=17"></script>
 </body>
 </html>

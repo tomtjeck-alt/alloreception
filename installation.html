@@ -79,6 +79,14 @@
             <label>Heures d'ouverture *<textarea name="heures" rows="2" required maxlength="500" placeholder="Lundi au vendredi 8 h à 17 h, samedi 9 h à 13 h, fermé le dimanche"></textarea></label>
             <label>Services et prix<textarea name="services_prix" rows="4" maxlength="3000" placeholder="Changement d'huile : 79 $&#10;Pose de 4 pneus : 80 $&#10;Diagnostic : 95 $/h"></textarea></label>
             <label>Consignes pour la réceptionniste<textarea name="consignes" rows="3" maxlength="2000" placeholder="Ex. : on ne fait pas de carrosserie. Pour une urgence, dire de laisser son numéro."></textarea></label>
+            <details style="margin:-6px 0 14px;padding:10px 14px;border:1px solid rgba(255,255,255,.12);border-radius:10px;font-size:.9rem">
+              <summary style="cursor:pointer;font-weight:600">Façonner votre réceptionniste en langage naturel (ajouter une règle en 1 phrase)</summary>
+              <p style="margin:8px 0 8px;opacity:.85">Écrivez simplement ce que vous souhaitez (ex. : « Dis toujours qu'on offre un stationnement gratuit et qu'on demande un acompte de 50 $ pour les colorations ») :</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <input type="text" id="regle-naturelle" maxlength="300" placeholder="Votre règle en une phrase simple…" style="flex:1;min-width:220px;margin:0">
+                <button type="button" id="btn-ajouter-regle" class="bouton bouton-contour-clair bouton-petit">Ajouter aux consignes</button>
+              </div>
+            </details>
             <div class="grille-2">
               <label class="case-condition"><input type="checkbox" name="transfert_actif"> Permettre le transfert d'appel vers un humain</label>
               <label>Numéro de transfert (si activé)<input name="telephone_transfert" type="tel" maxlength="20" placeholder="819 555-1234"></label>
@@ -108,6 +116,14 @@
             </div>
             <label>Courriel pour recevoir les résumés d'appels<input name="courriel_resumes" type="email" maxlength="200"></label>
             <label>Webhook Slack / Zapier / Make / HubSpot / QuickBooks / CRM (facultatif, URL https://)<input name="webhook_url" type="url" maxlength="400" placeholder="https://hooks.slack.com/... ou https://hooks.zapier.com/..." pattern="https://.*"></label>
+            <details style="margin:-6px 0 14px;padding:10px 14px;border:1px solid rgba(255,255,255,.12);border-radius:10px;font-size:.88rem">
+              <summary style="cursor:pointer;font-weight:600">Guide rapide CRM &amp; comptabilité (2 minutes, sans programmeur)</summary>
+              <ol style="margin:8px 0 0;padding-left:18px;line-height:1.55;opacity:.9">
+                <li>Dans <strong>Zapier</strong>, <strong>Make</strong>, <strong>HubSpot</strong>, <strong>QuickBooks</strong> ou <strong>Slack</strong>, créez un déclencheur « Webhook entrant » (<em>Catch Hook</em>).</li>
+                <li>Copiez l'adresse qui commence par <code>https://</code> et collez-la dans le champ ci-dessus, puis enregistrez.</li>
+                <li>À chaque fin d'appel ou SMS qualifié, Allo Réception envoie automatiquement le résumé, le score prospect, la satisfaction et l'estimation facturable dans votre outil.</li>
+              </ol>
+            </details>
             <label>Lien de signature électronique / devis envoyé par SMS après appel (facultatif, Pro/Premium, URL https://)<input name="lien_signature" type="url" maxlength="300" placeholder="https://na4.docusign.net/... ou lien de formulaire / devis" pattern="https://.*"></label>
             <label>Lien d'acompte / paiement Stripe envoyé par SMS après rendez-vous (facultatif, Pro/Premium, URL https://)<input name="lien_paiement" type="url" maxlength="300" placeholder="https://buy.stripe.com/... (dépôt ou acompte de réservation)" pattern="https://.*"></label>
             <label id="bloc-enregistrement" class="case-condition" hidden><input type="checkbox" name="enregistrement_actif"> Enregistrer l'audio des appels (option Premium — une annonce prévient automatiquement l'appelant)</label>
@@ -175,6 +191,6 @@
   <script src="assistant.js?v=25"></script>
   <script src="anim.js?v=21"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=35"></script>
+  <script src="compte.js?v=36"></script>
 </body>
 </html>
