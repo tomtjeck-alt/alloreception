@@ -48,8 +48,40 @@
             </div>
           </div>
           <nav class="admin-nav" aria-label="Pages du tableau de bord">
-            <a href="#systeme" data-vers="systeme">Système</a><a href="#clients" data-vers="clients">Clients</a><a href="#prospects" data-vers="prospects">Prospects</a><a href="#visiteurs" data-vers="visiteurs">Visiteurs</a><a href="#travaux" data-vers="travaux">Travaux</a><a href="#a-realiser" data-vers="a-realiser">À réaliser</a><a href="#comptes" data-vers="comptes">Comptes à payer</a><a href="#evolution" data-vers="evolution">Évolution</a>
+            <a href="#systeme" data-vers="systeme">Système</a><a href="#jumeau" data-vers="jumeau">Jumeau commercial</a><a href="#clients" data-vers="clients">Clients</a><a href="#prospects" data-vers="prospects">Prospects</a><a href="#visiteurs" data-vers="visiteurs">Visiteurs</a><a href="#travaux" data-vers="travaux">Travaux</a><a href="#a-realiser" data-vers="a-realiser">À réaliser</a><a href="#comptes" data-vers="comptes">Comptes à payer</a><a href="#evolution" data-vers="evolution">Évolution</a>
           </nav>
+          <section class="admin-bloc admin-page" data-page="jumeau" aria-labelledby="titre-jumeau" hidden>
+            <div class="etat-entete">
+              <h2 class="admin-titre" id="titre-jumeau">Jumeau numérique commercial <span class="etat-direct">Monte Carlo · temps réel</span></h2>
+              <p class="note-compte" id="jm-maj">Chargement des données réelles…</p>
+            </div>
+            <p class="admin-intro">Simulation stochastique (500 tirages Monte Carlo sur 60 jours) calibrée sur vos vraies données Supabase + Meta, avec allocation par Bandit Manchot (Thompson Sampling) et détection prédictive des failles.</p>
+            <div class="grille-stats grille-admin">
+              <div class="stat"><p class="mono">Clients payants (réel)</p><p class="stat-val" id="jm-reel">—</p><p class="stat-detail" id="jm-mrr-reel">—</p></div>
+              <div class="stat"><p class="mono">Probabilité ≥ 10 clients (60 j)</p><p class="stat-val" id="jm-prob">—</p><p class="stat-detail" id="jm-p50">—</p></div>
+              <div class="stat"><p class="mono">1er / 10e client estimé</p><p class="stat-val" id="jm-jours">—</p><p class="stat-detail" id="jm-mrr-proj">—</p></div>
+              <div class="stat"><p class="mono">Appels démo (30 j)</p><p class="stat-val" id="jm-appels">—</p><p class="stat-detail" id="jm-chauds">—</p></div>
+            </div>
+            <div class="admin-filtres" style="margin-top:14px">
+              <label>Commerces B2B / jour <input id="jm-prospects" type="number" min="0" max="30" value="6" style="width:74px"></label>
+              <label>Suivi chauds (%) <input id="jm-suivi" type="number" min="0" max="100" step="5" value="80" style="width:74px"></label>
+              <label>Ciblage femmes (%) <input id="jm-femmes" type="number" min="15" max="85" step="5" value="55" style="width:74px"></label>
+              <label>Vues 5 réseaux / sem <input id="jm-vues" type="number" min="500" max="50000" step="500" value="4500" style="width:92px"></label>
+              <label>Rétention 3 s (%) <input id="jm-ret" type="number" min="10" max="75" step="5" value="35" style="width:74px"></label>
+              <button type="button" id="jm-simuler" class="bouton bouton-jaune bouton-petit">Simuler (500 tirages)</button>
+              <button type="button" id="jm-auto" class="bouton bouton-contour-clair bouton-petit">Auto-optimiser</button>
+            </div>
+            <p class="message message-erreur" id="jm-err" hidden></p>
+            <h3 style="margin-top:18px">Détecteur prédictif de failles</h3>
+            <ul class="etat-liste" id="jm-failles"></ul>
+            <h3 style="margin-top:18px">Allocation sectorielle — Bandit Manchot (Thompson Sampling)</h3>
+            <div class="tableau-conteneur tableau-admin">
+              <table class="comparatif tableau-texte">
+                <thead><tr><th scope="col">Secteur B2B</th><th scope="col">Audience cible</th><th scope="col">Score Thompson</th><th scope="col">Stratégie</th><th scope="col">Poids recommandé</th></tr></thead>
+                <tbody id="jm-bandit"></tbody>
+              </table>
+            </div>
+          </section>
           <section class="etat-systeme admin-page" data-page="systeme" aria-labelledby="titre-etat">
             <div class="etat-entete">
               <h2 id="titre-etat">État du système <span class="etat-direct">en direct</span></h2>
@@ -262,6 +294,6 @@
   <script src="script.js?v=28"></script>
   <script src="anim.js?v=20"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="admin.js?v=12"></script>
+  <script src="admin.js?v=13"></script>
 </body>
 </html>

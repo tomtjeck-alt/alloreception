@@ -306,7 +306,7 @@
   }
 
   // ----- Une page par titre : le menu montre une seule section à la fois (rien n'est supprimé) -----
-  var PAGES = ["systeme", "clients", "prospects", "visiteurs", "travaux", "a-realiser", "comptes", "evolution"];
+  var PAGES = ["systeme", "jumeau", "clients", "prospects", "visiteurs", "travaux", "a-realiser", "comptes", "evolution"];
   function montrerPage(nom, garderPosition) {
     if (PAGES.indexOf(nom) === -1) nom = "systeme";
     document.querySelectorAll(".admin-page").forEach(function (el) { el.hidden = el.getAttribute("data-page") !== nom; });
@@ -460,11 +460,66 @@
     });
   }
 
-  document.getElementById("bouton-actualiser").addEventListener("click", function () { charger().catch(function () {}); chargerEtat(); chargerTableau(); chargerVisiteurs(); chargerProspects(); });
+  // ----- Jumeau numérique commercial (Monte Carlo + Bandit Manchot en direct) -----
+  async function chargerJumeau() {
+    var err = document.getElementById("jm-err");
+    if (!err) return;
+    err.hidden = true;
+    var maj = document.getElementById("jm-maj");
+    if (maj) maj.textContent = "Simulation Monte Carlo (500 tirages) en cours…";
+    try {
+      var body = {
+        prospects_jour: Number((document.getElementById("jm-prospects") || {}).value || 6),
+        suivi_pct: Number((document.getElementById("jm-suivi") || {}).value || 80),
+        ciblage_femmes_pct: Number((document.getElementById("jm-femmes") || {}).value || 55),
+        vues_semaine: Number((document.getElementById("jm-vues") || {}).value || 4500),
+        retention_3s: Number((document.getElementById("jm-ret") || {}).value || 35),
+      };
+      var r = await sb.functions.invoke("jumeau-commercial?forceFunctionRegion=ca-central-1", { body: body });
+      if (r.error || !r.data) throw new Error((r.error && r.error.message) || "Réponse vide");
+      var d = r.data, reel = d.reel || {}, mc = d.monte_carlo || {};
+      document.getElementById("jm-reel").textContent = String(reel.clients_payants || 0) + " (" + String(reel.clients_gratuits_essai || 0) + " essais)";
+      document.getElementById("jm-mrr-reel").textContent = "MRR actuel : " + (reel.mrr_actuel || 0) + " $/mois · LTV ~" + (reel.ltv_moyen || 0) + " $";
+      document.getElementById("jm-prob").textContent = String(mc.probabilite_10_clients || 0) + " %";
+      document.getElementById("jm-p50").textContent = "P10 : " + mc.clients_p10 + " · Médiane : " + mc.clients_p50 + " · P90 : " + mc.clients_p90 + " clients";
+      document.getElementById("jm-jours").textContent = (mc.jour_1er_client ? "J" + mc.jour_1er_client : "—") + " / " + (mc.jour_10e_client ? "J" + mc.jour_10e_client : ">60 j");
+      document.getElementById("jm-mrr-proj").textContent = "MRR projeté (médiane) : " + (mc.mrr_p50 || 0) + " $/mois";
+      document.getElementById("jm-appels").textContent = String(reel.appels_30j || 0);
+      document.getElementById("jm-chauds").textContent = String(reel.prospects_chauds_demo || 0) + " prospect(s) chaud(s) · " + String(reel.prospects_b2b_contactes || 0) + " B2B contactés";
+      var ulF = document.getElementById("jm-failles");
+      ulF.innerHTML = (d.failles || []).map(function (f) {
+        var cls = f.severite === "ok" ? "pastille-ok" : f.severite === "alerte" ? "pastille-attention" : "pastille-panne";
+        var lib = f.severite === "ok" ? "OK" : f.severite === "alerte" ? "Alerte" : "Critique";
+        return '<li class="etat-item"><div><strong>' + esc(f.titre) + '</strong><p class="note-compte" style="margin:4px 0 0">' + esc(f.action) + '</p></div><span class="etat-pastille ' + cls + '">' + lib + '</span></li>';
+      }).join("");
+      var tbB = document.getElementById("jm-bandit");
+      tbB.innerHTML = (d.bandit_secteurs || []).map(function (b) {
+        return "<tr><td><strong>" + esc(b.secteur) + "</strong></td><td>" + esc(b.audience) + "</td><td>" + esc(String(b.score_thompson)) + " / 100</td><td>" + esc(b.mode) + "</td><td><strong>" + esc(b.poids_recommande) + "</strong></td></tr>";
+      }).join("");
+      if (maj) maj.textContent = "Calculé en direct le " + new Date(d.calcule_le).toLocaleString("fr-CA", { dateStyle: "short", timeStyle: "short" }) + " · " + (mc.iterations || 500) + " tirages";
+    } catch (e) {
+      err.textContent = "Impossible de calculer le jumeau numérique : " + (e && e.message ? e.message : "erreur");
+      err.hidden = false;
+      if (maj) maj.textContent = "Erreur de chargement";
+    }
+  }
+  var btnJmSim = document.getElementById("jm-simuler");
+  if (btnJmSim) btnJmSim.addEventListener("click", chargerJumeau);
+  var btnJmAuto = document.getElementById("jm-auto");
+  if (btnJmAuto) btnJmAuto.addEventListener("click", function () {
+    document.getElementById("jm-prospects").value = 6;
+    document.getElementById("jm-suivi").value = 85;
+    document.getElementById("jm-femmes").value = 55;
+    document.getElementById("jm-vues").value = 5500;
+    document.getElementById("jm-ret").value = 38;
+    chargerJumeau();
+  });
+
+  document.getElementById("bouton-actualiser").addEventListener("click", function () { charger().catch(function () {}); chargerEtat(); chargerJumeau(); chargerTableau(); chargerVisiteurs(); chargerProspects(); });
   document.getElementById("bouton-deconnexion").addEventListener("click", async function () {
     await sb.auth.signOut(); location.replace("connexion.html");
   });
   message("Chargement…", "info");
-  charger().then(function () { if (!document.getElementById("admin").hidden) { chargerEtat(); chargerTableau(); chargerVisiteurs(); chargerProspects(); } })
+  charger().then(function () { if (!document.getElementById("admin").hidden) { chargerEtat(); chargerJumeau(); chargerTableau(); chargerVisiteurs(); chargerProspects(); } })
     .catch(function () { message("Impossible de charger les clients.", "erreur"); });
 })();
