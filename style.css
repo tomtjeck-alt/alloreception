@@ -3157,3 +3157,35 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
     min-width: 0;
   }
 }
+
+
+/* ===== Carrousel horizontal fluide (5 portraits diversifiés dans #accueil-bureau) ===== */
+.bureau-carrousel {
+  overflow: hidden;
+}
+.bureau-carrousel-piste {
+  display: flex;
+  width: 600%;
+  height: 100%;
+  animation: bureau-defile-h 25s cubic-bezier(.65, 0, .35, 1) infinite;
+  will-change: transform;
+}
+.bureau-slide {
+  width: 16.6667%;
+  height: 100%;
+  flex: 0 0 16.6667%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+@keyframes bureau-defile-h {
+  0%, 16%   { transform: translate3d(0%, 0, 0); }
+  20%, 36%  { transform: translate3d(-16.6667%, 0, 0); }
+  40%, 56%  { transform: translate3d(-33.3333%, 0, 0); }
+  60%, 76%  { transform: translate3d(-50%, 0, 0); }
+  80%, 96%  { transform: translate3d(-66.6667%, 0, 0); }
+  100%      { transform: translate3d(-83.3333%, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bureau-carrousel-piste { animation: none; }
+}
