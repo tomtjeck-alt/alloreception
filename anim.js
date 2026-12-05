@@ -368,6 +368,37 @@
       }
       document.body.appendChild(couche);
     }
+
+    // Bonnet de Noël sur chaque mention écrite « Allo Réception » / « Alloreception.ca » dans la page
+    try {
+      var reMarque = /\b(Allo\s*R[ée]ception(?:\.ca)?|Alloreception\.ca)\b/gi;
+      var ignorer = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1, TITLE: 1, CODE: 1, NOSCRIPT: 1 };
+      var noeuds = [];
+      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+      var n;
+      while ((n = w.nextNode())) {
+        var p = n.parentElement;
+        if (!p || ignorer[p.tagName] || p.closest(".logo, .noel-marque, svg")) continue;
+        if (reMarque.test(n.nodeValue || "")) noeuds.push(n);
+        reMarque.lastIndex = 0;
+      }
+      noeuds.forEach(function (txt) {
+        var val = txt.nodeValue || "";
+        var frag = document.createDocumentFragment();
+        var last = 0, m;
+        reMarque.lastIndex = 0;
+        while ((m = reMarque.exec(val)) !== null) {
+          if (m.index > last) frag.appendChild(document.createTextNode(val.slice(last, m.index)));
+          var sp = document.createElement("span");
+          sp.className = "noel-marque";
+          sp.textContent = m[0];
+          frag.appendChild(sp);
+          last = m.index + m[0].length;
+        }
+        if (last < val.length) frag.appendChild(document.createTextNode(val.slice(last)));
+        if (txt.parentNode) txt.parentNode.replaceChild(frag, txt);
+      });
+    } catch (e) {}
   })();
 })();
 

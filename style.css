@@ -2859,6 +2859,42 @@ html.saison-noel .entete .logo::after {
     height: 17px;
   }
 }
+html.saison-noel .pied .logo {
+  position: relative;
+  display: inline-block;
+}
+html.saison-noel .pied .logo::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -10px;
+  width: 22px;
+  height: 18px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 30'%3E%3Cpath d='M6 22 C8 8 20 3 31 11 C25 11 22 14 23 22 Z' fill='%23DC2626' stroke='%23991B1B' stroke-width='1.2'/%3E%3Crect x='3' y='20' width='22' height='6' rx='3' fill='%23FFFFFF' stroke='%23E2E8F0' stroke-width='1'/%3E%3Ccircle cx='31' cy='11' r='4' fill='%23FFFFFF' stroke='%23E2E8F0' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  transform: rotate(-14deg);
+  pointer-events: none;
+  z-index: 3;
+}
+html.saison-noel .noel-marque {
+  position: relative;
+  display: inline-block;
+}
+html.saison-noel .noel-marque::after {
+  content: "";
+  position: absolute;
+  left: -0.22em;
+  top: -0.62em;
+  width: 1.05em;
+  height: 0.88em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 30'%3E%3Cpath d='M6 22 C8 8 20 3 31 11 C25 11 22 14 23 22 Z' fill='%23DC2626' stroke='%23991B1B' stroke-width='1.2'/%3E%3Crect x='3' y='20' width='22' height='6' rx='3' fill='%23FFFFFF' stroke='%23E2E8F0' stroke-width='1'/%3E%3Ccircle cx='31' cy='11' r='4' fill='%23FFFFFF' stroke='%23E2E8F0' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  transform: rotate(-14deg);
+  pointer-events: none;
+  z-index: 3;
+}
 /* Palettes automatiques des autres fêtes du calendrier annuel */
 html.saison-nouvel-an { --fond: #060b1c; --carte: #0d1633; }
 html.saison-nouvel-an .saison-ruban-nouvel-an { background: #1e3a8a; border-color: #facc15; }
