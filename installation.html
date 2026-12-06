@@ -68,9 +68,14 @@
           <p id="message" class="message" hidden></p>
           <form id="form-installation" class="formulaire" hidden>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">
-              <span style="font-size:.85rem;opacity:.85">Modèle rapide :</span>
+              <span style="font-size:.85rem;opacity:.85">Modèle rapide (script pré-rempli) :</span>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="garage">Garage</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="clinique">Clinique</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="dentiste">Dentiste / MedSpa</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="salon">Salon / Beauté</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="couture">Couture / Atelier</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="chantier">Plomberie / Chantier</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="avocat">Avocat / Notaire</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="service">Services à domicile</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="restaurant">Restaurant</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="assurance">Assurance</button>
@@ -143,7 +148,7 @@
             <details style="margin:10px 0 16px;padding:12px 16px;border:1px solid rgba(255,255,255,.14);border-radius:10px">
               <summary style="cursor:pointer;font-weight:600">Options avancées (facultatif : CRM, signature électronique, acompte Stripe)</summary>
               <div style="margin-top:12px">
-                <label>Webhook CRM &amp; logiciels métiers (Jobber, Square, Jane App, HubSpot, QuickBooks, Zapier, Make, Slack — URL https://)<input name="webhook_url" type="url" maxlength="400" placeholder="https://hooks.zapier.com/... ou https://hook.us1.make.com/..." pattern="https://.*"></label>
+                <label>Webhook CRM &amp; logiciels métiers (Plannit, Jobber, ServiceTitan, Square, Jane App, HubSpot, QuickBooks, Zapier, Make, Slack — URL https://)<input name="webhook_url" type="url" maxlength="400" placeholder="https://hooks.zapier.com/... ou https://hook.us1.make.com/..." pattern="https://.*"></label>
                 <p style="margin:-4px 0 12px;font-size:.85rem;opacity:.85">Collez l'adresse <code>https://</code> d'un Webhook entrant (Zapier/Make/Slack) pour recevoir chaque résumé, score prospect et estimation facturable automatiquement.</p>
                 <label>Lien de signature électronique / devis envoyé par SMS après appel (facultatif, Pro/Premium, URL https://)<input name="lien_signature" type="url" maxlength="300" placeholder="https://na4.docusign.net/... ou lien de formulaire / devis" pattern="https://.*"></label>
                 <label>Lien d'acompte / paiement Stripe envoyé par SMS après rendez-vous (facultatif, Pro/Premium, URL https://)<input name="lien_paiement" type="url" maxlength="300" placeholder="https://buy.stripe.com/... (dépôt ou acompte de réservation)" pattern="https://.*"></label>
@@ -215,6 +220,6 @@
   <script src="assistant.js?v=26"></script>
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=42"></script>
+  <script src="compte.js?v=43"></script>
 </body>
 </html>

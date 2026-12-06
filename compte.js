@@ -330,6 +330,36 @@
           heures: "Lundi au vendredi 8 h 30 à 17 h 30 (support et ventes)",
           services_prix: "Démonstration produit (15-30 min) : gratuite\nSupport technique ou facturation : ticket transmis à l'équipe",
           consignes: "Identifier s'il s'agit d'une demande de démo commerciale (nom de l'entreprise, taille d'équipe, besoin) ou d'un ticket de support technique (courriel du compte et description)."
+        },
+        dentiste: {
+          secteur: "Clinique dentaire / MedSpa",
+          heures: "Lundi au vendredi 8 h à 18 h, samedi 9 h à 14 h",
+          services_prix: "Examen & nettoyage : selon tarif dentaire\nUrgence dentaire / douleur : créneau prioritaire le jour même\nSoins esthétiques / MedSpa : consultation sur rendez-vous",
+          consignes: "Qualification patient : demander s'il s'agit d'un nouveau patient ou existant, le soin souhaité (nettoyage, urgence, esthétique) et ses disponibilités (matin ou après-midi). Douleur aiguë ou gonflement = urgence prioritaire."
+        },
+        salon: {
+          secteur: "Salon de coiffure / Beauté",
+          heures: "Mardi au vendredi 9 h à 19 h, samedi 9 h à 16 h",
+          services_prix: "Coupe femme / homme : 45 $ à 75 $\nColoration / balayage : sur estimation\nSoins esthétiques / ongles : sur rendez-vous",
+          consignes: "Qualification client : demander la prestation souhaitée, si le client a une préférence pour un(e) styliste, et ses disponibilités. Préciser qu'un avis de 24 h est apprécié en cas d'annulation."
+        },
+        couture: {
+          secteur: "Atelier de couture & retouches",
+          heures: "Mardi au samedi 9 h 30 à 17 h 30",
+          services_prix: "Ourlet pantalon / robe : dès 20 $\nAjustement complet / robe de soirée : sur essayage\nConfection sur mesure : devis après prise de mesures",
+          consignes: "Qualification client : demander le type de vêtement, le travail souhaité (ourlet, fermeture éclair, ajustement, sur mesure) et la date limite souhaitée (ex. mariage ou événement)."
+        },
+        avocat: {
+          secteur: "Cabinet d'avocats / Notaire",
+          heures: "Lundi au vendredi 8 h 30 à 17 h",
+          services_prix: "Première consultation juridique / notariale : sur rendez-vous\nDossiers immobiliers, famille, succession, affaires",
+          consignes: "Qualification confidentielle : demander le domaine du dossier (immobilier, famille, affaires, succession), le degré d'urgence (date d'audience ou signature) et le nom complet. Ne jamais donner d'avis juridique par téléphone."
+        },
+        chantier: {
+          secteur: "Plomberie / Électricité / Métiers de chantier",
+          heures: "Lundi au vendredi 7 h à 18 h · Urgences 24/7",
+          services_prix: "Déplacement & diagnostic : dès 95 $\nSoumission travaux / rénovation : gratuite sur place",
+          consignes: "Qualification chantier : demander l'adresse complète (secteur/ville), la nature du problème (fuite, panne, installation, soumission) et si c'est une urgence immédiate. Fuite majeure ou panne de courant = alerte SMS prioritaire."
         }
       };
       document.querySelectorAll(".modele-secteur").forEach(function (b) {
