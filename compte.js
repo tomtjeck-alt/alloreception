@@ -3,12 +3,19 @@
   var C = window.ALLO_CONFIG || {};
   var page = document.body.dataset.page;
   var zoneMsg = document.getElementById("message");
+  var zoneMsgBas = document.getElementById("message-bas");
 
   function message(texte, type) {
-    if (!zoneMsg) return;
-    zoneMsg.textContent = texte || "";
-    zoneMsg.className = "message" + (type ? " message-" + type : "");
-    zoneMsg.hidden = !texte;
+    if (zoneMsg) {
+      zoneMsg.textContent = texte || "";
+      zoneMsg.className = "message" + (type ? " message-" + type : "");
+      zoneMsg.hidden = !texte;
+    }
+    if (zoneMsgBas) {
+      zoneMsgBas.textContent = texte || "";
+      zoneMsgBas.className = "message" + (type ? " message-" + type : "");
+      zoneMsgBas.hidden = !texte;
+    }
   }
   // +18195550199 → +1 819 555-0199
   function tel(n) {
@@ -615,10 +622,38 @@
       form.addEventListener("submit", async function (ev) {
         ev.preventDefault();
         if (envoiEnCours) return;
-        if (aVerifier) return message("Vérifiez d'abord le numéro de téléphone de votre entreprise (encadré « Forfait Gratuit » juste au-dessus du bouton).", "erreur");
-        var b = form.querySelector("button[type=submit]");
+        if (!form.nom.value.trim()) {
+          message("Veuillez entrer le nom de votre entreprise (champ obligatoire *).", "erreur");
+          form.nom.scrollIntoView({ behavior: "smooth", block: "center" });
+          form.nom.focus();
+          return;
+        }
+        if (!form.heures.value.trim()) {
+          message("Veuillez entrer vos heures d'ouverture (champ obligatoire *, ou cliquez sur un modèle rapide en haut).", "erreur");
+          form.heures.scrollIntoView({ behavior: "smooth", block: "center" });
+          form.heures.focus();
+          return;
+        }
         var mdp = form.motdepasse.value;
-        if (mdp && mdp.length < 8) return message("Le mot de passe doit avoir au moins 8 caractères.", "erreur");
+        if (doitChoisirMdp && !mdp) {
+          message("Veuillez choisir un mot de passe (au moins 8 caractères) pour pouvoir vous reconnecter plus tard.", "erreur");
+          form.motdepasse.scrollIntoView({ behavior: "smooth", block: "center" });
+          form.motdepasse.focus();
+          return;
+        }
+        if (mdp && mdp.length < 8) {
+          message("Le mot de passe doit avoir au moins 8 caractères.", "erreur");
+          form.motdepasse.scrollIntoView({ behavior: "smooth", block: "center" });
+          form.motdepasse.focus();
+          return;
+        }
+        if (aVerifier) {
+          message("Étape 3 requise : vérifiez d'abord le numéro de téléphone de votre entreprise dans l'encadré juste au-dessus (code SMS ou appel), puis cliquez de nouveau ici.", "erreur");
+          if (blocVerif) blocVerif.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (document.getElementById("verif-tel")) document.getElementById("verif-tel").focus();
+          return;
+        }
+        var b = form.querySelector("button[type=submit]");
         envoiEnCours = true;
         occupe(b, true, "Enregistrement…");   // bouton désactivé jusqu'à la fin, quoi qu'il arrive
         message("");

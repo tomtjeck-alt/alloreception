@@ -66,7 +66,7 @@
             <p id="guide-prochaine-action" style="margin:10px 0 0;font-size:.88rem;color:#E2E8F0"><strong>À faire maintenant :</strong> remplissez vos informations ci-dessous (ou cliquez sur un modèle rapide), puis descendez jusqu'au bouton jaune en bas de page.</p>
           </div>
           <p id="message" class="message" hidden></p>
-          <form id="form-installation" class="formulaire" hidden>
+          <form id="form-installation" class="formulaire" hidden novalidate>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">
               <span style="font-size:.85rem;opacity:.85">Modèle rapide (script pré-rempli) :</span>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="garage">Garage</button>
@@ -173,6 +173,7 @@
               <p id="verif-etat" style="margin:10px 0 0;font-weight:600" hidden></p>
             </div>
             <button type="submit" class="bouton bouton-jaune">Enregistrer et activer ma réceptionniste</button>
+            <p id="message-bas" class="message" role="alert" hidden style="margin:12px 0 0"></p>
             <p style="margin:8px 0 0;font-size:.85rem;opacity:.85"><strong>Ce qui suit après ce clic :</strong> nous enregistrons votre configuration, créons votre numéro canadien Allo Réception (environ 10 secondes) et ouvrons votre <strong>Espace client</strong> avec votre numéro prêt à appeler et le guide de renvoi d'appel.</p>
           </form>
         </div>
@@ -220,6 +221,6 @@
   <script src="assistant.js?v=26"></script>
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=43"></script>
+  <script src="compte.js?v=44"></script>
 </body>
 </html>
