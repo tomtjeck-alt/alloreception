@@ -415,6 +415,48 @@
         form.consignes.value = txtC.trim();
       }
 
+      // Guide interactif étape par étape (Gratuit & Payant)
+      var guideProchaine = document.getElementById("guide-prochaine-action");
+      var majGuide = function (etapeActive, texteProchain) {
+        if (guideProchaine && texteProchain) {
+          guideProchaine.innerHTML = "<strong>Étape suivante :</strong> " + texteProchain;
+        }
+        [1, 2, 3, 4].forEach(function (n) {
+          var el = document.getElementById("etape-g-" + n);
+          if (!el) return;
+          if (n < etapeActive) {
+            el.style.background = "rgba(52,211,153,.14)";
+            el.style.borderColor = "rgba(52,211,153,.4)";
+          } else if (n === etapeActive) {
+            el.style.background = "rgba(250,204,21,.12)";
+            el.style.borderColor = "rgba(250,204,21,.45)";
+          } else {
+            el.style.background = "rgba(255,255,255,.04)";
+            el.style.borderColor = "rgba(255,255,255,.12)";
+          }
+        });
+      };
+      var g3Titre = document.getElementById("etape-g-3-titre");
+      var g3Desc = document.getElementById("etape-g-3-desc");
+      if (g3Titre && g3Desc) {
+        if (e.statut === "gratuit") {
+          g3Titre.textContent = "3. Vérification SMS / appel";
+          g3Desc.textContent = "Confirmez votre numéro actuel (6 chiffres).";
+        } else {
+          g3Titre.textContent = "3. Agenda & options";
+          g3Desc.textContent = "Google Agenda, transfert ou options (facultatif).";
+        }
+      }
+      document.querySelectorAll(".modele-secteur").forEach(function (btnM) {
+        btnM.addEventListener("click", function () {
+          var prochain = e.statut === "gratuit"
+            ? "ajustez votre nom et vos horaires ci-dessous, puis descendez à l'étape 3 pour vérifier votre numéro par SMS ou appel."
+            : "ajustez votre nom et vos horaires ci-dessous, puis descendez cliquer sur le bouton jaune « Enregistrer et activer ma réceptionniste ».";
+          majGuide(2, prochain);
+          message("Modèle pré-rempli ✔ Étape suivante : " + prochain, "succes");
+        });
+      });
+
       // Ajout rapide d'une règle en langage naturel dans les consignes
       var btnRegle = document.getElementById("btn-ajouter-regle");
       if (btnRegle && form.consignes) {
@@ -425,7 +467,11 @@
           var cur = form.consignes.value.trim();
           form.consignes.value = (cur ? cur + "\n- " : "- ") + txt;
           inpR.value = "";
-          message("Règle ajoutée à vos consignes ✔ Cliquez sur « Enregistrer » en bas de page pour l'activer.", "succes");
+          var suite = e.statut === "gratuit" && aVerifier
+            ? "vérifiez votre numéro à l'étape 3 ci-dessous, puis cliquez sur « Enregistrer et activer ma réceptionniste »."
+            : "cliquez sur le bouton jaune « Enregistrer et activer ma réceptionniste » en bas de page pour obtenir votre numéro.";
+          majGuide(e.statut === "gratuit" && aVerifier ? 3 : 4, suite);
+          message("Règle ajoutée ✔ Étape suivante : " + suite, "succes");
         });
       }
 
@@ -473,7 +519,11 @@
               if (form[k] && d[k]) { form[k].value = d[k]; nbRemplis++; }
             });
             if (nbRemplis > 0) {
-              message("Document analysé ✔ " + nbRemplis + " champ(s) pré-rempli(s). Vérifiez les détails puis enregistrez.", "succes");
+              var suiteDoc = e.statut === "gratuit" && aVerifier
+                ? "vérifiez les champs pré-remplis ci-dessous, puis descendez à l'étape 3 pour vérifier votre numéro par SMS ou appel."
+                : "vérifiez les champs pré-remplis ci-dessous, puis cliquez sur « Enregistrer et activer ma réceptionniste » en bas de page.";
+              majGuide(2, suiteDoc);
+              message("Document analysé ✔ " + nbRemplis + " champ(s) pré-rempli(s). Étape suivante : " + suiteDoc, "succes");
             } else {
               message("Aucune information exploitable trouvée dans ce document.", "info");
             }
@@ -494,15 +544,19 @@
         var afficherEtat = function (texte, ok) { etatV.textContent = texte; etatV.hidden = false; etatV.style.color = ok ? "#7ee2a8" : ""; };
         if (!aVerifier) {
           blocVerif.querySelector(".grille-2").hidden = true;
-          afficherEtat("Numéro de l'entreprise vérifié ✔ " + (tel(e.telephone_verifie) || ""), true);
+          afficherEtat("Numéro de l'entreprise vérifié ✔ " + (tel(e.telephone_verifie) || "") + " — Étape suivante : cliquez sur le bouton jaune « Enregistrer et activer ma réceptionniste » juste en dessous.", true);
+          majGuide(4, "cliquez sur le bouton jaune « Enregistrer et activer ma réceptionniste » en bas de page pour créer votre numéro canadien.");
         } else {
           telV.value = form.telephone_entreprise.value;
           var envoyerCode = async function (bouton, canal) {
             occupe(bouton, true, "Envoi…");
             try {
               var r = await fonction("verifier-telephone", { action: "envoyer", telephone: telV.value.trim(), canal: canal });
-              document.getElementById("verif-zone-code").hidden = false;
-              afficherEtat(r.message || "Code envoyé. Entrez-le ci-dessous.", true);
+              var zoneCode = document.getElementById("verif-zone-code");
+              zoneCode.hidden = false;
+              afficherEtat((r.message || "Code envoyé ✔") + " Étape suivante : entrez le code à 6 chiffres dans la case ci-dessous, puis cliquez sur « Confirmer le code ».", true);
+              majGuide(3, "entrez le code à 6 chiffres reçu dans la case qui vient d'apparaître, puis cliquez sur « Confirmer le code ».");
+              if (document.getElementById("verif-code")) document.getElementById("verif-code").focus();
             } catch (err) { afficherEtat(enFrancais(err), false); }
             finally { occupe(bouton, false); }
           };
@@ -516,7 +570,10 @@
               form.telephone_entreprise.value = r.telephone_lisible || telV.value;
               blocVerif.querySelector(".grille-2").hidden = true;
               document.getElementById("verif-zone-code").hidden = true;
-              afficherEtat("Numéro de l'entreprise vérifié ✔ Vous pouvez maintenant activer votre réceptionniste.", true);
+              afficherEtat("Numéro vérifié ✔ Dernière étape : cliquez sur le bouton jaune « Enregistrer et activer ma réceptionniste » juste en dessous pour recevoir votre numéro canadien !", true);
+              majGuide(4, "cliquez sur le bouton jaune « Enregistrer et activer ma réceptionniste » juste en dessous pour obtenir votre numéro canadien.");
+              var btnSub = form.querySelector("button[type=submit]");
+              if (btnSub) btnSub.scrollIntoView({ behavior: "smooth", block: "center" });
             } catch (err) { afficherEtat(enFrancais(err), false); }
             finally { occupe(this, false); }
           });

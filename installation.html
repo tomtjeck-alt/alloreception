@@ -43,6 +43,28 @@
           <p class="surtitre">Forfait <span id="forfait-actuel"></span></p>
           <h1 id="titre-installation">Installons votre réceptionniste</h1>
           <p class="intro-compte">Ces informations servent à votre réceptionniste pour répondre à vos clients. Vous pourrez les modifier à tout moment.</p>
+          <div id="guide-installation" aria-label="Étapes de l'installation" style="margin:14px 0 18px;padding:14px 16px;border-radius:12px;background:rgba(59,130,246,.08);border:1px solid rgba(96,165,250,.28)">
+            <p class="mono" style="margin:0 0 10px;color:#93C5FD;font-size:.82rem">Guide étape par étape jusqu'à votre numéro de téléphone</p>
+            <ol style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;font-size:.86rem">
+              <li id="etape-g-1" style="padding:10px 12px;border-radius:8px;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4)">
+                <strong style="display:block;color:#7ee2a8">✓ 1. Compte créé</strong>
+                <span style="opacity:.88">Votre accès est ouvert.</span>
+              </li>
+              <li id="etape-g-2" style="padding:10px 12px;border-radius:8px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.45)">
+                <strong style="display:block;color:#FACC15">→ 2. Vos informations</strong>
+                <span style="opacity:.88">Nom, horaires et mot de passe.</span>
+              </li>
+              <li id="etape-g-3" style="padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+                <strong id="etape-g-3-titre" style="display:block">3. Vérification / Options</strong>
+                <span id="etape-g-3-desc" style="opacity:.82">Code SMS (Gratuit) ou Agenda.</span>
+              </li>
+              <li id="etape-g-4" style="padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
+                <strong style="display:block">4. Votre numéro activé</strong>
+                <span style="opacity:.82">Créé en ~10 s + guide renvoi d'appel.</span>
+              </li>
+            </ol>
+            <p id="guide-prochaine-action" style="margin:10px 0 0;font-size:.88rem;color:#E2E8F0"><strong>À faire maintenant :</strong> remplissez vos informations ci-dessous (ou cliquez sur un modèle rapide), puis descendez jusqu'au bouton jaune en bas de page.</p>
+          </div>
           <p id="message" class="message" hidden></p>
           <form id="form-installation" class="formulaire" hidden>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">
@@ -130,8 +152,8 @@
             <label id="bloc-enregistrement" class="case-condition" hidden><input type="checkbox" name="enregistrement_actif"> Enregistrer l'audio des appels (option Premium — une annonce prévient automatiquement l'appelant)</label>
             <label>Choisir un mot de passe (pour vous reconnecter plus tard)<input name="motdepasse" type="password" autocomplete="new-password" minlength="8" placeholder="Laisser vide pour ne pas le changer"></label>
             <div id="bloc-verif" class="alerte-minutes" hidden>
-              <p class="mono" style="margin:0 0 6px">Forfait Gratuit · vérification du numéro de votre entreprise</p>
-              <p style="margin:0 0 10px">Un seul compte Gratuit par entreprise : confirmez le numéro de téléphone de votre entreprise avec un code reçu par SMS (ou par appel pour une ligne fixe).</p>
+              <p class="mono" style="margin:0 0 6px">Étape 3 · Forfait Gratuit · vérification du numéro de votre entreprise</p>
+              <p style="margin:0 0 10px">Un seul compte Gratuit par entreprise : entrez votre numéro actuel et cliquez sur SMS ou appel. <strong>Étape suivante :</strong> un champ « Code à 6 chiffres » apparaîtra juste en dessous.</p>
               <div class="grille-2">
                 <label>Numéro de l'entreprise<input id="verif-tel" type="tel" maxlength="20" placeholder="819 555-1234"></label>
                 <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
@@ -146,6 +168,7 @@
               <p id="verif-etat" style="margin:10px 0 0;font-weight:600" hidden></p>
             </div>
             <button type="submit" class="bouton bouton-jaune">Enregistrer et activer ma réceptionniste</button>
+            <p style="margin:8px 0 0;font-size:.85rem;opacity:.85"><strong>Ce qui suit après ce clic :</strong> nous enregistrons votre configuration, créons votre numéro canadien Allo Réception (environ 10 secondes) et ouvrons votre <strong>Espace client</strong> avec votre numéro prêt à appeler et le guide de renvoi d'appel.</p>
           </form>
         </div>
       </div>
@@ -192,6 +215,6 @@
   <script src="assistant.js?v=26"></script>
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=41"></script>
+  <script src="compte.js?v=42"></script>
 </body>
 </html>
