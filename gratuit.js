@@ -8,6 +8,11 @@
   var form = document.getElementById("form-gratuit");
   if (!dialog || !form) return;
   var info = document.getElementById("gratuit-message");
+  var boxConf = document.getElementById("gratuit-confirmation");
+  var txtCourriel = document.getElementById("gratuit-courriel-affiche");
+  var btnCorriger = document.getElementById("gratuit-corriger");
+  var dernierCourriel = "";
+  var derniereEntreprise = "";
   var URL_FONCTION = C.supabaseUrl + "/functions/v1/inscription-gratuite?forceFunctionRegion=ca-central-1";   // Loi 25 : au Canada
   var complet = false;
 
@@ -47,9 +52,20 @@
     b.addEventListener("click", function () {
       if (complet) return;
       info.hidden = true;
+      if (boxConf) boxConf.hidden = true;
+      form.hidden = false;
       if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "");
     });
   });
+  if (btnCorriger) {
+    btnCorriger.addEventListener("click", function () {
+      if (boxConf) boxConf.hidden = true;
+      form.hidden = false;
+      if (form.courriel && dernierCourriel) form.courriel.value = dernierCourriel;
+      if (form.entreprise && derniereEntreprise) form.entreprise.value = derniereEntreprise;
+      if (form.courriel) form.courriel.focus();
+    });
+  }
   dialog.querySelector(".paiement-fermer").addEventListener("click", function () { dialog.close(); });
   dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
 
@@ -58,22 +74,32 @@
     var bouton = form.querySelector("button[type=submit]");
     bouton.disabled = true;
     var texteBouton = bouton.textContent;
-    bouton.textContent = "Envoi…";
+    bouton.textContent = "Envoi du lien en cours…";
+    info.hidden = true;
+    var courrielSaisi = form.courriel.value.trim();
+    var entrepriseSaisie = form.entreprise.value.trim();
     try {
       var rep = await fetch(URL_FONCTION, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: C.supabaseCleAnon },
         body: JSON.stringify({
-          courriel: form.courriel.value.trim(),
-          entreprise: form.entreprise.value.trim(),
+          courriel: courrielSaisi,
+          entreprise: entrepriseSaisie,
           conditions: form.conditions.checked,
         }),
       });
       var d = await rep.json().catch(function () { return {}; });
       if (d.complet) { marquerComplet(); throw new Error(d.erreur); }
       if (!rep.ok) throw new Error(d.erreur || "L'inscription n'a pas pu être faite. Réessayez dans quelques minutes.");
-      form.reset();
-      afficher(d.message || "C'est parti ! Vérifiez vos courriels : cliquez sur le lien reçu pour confirmer votre adresse.", "succes");
+      dernierCourriel = courrielSaisi;
+      derniereEntreprise = entrepriseSaisie;
+      if (boxConf && txtCourriel) {
+        txtCourriel.textContent = courrielSaisi;
+        form.hidden = true;
+        boxConf.hidden = false;
+      } else {
+        afficher("✓ Lien envoyé à : " + courrielSaisi + ". Vérifiez vos courriels (et vos spams).", "succes");
+      }
     } catch (err) {
       afficher(err.message, "erreur");
     } finally {
