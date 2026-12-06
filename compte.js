@@ -765,19 +765,19 @@
       if (pct >= 80) nom("e-jauge").classList.add("jauge-alerte");
       if (e.minutes_pack > 0) nom("e-minutes-detail").textContent += " · Pack : " + e.minutes_pack.toLocaleString("fr-CA") + " min en réserve";
 
-      // Forfait Gratuit : 20 messages au total (une seule fois), messages gardés 30 jours, numéro libéré après 30 jours sans appel
+      // Forfait Gratuit : 3 appels gratuits de 3 min 20 s (10 min au total), messages gardés 30 jours, numéro libéré 15 jours après épuisement
       if (gratuit) {
-        var maxMsg = Number(e.messages_gratuits_max) || 20, nbMsg = Number(e.messages_gratuits_utilises) || 0;
+        var maxMsg = Number(e.messages_gratuits_max) || 3, nbMsg = Number(e.messages_gratuits_utilises) || 0;
         var pleine = nbMsg >= maxMsg;
-        if (nom("e-minutes-titre")) nom("e-minutes-titre").textContent = "Messages gratuits utilisés";
+        if (nom("e-minutes-titre")) nom("e-minutes-titre").textContent = "Appels gratuits utilisés";
         nom("e-minutes").textContent = Math.min(nbMsg, maxMsg) + " / " + maxMsg;
-        nom("e-minutes-detail").textContent = pleine ? "Tous vos messages gratuits sont utilisés." : "Il vous en reste " + (maxMsg - nbMsg) + ". Ils ne se renouvellent pas.";
+        nom("e-minutes-detail").textContent = pleine ? "Tous vos appels gratuits sont utilisés." : "Il vous en reste " + (maxMsg - nbMsg) + " (3 min 20 s par appel de base, 2 min par appel bonus).";
         nom("e-jauge").style.width = Math.min(100, Math.round(nbMsg / maxMsg * 100)) + "%";
-        nom("e-jauge").classList.toggle("jauge-alerte", maxMsg - nbMsg <= 5);
+        nom("e-jauge").classList.toggle("jauge-alerte", maxMsg - nbMsg <= 1);
         nom("alerte-texte").textContent = (pleine
-          ? "Vos " + maxMsg + " messages gratuits sont utilisés : votre réceptionniste ne prend plus de messages. Vos appelants entendent une courte phrase, et vous recevez leur numéro et l'heure de leur appel par courriel. Passez à Essentiel pour qu'elle réponde de nouveau à tous vos appels. "
-          : "Forfait Gratuit : votre réceptionniste prend seulement des messages (nom, numéro et raison de l'appel), en français, jusqu'à " + maxMsg + " messages au total. ") +
-          "Les messages du forfait Gratuit sont supprimés automatiquement après 30 jours. Votre numéro est libéré 15 jours après l'utilisation de vos 20 messages, sauf si vous passez au payant (nous vous avertissons par courriel 3 jours avant).";
+          ? "Vos " + maxMsg + " appels gratuits sont utilisés : votre réceptionniste ne prend plus de messages. Vos appelants entendent une courte phrase, et vous recevez leur numéro et l'heure de leur appel par courriel. Passez à un forfait payant pour qu'elle réponde de nouveau à tous vos appels. "
+          : "Forfait Gratuit : 3 appels gratuits de 3 min 20 s chacun (10 minutes au total), en français, pour prendre les messages de vos clients (nom, numéro et raison de l'appel). ") +
+          "Les messages sont supprimés automatiquement après 30 jours. Votre numéro est libéré 15 jours après l'utilisation de vos " + maxMsg + " appels gratuits, sauf si vous passez au payant (nous vous avertissons par courriel 3 jours avant).";
         nom("alerte-minutes").hidden = false;
         if (pleine) nom("alerte-minutes").classList.add("alerte-forte");
         nom("bouton-superieur").textContent = "Passer à un forfait payant";

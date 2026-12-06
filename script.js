@@ -468,10 +468,21 @@ if (bandeau) {
   });
 })();
 
+// ===== Extinction automatique de la campagne 25 jours après le 30 décembre 2026 =====
+(function () {
+  var FIN_CAMPAGNE_25J = Date.parse("2026-12-30T23:59:59-05:00");
+  if (Date.now() > FIN_CAMPAGNE_25J) {
+    document.querySelectorAll(".promo-campagne-25j").forEach(function (el) {
+      el.hidden = true;
+      el.style.display = "none";
+    });
+  }
+})();
+
 // ===== Sélecteur de langue (FR / EN / toutes les langues) =====
 if (!document.getElementById("allo-langues-script")) {
   var sLang = document.createElement("script");
   sLang.id = "allo-langues-script";
-  sLang.src = "langues.js?v=11";
+  sLang.src = "langues.js?v=12";
   document.body.appendChild(sLang);
 }

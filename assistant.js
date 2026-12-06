@@ -119,7 +119,8 @@
   function reponseLocaleSecours(texte) {
     var t = texte.toLowerCase();
     if (/prix|tarif|forfait|co[uû]t|essai|combien/.test(t)) {
-      return "Prix de lancement : Gratuit (20 messages, sans carte), Solo 33 $/mois (75 min), Essentiel 89 $/mois (300 min), Pro 199 $/mois (700 min, Google Agenda + SMS) et Premium 399 $/mois (1 500 min). Français et anglais sur tous les forfaits payants. En annuel, 2 mois offerts.";
+      var promo = Date.now() <= Date.parse("2026-12-30T23:59:59-05:00") ? " (+6 appels bonus de 2 min valables 15 j max pour les 10 premiers inscrits qui partagent leur retour d'expérience, jusqu'au 30 déc.)" : "";
+      return "Prix de lancement : Gratuit (3 appels de 3 min 20 s, soit 10 min au total, sans carte" + promo + "), Solo 33 $/mois (75 min), Essentiel 89 $/mois (300 min), Pro 199 $/mois (700 min, Google Agenda + SMS) et Premium 399 $/mois (1 500 min). Français et anglais sur tous les forfaits payants. En annuel, 2 mois offerts.";
     }
     if (/d[eé]mo|tester|appeler|num[eé]ro/.test(t)) {
       return "Vous pouvez appeler notre réceptionniste de démonstration 24/7 au +1 782 223-3839.";
@@ -222,7 +223,7 @@
       "• " + f.min + " minutes d'appel incluses par mois<br>" +
       "• <strong>" + total + " $/mois</strong>, ou 2 mois gratuits en payant à l'année<br>" +
       (r.succursales ? "• Plusieurs succursales ? <a href=\"contact.html\">Écrivez-nous</a> : on prépare une offre sur mesure.<br>" : "") +
-      "• Sans engagement en mensuel, annulable en un clic. Ou commencez avec le forfait Gratuit (20 messages, sans carte)";
+      "• Sans engagement en mensuel, annulable en un clic. Ou commencez avec le forfait Gratuit (3 appels de 3 min 20 s, sans carte)";
     var resume = "Bonjour,\n\nVoici mes réponses à l'assistante du site :\n" +
       QUESTIONS.map(function (q) { return "- " + q.court + " : " + reponses[q.id]; }).join("\n") +
       "\n\nForfait recommandé : " + f.nom + " (" + total + " $/mois)" +

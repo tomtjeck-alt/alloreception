@@ -330,7 +330,7 @@
     return "Bonjour l'équipe de " + p.nom + ",\n\n"
       + "Vous manquez parfois des appels quand vous êtes occupés avec un client ? "
       + "Allo Réception répond à vos appels et SMS 24/7, prend les rendez-vous directement dans Google Agenda et envoie les confirmations par texto.\n\n"
-      + "Testez notre réceptionniste en direct au +1 782 223-3839 ou commencez gratuitement (20 messages, sans carte) sur https://alloreception.ca.\n\n"
+      + "Testez notre réceptionniste en direct au +1 782 223-3839 ou commencez gratuitement (3 appels gratuits de 3 min 20 s, sans carte) sur https://alloreception.ca.\n\n"
       + "Allo Réception · Ottawa-Gatineau · contact@alloreception.ca (répondez « non » pour ne plus être contacté).";
   }
   function afficherProspects() {
