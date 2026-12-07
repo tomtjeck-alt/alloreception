@@ -468,6 +468,32 @@ if (bandeau) {
   });
 })();
 
+// ===== Application mobile PWA (Android & iPhone) =====
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+(function () {
+  var inviteApp = null;
+  var btnApp = document.getElementById("bouton-installer-app");
+  window.addEventListener("beforeinstallprompt", function (ev) {
+    ev.preventDefault();
+    inviteApp = ev;
+    if (btnApp) btnApp.hidden = false;
+  });
+  if (btnApp) {
+    btnApp.addEventListener("click", function () {
+      if (!inviteApp) return;
+      inviteApp.prompt();
+      inviteApp.userChoice.then(function () {
+        inviteApp = null;
+        btnApp.hidden = true;
+      });
+    });
+  }
+})();
+
 // ===== Extinction automatique de la campagne 25 jours après le 30 décembre 2026 =====
 (function () {
   var FIN_CAMPAGNE_25J = Date.parse("2026-12-30T23:59:59-05:00");

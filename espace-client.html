@@ -12,6 +12,9 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Allo Réception">
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=59">
   <link rel="stylesheet" href="assistant.css?v=18">
@@ -139,6 +142,15 @@
             <a href="contact.html?sujet=retour-experience" class="bouton bouton-jaune bouton-petit">Envoyer mon retour (+6 appels de 2 min) →</a>
           </div>
 
+          <div id="bloc-app-mobile" style="margin:24px 0;padding:18px;border:1px solid rgba(96,165,250,.3);border-radius:12px;background:rgba(59,130,246,.07);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+            <div style="flex:1;min-width:220px">
+              <p class="mono" style="margin:0 0 4px;color:#93C5FD">Application mobile · Android &amp; iPhone (Apple)</p>
+              <h3 style="margin:0 0 6px">Installez Allo Réception sur votre téléphone</h3>
+              <p id="app-mobile-aide" style="margin:0;opacity:.88;font-size:.9rem"><strong>Android :</strong> cliquez sur le bouton ci-contre (ou menu Chrome ⋮ → « Installer l'application »).<br><strong>iPhone (Apple) :</strong> dans Safari, appuyez sur <strong>Partager</strong> (carré avec flèche) puis <strong>« Sur l'écran d'accueil »</strong> pour l'ouvrir en plein écran comme une vraie app.</p>
+            </div>
+            <button type="button" id="bouton-installer-app" class="bouton bouton-jaune bouton-petit" hidden>Installer l'app sur mon téléphone</button>
+          </div>
+
           <div class="zone-2fa" id="zone-2fa" style="margin:24px 0;padding:18px;border:1px solid rgba(255,255,255,.12);border-radius:12px">
             <h3>Sécurité du compte (double authentification 2FA)</h3>
             <p id="etat-2fa">Vérification…</p>
@@ -202,7 +214,7 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=32"></script>
+  <script src="script.js?v=33"></script>
   <script src="assistant.js?v=26"></script>
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
