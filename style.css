@@ -950,10 +950,10 @@ dialog.paiement.integre .checkout-secours { display: none; }
 .admin-legende i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
 .leg-site, .barre-site { background: var(--bleu); fill: var(--bleu); }
 .leg-serveur, .barre-serveur { background: var(--jaune); fill: var(--jaune); }
-.admin-graphe { background: var(--carte); border: 1px solid var(--bordure); border-radius: 12px; padding: 12px; }
-.admin-graphe svg { display: block; max-width: 640px; }
+.admin-graphe { background: var(--carte); border: 1px solid var(--bordure); border-radius: 12px; padding: 14px; overflow-x: auto; }
+.admin-graphe svg { display: block; max-width: none; }
 .graphe-total { fill: var(--titre); font-size: 13px; text-anchor: middle; font-weight: 600; }
-.graphe-axe { fill: var(--texte-doux); font-size: 12px; text-anchor: middle; }
+.graphe-axe { fill: var(--texte-doux); font-size: 11px; text-anchor: middle; }
 .admin-details summary { cursor: pointer; color: var(--texte-doux); font-size: 0.92rem; }
 .admin-details[open] summary { margin-bottom: 10px; }
 .tableau-admin td.nowrap { white-space: nowrap; }
