@@ -449,6 +449,11 @@
           form.lien_agenda.value = mCal[1];
           txtC = txtC.replace(/\s*\[AGENDA_LIEN:[^\]]*\]\s*/gi, "\n");
         }
+        var mAvis = txtC.match(/\[AVIS_GOOGLE:(https:\/\/[^\s\]]+)\]/i);
+        if (mAvis && form.lien_avis_google) {
+          form.lien_avis_google.value = mAvis[1];
+          txtC = txtC.replace(/\s*\[AVIS_GOOGLE:[^\]]*\]\s*/gi, "\n");
+        }
         var mAg = txtC.match(/\[AGENDAS:([^\]]+)\]/i);
         if (mAg && form.agendas_employes) {
           form.agendas_employes.value = mAg[1].split(";").map(function (s) { return s.trim(); }).filter(Boolean).join("\n");
@@ -716,6 +721,7 @@
             .replace(/\s*\[SIGNATURE:[^\]]*\]\s*/gi, "\n")
             .replace(/\s*\[PAIEMENT:[^\]]*\]\s*/gi, "\n")
             .replace(/\s*\[AGENDA_LIEN:[^\]]*\]\s*/gi, "\n")
+            .replace(/\s*\[AVIS_GOOGLE:[^\]]*\]\s*/gi, "\n")
             .replace(/\s*\[AGENDAS:[^\]]*\]\s*/gi, "\n")
             .trim();
           var tagsSpeciaux = [];
@@ -727,6 +733,9 @@
           }
           if (form.lien_agenda && /^https:\/\//i.test(form.lien_agenda.value.trim())) {
             tagsSpeciaux.push("[AGENDA_LIEN:" + form.lien_agenda.value.trim() + "]");
+          }
+          if (form.lien_avis_google && /^https:\/\//i.test(form.lien_avis_google.value.trim())) {
+            tagsSpeciaux.push("[AVIS_GOOGLE:" + form.lien_avis_google.value.trim() + "]");
           }
           if (form.agendas_employes && form.agendas_employes.value.trim()) {
             var paires = form.agendas_employes.value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l.indexOf("=") > 0; });
@@ -1080,6 +1089,42 @@
         }
         var mLienPay = String(e.consignes || "").match(/\[PAIEMENT:(https:\/\/[^\s\]]+)\]/i);
         var lienPayEntreprise = mLienPay ? mLienPay[1] : "";
+        var mLienAvis = String(e.consignes || "").match(/\[AVIS_GOOGLE:(https:\/\/[^\s\]]+)\]/i);
+        var lienAvisEntreprise = mLienAvis ? mLienAvis[1] : "";
+        var badgeNoShow = nom("badge-anti-noshow");
+        if (badgeNoShow) {
+          badgeNoShow.textContent = e.sms_confirmation_actif
+            ? "🔔 Anti-no-show 24h/2h : Actif ✓"
+            : "🔔 Anti-no-show : activer dans Mes réglages";
+          badgeNoShow.style.color = e.sms_confirmation_actif ? "#7ee2a8" : "#FACC15";
+        }
+        var formAutoRdv = nom("form-auto-rdv");
+        if (formAutoRdv && !formAutoRdv.dataset.init) {
+          formAutoRdv.dataset.init = "1";
+          if (formAutoRdv.lien_avis_google) formAutoRdv.lien_avis_google.value = lienAvisEntreprise;
+          if (formAutoRdv.lien_paiement) formAutoRdv.lien_paiement.value = lienPayEntreprise;
+          formAutoRdv.addEventListener("submit", async function (ev) {
+            ev.preventDefault();
+            var uAvis = formAutoRdv.lien_avis_google ? formAutoRdv.lien_avis_google.value.trim() : "";
+            var uPay = formAutoRdv.lien_paiement ? formAutoRdv.lien_paiement.value.trim() : "";
+            if ((uAvis && !/^https:\/\//i.test(uAvis)) || (uPay && !/^https:\/\//i.test(uPay))) {
+              return message("Les liens Avis Google et Acompte Stripe doivent commencer par https://", "erreur");
+            }
+            var baseC = String(e.consignes || "")
+              .replace(/\s*\[AVIS_GOOGLE:[^\]]*\]\s*/gi, "\n")
+              .replace(/\s*\[PAIEMENT:[^\]]*\]\s*/gi, "\n")
+              .trim();
+            var ajouts = [];
+            if (uPay) ajouts.push("[PAIEMENT:" + uPay + "]");
+            if (uAvis) ajouts.push("[AVIS_GOOGLE:" + uAvis + "]");
+            var newC = (baseC + (ajouts.length ? (baseC ? "\n" : "") + ajouts.join("\n") : "")).trim();
+            var rUp = await sb.from("entreprises").update({ consignes: newC }).eq("id", e.id);
+            if (rUp.error) return message(enFrancais(rUp.error), "erreur");
+            e.consignes = newC;
+            message("Liens automatiques (Avis Google & Acompte Stripe) enregistrés ✔", "succes");
+            chargerRdvNatif();
+          });
+        }
         var ouvrirFactureRdv = async function (r) {
           var montant = Number(r.montant || 0);
           var dateF = new Date().toLocaleDateString("fr-CA", { dateStyle: "long" });
@@ -1109,11 +1154,20 @@
         listeRdvNatif.innerHTML = rows.map(function (r) {
           var d = r.debut ? new Date(r.debut).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" }) : "";
           var mt = Number(r.montant || 0);
+          var badges = "";
+          if (r.confirmation_client === "confirme") badges += '<span class="crm-badge-ok">✓ Confirmé SMS</span>';
+          else if (r.confirmation_client === "a_deplacer") badges += '<span class="crm-badge-ok" style="background:rgba(250,204,21,.16);color:#FACC15;border-color:rgba(250,204,21,.4)">⚠ À déplacer</span>';
+          if (r.rappel_24h_envoye_le || r.rappel_2h_envoye_le) badges += '<span class="crm-badge-ok" style="background:rgba(96,165,250,.15);color:#93C5FD;border-color:rgba(96,165,250,.35)">🔔 Rappel</span>';
+          if (r.acompte_demande_le) badges += '<span class="crm-badge-ok" style="background:rgba(167,139,250,.15);color:#C4B5FD;border-color:rgba(167,139,250,.35)">🔒 Acompte</span>';
+          if (r.avis_google_envoye_le) badges += '<span class="crm-badge-ok" style="background:rgba(251,191,36,.15);color:#FDE047;border-color:rgba(251,191,36,.35)">⭐ Avis</span>';
+          if (r.facture_le) badges += '<span class="crm-badge-ok">✓ Facturé</span>';
           return '<div class="crm-item">' +
             '<div class="crm-item-gauche"><div class="crm-avatar">' + esc(initiales(r.client_nom)) + '</div>' +
-            '<div><strong>' + esc(r.client_nom) + '</strong>' + (r.service ? ' · ' + esc(r.service) : '') + (mt > 0 ? ' · <strong style="color:#FACC15">' + mt.toFixed(2) + ' $</strong>' : '') + (r.facture_le ? '<span class="crm-badge-ok">✓ Facturé</span>' : '') +
+            '<div><strong>' + esc(r.client_nom) + '</strong>' + (r.service ? ' · ' + esc(r.service) : '') + (mt > 0 ? ' · <strong style="color:#FACC15">' + mt.toFixed(2) + ' $</strong>' : '') + badges +
             '<br><span style="opacity:.8;font-size:.84rem">📅 ' + esc(d) + (r.client_telephone ? ' · <a href="tel:' + esc(r.client_telephone) + '">' + esc(r.client_telephone) + '</a>' : '') + '</span></div></div>' +
             '<div class="crm-item-actions">' +
+            (r.client_telephone && r.statut !== "termine" ? '<button type="button" class="bouton bouton-contour-clair bouton-petit rdv-acompte" data-id="' + esc(r.id) + '" title="Envoyer le lien d\'acompte Stripe par SMS">🔒 Acompte</button>' : '') +
+            (r.client_telephone ? '<button type="button" class="bouton bouton-contour-clair bouton-petit rdv-avis" data-id="' + esc(r.id) + '" title="Demander un avis Google par SMS">⭐ Avis</button>' : '') +
             '<button type="button" class="bouton bouton-contour-clair bouton-petit rdv-facturer" data-id="' + esc(r.id) + '">💳 Facturer</button>' +
             '<select class="rdv-statut" data-id="' + esc(r.id) + '" style="width:auto;margin:0;padding:6px 10px;border-radius:8px;font-size:.82rem">' +
             '<option value="confirme"' + (r.statut === "confirme" ? " selected" : "") + '>Confirmé</option>' +
@@ -1121,6 +1175,40 @@
             '<option value="annule"' + (r.statut === "annule" ? " selected" : "") + '>Annulé</option></select>' +
             '<button type="button" class="bouton bouton-contour-clair bouton-petit rdv-suppr" data-id="' + esc(r.id) + '">✕</button></div></div>';
         }).join("");
+        listeRdvNatif.querySelectorAll(".rdv-acompte").forEach(function (bt) {
+          bt.addEventListener("click", async function () {
+            var r = rows.find(function (x) { return x.id === bt.dataset.id; });
+            if (!r) return;
+            if (!lienPayEntreprise) {
+              message("Collez d'abord votre lien d'acompte Stripe (https://buy.stripe.com/...) dans la barre juste au-dessus.", "info");
+              if (formAutoRdv && formAutoRdv.lien_paiement) formAutoRdv.lien_paiement.focus();
+              return;
+            }
+            var quand = r.debut ? new Date(r.debut).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" }) : "";
+            var txt = "Bonjour " + (r.client_nom || "") + ", pour confirmer votre rendez-vous chez " + (e.nom || "notre équipe") +
+              (quand ? " le " + quand : "") + ", vous pouvez régler votre acompte sécurisé ici : " + lienPayEntreprise + " Merci !";
+            await sb.from("agenda_rdv").update({ acompte_demande_le: new Date().toISOString() }).eq("id", r.id);
+            window.open("sms:" + r.client_telephone + "?body=" + encodeURIComponent(txt), "_blank");
+            message("SMS d'acompte Stripe prêt ✔", "succes");
+            chargerRdvNatif();
+          });
+        });
+        listeRdvNatif.querySelectorAll(".rdv-avis").forEach(function (bt) {
+          bt.addEventListener("click", async function () {
+            var r = rows.find(function (x) { return x.id === bt.dataset.id; });
+            if (!r) return;
+            if (!lienAvisEntreprise) {
+              message("Collez d'abord votre lien d'avis Google (https://g.page/r/.../review) dans la barre juste au-dessus.", "info");
+              if (formAutoRdv && formAutoRdv.lien_avis_google) formAutoRdv.lien_avis_google.focus();
+              return;
+            }
+            var txt = "Merci pour votre visite chez " + (e.nom || "notre équipe") + " ! Votre avis en 10 secondes nous aide énormément : " + lienAvisEntreprise;
+            await sb.from("agenda_rdv").update({ avis_google_envoye_le: new Date().toISOString() }).eq("id", r.id);
+            window.open("sms:" + r.client_telephone + "?body=" + encodeURIComponent(txt), "_blank");
+            message("SMS d'avis Google prêt ✔", "succes");
+            chargerRdvNatif();
+          });
+        });
         listeRdvNatif.querySelectorAll(".rdv-facturer").forEach(function (bt) {
           bt.addEventListener("click", function () {
             var found = rows.find(function (x) { return x.id === bt.dataset.id; });

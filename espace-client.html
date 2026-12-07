@@ -121,6 +121,12 @@
                 <input name="debut" type="datetime-local" required>
                 <button type="submit" class="bouton bouton-jaune bouton-petit">+ Ajouter RDV</button>
               </form>
+              <form id="form-auto-rdv" class="crm-barre-form" style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)">
+                <span id="badge-anti-noshow" class="mono" style="font-size:.76rem;color:#7ee2a8;white-space:nowrap">🔔 Anti-no-show 24h/2h</span>
+                <input name="lien_avis_google" type="url" placeholder="Lien Avis Google (https://g.page/r/.../review)" maxlength="300">
+                <input name="lien_paiement" type="url" placeholder="Lien Acompte Stripe (https://buy.stripe.com/...)" maxlength="300">
+                <button type="submit" class="bouton bouton-contour-clair bouton-petit">Enregistrer liens auto</button>
+              </form>
               <div id="liste-rdv-natif" class="crm-liste"></div>
             </div>
 
@@ -270,6 +276,6 @@
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="qrcode.js?v=1"></script>
-  <script src="compte.js?v=48"></script>
+  <script src="compte.js?v=49"></script>
 </body>
 </html>

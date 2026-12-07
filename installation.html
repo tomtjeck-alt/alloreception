@@ -138,7 +138,7 @@
               </label>
               <label style="grid-column:1/-1;display:flex;align-items:center;gap:10px;cursor:pointer">
                 <input type="checkbox" name="sms_confirmation_actif" style="width:auto;margin:0">
-                <span>Envoyer un SMS de confirmation à l'appelant après un rendez-vous (avec son accord)</span>
+                <span>Envoyer les SMS de confirmation et rappels anti-no-show (24 h et 2 h avant · répondre 1 pour confirmer / 2 pour déplacer)</span>
               </label>
               <label style="grid-column:1/-1">Agendas multi-employés (facultatif — 1 par ligne : Prénom = ID ou courriel Google Agenda)
                 <textarea name="agendas_employes" rows="2" maxlength="600" placeholder="Julie = julie@salon.ca&#10;Marc = marc@garage.ca"></textarea>
@@ -161,7 +161,8 @@
                 </div>
                 <p id="guide-crm-texte" hidden style="margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(59,130,246,.1);border:1px solid rgba(96,165,250,.3);font-size:.85rem;line-height:1.5"></p>
                 <label>Lien de signature électronique / devis envoyé par SMS après appel (facultatif, Pro/Premium, URL https://)<input name="lien_signature" type="url" maxlength="300" placeholder="https://na4.docusign.net/... ou lien de formulaire / devis" pattern="https://.*"></label>
-                <label>Lien d'acompte / paiement Stripe envoyé par SMS après rendez-vous (facultatif, Pro/Premium, URL https://)<input name="lien_paiement" type="url" maxlength="300" placeholder="https://buy.stripe.com/... (dépôt ou acompte de réservation)" pattern="https://.*"></label>
+                <label>Lien d'acompte / paiement Stripe envoyé par SMS après rendez-vous (facultatif, URL https://)<input name="lien_paiement" type="url" maxlength="300" placeholder="https://buy.stripe.com/... (dépôt ou acompte de réservation)" pattern="https://.*"></label>
+                <label>Lien d'avis Google envoyé automatiquement après chaque rendez-vous terminé (facultatif, URL https://)<input name="lien_avis_google" type="url" maxlength="300" placeholder="https://g.page/r/.../review" pattern="https://.*"></label>
               </div>
             </details>
             <label id="bloc-enregistrement" class="case-condition" hidden><input type="checkbox" name="enregistrement_actif"> Enregistrer l'audio des appels (option Premium — une annonce prévient automatiquement l'appelant)</label>
@@ -231,6 +232,6 @@
   <script src="assistant.js?v=26"></script>
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=45"></script>
+  <script src="compte.js?v=49"></script>
 </body>
 </html>
