@@ -146,10 +146,20 @@
             </div>
             <label>Courriel pour recevoir les résumés d'appels<input name="courriel_resumes" type="email" maxlength="200"></label>
             <details style="margin:10px 0 16px;padding:12px 16px;border:1px solid rgba(255,255,255,.14);border-radius:10px">
-              <summary style="cursor:pointer;font-weight:600">Options avancées (facultatif : CRM, signature électronique, acompte Stripe)</summary>
+              <summary style="cursor:pointer;font-weight:600">Options avancées (facultatif : Outlook/Calendly, CRM terrain, signature, acompte Stripe)</summary>
               <div style="margin-top:12px">
-                <label>Webhook CRM &amp; logiciels métiers (Plannit, Jobber, ServiceTitan, Square, Jane App, HubSpot, QuickBooks, Zapier, Make, Slack — URL https://)<input name="webhook_url" type="url" maxlength="400" placeholder="https://hooks.zapier.com/... ou https://hook.us1.make.com/..." pattern="https://.*"></label>
-                <p style="margin:-4px 0 12px;font-size:.85rem;opacity:.85">Collez l'adresse <code>https://</code> d'un Webhook entrant (Zapier/Make/Slack) pour recevoir chaque résumé, score prospect et estimation facturable automatiquement.</p>
+                <label>Lien d'agenda externe envoyé par SMS (Outlook / Microsoft Bookings, Calendly, Cal.com, Jane App — URL https://)<input name="lien_agenda" type="url" maxlength="300" placeholder="https://calendly.com/... ou https://outlook.office365.com/book/..." pattern="https://.*"></label>
+                <p style="margin:-4px 0 12px;font-size:.84rem;opacity:.85">Pratique si vous utilisez Outlook ou Calendly au lieu de Google Agenda : votre réceptionniste envoie automatiquement votre lien de réservation par SMS après l'appel.</p>
+                <label>Webhook CRM &amp; logiciels métiers (Plannit, Jobber, ProgressionLive, ServiceTitan, Square, Jane App, HubSpot, QuickBooks, Zapier, Make — URL https://)<input name="webhook_url" type="url" maxlength="400" placeholder="https://hooks.zapier.com/... ou https://hook.us1.make.com/..." pattern="https://.*"></label>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 10px">
+                  <span style="font-size:.82rem;opacity:.8">Guide rapide 1 clic :</span>
+                  <button type="button" class="bouton bouton-contour-clair bouton-petit guide-crm-btn" data-crm="plannit">Plannit</button>
+                  <button type="button" class="bouton bouton-contour-clair bouton-petit guide-crm-btn" data-crm="jobber">Jobber</button>
+                  <button type="button" class="bouton bouton-contour-clair bouton-petit guide-crm-btn" data-crm="progressionlive">ProgressionLive</button>
+                  <button type="button" class="bouton bouton-contour-clair bouton-petit guide-crm-btn" data-crm="janeapp">Jane App</button>
+                  <button type="button" class="bouton bouton-contour-clair bouton-petit guide-crm-btn" data-crm="square">Square</button>
+                </div>
+                <p id="guide-crm-texte" hidden style="margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(59,130,246,.1);border:1px solid rgba(96,165,250,.3);font-size:.85rem;line-height:1.5"></p>
                 <label>Lien de signature électronique / devis envoyé par SMS après appel (facultatif, Pro/Premium, URL https://)<input name="lien_signature" type="url" maxlength="300" placeholder="https://na4.docusign.net/... ou lien de formulaire / devis" pattern="https://.*"></label>
                 <label>Lien d'acompte / paiement Stripe envoyé par SMS après rendez-vous (facultatif, Pro/Premium, URL https://)<input name="lien_paiement" type="url" maxlength="300" placeholder="https://buy.stripe.com/... (dépôt ou acompte de réservation)" pattern="https://.*"></label>
               </div>
@@ -221,6 +231,6 @@
   <script src="assistant.js?v=26"></script>
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=44"></script>
+  <script src="compte.js?v=45"></script>
 </body>
 </html>

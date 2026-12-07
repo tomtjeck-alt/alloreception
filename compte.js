@@ -444,6 +444,11 @@
           form.lien_paiement.value = mPay[1];
           txtC = txtC.replace(/\s*\[PAIEMENT:[^\]]*\]\s*/gi, "\n");
         }
+        var mCal = txtC.match(/\[AGENDA_LIEN:(https:\/\/[^\s\]]+)\]/i);
+        if (mCal && form.lien_agenda) {
+          form.lien_agenda.value = mCal[1];
+          txtC = txtC.replace(/\s*\[AGENDA_LIEN:[^\]]*\]\s*/gi, "\n");
+        }
         var mAg = txtC.match(/\[AGENDAS:([^\]]+)\]/i);
         if (mAg && form.agendas_employes) {
           form.agendas_employes.value = mAg[1].split(";").map(function (s) { return s.trim(); }).filter(Boolean).join("\n");
@@ -491,6 +496,24 @@
             : "ajustez votre nom et vos horaires ci-dessous, puis descendez cliquer sur le bouton jaune « Enregistrer et activer ma réceptionniste ».";
           majGuide(2, prochain);
           message("Modèle pré-rempli ✔ Étape suivante : " + prochain, "succes");
+        });
+      });
+
+      // Guides 1-clic pour connecter Plannit, Jobber, ProgressionLive, Jane App, Square sans migration
+      var GUIDES_CRM = {
+        plannit: "<strong>Plannit (forfait Croissance ou Zapier/Make) :</strong> 1) Créez un scénario « Webhook entrant » dans Zapier ou Make. 2) Collez son URL https:// dans le champ Webhook ci-dessus. 3) Reliez l'action « Créer un client / demande » dans Plannit : chaque appel crée automatiquement sa fiche !",
+        jobber: "<strong>Jobber :</strong> 1) Dans Zapier/Make, choisissez le déclencheur « Catch Hook (Webhook) ». 2) Collez l'URL https:// ci-dessus. 3) Choisissez l'action « Jobber → Create Request / Client » : chaque appelant apparaît directement dans Jobber.",
+        progressionlive: "<strong>ProgressionLive :</strong> 1) Créez un Webhook entrant dans Make ou Zapier. 2) Collez son URL https:// ci-dessus. 3) Reliez à l'API / connecteur ProgressionLive pour ouvrir automatiquement une tâche de répartition à chaque appel.",
+        janeapp: "<strong>Jane App :</strong> 1) Collez votre lien de prise de rendez-vous en ligne Jane App (https://votreclinique.janeapp.com) dans le champ « Lien d'agenda externe » juste au-dessus : votre réceptionniste l'enverra automatiquement par SMS après l'appel !",
+        square: "<strong>Square / Square Appointments :</strong> 1) Collez votre lien Square Appointments dans « Lien d'agenda externe » ci-dessus pour l'envoi SMS instantané, et/ou votre Webhook Zapier → Square Customers dans le champ Webhook."
+      };
+      var zoneCrm = document.getElementById("guide-crm-texte");
+      document.querySelectorAll(".guide-crm-btn").forEach(function (bc) {
+        bc.addEventListener("click", function () {
+          var k = bc.dataset.crm;
+          if (!zoneCrm || !GUIDES_CRM[k]) return;
+          zoneCrm.innerHTML = GUIDES_CRM[k];
+          zoneCrm.hidden = false;
         });
       });
 
@@ -692,6 +715,7 @@
           var baseConsignes = (maj.consignes || "")
             .replace(/\s*\[SIGNATURE:[^\]]*\]\s*/gi, "\n")
             .replace(/\s*\[PAIEMENT:[^\]]*\]\s*/gi, "\n")
+            .replace(/\s*\[AGENDA_LIEN:[^\]]*\]\s*/gi, "\n")
             .replace(/\s*\[AGENDAS:[^\]]*\]\s*/gi, "\n")
             .trim();
           var tagsSpeciaux = [];
@@ -700,6 +724,9 @@
           }
           if (form.lien_paiement && /^https:\/\//i.test(form.lien_paiement.value.trim())) {
             tagsSpeciaux.push("[PAIEMENT:" + form.lien_paiement.value.trim() + "]");
+          }
+          if (form.lien_agenda && /^https:\/\//i.test(form.lien_agenda.value.trim())) {
+            tagsSpeciaux.push("[AGENDA_LIEN:" + form.lien_agenda.value.trim() + "]");
           }
           if (form.agendas_employes && form.agendas_employes.value.trim()) {
             var paires = form.agendas_employes.value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l.indexOf("=") > 0; });
@@ -792,7 +819,17 @@
             var code = '<a href="tel:' + e.numero_vapi + '" style="display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;background:#0F1733;color:#FACC15;font-weight:700;text-decoration:none;font-family:system-ui,sans-serif">📞 Parler à notre réceptionniste 24/7 (' + tel(e.numero_vapi) + ')</a>';
             navigator.clipboard.writeText(code).then(function () {
               btnWidget.textContent = "Code copié ✔";
-              setTimeout(function () { btnWidget.textContent = "Copier le bouton pour mon site"; }, 2200);
+              setTimeout(function () { btnWidget.textContent = "Copier le bouton d'appel"; }, 2200);
+            });
+          });
+        }
+        var btnBulle = nom("bouton-copier-bulle");
+        if (btnBulle && navigator.clipboard) {
+          btnBulle.addEventListener("click", function () {
+            var codeBulle = '<div style="position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;gap:8px;font-family:system-ui,sans-serif"><a href="tel:' + e.numero_vapi + '" style="padding:11px 16px;border-radius:999px;background:#0F1733;color:#FACC15;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35)">📞 Appeler 24/7</a><a href="sms:' + e.numero_vapi + '" style="padding:11px 16px;border-radius:999px;background:#2563EB;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35)">💬 Texto</a></div>';
+            navigator.clipboard.writeText(codeBulle).then(function () {
+              btnBulle.textContent = "Bulle copiée ✔";
+              setTimeout(function () { btnBulle.textContent = "Copier la bulle flottante (Appel + SMS)"; }, 2200);
             });
           });
         }
