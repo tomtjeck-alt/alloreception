@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portail Agence &amp; Marque Blanche — Alloreception.ca</title>
+  <meta name="description" content="Revendez Allo Réception sous votre propre marque et vos propres tarifs en dollars canadiens. Sous-comptes illimités, zéro configuration Twilio, hébergé à Montréal (Loi 25).">
+  <meta name="theme-color" content="#0F1733">
+  <meta name="robots" content="index, follow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co https://*.goatcounter.com; font-src 'self'; frame-ancestors 'none'; base-uri 'self'">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css?v=65">
+</head>
+<body>
+  <header class="entete">
+    <div class="conteneur entete-ligne">
+      <a class="logo" href="index.html">Allo<span>reception.ca</span></a>
+      <button class="menu-bouton" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="solution.html">Solution</a>
+        <a href="forfaits.html">Forfaits</a>
+        <a href="securite.html">Sécurité</a>
+        <a href="agence.html" aria-current="page">Agences</a>
+        <a href="espace-client.html">Espace client</a>
+        <a href="connexion.html" class="bouton bouton-petit bouton-jaune">Connexion</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section section-sombre">
+      <div class="conteneur">
+        <p class="surtitre">Portail Agence &amp; Marque Blanche · Canada (Loi 25)</p>
+        <h1>Revendez notre réceptionniste virtuelle sous votre propre marque</h1>
+        <p class="intro">Contrairement aux plateformes américaines complexes (99 $ US/mois + configuration Twilio/SIP à la main), notre <strong>Portail Agence</strong> démarre à <strong>0 $</strong> : sous-comptes clients illimités, votre logo, vos couleurs, vos prix en <strong>$ CAD</strong>, hébergement à Montréal (Loi 25) et support bilingue inclus.</p>
+
+        <div class="crm-hub-kpis" style="margin:24px 0">
+          <div class="crm-kpi"><span>Frais d'accès Portail Agence</span><strong>0 $ CAD</strong></div>
+          <div class="crm-kpi"><span>Sous-comptes clients</span><strong>Illimités</strong></div>
+          <div class="crm-kpi"><span>Commission récurrente</span><strong>15 % / 12 mois</strong></div>
+          <div class="crm-kpi"><span>Hébergement &amp; conformité</span><strong>Montréal · Loi 25</strong></div>
+        </div>
+
+        <div class="crm-hub" style="margin-bottom:28px">
+          <div class="crm-hub-entete">
+            <div>
+              <p class="mono" style="margin:0 0 4px;color:#FACC15">Simulateur de revenus Agence</p>
+              <h2 style="margin:0;font-size:1.25rem">Calculez votre revenu mensuel récurrent</h2>
+            </div>
+          </div>
+          <div class="grille-2" style="margin-top:14px;align-items:center">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <label>Nombre de clients PME gérés : <strong id="sim-nb-txt">10</strong>
+                <input id="sim-nb" type="range" min="1" max="50" value="10" style="width:100%">
+              </label>
+              <label>Votre prix de revente mensuel ($ CAD) : <strong id="sim-prix-txt">249 $</strong>
+                <input id="sim-prix" type="range" min="149" max="499" step="10" value="249" style="width:100%">
+              </label>
+            </div>
+            <div class="crm-hub-kpis" style="margin:0">
+              <div class="crm-kpi"><span>Revenu brut mensuel</span><strong id="sim-brut" style="color:#FACC15">2 490 $</strong></div>
+              <div class="crm-kpi"><span>Profit net estimé / mois</span><strong id="sim-profit" style="color:#7ee2a8">1 600 $</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <p id="agence-msg" class="message" role="alert" hidden></p>
+
+        <div id="agence-invite" class="crm-hub" hidden>
+          <h2 style="margin:0 0 8px">Accédez à votre Portail Agence</h2>
+          <p style="margin:0 0 14px;opacity:.88">Connectez-vous avec votre compte Alloreception.ca pour configurer votre marque blanche (logo, couleur, lien personnalisé) et suivre tous vos sous-comptes clients depuis un seul écran.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a href="connexion.html" class="bouton bouton-jaune">Se connecter au Portail Agence</a>
+            <a href="forfaits.html#gratuit" class="bouton bouton-contour-clair">Créer un compte gratuit</a>
+          </div>
+        </div>
+
+        <div id="agence-dashboard" hidden>
+          <div class="crm-hub" style="margin-bottom:24px">
+            <div class="crm-hub-entete">
+              <div>
+                <p class="mono" style="margin:0 0 4px;color:#7ee2a8">Configuration Marque Blanche</p>
+                <h2 style="margin:0;font-size:1.3rem">Votre identité &amp; lien client personnalisé</h2>
+              </div>
+              <a id="btn-apercu-marque" href="espace-client.html" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit" hidden>Aperçu en direct →</a>
+            </div>
+
+            <form id="form-agence" class="formulaire" style="margin-top:14px">
+              <div class="grille-2">
+                <label>Nom de votre marque / agence *<input name="nom_marque" type="text" required maxlength="80" placeholder="Ex. Agence Nordia Réception"></label>
+                <label>Identifiant URL unique (slug) *<input name="slug" type="text" required maxlength="40" pattern="[a-z0-9-]+" placeholder="ex. nordia"></label>
+              </div>
+              <div class="grille-2">
+                <label>URL de votre logo (https://, facultatif)<input name="logo_url" type="url" maxlength="300" placeholder="https://votre-agence.ca/logo.png"></label>
+                <label>Courriel de support client<input name="courriel_support" type="email" maxlength="160" placeholder="support@votre-agence.ca"></label>
+              </div>
+              <div class="grille-2">
+                <label>Couleur d'accent de votre portail<input name="couleur_accent" type="color" value="#FACC15" style="height:44px;padding:4px"></label>
+                <label>Prix de revente mensuel conseillé ($ CAD)<input name="prix_revente_defaut" type="number" min="49" max="2000" step="1" value="249"></label>
+              </div>
+              <button type="submit" class="bouton bouton-jaune">Enregistrer ma marque blanche</button>
+            </form>
+
+            <div id="bloc-liens-agence" hidden style="margin-top:18px;padding:14px;border-radius:10px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.3)">
+              <p class="mono" style="margin:0 0 6px;color:#7ee2a8">Vos liens Marque Blanche actifs</p>
+              <p style="margin:0 0 6px;font-size:.9rem"><strong>Portail client à vos couleurs :</strong> <code id="url-portail-marque"></code></p>
+              <p style="margin:0 0 12px;font-size:.9rem"><strong>Lien d'inscription sous-compte client :</strong> <code id="url-invite-marque"></code></p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" id="btn-copier-portail" class="bouton bouton-jaune bouton-petit">Copier le lien portail</button>
+                <button type="button" id="btn-copier-invite" class="bouton bouton-contour-clair bouton-petit">Copier le lien d'inscription client</button>
+                <a id="btn-wa-invite" href="#" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">Partager par WhatsApp</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="crm-hub">
+            <div class="crm-hub-entete">
+              <div>
+                <p class="mono" style="margin:0 0 4px;color:#93C5FD">Gestion centralisée</p>
+                <h2 style="margin:0;font-size:1.3rem">Mes sous-comptes clients</h2>
+              </div>
+            </div>
+            <div class="crm-hub-kpis" style="margin:14px 0">
+              <div class="crm-kpi"><span>Sous-comptes rattachés</span><strong id="ag-kpi-clients">0</strong></div>
+              <div class="crm-kpi"><span>Clients actifs</span><strong id="ag-kpi-actifs">0</strong></div>
+              <div class="crm-kpi"><span>Revenu mensuel estimé</span><strong id="ag-kpi-revenu" style="color:#FACC15">0 $</strong></div>
+              <div class="crm-kpi"><span>Minutes totales ce mois</span><strong id="ag-kpi-min">0 min</strong></div>
+            </div>
+            <div id="liste-clients-agence" class="crm-liste"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied-grille">
+      <div>
+        <p class="logo">Allo<span>reception.ca</span></p>
+        <p>La réceptionniste virtuelle des garages et PME de partout au Canada. Bilingue français-anglais sur tous les forfaits payants.</p>
+      </div>
+      <div>
+        <p class="pied-titre">Produit</p>
+        <a href="solution.html">Solution</a><a href="forfaits.html">Forfaits</a><a href="agence.html">Portail Agence</a><a href="securite.html">Sécurité &amp; Loi 25</a>
+      </div>
+      <div>
+        <p class="pied-titre">Aide</p>
+        <a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a>
+      </div>
+      <div>
+        <p class="pied-titre">Réseaux</p>
+        <a href="https://www.youtube.com/@alloreception" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@alloreception.ca" target="_blank" rel="noopener">TikTok</a><a href="https://www.linkedin.com/company/alloreception/" target="_blank" rel="noopener">LinkedIn</a><a href="https://wa.me/17822233839" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+    <p class="pied-bas">© 2026 Alloreception.ca — Canada · <a href="mailto:contact@alloreception.ca">contact@alloreception.ca</a></p>
+  </footer>
+
+  <script src="config.js?v=18"></script>
+  <script src="script.js?v=33"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
+  <script src="agence.js?v=1"></script>
+</body>
+</html>

@@ -43,6 +43,37 @@
   var jetonLien = paramsDepart.get("token_hash");
   var typeLien = paramsDepart.get("type");
   if (!/^(invite|magiclink|recovery|email)$/.test(typeLien || "")) jetonLien = null;
+
+  // Marque blanche dynamique (?marque=<slug>) pour les clients des agences partenaires
+  (async function () {
+    try {
+      var slugMarque = paramsDepart.get("marque") || sessionStorage.getItem("allo-marque-slug") || "";
+      if (!slugMarque) return;
+      if (paramsDepart.get("marque")) sessionStorage.setItem("allo-marque-slug", slugMarque);
+      var rAg = await sb.rpc("lire_marque_agence", { p_slug: slugMarque });
+      var ag = Array.isArray(rAg.data) ? rAg.data[0] : rAg.data;
+      if (!ag || !ag.nom_marque) return;
+      document.title = ag.nom_marque + " — Espace client";
+      var logoEl = document.querySelector(".entete .logo");
+      if (logoEl) {
+        if (ag.logo_url && /^https:\/\//i.test(ag.logo_url)) {
+          logoEl.innerHTML = '<img src="' + esc(ag.logo_url) + '" alt="' + esc(ag.nom_marque) + '" style="height:28px;vertical-align:middle;margin-right:8px;border-radius:4px"><span>' + esc(ag.nom_marque) + "</span>";
+        } else {
+          logoEl.innerHTML = esc(ag.nom_marque);
+        }
+      }
+      if (ag.couleur_accent && /^#[0-9a-f]{3,6}$/i.test(ag.couleur_accent)) {
+        document.documentElement.style.setProperty("--jaune", ag.couleur_accent);
+        document.documentElement.style.setProperty("--or", ag.couleur_accent);
+      }
+      if (ag.courriel_support) {
+        document.querySelectorAll('a[href="mailto:contact@alloreception.ca"]').forEach(function (a) {
+          a.href = "mailto:" + ag.courriel_support;
+          a.textContent = ag.courriel_support;
+        });
+      }
+    } catch (eAg) {}
+  })();
   // Ancien format (jeton déjà utilisé par Supabase, résultat dans l'adresse après #)
   var hashParams = new URLSearchParams(hashDepart.replace(/^#/, ""));
   var erreurLien = hashParams.get("error_code") || hashParams.get("error");
