@@ -410,6 +410,41 @@
           message("Modèle appliqué ! Ajustez les détails selon votre entreprise puis enregistrez.", "info");
         });
       });
+
+      // Préremplissage intelligent du formulaire d'installation (100 % modifiable par le client)
+      if (!e.installation_complete) {
+        var indice = String((e.nom || "") + " " + (e.secteur || "")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        var cleAuto = null;
+        if (/garage|auto|meca|pneu|carross/.test(indice)) cleAuto = "garage";
+        else if (/dent|medspa|ortho/.test(indice)) cleAuto = "dentiste";
+        else if (/clinique|sante|physio|chiro|osteo|medic/.test(indice)) cleAuto = "clinique";
+        else if (/salon|coiff|beaut|esthet|barbier|ongle/.test(indice)) cleAuto = "salon";
+        else if (/plomb|electr|chauff|climat|hvac|toit|reno|construct/.test(indice)) cleAuto = "chantier";
+        else if (/avocat|notaire|jurid|droit/.test(indice)) cleAuto = "juridique";
+        else if (/couture|atelier|retouche/.test(indice)) cleAuto = "couture";
+        else if (/resto|restaurant|cafe|bistro|traiteur/.test(indice)) cleAuto = "restaurant";
+        else if (/immo|courtier|hypothe/.test(indice)) cleAuto = "immobilier";
+        else if (/vet|animal/.test(indice)) cleAuto = "veterinaire";
+        var defautAuto = (cleAuto && MODELES[cleAuto]) || {
+          secteur: "Services aux entreprises et particuliers (PME)",
+          heures: "Lundi au vendredi 8 h 30 à 17 h 30 · Samedi sur rendez-vous",
+          services_prix: "Soumission / évaluation gratuite\nService standard selon les besoins du client\nUrgence prioritaire disponible",
+          consignes: "Accueillir chaleureusement le client, noter son nom complet, son numéro de rappel et la raison précise de son appel. En cas d'urgence, envoyer immédiatement le résumé par courriel/SMS."
+        };
+        var aPrerempli = false;
+        ["secteur", "heures", "services_prix", "consignes"].forEach(function (k) {
+          if (form[k] && !String(form[k].value || "").trim() && defautAuto[k]) {
+            form[k].value = defautAuto[k];
+            aPrerempli = true;
+          }
+        });
+        if (form.courriel_resumes && !String(form.courriel_resumes.value || "").trim() && e.courriel) {
+          form.courriel_resumes.value = e.courriel;
+        }
+        if (aPrerempli) {
+          message("✨ Formulaire déjà prérempli pour vous faire gagner du temps — modifiez simplement ce que vous voulez à votre guise !", "info");
+        }
+      }
       if (form.transfert_actif) form.transfert_actif.checked = !!e.transfert_actif;
       var blocEnr = document.getElementById("bloc-enregistrement");
       if (blocEnr) blocEnr.hidden = e.forfait !== "premium";
