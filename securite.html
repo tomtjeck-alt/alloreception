@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sécurité, Loi 25 &amp; Disponibilité — Alloreception.ca</title>
+  <meta name="description" content="Fiche technique Sécurité, confidentialité (Loi 25, hébergement Montréal), intégrité des données et haute disponibilité 24/7 d'Alloreception.ca.">
+  <link rel="canonical" href="https://alloreception.ca/securite.html">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#070B1A">
+  <link rel="stylesheet" href="style.css?v=62">
+  <link rel="stylesheet" href="assistant.css?v=18">
+  <link rel="stylesheet" href="anim.css?v=18">
+</head>
+<body>
+  <header class="entete">
+    <div class="conteneur entete-contenu">
+      <a href="index.html" class="logo"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo<span>reception.ca</span></a>
+      <button class="menu-bouton" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+      <nav class="menu" id="menu">
+        <a href="index.html">Accueil</a>
+        <a href="solution.html">Solution</a>
+        <a href="forfaits.html">Forfaits</a>
+        <a href="faq.html">FAQ</a>
+        <a href="contact.html">Contact</a>
+        <a href="espace-client.html" class="lien-compte">Espace client</a>
+        <a href="forfaits.html" class="bouton bouton-jaune bouton-petit">Commencer gratuitement</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero hero-court">
+      <div class="conteneur">
+        <p class="surtitre">Fiche d'audit technique · PME, cliniques &amp; agences</p>
+        <h1>Sécurité, Loi 25 &amp; Disponibilité 24/7</h1>
+        <p class="sous-titre">Synthèse transparente de l'architecture d'Alloreception.ca : souveraineté canadienne, intégrité des données et continuité de service.</p>
+        <div class="boutons-centre" style="margin-top:16px">
+          <button type="button" class="bouton bouton-jaune" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+          <a href="contact.html" class="bouton bouton-contour-clair">Poser une question technique</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="conteneur conteneur-etroit texte-long">
+        <h2>1. Souveraineté &amp; conformité Loi 25 (Québec / Canada)</h2>
+        <ul>
+          <li><strong>Hébergement au Canada :</strong> base de données principale hébergée à <strong>Montréal (AWS ca-central-1)</strong>.</li>
+          <li><strong>Zéro enregistrement audio par défaut :</strong> les appels sont transcrits et résumés sans conserver de fichier audio. L'enregistrement optionnel (forfait Premium) déclenche une annonce vocale légale automatique dès le début de l'appel.</li>
+          <li><strong>Purge automatique des données :</strong> suppression automatique après <strong>30 jours</strong> (forfait Gratuit) ou <strong>12 mois</strong> (forfaits payants).</li>
+          <li><strong>Empreinte irréversible des numéros gratuits :</strong> hachage cryptographique <strong>HMAC-SHA256</strong> pour prévenir les doublons sans conserver le numéro en clair après fermeture.</li>
+        </ul>
+
+        <h2>2. Intégrité &amp; cloisonnement des données</h2>
+        <ul>
+          <li><strong>Isolation stricte par entreprise (Row-Level Security) :</strong> chaque compte client ne peut lire ou modifier que ses propres tables (<code>entreprises</code>, <code>appels</code>, <code>messages_sms</code>, <code>agenda_rdv</code>, <code>crm_contacts</code>).</li>
+          <li><strong>Chiffrement dédié par client :</strong> les jetons d'intégration sensibles (Google Agenda OAuth) sont chiffrés via <strong>HKDF + AES-256-GCM</strong>.</li>
+          <li><strong>Défense applicative active :</strong> validation anti-SSRF sur tous les Webhooks et URLs externes (HTTPS public uniquement), comparaison à temps constant des secrets webhook, politique <strong>CSP stricte</strong> sur l'Espace client et l'Admin, et <strong>double authentification (2FA TOTP)</strong> disponible.</li>
+          <li><strong>Paiements sécurisés :</strong> traités exclusivement par <strong>Stripe (PCI-DSS Niveau 1)</strong> ; aucune donnée bancaire ne transite par nos serveurs.</li>
+        </ul>
+
+        <h2>3. Fiabilité &amp; haute disponibilité 24/7</h2>
+        <ul>
+          <li><strong>Surveillance en temps réel &amp; auto-guérison :</strong> diagnostic automatisé des services critiques (base de données, téléphonie, webhooks, quotas) avec alertes administrateur.</li>
+          <li><strong>Appels simultanés illimités :</strong> aucune ligne occupée sur les forfaits payants ; protection anti-spam intégrée (plafond de 10 appels/heure par appelant).</li>
+          <li><strong>Continuité téléphonique :</strong> recharge automatique Twilio active pour éviter toute coupure de ligne, et bascule en mode prise de message si un agenda externe est temporairement indisponible.</li>
+          <li><strong>Tests automatisés (CI) :</strong> vérification continue des limites de durée, de la validation anti-SSRF et du routage des appels avant chaque mise en production.</li>
+        </ul>
+
+        <p class="note" style="margin-top:24px">Document maintenu par <strong>ALLO RÉCEPTION</strong> (Ottawa, Ontario — BIN 1001814814) · Contact sécurité : <a href="mailto:contact@alloreception.ca">contact@alloreception.ca</a> · <a href="confidentialite.html">Politique de confidentialité complète</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied-grille">
+      <div>
+        <p class="logo">Allo<span>reception.ca</span></p>
+        <p>La réceptionniste virtuelle des garages et PME de partout au Canada. Bilingue français-anglais sur tous les forfaits payants.</p>
+      </div>
+      <div>
+        <p class="pied-titre">Produit</p>
+        <a href="solution.html">Solution</a><a href="forfaits.html">Forfaits</a><a href="garage.html">Garages</a><a href="clinique.html">Cliniques</a>
+      </div>
+      <div>
+        <p class="pied-titre">Aide</p>
+        <a href="faq.html">FAQ</a><a href="securite.html">Sécurité &amp; Loi 25</a><a href="contact.html">Contact</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a>
+      </div>
+      <div>
+        <p class="pied-titre">Réseaux</p>
+        <a href="https://www.youtube.com/@alloreception" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@alloreception.ca" target="_blank" rel="noopener">TikTok</a><a href="https://www.linkedin.com/company/alloreception/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.facebook.com/profile.php?id=61596422613652" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/alloreception613/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/17822233839" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+    <p class="pied-bas">© 2026 Alloreception.ca — Canada · <a href="mailto:contact@alloreception.ca">contact@alloreception.ca</a></p>
+    <p class="pied-legal">ALLO RÉCEPTION, entreprise individuelle enregistrée en Ontario, BIN 1001814814, Ottawa (Ontario)</p>
+  </footer>
+  <script src="config.js?v=18"></script>
+  <script src="script.js?v=33"></script>
+  <script src="assistant.js?v=26"></script>
+  <script src="anim.js?v=26"></script>
+</body>
+</html>
