@@ -92,6 +92,26 @@
           </div>
           <div id="liste-appels" class="liste-appels"></div>
 
+          <details id="bloc-prevision-appels" style="margin:18px 0 24px;padding:16px 18px;border:1px solid rgba(96,165,250,.28);border-radius:14px;background:rgba(15,23,48,.65)" hidden>
+            <summary style="cursor:pointer;font-weight:700;font-size:1rem;color:#F8FAFC">📊 Heures de pointe &amp; prévision d'appels <span class="mono" id="prev-resume-court" style="font-size:.8rem;color:#FACC15;margin-left:8px"></span></summary>
+            <div style="margin-top:14px">
+              <div class="crm-hub-kpis" style="margin:0 0 14px">
+                <div class="crm-kpi"><span>Jour le plus achalandé</span><strong id="prev-jour">—</strong></div>
+                <div class="crm-kpi"><span>Heure de pointe</span><strong id="prev-heure" style="color:#FACC15">—</strong></div>
+                <div class="crm-kpi"><span>Volume estimé (7 prochains j)</span><strong id="prev-vol" style="color:#7ee2a8">—</strong></div>
+              </div>
+              <div id="prev-barres" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;min-height:84px;padding:12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);margin-bottom:14px"></div>
+              <div style="padding:12px 14px;border-radius:10px;background:rgba(250,204,21,.06);border:1px solid rgba(250,204,21,.22);font-size:.88rem;line-height:1.55">
+                <strong style="color:#FACC15">Guide pratique en 3 étapes (comment profiter de cette prévision) :</strong>
+                <ol style="margin:6px 0 0;padding-left:18px">
+                  <li><strong>Identifiez votre créneau le plus chargé</strong> ci-dessus (jour + heure de pointe calculés sur vos vrais appels).</li>
+                  <li><strong>Gardez les mains libres pendant ce pic :</strong> activez le renvoi d'appel vers votre numéro Allo Réception pour que 100 % des appels soient pris simultanément sans ligne occupée.</li>
+                  <li><strong>Transformez chaque pic en revenus :</strong> collez votre lien d'agenda externe (Outlook, Calendly, Jane App) ou activez les rappels anti-no-show 24 h / 2 h dans <em>Mes rendez-vous</em> ci-dessous.</li>
+                </ol>
+              </div>
+            </div>
+          </details>
+
           <section id="bloc-crm-natif" class="crm-hub" aria-label="Rendez-vous et carnet de clients">
             <div class="crm-hub-entete">
               <div>
@@ -276,6 +296,6 @@
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="qrcode.js?v=1"></script>
-  <script src="compte.js?v=50"></script>
+  <script src="compte.js?v=51"></script>
 </body>
 </html>

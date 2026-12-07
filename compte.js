@@ -1080,6 +1080,45 @@
             else message("Suivi enregistré (" + (ETIQ_SUIVI[val] || val) + ").", "succes");
           });
         });
+
+        // Analyse prédictive légère des pics d'appels (calculée localement, zéro charge serveur)
+        var blocPrev = nom("bloc-prevision-appels");
+        if (blocPrev && appels.data && appels.data.length > 0) {
+          var JOURS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+          var JOURS_LONGS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+          var parJour = [0, 0, 0, 0, 0, 0, 0];
+          var parHeure = {};
+          appels.data.forEach(function (a) {
+            if (!a.debut) return;
+            var dt = new Date(a.debut);
+            if (isNaN(dt.getTime())) return;
+            parJour[dt.getDay()]++;
+            var h = dt.getHours();
+            parHeure[h] = (parHeure[h] || 0) + 1;
+          });
+          var maxJ = 0, idxJ = 1;
+          parJour.forEach(function (n, i) { if (n > maxJ) { maxJ = n; idxJ = i; } });
+          var maxH = 0, topH = 10;
+          Object.keys(parHeure).forEach(function (h) { if (parHeure[h] > maxH) { maxH = parHeure[h]; topH = Number(h); } });
+          var vol7 = Math.max(1, Math.round(appelsMois.length / Math.max(1, new Date().getDate()) * 7));
+          if (nom("prev-jour")) nom("prev-jour").textContent = JOURS_LONGS[idxJ];
+          if (nom("prev-heure")) nom("prev-heure").textContent = String(topH).padStart(2, "0") + " h – " + String((topH + 1) % 24).padStart(2, "0") + " h";
+          if (nom("prev-vol")) nom("prev-vol").textContent = "~" + vol7 + " appels";
+          if (nom("prev-resume-court")) nom("prev-resume-court").textContent = "Pic : " + JOURS[idxJ] + " " + topH + "h";
+          var barres = nom("prev-barres");
+          if (barres) {
+            var picMax = Math.max(1, maxJ);
+            barres.innerHTML = [1, 2, 3, 4, 5, 6, 0].map(function (i) {
+              var pctH = Math.max(10, Math.round((parJour[i] / picMax) * 100));
+              var col = i === idxJ ? "#FACC15" : "rgba(96,165,250,.7)";
+              return '<div style="display:flex;flex-direction:column;align-items:center;gap:4px">' +
+                '<span style="font-size:.72rem;opacity:.8">' + parJour[i] + '</span>' +
+                '<div style="width:100%;max-width:34px;height:' + Math.round(pctH * 0.46) + 'px;border-radius:6px 6px 2px 2px;background:' + col + '"></div>' +
+                '<span class="mono" style="font-size:.74rem">' + JOURS[i] + '</span></div>';
+            }).join("");
+          }
+          blocPrev.hidden = false;
+        }
       }
 
       // Agenda natif Allo Réception & Carnet Clients (Mini-CRM intégré dans Supabase Montréal)
