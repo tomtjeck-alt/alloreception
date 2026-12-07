@@ -3359,8 +3359,12 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
 
 /* ===== Fondu croisé fluide (5 portraits diversifiés dans #accueil-bureau) ===== */
 .bureau-carrousel {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
   overflow: hidden;
-  position: relative;
+  z-index: 0;
 }
 .bureau-carrousel-piste {
   position: relative;
@@ -3378,13 +3382,13 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   display: block;
   opacity: 0;
   animation: bureau-fondu-croise 25s ease-in-out infinite;
-  will-change: opacity;
+  will-change: opacity, transform;
 }
-.bureau-slide:nth-child(1) { animation-delay: 0s; opacity: 1; }
-.bureau-slide:nth-child(2) { animation-delay: 5s; }
-.bureau-slide:nth-child(3) { animation-delay: 10s; }
-.bureau-slide:nth-child(4) { animation-delay: 15s; }
-.bureau-slide:nth-child(5) { animation-delay: 20s; }
+.bureau-slide:nth-child(1) { animation-delay: -1s; z-index: 1; }
+.bureau-slide:nth-child(2) { animation-delay: 4s; }
+.bureau-slide:nth-child(3) { animation-delay: 9s; }
+.bureau-slide:nth-child(4) { animation-delay: 14s; }
+.bureau-slide:nth-child(5) { animation-delay: 19s; }
 .bureau-slide:nth-child(6) { display: none; }
 .bureau-slide-5 {
   transform: scaleX(-1);
@@ -3395,9 +3399,9 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
 }
 @keyframes bureau-fondu-croise {
   0%   { opacity: 0; }
-  6%   { opacity: 1; }
-  20%  { opacity: 1; }
-  26%  { opacity: 0; }
+  8%   { opacity: 1; }
+  22%  { opacity: 1; }
+  30%  { opacity: 0; }
   100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
