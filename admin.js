@@ -248,17 +248,17 @@
     h.forEach(function (r) { (parJour[r.date] = parJour[r.date] || { Site: 0, Serveur: 0 })[r.partie] = (parJour[r.date][r.partie] || 0) + 1; });
     var jours = Object.keys(parJour).sort(), max = 1;
     jours.forEach(function (d) { max = Math.max(max, parJour[d].Site + parJour[d].Serveur); });
-    var L = 640, H = 220, b = 28, g = 8, larg = (L - g) / Math.max(jours.length, 1);
-    var svg = '<svg viewBox="0 0 ' + L + " " + H + '" width="100%" role="img" aria-label="Changements publiés par jour, site et serveur">';
+    var g = 14, larg = 54, L = Math.max(640, jours.length * larg + g * 2), H = 236, b = 36;
+    var svg = '<svg viewBox="0 0 ' + L + " " + H + '" style="width:' + L + 'px;min-width:100%;height:auto;display:block" role="img" aria-label="Changements publiés par jour, site et serveur">';
     jours.forEach(function (d, i) {
-      var x = g + i * larg + larg * 0.18, w = larg * 0.64, s = parJour[d].Site, v = parJour[d].Serveur;
-      var hs = s / max * (H - b - 24), hv = v / max * (H - b - 24), y0 = H - b;
-      svg += '<rect class="barre-serveur" x="' + x + '" y="' + (y0 - hv) + '" width="' + w + '" height="' + hv + '"><title>' + esc(jour(d)) + " : " + v + " serveur</title></rect>";
-      svg += '<rect class="barre-site" x="' + x + '" y="' + (y0 - hv - hs) + '" width="' + w + '" height="' + hs + '"><title>' + esc(jour(d)) + " : " + s + " site</title></rect>";
-      svg += '<text class="graphe-total" x="' + (x + w / 2) + '" y="' + (y0 - hv - hs - 6) + '">' + (s + v) + "</text>";
-      svg += '<text class="graphe-axe" x="' + (x + w / 2) + '" y="' + (H - 8) + '">' + esc(jour(d).replace(/ \d{4}$/, "")) + "</text>";
+      var x = g + i * larg + 10, w = larg - 20, s = parJour[d].Site, v = parJour[d].Serveur;
+      var hs = s / max * (H - b - 28), hv = v / max * (H - b - 28), y0 = H - b;
+      svg += '<rect class="barre-serveur" rx="3" x="' + x + '" y="' + (y0 - hv) + '" width="' + w + '" height="' + hv + '"><title>' + esc(jour(d)) + " : " + v + " serveur</title></rect>";
+      svg += '<rect class="barre-site" rx="3" x="' + x + '" y="' + (y0 - hv - hs) + '" width="' + w + '" height="' + hs + '"><title>' + esc(jour(d)) + " : " + s + " site</title></rect>";
+      svg += '<text class="graphe-total" x="' + (x + w / 2) + '" y="' + (y0 - hv - hs - 7) + '">' + (s + v) + "</text>";
+      svg += '<text class="graphe-axe" font-size="11" x="' + (x + w / 2) + '" y="' + (H - 12) + '">' + esc(jour(d).replace(/ \d{4}$/, "")) + "</text>";
     });
-    document.getElementById("tb-graphe").innerHTML = jours.length ? svg + "</svg>" : '<p class="vide-admin">Aucune publication.</p>';
+    document.getElementById("tb-graphe").innerHTML = jours.length ? '<div style="overflow-x:auto;padding-bottom:6px">' + svg + "</svg></div>" : '<p class="vide-admin">Aucune publication.</p>';
     document.getElementById("tb-historique").innerHTML = h.length ? h.map(function (r) {
       return '<tr><td class="nowrap">' + esc(jour(r.date)) + '</td><td class="nowrap">' + esc(r.heure) + "</td><td>" + esc(r.partie) + "</td><td>" + esc(r.changement) + "</td></tr>";
     }).join("") : ligneVide(4, "Aucune publication.");
