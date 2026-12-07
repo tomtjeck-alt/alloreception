@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Allo Réception">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=59">
+  <link rel="stylesheet" href="style.css?v=62">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -148,7 +148,10 @@
               <h3 style="margin:0 0 6px">Installez Allo Réception sur votre téléphone</h3>
               <p id="app-mobile-aide" style="margin:0;opacity:.88;font-size:.9rem"><strong>Android :</strong> cliquez sur le bouton ci-contre (ou menu Chrome ⋮ → « Installer l'application »).<br><strong>iPhone (Apple) :</strong> dans Safari, appuyez sur <strong>Partager</strong> (carré avec flèche) puis <strong>« Sur l'écran d'accueil »</strong> pour l'ouvrir en plein écran comme une vraie app.</p>
             </div>
-            <button type="button" id="bouton-installer-app" class="bouton bouton-jaune bouton-petit" hidden>Installer l'app sur mon téléphone</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" class="bouton bouton-jaune bouton-petit" download>Télécharger l'APK Android</a>
+              <button type="button" id="bouton-installer-app" class="bouton bouton-contour-clair bouton-petit" hidden>Installer via navigateur</button>
+            </div>
           </div>
 
           <div class="zone-2fa" id="zone-2fa" style="margin:24px 0;padding:18px;border:1px solid rgba(255,255,255,.12);border-radius:12px">

@@ -3156,6 +3156,45 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
     height: 100%;
     min-width: 0;
   }
+  /* Alignement strict sur 1 seule ligne (cartes, barres de recherche, filtres et admin) */
+  .grille-admin,
+  .grille-stats,
+  .etat-liste,
+  .admin-filtres,
+  .admin-nav,
+  .actions-espace,
+  .entete-espace,
+  .boutons-centre,
+  .hero-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .grille-admin > *,
+  .grille-stats > *,
+  .etat-liste > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .admin-filtres {
+    align-items: center;
+    overflow-x: auto;
+  }
+  .admin-filtres > input,
+  .admin-filtres > select {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .admin-filtres > button,
+  .admin-nav > button {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .admin-nav {
+    overflow-x: auto;
+    align-items: center;
+  }
 }
 
 
