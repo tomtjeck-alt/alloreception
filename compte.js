@@ -1054,21 +1054,62 @@
           listeRdvNatif.innerHTML = '<p style="opacity:.75;margin:6px 0">Aucun rendez-vous dans votre agenda natif pour le moment.</p>';
           return;
         }
+        var mLienPay = String(e.consignes || "").match(/\[PAIEMENT:(https:\/\/[^\s\]]+)\]/i);
+        var lienPayEntreprise = mLienPay ? mLienPay[1] : "";
+        var ouvrirFactureRdv = async function (r) {
+          var montant = Number(r.montant || 0);
+          var dateF = new Date().toLocaleDateString("fr-CA", { dateStyle: "long" });
+          var numF = "FAC-" + String(r.id || "").slice(0, 6).toUpperCase();
+          var txtSms = (e.nom || "Votre prestataire") + " : merci pour votre visite ! Facture " + numF +
+            (r.service ? " (" + r.service + ")" : "") + (montant > 0 ? " — Montant : " + montant.toFixed(2) + " $ CAD" : "") +
+            (lienPayEntreprise ? ". Réglez en ligne ici : " + lienPayEntreprise : ".");
+          await sb.from("agenda_rdv").update({ facture_le: new Date().toISOString() }).eq("id", r.id);
+          var w = window.open("", "_blank", "width=620,height=740");
+          if (w) {
+            w.document.write('<!doctype html><html lang="fr-CA"><head><meta charset="utf-8"><title>' + numF + '</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#0F172A;max-width:560px;margin:auto}h1{margin:0 0 6px}.box{border:1px solid #CBD5E1;border-radius:12px;padding:18px;margin:18px 0}.btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F1733;color:#FACC15;text-decoration:none;font-weight:700;margin:6px 6px 0 0;border:0;cursor:pointer}@media print{.noprint{display:none}}</style></head><body>' +
+              '<h1>Facture / Reçu · ' + esc(e.nom || "Allo Réception") + '</h1><p style="color:#475569;margin:0">' + numF + ' · ' + esc(dateF) + '</p>' +
+              '<div class="box"><p><strong>Client :</strong> ' + esc(r.client_nom) + (r.client_telephone ? ' (' + esc(r.client_telephone) + ')' : '') + '</p>' +
+              '<p><strong>Prestation :</strong> ' + esc(r.service || "Service") + '</p>' +
+              '<p><strong>Montant :</strong> ' + (montant > 0 ? montant.toFixed(2) + ' $ CAD' : 'À confirmer') + '</p>' +
+              (lienPayEntreprise ? '<p><strong>Paiement sécurisé :</strong> <a href="' + esc(lienPayEntreprise) + '" target="_blank">' + esc(lienPayEntreprise) + '</a></p>' : '') +
+              '</div><div class="noprint">' +
+              '<button class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button>' +
+              (r.client_telephone ? '<a class="btn" href="sms:' + esc(r.client_telephone) + '?body=' + encodeURIComponent(txtSms) + '">💬 Envoyer par SMS</a>' : '') +
+              (r.client_telephone ? '<a class="btn" target="_blank" href="https://wa.me/' + esc(r.client_telephone.replace(/\D/g, "")) + '?text=' + encodeURIComponent(txtSms) + '">📲 WhatsApp</a>' : '') +
+              '</div></body></html>');
+            w.document.close();
+          }
+          message("Facture " + numF + " générée ✔ (prête à imprimer ou envoyer par SMS / WhatsApp).", "succes");
+          chargerRdvNatif();
+        };
         listeRdvNatif.innerHTML = rows.map(function (r) {
           var d = r.debut ? new Date(r.debut).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" }) : "";
+          var mt = Number(r.montant || 0);
           return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1);flex-wrap:wrap">' +
-            '<div><strong>' + esc(r.client_nom) + '</strong>' + (r.service ? ' · ' + esc(r.service) : '') +
+            '<div><strong>' + esc(r.client_nom) + '</strong>' + (r.service ? ' · ' + esc(r.service) : '') + (mt > 0 ? ' · <strong style="color:#FACC15">' + mt.toFixed(2) + ' $</strong>' : '') + (r.facture_le ? ' <span style="color:#7ee2a8;font-size:.8rem">✓ Facturé</span>' : '') +
             '<br><span style="opacity:.82;font-size:.84rem">📅 ' + esc(d) + (r.client_telephone ? ' · <a href="tel:' + esc(r.client_telephone) + '">' + esc(r.client_telephone) + '</a>' : '') + '</span></div>' +
             '<div style="display:flex;gap:6px;align-items:center">' +
+            '<button type="button" class="bouton bouton-contour-clair bouton-petit rdv-facturer" data-id="' + esc(r.id) + '">💳 Facturer</button>' +
             '<select class="rdv-statut" data-id="' + esc(r.id) + '" style="width:auto;margin:0;padding:4px 8px;font-size:.82rem">' +
             '<option value="confirme"' + (r.statut === "confirme" ? " selected" : "") + '>Confirmé</option>' +
             '<option value="termine"' + (r.statut === "termine" ? " selected" : "") + '>Terminé</option>' +
             '<option value="annule"' + (r.statut === "annule" ? " selected" : "") + '>Annulé</option></select>' +
             '<button type="button" class="bouton bouton-contour-clair bouton-petit rdv-suppr" data-id="' + esc(r.id) + '">✕</button></div></div>';
         }).join("");
+        listeRdvNatif.querySelectorAll(".rdv-facturer").forEach(function (bt) {
+          bt.addEventListener("click", function () {
+            var found = rows.find(function (x) { return x.id === bt.dataset.id; });
+            if (found) ouvrirFactureRdv(found);
+          });
+        });
         listeRdvNatif.querySelectorAll(".rdv-statut").forEach(function (sel) {
           sel.addEventListener("change", async function () {
-            await sb.from("agenda_rdv").update({ statut: this.value }).eq("id", this.dataset.id);
+            var val = this.value;
+            await sb.from("agenda_rdv").update({ statut: val }).eq("id", this.dataset.id);
+            if (val === "termine") {
+              var found = rows.find(function (x) { return x.id === sel.dataset.id; });
+              if (found && !found.facture_le) { ouvrirFactureRdv(found); return; }
+            }
             chargerRdvNatif();
           });
         });
@@ -1122,6 +1163,7 @@
             client_nom: f.client_nom.value.trim(),
             client_telephone: f.client_telephone.value.trim() || null,
             service: f.service.value.trim() || null,
+            montant: f.montant && f.montant.value ? Number(f.montant.value) : 0,
             debut: debutIso
           });
           if (r.error) return message(enFrancais(r.error), "erreur");
