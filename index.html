@@ -111,6 +111,16 @@
             <div><strong>FR + EN</strong><span>Sur tous les forfaits payants</span></div>
             <div><strong>Résumé</strong><span>Après chaque appel</span></div>
           </div>
+          <div class="demos-metiers" style="padding:14px 16px;border-top:1px solid rgba(255,255,255,.1)">
+            <p class="mono" style="margin:0 0 8px;font-size:.74rem;color:#FACC15">🎧 Écoutez-la en action (1 clic · 15 s par métier)</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button type="button" class="bouton bouton-contour-clair bouton-petit btn-demo-audio" data-src="demo-garage.mp3">▶ Garage</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit btn-demo-audio" data-src="demo-clinique.mp3">▶ Clinique</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit btn-demo-audio" data-src="demo-salon.mp3">▶ Salon</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit btn-demo-audio" data-src="demo-plombier.mp3">▶ Plombier</button>
+            </div>
+            <audio id="lecteur-demo-metier" preload="none" style="width:100%;height:34px;margin-top:10px" controls hidden></audio>
+          </div>
         </div>
       </div>
     </section>
@@ -417,7 +427,7 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=32"></script>
+  <script src="script.js?v=34"></script>
   <script src="assistant.js?v=26"></script>
   <script src="anim.js?v=26"></script>
   <script>

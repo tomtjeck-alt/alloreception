@@ -494,6 +494,25 @@ if ("serviceWorker" in navigator) {
   }
 })();
 
+// ===== Extraits audio 1 clic par métier (index.html) =====
+(function () {
+  var lecteur = document.getElementById("lecteur-demo-metier");
+  var boutons = document.querySelectorAll(".btn-demo-audio");
+  if (!lecteur || !boutons.length) return;
+  boutons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var src = btn.getAttribute("data-src");
+      if (!src) return;
+      boutons.forEach(function (b) { b.classList.remove("bouton-jaune"); b.classList.add("bouton-contour-clair"); });
+      btn.classList.remove("bouton-contour-clair");
+      btn.classList.add("bouton-jaune");
+      lecteur.src = src;
+      lecteur.hidden = false;
+      lecteur.play().catch(function () {});
+    });
+  });
+})();
+
 // ===== Extinction automatique de la campagne 25 jours après le 30 décembre 2026 =====
 (function () {
   var FIN_CAMPAGNE_25J = Date.parse("2026-12-30T23:59:59-05:00");
