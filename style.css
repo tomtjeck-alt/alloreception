@@ -3357,25 +3357,35 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
 }
 
 
-/* ===== Carrousel horizontal fluide (5 portraits diversifiés dans #accueil-bureau) ===== */
+/* ===== Fondu croisé fluide (5 portraits diversifiés dans #accueil-bureau) ===== */
 .bureau-carrousel {
   overflow: hidden;
+  position: relative;
 }
 .bureau-carrousel-piste {
-  display: flex;
-  width: 600%;
+  position: relative;
+  width: 100%;
   height: 100%;
-  animation: bureau-defile-h 25s cubic-bezier(.65, 0, .35, 1) infinite;
-  will-change: transform;
+  animation: none;
 }
 .bureau-slide {
-  width: 16.6667%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  flex: 0 0 16.6667%;
   object-fit: cover;
   object-position: 62% 16%;
   display: block;
+  opacity: 0;
+  animation: bureau-fondu-croise 25s ease-in-out infinite;
+  will-change: opacity;
 }
+.bureau-slide:nth-child(1) { animation-delay: 0s; opacity: 1; }
+.bureau-slide:nth-child(2) { animation-delay: 5s; }
+.bureau-slide:nth-child(3) { animation-delay: 10s; }
+.bureau-slide:nth-child(4) { animation-delay: 15s; }
+.bureau-slide:nth-child(5) { animation-delay: 20s; }
+.bureau-slide:nth-child(6) { display: none; }
 .bureau-slide-5 {
   transform: scaleX(-1);
   object-position: 38% 16%;
@@ -3383,14 +3393,14 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
 .section-bureau-carte {
   max-width: 460px;
 }
-@keyframes bureau-defile-h {
-  0%, 16%   { transform: translate3d(0%, 0, 0); }
-  20%, 36%  { transform: translate3d(-16.6667%, 0, 0); }
-  40%, 56%  { transform: translate3d(-33.3333%, 0, 0); }
-  60%, 76%  { transform: translate3d(-50%, 0, 0); }
-  80%, 96%  { transform: translate3d(-66.6667%, 0, 0); }
-  100%      { transform: translate3d(-83.3333%, 0, 0); }
+@keyframes bureau-fondu-croise {
+  0%   { opacity: 0; }
+  6%   { opacity: 1; }
+  20%  { opacity: 1; }
+  26%  { opacity: 0; }
+  100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bureau-carrousel-piste { animation: none; }
+  .bureau-slide { animation: none; opacity: 0; }
+  .bureau-slide:nth-child(1) { opacity: 1; }
 }
