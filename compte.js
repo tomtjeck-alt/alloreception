@@ -1042,6 +1042,140 @@
         });
       }
 
+      // Agenda natif Allo Réception & Carnet Clients (Mini-CRM intégré dans Supabase Montréal)
+      var listeRdvNatif = nom("liste-rdv-natif"), listeCrmNatif = nom("liste-crm-natif");
+      var cacheCrm = [];
+      async function chargerRdvNatif() {
+        if (!listeRdvNatif) return;
+        var res = await sb.from("agenda_rdv").select("*").eq("entreprise_id", e.id).order("debut", { ascending: true }).limit(50);
+        var rows = (res.data || []);
+        if (nom("nb-rdv-natif")) nom("nb-rdv-natif").textContent = String(rows.filter(function (x) { return x.statut !== "annule"; }).length);
+        if (!rows.length) {
+          listeRdvNatif.innerHTML = '<p style="opacity:.75;margin:6px 0">Aucun rendez-vous dans votre agenda natif pour le moment.</p>';
+          return;
+        }
+        listeRdvNatif.innerHTML = rows.map(function (r) {
+          var d = r.debut ? new Date(r.debut).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" }) : "";
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1);flex-wrap:wrap">' +
+            '<div><strong>' + esc(r.client_nom) + '</strong>' + (r.service ? ' · ' + esc(r.service) : '') +
+            '<br><span style="opacity:.82;font-size:.84rem">📅 ' + esc(d) + (r.client_telephone ? ' · <a href="tel:' + esc(r.client_telephone) + '">' + esc(r.client_telephone) + '</a>' : '') + '</span></div>' +
+            '<div style="display:flex;gap:6px;align-items:center">' +
+            '<select class="rdv-statut" data-id="' + esc(r.id) + '" style="width:auto;margin:0;padding:4px 8px;font-size:.82rem">' +
+            '<option value="confirme"' + (r.statut === "confirme" ? " selected" : "") + '>Confirmé</option>' +
+            '<option value="termine"' + (r.statut === "termine" ? " selected" : "") + '>Terminé</option>' +
+            '<option value="annule"' + (r.statut === "annule" ? " selected" : "") + '>Annulé</option></select>' +
+            '<button type="button" class="bouton bouton-contour-clair bouton-petit rdv-suppr" data-id="' + esc(r.id) + '">✕</button></div></div>';
+        }).join("");
+        listeRdvNatif.querySelectorAll(".rdv-statut").forEach(function (sel) {
+          sel.addEventListener("change", async function () {
+            await sb.from("agenda_rdv").update({ statut: this.value }).eq("id", this.dataset.id);
+            chargerRdvNatif();
+          });
+        });
+        listeRdvNatif.querySelectorAll(".rdv-suppr").forEach(function (bt) {
+          bt.addEventListener("click", async function () {
+            await sb.from("agenda_rdv").delete().eq("id", this.dataset.id);
+            chargerRdvNatif();
+          });
+        });
+      }
+      function afficherCrmNatif(filtre) {
+        if (!listeCrmNatif) return;
+        var q = String(filtre || "").toLowerCase().trim();
+        var rows = q ? cacheCrm.filter(function (c) {
+          return (c.nom + " " + (c.telephone || "") + " " + (c.courriel || "") + " " + (c.notes || "")).toLowerCase().indexOf(q) >= 0;
+        }) : cacheCrm;
+        if (nom("nb-crm-natif")) nom("nb-crm-natif").textContent = String(cacheCrm.length);
+        if (!rows.length) {
+          listeCrmNatif.innerHTML = '<p style="opacity:.75;margin:6px 0">Aucun contact trouvé dans votre Carnet Clients.</p>';
+          return;
+        }
+        listeCrmNatif.innerHTML = rows.map(function (c) {
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1);flex-wrap:wrap">' +
+            '<div><strong>' + esc(c.nom) + '</strong>' + (c.notes ? ' — <span style="opacity:.85">' + esc(c.notes) + '</span>' : '') +
+            '<br><span style="opacity:.8;font-size:.84rem">' +
+            (c.telephone ? '<a href="tel:' + esc(c.telephone) + '">📞 ' + esc(c.telephone) + '</a> · <a href="sms:' + esc(c.telephone) + '">💬 SMS</a>' : '') +
+            (c.courriel ? ' · ' + esc(c.courriel) : '') + '</span></div>' +
+            '<button type="button" class="bouton bouton-contour-clair bouton-petit crm-suppr" data-id="' + esc(c.id) + '">✕</button></div>';
+        }).join("");
+        listeCrmNatif.querySelectorAll(".crm-suppr").forEach(function (bt) {
+          bt.addEventListener("click", async function () {
+            await sb.from("crm_contacts").delete().eq("id", this.dataset.id);
+            chargerCrmNatif();
+          });
+        });
+      }
+      async function chargerCrmNatif() {
+        if (!listeCrmNatif) return;
+        var res = await sb.from("crm_contacts").select("*").eq("entreprise_id", e.id).order("cree_le", { ascending: false }).limit(100);
+        cacheCrm = res.data || [];
+        afficherCrmNatif(nom("recherche-crm-natif") ? nom("recherche-crm-natif").value : "");
+      }
+      if (nom("form-rdv-natif")) {
+        chargerRdvNatif();
+        nom("form-rdv-natif").addEventListener("submit", async function (ev) {
+          ev.preventDefault();
+          var f = this;
+          var debutIso = f.debut.value ? new Date(f.debut.value).toISOString() : new Date().toISOString();
+          var r = await sb.from("agenda_rdv").insert({
+            entreprise_id: e.id,
+            client_nom: f.client_nom.value.trim(),
+            client_telephone: f.client_telephone.value.trim() || null,
+            service: f.service.value.trim() || null,
+            debut: debutIso
+          });
+          if (r.error) return message(enFrancais(r.error), "erreur");
+          f.reset();
+          message("Rendez-vous ajouté à votre Agenda natif ✔", "succes");
+          chargerRdvNatif();
+        });
+      }
+      if (nom("form-crm-natif")) {
+        chargerCrmNatif();
+        nom("form-crm-natif").addEventListener("submit", async function (ev) {
+          ev.preventDefault();
+          var f = this;
+          var r = await sb.from("crm_contacts").insert({
+            entreprise_id: e.id,
+            nom: f.nom.value.trim(),
+            telephone: f.telephone.value.trim() || null,
+            courriel: f.courriel.value.trim() || null,
+            notes: f.notes.value.trim() || null
+          });
+          if (r.error) return message(enFrancais(r.error), "erreur");
+          f.reset();
+          message("Client ajouté à votre Carnet Clients ✔", "succes");
+          chargerCrmNatif();
+        });
+        if (nom("recherche-crm-natif")) {
+          nom("recherche-crm-natif").addEventListener("input", function () { afficherCrmNatif(this.value); });
+        }
+        if (nom("btn-importer-appelants")) {
+          nom("btn-importer-appelants").addEventListener("click", async function () {
+            var existants = {};
+            cacheCrm.forEach(function (c) { if (c.telephone) existants[c.telephone.replace(/\D/g, "")] = true; });
+            var aAjouter = [];
+            (appels.data || []).forEach(function (a) {
+              var num = String(a.appelant || "").trim();
+              var digits = num.replace(/\D/g, "");
+              if (!digits || existants[digits]) return;
+              existants[digits] = true;
+              aAjouter.push({
+                entreprise_id: e.id,
+                nom: "Client " + (tel(num) || num),
+                telephone: tel(num) || num,
+                notes: (a.categorie ? a.categorie + " — " : "") + String(a.resume || "").slice(0, 140)
+              });
+            });
+            if (!aAjouter.length) return message("Tous vos appelants récents sont déjà dans votre Carnet Clients ✔", "info");
+            var r = await sb.from("crm_contacts").insert(aAjouter);
+            if (r.error) return message(enFrancais(r.error), "erreur");
+            message(aAjouter.length + " appelant(s) importé(s) dans votre Carnet Clients ✔", "succes");
+            chargerCrmNatif();
+          });
+        }
+      }
+
       // Mémoire IA : suggestions d'amélioration issues des appels
       var suggs = await sb.from("suggestions_ia").select("id, question, suggestion")
         .eq("statut", "en_attente").order("cree_le", { ascending: false }).limit(5);
