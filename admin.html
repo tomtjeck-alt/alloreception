@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=64">
+  <link rel="stylesheet" href="style.css?v=66">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
 <body>
@@ -95,6 +95,18 @@
             <div class="etat-entete">
               <h2 id="titre-etat">État du système <span class="etat-direct">en direct</span></h2>
               <p class="note-compte" id="etat-maj">Vérification en cours…</p>
+            </div>
+            <div class="grille-stats grille-admin" id="etat-kpis">
+              <div class="stat"><p class="mono">Services vérifiés</p><p class="stat-val" id="sys-total">—</p></div>
+              <div class="stat"><p class="mono">Opérationnels (OK)</p><p class="stat-val" id="sys-ok" style="color:var(--vert)">—</p></div>
+              <div class="stat"><p class="mono">À surveiller</p><p class="stat-val" id="sys-attention" style="color:var(--jaune)">—</p></div>
+              <div class="stat"><p class="mono">En panne</p><p class="stat-val" id="sys-panne" style="color:#FCA5A5">—</p></div>
+            </div>
+            <div class="etat-filtres" id="etat-filtres" role="group" aria-label="Filtrer par état">
+              <button type="button" class="etat-filtre-btn actif" data-filtre="tous">Tous</button>
+              <button type="button" class="etat-filtre-btn" data-filtre="panne">En panne</button>
+              <button type="button" class="etat-filtre-btn" data-filtre="attention">À surveiller</button>
+              <button type="button" class="etat-filtre-btn" data-filtre="ok">OK</button>
             </div>
             <ul class="etat-liste" id="etat-liste"></ul>
           </section>
@@ -306,6 +318,6 @@
   <script src="script.js?v=32"></script>
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="admin.js?v=18"></script>
+  <script src="admin.js?v=19"></script>
 </body>
 </html>

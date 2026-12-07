@@ -118,6 +118,38 @@
   var ETATS = { ok: "OK", attention: "À surveiller", panne: "En panne", inconnu: "À vérifier" };
   var ORDRE = { panne: 0, attention: 1, inconnu: 2, ok: 3 };
   var enCoursEtat = false;
+  var cacheEtat = [];
+  var filtreEtat = "tous";
+  function rendreEtatListe() {
+    var liste = document.getElementById("etat-liste");
+    if (!liste) return;
+    var items = cacheEtat.filter(function (x) {
+      if (filtreEtat === "tous") return true;
+      if (filtreEtat === "attention") return x.etat === "attention" || x.etat === "inconnu";
+      return x.etat === filtreEtat;
+    });
+    if (!items.length) {
+      liste.innerHTML = '<li class="etat-ligne etat-ok"><div class="etat-texte"><strong>Aucun service dans cette catégorie</strong><span>Tout est calme pour ce filtre.</span></div></li>';
+      return;
+    }
+    liste.innerHTML = items.map(function (x) {
+      return '<li class="etat-ligne etat-' + esc(x.etat) + '">' +
+        '<div class="etat-ligne-haut"><strong>' + esc(x.service) + '</strong><span class="etat-pastille">' + esc(ETATS[x.etat] || x.etat) + "</span></div>" +
+        '<div class="etat-texte"><span>' + esc(x.resume) + "</span>" +
+        (x.action ? "<em>À faire : " + esc(x.action) + "</em>" : "") + "</div></li>";
+    }).join("");
+  }
+  (function () {
+    var barre = document.getElementById("etat-filtres");
+    if (!barre) return;
+    barre.querySelectorAll(".etat-filtre-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        filtreEtat = btn.getAttribute("data-filtre") || "tous";
+        barre.querySelectorAll(".etat-filtre-btn").forEach(function (b) { b.classList.toggle("actif", b === btn); });
+        rendreEtatListe();
+      });
+    });
+  })();
   async function chargerEtat() {
     if (enCoursEtat) return;
     enCoursEtat = true;
@@ -135,13 +167,15 @@
       }
       var v = ((r.data && r.data.verifications) || []).slice();
       v.sort(function (a, b) { return (a.etat in ORDRE ? ORDRE[a.etat] : 4) - (b.etat in ORDRE ? ORDRE[b.etat] : 4); });
-      liste.innerHTML = v.map(function (x) {
-        return '<li class="etat-ligne etat-' + esc(x.etat) + '">' +
-          '<span class="etat-pastille">' + esc(ETATS[x.etat] || x.etat) + "</span>" +
-          '<div class="etat-texte"><strong>' + esc(x.service) + "</strong><span>" + esc(x.resume) + "</span>" +
-          (x.action ? "<em>À faire : " + esc(x.action) + "</em>" : "") + "</div></li>";
-      }).join("");
+      cacheEtat = v;
       var pannes = v.filter(function (x) { return x.etat === "panne"; }).length;
+      var attentions = v.filter(function (x) { return x.etat === "attention" || x.etat === "inconnu"; }).length;
+      var oks = v.filter(function (x) { return x.etat === "ok"; }).length;
+      if (document.getElementById("sys-total")) document.getElementById("sys-total").textContent = String(v.length);
+      if (document.getElementById("sys-ok")) document.getElementById("sys-ok").textContent = String(oks);
+      if (document.getElementById("sys-attention")) document.getElementById("sys-attention").textContent = String(attentions);
+      if (document.getElementById("sys-panne")) document.getElementById("sys-panne").textContent = String(pannes);
+      rendreEtatListe();
       maj.textContent = (pannes ? pannes + " service(s) en panne · " : "Aucune panne · ") +
         "vérifié le " + new Date(r.data.genere_le).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" });
     } catch (e) {
