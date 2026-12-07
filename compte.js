@@ -1045,11 +1045,35 @@
       // Agenda natif Allo Réception & Carnet Clients (Mini-CRM intégré dans Supabase Montréal)
       var listeRdvNatif = nom("liste-rdv-natif"), listeCrmNatif = nom("liste-crm-natif");
       var cacheCrm = [];
+      var initiales = function (s) {
+        return String(s || "?").trim().split(/\s+/).slice(0, 2).map(function (w) { return (w[0] || "").toUpperCase(); }).join("") || "?";
+      };
+      var tabRdv = nom("tab-rdv-natif"), tabCrm = nom("tab-crm-natif");
+      var panRdv = nom("panneau-rdv-natif"), panCrm = nom("panneau-crm-natif");
+      if (tabRdv && tabCrm && panRdv && panCrm) {
+        var activerOngletCrm = function (vue) {
+          var estRdv = vue === "rdv";
+          tabRdv.classList.toggle("actif", estRdv);
+          tabCrm.classList.toggle("actif", !estRdv);
+          tabRdv.setAttribute("aria-selected", estRdv ? "true" : "false");
+          tabCrm.setAttribute("aria-selected", !estRdv ? "true" : "false");
+          panRdv.hidden = !estRdv;
+          panCrm.hidden = estRdv;
+        };
+        tabRdv.addEventListener("click", function () { activerOngletCrm("rdv"); });
+        tabCrm.addEventListener("click", function () { activerOngletCrm("crm"); });
+      }
       async function chargerRdvNatif() {
         if (!listeRdvNatif) return;
         var res = await sb.from("agenda_rdv").select("*").eq("entreprise_id", e.id).order("debut", { ascending: true }).limit(50);
         var rows = (res.data || []);
-        if (nom("nb-rdv-natif")) nom("nb-rdv-natif").textContent = String(rows.filter(function (x) { return x.statut !== "annule"; }).length);
+        var actifs = rows.filter(function (x) { return x.statut !== "annule"; }).length;
+        var factures = rows.filter(function (x) { return !!x.facture_le; });
+        var totalFacture = factures.reduce(function (acc, x) { return acc + (Number(x.montant) || 0); }, 0);
+        if (nom("nb-rdv-natif")) nom("nb-rdv-natif").textContent = String(actifs);
+        if (nom("kpi-rdv-actifs")) nom("kpi-rdv-actifs").textContent = String(actifs);
+        if (nom("kpi-rdv-factures")) nom("kpi-rdv-factures").textContent = String(factures.length);
+        if (nom("kpi-rdv-montant")) nom("kpi-rdv-montant").textContent = totalFacture.toLocaleString("fr-CA") + " $";
         if (!rows.length) {
           listeRdvNatif.innerHTML = '<p style="opacity:.75;margin:6px 0">Aucun rendez-vous dans votre agenda natif pour le moment.</p>';
           return;
@@ -1085,12 +1109,13 @@
         listeRdvNatif.innerHTML = rows.map(function (r) {
           var d = r.debut ? new Date(r.debut).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" }) : "";
           var mt = Number(r.montant || 0);
-          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1);flex-wrap:wrap">' +
-            '<div><strong>' + esc(r.client_nom) + '</strong>' + (r.service ? ' · ' + esc(r.service) : '') + (mt > 0 ? ' · <strong style="color:#FACC15">' + mt.toFixed(2) + ' $</strong>' : '') + (r.facture_le ? ' <span style="color:#7ee2a8;font-size:.8rem">✓ Facturé</span>' : '') +
-            '<br><span style="opacity:.82;font-size:.84rem">📅 ' + esc(d) + (r.client_telephone ? ' · <a href="tel:' + esc(r.client_telephone) + '">' + esc(r.client_telephone) + '</a>' : '') + '</span></div>' +
-            '<div style="display:flex;gap:6px;align-items:center">' +
+          return '<div class="crm-item">' +
+            '<div class="crm-item-gauche"><div class="crm-avatar">' + esc(initiales(r.client_nom)) + '</div>' +
+            '<div><strong>' + esc(r.client_nom) + '</strong>' + (r.service ? ' · ' + esc(r.service) : '') + (mt > 0 ? ' · <strong style="color:#FACC15">' + mt.toFixed(2) + ' $</strong>' : '') + (r.facture_le ? '<span class="crm-badge-ok">✓ Facturé</span>' : '') +
+            '<br><span style="opacity:.8;font-size:.84rem">📅 ' + esc(d) + (r.client_telephone ? ' · <a href="tel:' + esc(r.client_telephone) + '">' + esc(r.client_telephone) + '</a>' : '') + '</span></div></div>' +
+            '<div class="crm-item-actions">' +
             '<button type="button" class="bouton bouton-contour-clair bouton-petit rdv-facturer" data-id="' + esc(r.id) + '">💳 Facturer</button>' +
-            '<select class="rdv-statut" data-id="' + esc(r.id) + '" style="width:auto;margin:0;padding:4px 8px;font-size:.82rem">' +
+            '<select class="rdv-statut" data-id="' + esc(r.id) + '" style="width:auto;margin:0;padding:6px 10px;border-radius:8px;font-size:.82rem">' +
             '<option value="confirme"' + (r.statut === "confirme" ? " selected" : "") + '>Confirmé</option>' +
             '<option value="termine"' + (r.statut === "termine" ? " selected" : "") + '>Terminé</option>' +
             '<option value="annule"' + (r.statut === "annule" ? " selected" : "") + '>Annulé</option></select>' +
@@ -1127,17 +1152,19 @@
           return (c.nom + " " + (c.telephone || "") + " " + (c.courriel || "") + " " + (c.notes || "")).toLowerCase().indexOf(q) >= 0;
         }) : cacheCrm;
         if (nom("nb-crm-natif")) nom("nb-crm-natif").textContent = String(cacheCrm.length);
+        if (nom("kpi-crm-total")) nom("kpi-crm-total").textContent = String(cacheCrm.length);
         if (!rows.length) {
           listeCrmNatif.innerHTML = '<p style="opacity:.75;margin:6px 0">Aucun contact trouvé dans votre Carnet Clients.</p>';
           return;
         }
         listeCrmNatif.innerHTML = rows.map(function (c) {
-          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1);flex-wrap:wrap">' +
+          return '<div class="crm-item">' +
+            '<div class="crm-item-gauche"><div class="crm-avatar">' + esc(initiales(c.nom)) + '</div>' +
             '<div><strong>' + esc(c.nom) + '</strong>' + (c.notes ? ' — <span style="opacity:.85">' + esc(c.notes) + '</span>' : '') +
             '<br><span style="opacity:.8;font-size:.84rem">' +
             (c.telephone ? '<a href="tel:' + esc(c.telephone) + '">📞 ' + esc(c.telephone) + '</a> · <a href="sms:' + esc(c.telephone) + '">💬 SMS</a>' : '') +
-            (c.courriel ? ' · ' + esc(c.courriel) : '') + '</span></div>' +
-            '<button type="button" class="bouton bouton-contour-clair bouton-petit crm-suppr" data-id="' + esc(c.id) + '">✕</button></div>';
+            (c.courriel ? ' · ' + esc(c.courriel) : '') + '</span></div></div>' +
+            '<div class="crm-item-actions"><button type="button" class="bouton bouton-contour-clair bouton-petit crm-suppr" data-id="' + esc(c.id) + '">✕</button></div></div>';
         }).join("");
         listeCrmNatif.querySelectorAll(".crm-suppr").forEach(function (bt) {
           bt.addEventListener("click", async function () {

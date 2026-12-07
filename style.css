@@ -3197,6 +3197,165 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   }
 }
 
+/* ===== Écosystème natif Allo Réception : Agenda & Mini-CRM ===== */
+.crm-hub {
+  margin: 26px 0;
+  padding: 22px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(96, 165, 250, .28);
+  background: linear-gradient(180deg, rgba(15, 23, 48, .88), rgba(10, 16, 36, .92));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .28);
+}
+.crm-hub-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.crm-hub-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.crm-kpi {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .1);
+}
+.crm-kpi span {
+  display: block;
+  font-size: .76rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  opacity: .72;
+}
+.crm-kpi strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 1.25rem;
+  color: #F8FAFC;
+}
+.crm-onglets {
+  display: inline-flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .12);
+  margin-bottom: 16px;
+}
+.crm-onglet {
+  border: 0;
+  background: transparent;
+  color: #CBD5E1;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: .88rem;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+.crm-onglet.actif {
+  background: #FACC15;
+  color: #070B1A;
+}
+.crm-barre-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 14px;
+  flex-wrap: wrap;
+}
+.crm-barre-form input {
+  flex: 1 1 130px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(7, 11, 26, .65);
+  color: #F8FAFC;
+  font-size: .88rem;
+  margin: 0;
+}
+.crm-barre-form input:focus {
+  outline: none;
+  border-color: #60A5FA;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, .18);
+}
+.crm-barre-form .bouton {
+  height: 42px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+@media (min-width: 1025px) {
+  .crm-barre-form {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 720px) {
+  .crm-hub-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.crm-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.crm-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .1);
+  flex-wrap: wrap;
+}
+.crm-item-gauche {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+.crm-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(59, 130, 246, .2);
+  border: 1px solid rgba(96, 165, 250, .4);
+  color: #93C5FD;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: .88rem;
+  flex: 0 0 auto;
+}
+.crm-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.crm-badge-ok {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, .16);
+  color: #7ee2a8;
+  font-size: .76rem;
+  font-weight: 600;
+  margin-left: 6px;
+}
+
 
 /* ===== Carrousel horizontal fluide (5 portraits diversifiés dans #accueil-bureau) ===== */
 .bureau-carrousel {

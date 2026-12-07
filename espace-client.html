@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Allo Réception">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=62">
+  <link rel="stylesheet" href="style.css?v=63">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -92,38 +92,53 @@
           </div>
           <div id="liste-appels" class="liste-appels"></div>
 
-          <div id="bloc-crm-natif" style="margin:24px 0;padding:18px;border:1px solid rgba(52,211,153,.28);border-radius:12px;background:rgba(15,23,48,.55)">
-            <p class="mono" style="margin:0 0 4px;color:#7ee2a8">Écosystème Allo Réception · Base native à Montréal (Loi 25)</p>
-            <h3 style="margin:0 0 6px">Mon Agenda natif &amp; Carnet Clients (Mini-CRM intégré)</h3>
-            <p style="margin:0 0 12px;opacity:.88;font-size:.9rem">Pas besoin de logiciel externe : gérez directement vos rendez-vous et vos clients ici (ou continuez d'utiliser Google Agenda / Outlook / Plannit / Jobber en parallèle).</p>
-            <details style="margin:0 0 12px;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:10px" open>
-              <summary style="cursor:pointer;font-weight:600">📅 Mon Agenda natif (<span id="nb-rdv-natif">0</span> rendez-vous à venir)</summary>
-              <form id="form-rdv-natif" class="admin-filtres" style="margin:12px 0">
+          <section id="bloc-crm-natif" class="crm-hub" aria-label="Rendez-vous et carnet de clients">
+            <div class="crm-hub-entete">
+              <div>
+                <p class="mono" style="margin:0 0 4px;color:#7ee2a8">Vos outils intégrés · Hébergés à Montréal (Loi 25)</p>
+                <h2 style="margin:0 0 4px;font-size:1.35rem">Mes rendez-vous &amp; Mes clients</h2>
+                <p style="margin:0;opacity:.82;font-size:.9rem">Gérez facilement vos rendez-vous, votre carnet de clients et vos factures en 1 clic — 100 % optionnel, sans aucun logiciel à installer.</p>
+              </div>
+              <div class="crm-onglets" role="tablist" aria-label="Vues Rendez-vous et Clients">
+                <button type="button" class="crm-onglet actif" id="tab-rdv-natif" role="tab" aria-selected="true">📅 Rendez-vous (<span id="nb-rdv-natif">0</span>)</button>
+                <button type="button" class="crm-onglet" id="tab-crm-natif" role="tab" aria-selected="false">📇 Mes clients (<span id="nb-crm-natif">0</span>)</button>
+              </div>
+            </div>
+
+            <div class="crm-hub-kpis">
+              <div class="crm-kpi"><span>Rendez-vous prévus</span><strong id="kpi-rdv-actifs">0</strong></div>
+              <div class="crm-kpi"><span>Factures envoyées</span><strong id="kpi-rdv-factures">0</strong></div>
+              <div class="crm-kpi"><span>Montant facturé</span><strong id="kpi-rdv-montant">0 $</strong></div>
+              <div class="crm-kpi"><span>Clients enregistrés</span><strong id="kpi-crm-total">0</strong></div>
+            </div>
+
+            <div id="panneau-rdv-natif" role="tabpanel">
+              <form id="form-rdv-natif" class="crm-barre-form">
                 <input name="client_nom" type="text" placeholder="Nom du client *" required maxlength="80">
                 <input name="client_telephone" type="tel" placeholder="Téléphone" maxlength="20">
                 <input name="service" type="text" placeholder="Service / raison" maxlength="100">
-                <input name="montant" type="number" step="0.01" min="0" placeholder="Montant ($)" style="max-width:120px">
+                <input name="montant" type="number" step="0.01" min="0" placeholder="Montant ($)" style="max-width:125px">
                 <input name="debut" type="datetime-local" required>
                 <button type="submit" class="bouton bouton-jaune bouton-petit">+ Ajouter RDV</button>
               </form>
-              <div id="liste-rdv-natif" style="font-size:.9rem"></div>
-            </details>
-            <details style="margin:0;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:10px">
-              <summary style="cursor:pointer;font-weight:600">📇 Mon Carnet Clients — Mini-CRM (<span id="nb-crm-natif">0</span> contact(s))</summary>
-              <form id="form-crm-natif" class="admin-filtres" style="margin:12px 0">
+              <div id="liste-rdv-natif" class="crm-liste"></div>
+            </div>
+
+            <div id="panneau-crm-natif" role="tabpanel" hidden>
+              <form id="form-crm-natif" class="crm-barre-form">
                 <input name="nom" type="text" placeholder="Nom du client *" required maxlength="80">
                 <input name="telephone" type="tel" placeholder="Téléphone" maxlength="20">
                 <input name="courriel" type="email" placeholder="Courriel" maxlength="120">
                 <input name="notes" type="text" placeholder="Note rapide (véhicule, besoin…)" maxlength="200">
                 <button type="submit" class="bouton bouton-jaune bouton-petit">+ Ajouter client</button>
               </form>
-              <div class="admin-filtres" style="margin:0 0 10px">
+              <div class="crm-barre-form">
                 <input id="recherche-crm-natif" type="search" placeholder="Rechercher un client par nom, téléphone ou note…">
                 <button type="button" id="btn-importer-appelants" class="bouton bouton-contour-clair bouton-petit">Importer mes appelants récents</button>
               </div>
-              <div id="liste-crm-natif" style="font-size:.9rem"></div>
-            </details>
-          </div>
+              <div id="liste-crm-natif" class="crm-liste"></div>
+            </div>
+          </section>
 
           <div id="bloc-qr" hidden style="margin:24px 0;padding:18px;border:1px solid rgba(255,255,255,.12);border-radius:12px;display:flex;align-items:center;gap:18px;flex-wrap:wrap">
             <img id="img-qr" alt="Code QR d'appel Alloreception.ca" style="width:130px;height:130px;background:#fff;padding:8px;border-radius:10px">
@@ -255,6 +270,6 @@
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="qrcode.js?v=1"></script>
-  <script src="compte.js?v=47"></script>
+  <script src="compte.js?v=48"></script>
 </body>
 </html>
