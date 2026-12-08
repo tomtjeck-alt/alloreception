@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Espace Étudiants Riipen — Alloreception.ca</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0F1733">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css?v=67">
+</head>
+<body>
+  <header class="entete">
+    <div class="conteneur entete-ligne">
+      <a class="logo" href="index.html">Allo<span>reception.ca</span></a>
+      <nav class="nav" aria-label="Navigation espace étudiants">
+        <a href="solution.html" target="_blank" rel="noopener">Solution</a>
+        <a href="forfaits.html" target="_blank" rel="noopener">Forfaits</a>
+        <a href="agence.html" target="_blank" rel="noopener">Portail Agence</a>
+        <a href="securite.html" target="_blank" rel="noopener">Sécurité Loi 25</a>
+        <a href="tel:+17822233839" class="bouton bouton-petit bouton-jaune">Démo : 782 223-3839</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section section-sombre">
+      <div class="conteneur">
+        <p class="surtitre">Programme Riipen Level UP · Canada (60 h · 4 à 6 semaines)</p>
+        <h1>Bienvenue dans votre Espace de travail — Allo Réception</h1>
+        <p class="intro">Tout ce qu'il vous faut pour réussir votre mandat en toute autonomie : accès directs à nos outils, plan d'action semaine par semaine, livrables attendus et générateur de bilan hebdomadaire pour Thomas.</p>
+
+        <div class="crm-hub" style="margin:22px 0">
+          <div class="crm-hub-entete">
+            <div>
+              <p class="mono" style="margin:0 0 4px;color:#7ee2a8">Trousse d'outils · Accès Jour 1</p>
+              <h2 style="margin:0;font-size:1.25rem">Vos ressources &amp; environnements de test</h2>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
+            <a href="tel:+17822233839" class="bouton bouton-jaune bouton-petit">📞 Appeler / Texter la démo (782 223-3839)</a>
+            <a href="index.html" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">🌐 Site public &amp; extraits audio</a>
+            <a href="solution.html#video-promo" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">🎬 Vidéo présentation (50 s)</a>
+            <a href="forfaits.html" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">💳 Forfaits &amp; comparatif ($ CAD)</a>
+            <a href="agence.html" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">🏢 Portail Agence Marque Blanche</a>
+            <a href="securite.html" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">🔒 Fiche Sécurité &amp; Loi 25</a>
+            <a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" class="bouton bouton-contour-clair bouton-petit" download>📱 APK Android</a>
+          </div>
+          <p style="margin:12px 0 0;font-size:.86rem;opacity:.85"><strong>Sécurité &amp; confidentialité :</strong> travaillez uniquement sur les pages publiques et le compte test qui vous sera fourni au lancement. Aucune donnée client réelle ni clé d'API n'est partagée.</p>
+        </div>
+
+        <div class="crm-hub">
+          <div class="crm-hub-entete">
+            <div>
+              <p class="mono" style="margin:0 0 4px;color:#FACC15">Votre feuille de route (60 heures)</p>
+              <h2 style="margin:0;font-size:1.25rem">Choisissez votre filière</h2>
+            </div>
+            <div class="crm-onglets" role="tablist" aria-label="Filières Riipen">
+              <button type="button" class="crm-onglet actif" data-filiere="info" role="tab">💻 Informatique</button>
+              <button type="button" class="crm-onglet" data-filiere="mkt" role="tab">📣 Marketing</button>
+              <button type="button" class="crm-onglet" data-filiere="gestion" role="tab">📊 Gestion</button>
+              <button type="button" class="crm-onglet" data-filiere="juridique" role="tab">⚖️ Juridique</button>
+            </div>
+          </div>
+
+          <div id="zone-plan" style="margin-top:16px"></div>
+
+          <div style="margin-top:20px;padding:14px;border-radius:12px;background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.28)">
+            <p class="mono" style="margin:0 0 6px;color:#93C5FD">Point hebdomadaire (20 min avec Thomas)</p>
+            <p style="margin:0 0 10px;font-size:.9rem">Cochez vos tâches terminées ci-dessus, puis cliquez sur le bouton pour copier votre bilan prêt à coller dans la messagerie <strong>Riipen</strong> chaque vendredi.</p>
+            <button type="button" id="btn-copier-bilan" class="bouton bouton-jaune bouton-petit">📋 Copier mon bilan hebdomadaire pour Riipen</button>
+            <span id="etat-copie" style="margin-left:10px;color:#7ee2a8;font-size:.88rem" hidden>Bilan copié ✔</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <p class="pied-bas">© 2026 Alloreception.ca · ALLO RÉCEPTION (Ottawa, Ontario · BIN 1001814814) · <a href="mailto:contact@alloreception.ca">contact@alloreception.ca</a></p>
+  </footer>
+
+  <script>
+    (function () {
+      var PLANS = {
+        info: {
+          titre: "Filière Informatique & Cybersécurité (60 h)",
+          objectif: "Auditer la sécurité, les performances web/mobile et la fiabilité de l'écosystème Allo Réception.",
+          outils: "Chrome DevTools, Lighthouse, APK Android, fiche securite.html, ligne démo 782 223-3839.",
+          etapes: [
+            "S1 (12 h) — Tester le parcours complet (inscription gratuite → formulaire prérempli → Espace client → Allo Agenda → APK Android).",
+            "S2 (16 h) — Vérifier les en-têtes CSP, formulaires, 2FA et bonnes pratiques Loi 25 (audit non destructif).",
+            "S3 (16 h) — Auditer la performance (Lighthouse), l'accessibilité et le rendu mobile/tablette/ordinateur.",
+            "S4 (16 h) — Livrer le rapport d'audit priorisé (Critique / Moyen / Mineur) + présentation finale de 30 min."
+          ]
+        },
+        mkt: {
+          titre: "Filière Marketing & Croissance (60 h)",
+          objectif: "Accélérer l'acquisition de PME canadiennes (garages, cliniques, salons, plombiers) et d'agences partenaires.",
+          outils: "Canva, Google Docs/Sheets, 4 extraits audio métiers, vidéo Solution (50 s), agence.html.",
+          etapes: [
+            "S1 (12 h) — Analyser le positionnement FR/EN et les concurrents (Fulltime AI, PulsyAI, LeadsMagnet).",
+            "S2 (16 h) — Produire 12 scripts de vidéos courtes (TikTok, Reels, Shorts, LinkedIn) + calendrier 30 jours.",
+            "S3 (16 h) — Bâtir une liste de 50 PME / agences web / installateurs VoIP cibles (Québec & Ontario) + messages conformes LCAP.",
+            "S4 (16 h) — Remettre le plan Go-to-Market 90 jours + recommandations de conversion site web."
+          ]
+        },
+        gestion: {
+          titre: "Filière Gestion & Plan d'affaires (60–80 h)",
+          objectif: "Modéliser la croissance financière (ventes directes + Portail Agence) et préparer la feuille de route d'incorporation.",
+          outils: "Google Sheets / Excel, grille tarifaire forfaits.html (33 $–399 $ CAD), simulateur agence.html.",
+          etapes: [
+            "S1 (15 h) — Analyser la rentabilité nette par forfait (Essentiel 89 $, Pro 199 $, Premium 399 $) et par canal.",
+            "S2 (15 h) — Estimer la taille de marché PME (Québec / Ontario) par métier prioritaire.",
+            "S3 (15 h) — Bâtir 3 scénarios financiers sur 12–24 mois (incluant seuil TPS/TVH 30 000 $ et agences).",
+            "S4 (15 h) — Livrer le plan d'affaires synthétique + Pitch Deck 10 diapositives prêt pour investisseurs/subventions."
+          ]
+        },
+        juridique: {
+          titre: "Filière Juridique & Conformité (60 h)",
+          objectif: "Renforcer la conformité Loi 25 (Québec), LCAP (Canada) et encadrer le Portail Agence Marque Blanche.",
+          outils: "conditions.html, confidentialite.html, securite.html, guides publics CAI (Loi 25) et CRTC (LCAP).",
+          etapes: [
+            "S1 (15 h) — Relire les pages légales et cartographier les flux de données (Montréal, SMS, MMS devis photo, voix).",
+            "S2 (15 h) — Produire une checklist de conformité Loi 25 + LCAP (rappels anti-no-show, avis Google, prospection B2B).",
+            "S3 (15 h) — Rédiger un gabarit d'entente partenaire Agence (Option 1 : 15 % · Option 2 : Marque Blanche) à faire réviser par avocat.",
+            "S4 (15 h) — Remettre le dossier synthèse « Confiance & conformité » pour cliniques, avocats et agences."
+          ]
+        }
+      };
+
+      var cle = "allo-riipen-checks-v1";
+      var etat = {};
+      try { etat = JSON.parse(localStorage.getItem(cle) || "{}"); } catch (e) {}
+      var active = "info";
+      var zone = document.getElementById("zone-plan");
+
+      function rendre() {
+        var p = PLANS[active];
+        var html = '<h3 style="margin:0 0 6px">' + p.titre + '</h3>' +
+          '<p style="margin:0 0 8px;opacity:.9">' + p.objectif + '</p>' +
+          '<p style="margin:0 0 14px;font-size:.86rem;color:#93C5FD"><strong>Outils recommandés :</strong> ' + p.outils + '</p>' +
+          '<div style="display:flex;flex-direction:column;gap:10px">';
+        p.etapes.forEach(function (t, i) {
+          var id = active + "_" + i;
+          var chk = etat[id] ? " checked" : "";
+          html += '<label style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);cursor:pointer">' +
+            '<input type="checkbox" data-id="' + id + '"' + chk + ' style="width:auto;margin-top:3px"><span>' + t + '</span></label>';
+        });
+        html += '</div>';
+        zone.innerHTML = html;
+        zone.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+          cb.addEventListener("change", function () {
+            etat[cb.dataset.id] = cb.checked;
+            try { localStorage.setItem(cle, JSON.stringify(etat)); } catch (e) {}
+          });
+        });
+      }
+
+      document.querySelectorAll("[data-filiere]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          active = btn.dataset.filiere;
+          document.querySelectorAll("[data-filiere]").forEach(function (b) { b.classList.toggle("actif", b === btn); });
+          rendre();
+        });
+      });
+
+      document.getElementById("btn-copier-bilan").addEventListener("click", function () {
+        var p = PLANS[active];
+        var lignes = ["Bilan hebdomadaire — " + p.titre + " (Allo Réception) :"];
+        p.etapes.forEach(function (t, i) {
+          lignes.push((etat[active + "_" + i] ? "[x] " : "[ ] ") + t);
+        });
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(lignes.join("\n")).then(function () {
+            var s = document.getElementById("etat-copie");
+            s.hidden = false;
+            setTimeout(function () { s.hidden = true; }, 2500);
+          });
+        }
+      });
+
+      rendre();
+    })();
+  </script>
+</body>
+</html>
