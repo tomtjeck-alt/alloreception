@@ -45,7 +45,7 @@
           <p class="intro-compte">Ces informations servent à votre réceptionniste pour répondre à vos clients. Vous pourrez les modifier à tout moment.</p>
           <div id="guide-installation" aria-label="Étapes de l'installation" style="margin:14px 0 18px;padding:14px 16px;border-radius:12px;background:rgba(59,130,246,.08);border:1px solid rgba(96,165,250,.28)">
             <p class="mono" style="margin:0 0 10px;color:#93C5FD;font-size:.82rem">Guide étape par étape jusqu'à votre numéro de téléphone</p>
-            <ol style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;font-size:.86rem">
+            <ol style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:.81rem;align-items:stretch">
               <li id="etape-g-1" style="padding:10px 12px;border-radius:8px;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4)">
                 <strong style="display:block;color:#7ee2a8">✓ 1. Compte créé</strong>
                 <span style="opacity:.88">Votre accès est ouvert.</span>
@@ -84,7 +84,7 @@
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="logiciel">Éditeur logiciel</button>
             </div>
             <details id="bloc-import-doc" style="margin:12px 0 18px;padding:12px 16px;border:1px solid rgba(255,255,255,.14);border-radius:10px">
-              <summary style="cursor:pointer;font-weight:600">Optionnel : pré-remplir automatiquement depuis un PDF ou votre site web</summary>
+              <summary style="cursor:pointer;font-weight:600;white-space:nowrap;font-size:.92rem;align-items:center">Optionnel : pré-remplir automatiquement depuis un PDF ou votre site web</summary>
               <p style="margin:8px 0 10px;font-size:.9rem;opacity:.88">Vous n'avez ni PDF ni site web ? Ignorez simplement cette section et remplissez les champs ci-dessous en 2 minutes.</p>
               <div class="grille-2" style="align-items:end">
                 <label style="margin:0">Fichier (PDF, PNG/JPG, TXT — max 4 Mo)<input type="file" id="doc-fichier" accept=".pdf,.txt,.md,.csv,image/png,image/jpeg,image/webp"></label>
@@ -107,7 +107,7 @@
             <label>Services et prix<textarea name="services_prix" rows="4" maxlength="3000" placeholder="Ex. : Retouche ourlet : 20 $ · Coupe femme : 65 $ · Changement d'huile : 79 $"></textarea></label>
             <label>Consignes pour la réceptionniste<textarea name="consignes" rows="3" maxlength="2000" placeholder="Ex. : on ne fait pas de carrosserie. Pour une urgence, dire de laisser son numéro."></textarea></label>
             <details style="margin:-6px 0 14px;padding:10px 14px;border:1px solid rgba(255,255,255,.12);border-radius:10px;font-size:.9rem">
-              <summary style="cursor:pointer;font-weight:600">Façonner votre réceptionniste en langage naturel (ajouter une règle en 1 phrase)</summary>
+              <summary style="cursor:pointer;font-weight:600;white-space:nowrap;font-size:.92rem;align-items:center">Façonner votre réceptionniste en langage naturel (ajouter une règle en 1 phrase)</summary>
               <p style="margin:8px 0 8px;opacity:.85">Écrivez simplement ce que vous souhaitez (ex. : « Dis toujours qu'on offre un stationnement gratuit et qu'on demande un acompte de 50 $ pour les colorations ») :</p>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
                 <input type="text" id="regle-naturelle" maxlength="300" placeholder="Votre règle en une phrase simple…" style="flex:1;min-width:220px;margin:0">
