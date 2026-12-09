@@ -6,9 +6,12 @@ description: Trouver des clients potentiels sur Facebook, Instagram et X, créer
 # Engagement Allo Réception
 
 ## Contexte
-- Allo Réception : réceptionniste virtuelle IA 24/7, français et anglais, pour toutes les entreprises (garages, cliniques, restaurants, dentistes...).
+- Allo Réception : réceptionniste virtuelle 24/7, français et anglais sur tous les forfaits payants, pour toutes les entreprises (garages, cliniques, restaurants, dentistes...). Dans les publications, dire « réceptionniste virtuelle », jamais « IA ».
 - Comptes : Facebook (page Allo Réception), Instagram alloreception613, X @TjeckTom9727.
-- Site : https://alloreception.ca  Essai gratuit 14 jours.
+- Site : https://alloreception.ca
+- Offre actuelle (vérifier forfaits.html avant chaque publication) : Forfait Gratuit sans carte (20 messages), Solo 33 $/mois, Essentiel 89 $/mois, Pro 199 $/mois (Google Agenda + SMS), Premium 399 $/mois. Paiement dès le premier jour, sans engagement en mensuel.
+- **Il n'y a plus d'essai gratuit de 14 jours** (retiré le 29 novembre 2026) : ne jamais l'écrire.
+- Ne jamais montrer le visage ni le nom du propriétaire.
 - Toujours me répondre en français.
 
 ## Partie 1 : Trouver les clients
