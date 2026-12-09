@@ -490,6 +490,12 @@ summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; font-size: 1.4rem; line-height: 1; color: var(--jaune); }
 details[open] summary::after { content: "−"; }
 details p { margin: 12px 0 0; color: var(--texte-doux); }
+.faq-liste { max-width: 960px; }
+.faq-liste details { min-height: 76px; padding: 18px 24px; display: flex; flex-direction: column; justify-content: center; }
+.faq-liste summary { align-items: center; min-height: 40px; font-size: 1.02rem; }
+@media (min-width: 820px) {
+  .faq-liste summary { white-space: nowrap; }
+}
 .carte details.detail-carte { margin: 12px 0 0; padding: 10px 14px; font-size: 0.95rem; }
 .carte details.detail-carte summary { font-size: 0.95rem; }
 details.detail-tableau { padding: 18px 20px; }
