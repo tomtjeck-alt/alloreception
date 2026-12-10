@@ -65,8 +65,10 @@
             <div id="pilote-fil" style="background:rgba(15,23,51,.7);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px;min-height:220px;max-height:460px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;margin-bottom:12px">
               <div style="opacity:.85"><strong>Allo Pilote :</strong> Bonjour Thomas ! Je suis connecté à vos données Allo Réception en direct. Cliquez sur un raccourci ci-dessus ou posez-moi votre question.</div>
             </div>
-            <form id="pilote-form" style="display:flex;gap:8px;align-items:center;margin-bottom:20px">
-              <input id="pilote-input" type="text" placeholder="Ex. Prépare un courriel pour un garage à Gatineau…" style="flex:1;margin:0" required>
+            <form id="pilote-form" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:20px">
+              <input id="pilote-input" type="text" placeholder="Ex. Prépare un courriel pour un garage à Gatineau…" style="flex:1;min-width:220px;margin:0" required>
+              <button type="button" id="pilote-micro" class="bouton bouton-contour-clair bouton-petit" title="Parler à Allo Pilote">🎙️ Parler</button>
+              <button type="button" id="pilote-voix" class="bouton bouton-contour-clair bouton-petit" title="Activer ou couper la voix">🔊 Voix ON</button>
               <button type="submit" id="pilote-envoyer" class="bouton bouton-jaune bouton-petit">Envoyer</button>
             </form>
             <details open style="padding:14px 16px;border:1px solid rgba(250,204,21,.28);border-radius:14px;background:rgba(10,17,38,.7)">
@@ -421,6 +423,6 @@
   <script src="script.js?v=32"></script>
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="admin.js?v=24"></script>
+  <script src="admin.js?v=25"></script>
 </body>
 </html>

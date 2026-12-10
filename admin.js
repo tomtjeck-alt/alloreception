@@ -712,12 +712,51 @@
     chargerProspectionAuto();
   });
 
-  // ===== Agent Pilote interne Allo Réception (onglet Agent Pilote) =====
+  // ===== Agent Pilote interne Allo Réception (onglet Agent Pilote + Voix interactive) =====
   var piloteHist = [];
+  var piloteVoixActive = true;
   var piloteFil = document.getElementById("pilote-fil");
   var piloteForm = document.getElementById("pilote-form");
   var piloteInput = document.getElementById("pilote-input");
   var piloteBtn = document.getElementById("pilote-envoyer");
+  var piloteMicro = document.getElementById("pilote-micro");
+  var piloteVoixBtn = document.getElementById("pilote-voix");
+
+  function parlerPilote(texte) {
+    if (!piloteVoixActive || !window.speechSynthesis || !texte) return;
+    try {
+      window.speechSynthesis.cancel();
+      var propre = String(texte).replace(/https?:\/\/\S+/g, "").replace(/[*#_`]/g, "").slice(0, 480);
+      var u = new SpeechSynthesisUtterance(propre);
+      u.lang = "fr-CA";
+      u.rate = 1.04;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+  if (piloteVoixBtn) {
+    piloteVoixBtn.addEventListener("click", function () {
+      piloteVoixActive = !piloteVoixActive;
+      piloteVoixBtn.textContent = piloteVoixActive ? "🔊 Voix ON" : "🔇 Voix OFF";
+      if (!piloteVoixActive && window.speechSynthesis) window.speechSynthesis.cancel();
+    });
+  }
+  if (piloteMicro) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      piloteMicro.hidden = true;
+    } else {
+      var reco = new SR();
+      reco.lang = "fr-CA";
+      reco.interimResults = false;
+      reco.onstart = function () { piloteMicro.textContent = "🔴 Écoute…"; };
+      reco.onend = function () { piloteMicro.textContent = "🎙️ Parler"; };
+      reco.onresult = function (ev) {
+        var dit = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+        if (dit) envoyerAuPilote(dit);
+      };
+      piloteMicro.addEventListener("click", function () { try { reco.start(); } catch (_) {} });
+    }
+  }
 
   function ajouterBullePilote(qui, texte) {
     if (!piloteFil) return;
@@ -751,6 +790,7 @@
       if (!r.ok) throw new Error(d.erreur || ("Erreur " + r.status));
       piloteHist.push({ role: "assistant", texte: d.reponse });
       ajouterBullePilote("assistant", d.reponse);
+      parlerPilote(d.reponse);
     } catch (e) {
       ajouterBullePilote("assistant", "Erreur : " + (e && e.message ? e.message : "impossible de joindre Allo Pilote."));
     } finally {
