@@ -769,6 +769,28 @@
   document.querySelectorAll(".pilote-rapide").forEach(function (b) {
     b.addEventListener("click", function () { envoyerAuPilote(b.getAttribute("data-prompt")); });
   });
+  var btnPiloteAuto = document.getElementById("pilote-autonome");
+  if (btnPiloteAuto) {
+    btnPiloteAuto.addEventListener("click", async function () {
+      btnPiloteAuto.disabled = true;
+      ajouterBullePilote("user", "⚡ Lancer l'analyse et les décisions autonomes maintenant.");
+      try {
+        var ses = await sb.auth.getSession();
+        var tok = ses && ses.data && ses.data.session && ses.data.session.access_token;
+        var r = await fetch(ALLO_CONFIG.supabaseUrl + "/functions/v1/agent-pilote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok, "apikey": ALLO_CONFIG.supabaseCleAnon },
+          body: JSON.stringify({ mode: "autonome" }),
+        });
+        var d = await r.json().catch(function () { return {}; });
+        if (!r.ok) throw new Error(d.erreur || ("Erreur " + r.status));
+        ajouterBullePilote("assistant", d.reponse || "Décisions autonomes exécutées.");
+        chargerProspectionAuto();
+      } catch (e) {
+        ajouterBullePilote("assistant", "Erreur mode autonome : " + (e && e.message ? e.message : "erreur"));
+      } finally { btnPiloteAuto.disabled = false; }
+    });
+  }
 
   document.getElementById("bouton-actualiser").addEventListener("click", function () { charger().catch(function () {}); chargerEtat(); chargerJumeau(); chargerTableau(); chargerVisiteurs(); chargerProspects(); chargerProspectionAuto(); });
   document.getElementById("bouton-deconnexion").addEventListener("click", async function () {
