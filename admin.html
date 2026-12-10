@@ -48,8 +48,26 @@
             </div>
           </div>
           <nav class="admin-nav" aria-label="Pages du tableau de bord">
-            <a href="#systeme" data-vers="systeme">Système</a><a href="#jumeau" data-vers="jumeau">Jumeau commercial</a><a href="#clients" data-vers="clients">Clients</a><a href="#prospects" data-vers="prospects">Prospects</a><a href="#visiteurs" data-vers="visiteurs">Visiteurs</a><a href="#travaux" data-vers="travaux">Travaux</a><a href="#a-realiser" data-vers="a-realiser">À réaliser</a><a href="#comptes" data-vers="comptes">Comptes à payer</a><a href="#evolution" data-vers="evolution">Évolution</a>
+            <a href="#systeme" data-vers="systeme">Système</a><a href="#pilote" data-vers="pilote">Agent Pilote</a><a href="#jumeau" data-vers="jumeau">Jumeau commercial</a><a href="#clients" data-vers="clients">Clients</a><a href="#prospects" data-vers="prospects">Prospects</a><a href="#visiteurs" data-vers="visiteurs">Visiteurs</a><a href="#travaux" data-vers="travaux">Travaux</a><a href="#a-realiser" data-vers="a-realiser">À réaliser</a><a href="#comptes" data-vers="comptes">Comptes à payer</a><a href="#evolution" data-vers="evolution">Évolution</a>
           </nav>
+          <section class="admin-bloc admin-page" data-page="pilote" aria-labelledby="titre-pilote" hidden>
+            <div class="etat-entete">
+              <h2 class="admin-titre" id="titre-pilote">Allo Pilote <span class="etat-direct">Agent interne · données en direct</span></h2>
+            </div>
+            <p class="admin-intro">Votre agent dédié Allo Réception, connecté en temps réel à vos clients, appels et prospection B2B, formé sur votre méthode consultative et la Loi 25.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+              <button type="button" class="bouton bouton-jaune bouton-petit pilote-rapide" data-prompt="Fais-moi mon briefing du jour en 5 points avec mes vrais chiffres actuels et mes 3 priorités immédiates.">📊 Briefing du jour</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit pilote-rapide" data-prompt="Rédige un court message de suivi B2B pour une agence web d'Ottawa qui a ouvert notre courriel sans encore répondre.">✉️ Relance agence chaude</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit pilote-rapide" data-prompt="Propose un script vidéo court de 30 secondes pour garagistes québécois (sans jamais mentionner IA) avec appel à l'action vers le 782 223-3839.">🎬 Script vidéo 30 s</button>
+            </div>
+            <div id="pilote-fil" style="background:rgba(15,23,51,.7);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px;min-height:220px;max-height:460px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;margin-bottom:12px">
+              <div style="opacity:.85"><strong>Allo Pilote :</strong> Bonjour Thomas ! Je suis connecté à vos données Allo Réception en direct. Cliquez sur un raccourci ci-dessus ou posez-moi votre question.</div>
+            </div>
+            <form id="pilote-form" style="display:flex;gap:8px;align-items:center">
+              <input id="pilote-input" type="text" placeholder="Ex. Prépare un courriel pour un garage à Gatineau…" style="flex:1;margin:0" required>
+              <button type="submit" id="pilote-envoyer" class="bouton bouton-jaune bouton-petit">Envoyer</button>
+            </form>
+          </section>
           <section class="admin-bloc admin-page" data-page="jumeau" aria-labelledby="titre-jumeau" hidden>
             <div class="etat-entete">
               <h2 class="admin-titre" id="titre-jumeau">Jumeau numérique commercial <span class="etat-direct">Monte Carlo · temps réel</span></h2>
@@ -357,6 +375,6 @@
   <script src="script.js?v=32"></script>
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="admin.js?v=21"></script>
+  <script src="admin.js?v=22"></script>
 </body>
 </html>

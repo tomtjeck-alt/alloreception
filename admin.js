@@ -712,6 +712,64 @@
     chargerProspectionAuto();
   });
 
+  // ===== Agent Pilote interne Allo Réception (onglet Agent Pilote) =====
+  var piloteHist = [];
+  var piloteFil = document.getElementById("pilote-fil");
+  var piloteForm = document.getElementById("pilote-form");
+  var piloteInput = document.getElementById("pilote-input");
+  var piloteBtn = document.getElementById("pilote-envoyer");
+
+  function ajouterBullePilote(qui, texte) {
+    if (!piloteFil) return;
+    var div = document.createElement("div");
+    div.style.padding = "10px 14px";
+    div.style.borderRadius = "10px";
+    div.style.whiteSpace = "pre-wrap";
+    div.style.lineHeight = "1.5";
+    div.style.background = qui === "user" ? "rgba(250,204,21,.14)" : "rgba(59,130,246,.14)";
+    div.style.border = qui === "user" ? "1px solid rgba(250,204,21,.35)" : "1px solid rgba(96,165,250,.28)";
+    div.innerHTML = "<strong>" + (qui === "user" ? "Vous : " : "Allo Pilote : ") + "</strong>" + esc(texte);
+    piloteFil.appendChild(div);
+    piloteFil.scrollTop = piloteFil.scrollHeight;
+  }
+
+  async function envoyerAuPilote(question) {
+    var q = String(question || "").trim();
+    if (!q || !piloteFil) return;
+    ajouterBullePilote("user", q);
+    piloteHist.push({ role: "user", texte: q });
+    if (piloteBtn) { piloteBtn.disabled = true; piloteBtn.textContent = "Réflexion…"; }
+    try {
+      var ses = await sb.auth.getSession();
+      var tok = ses && ses.data && ses.data.session && ses.data.session.access_token;
+      var r = await fetch(ALLO_CONFIG.supabaseUrl + "/functions/v1/agent-pilote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok, "apikey": ALLO_CONFIG.supabaseCleAnon },
+        body: JSON.stringify({ messages: piloteHist.slice(-10) }),
+      });
+      var d = await r.json().catch(function () { return {}; });
+      if (!r.ok) throw new Error(d.erreur || ("Erreur " + r.status));
+      piloteHist.push({ role: "assistant", texte: d.reponse });
+      ajouterBullePilote("assistant", d.reponse);
+    } catch (e) {
+      ajouterBullePilote("assistant", "Erreur : " + (e && e.message ? e.message : "impossible de joindre Allo Pilote."));
+    } finally {
+      if (piloteBtn) { piloteBtn.disabled = false; piloteBtn.textContent = "Envoyer"; }
+    }
+  }
+
+  if (piloteForm && piloteInput) {
+    piloteForm.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var val = piloteInput.value;
+      piloteInput.value = "";
+      envoyerAuPilote(val);
+    });
+  }
+  document.querySelectorAll(".pilote-rapide").forEach(function (b) {
+    b.addEventListener("click", function () { envoyerAuPilote(b.getAttribute("data-prompt")); });
+  });
+
   document.getElementById("bouton-actualiser").addEventListener("click", function () { charger().catch(function () {}); chargerEtat(); chargerJumeau(); chargerTableau(); chargerVisiteurs(); chargerProspects(); chargerProspectionAuto(); });
   document.getElementById("bouton-deconnexion").addEventListener("click", async function () {
     await sb.auth.signOut(); location.replace("connexion.html");
