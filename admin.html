@@ -185,7 +185,46 @@
           </section>
 
           <section class="admin-bloc admin-page" data-page="prospects" aria-labelledby="titre-prospects">
-            <h2 class="admin-titre" id="titre-prospects">Prospects (entreprises locales · OpenStreetMap)</h2>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+              <h2 class="admin-titre" id="titre-prospection-auto" style="margin:0">Prospection B2B autonome <span class="etat-direct">Agences &amp; PME · LCAP</span></h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <button type="button" id="pa-pause" class="bouton bouton-contour-clair bouton-petit">⏸ Mettre en pause</button>
+                <button type="button" id="pa-lancer" class="bouton bouton-jaune bouton-petit">▶ Envoyer un lot maintenant</button>
+              </div>
+            </div>
+            <p class="admin-intro">Hyper-personnalisation par ville/spécialité/signal d'achat, suivi des ouvertures/clics/rebonds (Webhook Resend), file d'approbation humaine et arrêt d'urgence en 1 clic.</p>
+            <div class="grille-stats grille-admin" style="margin-bottom:14px">
+              <div class="stat"><p class="mono">Envoyés</p><p class="stat-val" id="pa-envoyes">—</p><p class="stat-detail" id="pa-file">—</p></div>
+              <div class="stat"><p class="mono">Ouverts (Resend)</p><p class="stat-val" id="pa-ouverts">—</p><p class="stat-detail" id="pa-taux-ouv">—</p></div>
+              <div class="stat"><p class="mono">Cliqués (Resend)</p><p class="stat-val" id="pa-cliques">—</p><p class="stat-detail" id="pa-repondus">—</p></div>
+              <div class="stat"><p class="mono">Statut moteur</p><p class="stat-val" id="pa-etat">—</p><p class="stat-detail" id="pa-quota">—</p></div>
+            </div>
+            <div class="admin-filtres" style="margin-bottom:12px">
+              <label>Quota / jour <input id="pa-max" type="number" min="1" max="25" value="5" style="width:68px"></label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="pa-approb"> File d'approbation obligatoire</label>
+              <button type="button" id="pa-sauver-cfg" class="bouton bouton-contour-clair bouton-petit">Enregistrer réglages</button>
+            </div>
+            <details style="margin:0 0 14px;padding:12px 16px;border:1px solid rgba(255,255,255,.14);border-radius:12px">
+              <summary style="cursor:pointer;font-weight:700">+ Ajouter une agence ou une PME directe à la file</summary>
+              <form id="pa-form-ajout" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:12px;align-items:end">
+                <label style="margin:0">Type<select id="pa-type"><option value="agence">Agence partenaire</option><option value="pme">PME directe (garage, clinique…)</option></select></label>
+                <label style="margin:0">Nom *<input id="pa-nom" required placeholder="Ex. Garage Tremblay"></label>
+                <label style="margin:0">Courriel *<input id="pa-courriel" type="email" required placeholder="info@exemple.ca"></label>
+                <label style="margin:0">Ville<input id="pa-ville" placeholder="Ottawa / Montréal"></label>
+                <label style="margin:0">Spécialité<input id="pa-spec" placeholder="Mécanique / SEO / Clinique"></label>
+                <label style="margin:0;grid-column:1 / -1">Signal d'achat / accroche personnalisée (optionnel)<input id="pa-signal" placeholder="Ex. Vos campagnes Google Ads à Montréal génèrent des appels même après 17 h…"></label>
+                <div><button type="submit" class="bouton bouton-jaune bouton-petit">Ajouter à la file</button></div>
+              </form>
+            </details>
+            <p class="note-compte" id="pa-msg"></p>
+            <div class="tableau-conteneur tableau-admin" style="margin-bottom:28px">
+              <table class="comparatif tableau-texte">
+                <thead><tr><th scope="col">Cible · Nom</th><th scope="col">Ville · Spécialité</th><th scope="col">Statut</th><th scope="col">Suivi Resend</th><th scope="col">Actions</th></tr></thead>
+                <tbody id="tb-prospection-auto"></tbody>
+              </table>
+            </div>
+
+            <h2 class="admin-titre" id="titre-prospects">Recherche locale (OpenStreetMap)</h2>
             <p class="admin-intro">Recherche gratuite partout dans le monde via OpenStreetMap. Vous gardez le contrôle : cliquez sur « Envoyer courriel » ou « Copier message ».</p>
             <div class="admin-filtres">
               <label>Ville ou pays
@@ -318,6 +357,6 @@
   <script src="script.js?v=32"></script>
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="admin.js?v=20"></script>
+  <script src="admin.js?v=21"></script>
 </body>
 </html>

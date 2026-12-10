@@ -595,11 +595,128 @@
     });
   }
 
-  document.getElementById("bouton-actualiser").addEventListener("click", function () { charger().catch(function () {}); chargerEtat(); chargerJumeau(); chargerTableau(); chargerVisiteurs(); chargerProspects(); });
+  // ===== Moteur de Prospection B2B Autonome (Agences & PME · niveau Sellbird) =====
+  async function appelProspection(corps) {
+    var ses = await sb.auth.getSession();
+    var tok = ses && ses.data && ses.data.session && ses.data.session.access_token;
+    var r = await fetch(ALLO_CONFIG.supabaseUrl + "/functions/v1/prospection-agences", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok, "apikey": ALLO_CONFIG.supabaseCleAnon },
+      body: JSON.stringify(corps || {}),
+    });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(d.erreur || ("Erreur " + r.status));
+    return d;
+  }
+
+  var paCfgActuelle = { pause: false, max_par_jour: 5, mode_approbation: false };
+
+  async function chargerProspectionAuto() {
+    var tb = document.getElementById("tb-prospection-auto");
+    if (!tb) return;
+    var msg = document.getElementById("pa-msg");
+    try {
+      var d = await appelProspection({ action: "etat" });
+      paCfgActuelle = d.config || paCfgActuelle;
+      var liste = d.prospects || [];
+      var envoyes = liste.filter(function (p) { return p.statut === "envoye_j0" || p.statut === "relance_j5" || p.statut === "repondu"; }).length;
+      var enFile = liste.filter(function (p) { return p.statut === "a_contacter"; }).length;
+      var ouverts = liste.filter(function (p) { return !!p.ouvert_le || (p.nb_ouvertures || 0) > 0; }).length;
+      var cliques = liste.filter(function (p) { return !!p.clique_le || (p.nb_clics || 0) > 0; }).length;
+      var repondus = liste.filter(function (p) { return p.statut === "repondu"; }).length;
+
+      document.getElementById("pa-envoyes").textContent = String(envoyes);
+      document.getElementById("pa-file").textContent = enFile + " en file d'attente";
+      document.getElementById("pa-ouverts").textContent = String(ouverts);
+      document.getElementById("pa-taux-ouv").textContent = envoyes ? Math.round((ouverts / envoyes) * 100) + " % d'ouverture" : "—";
+      document.getElementById("pa-cliques").textContent = String(cliques);
+      document.getElementById("pa-repondus").textContent = repondus + " répondu(s)";
+      document.getElementById("pa-etat").textContent = paCfgActuelle.pause ? "EN PAUSE" : "ACTIF";
+      document.getElementById("pa-quota").textContent = (paCfgActuelle.max_par_jour || 5) + " / jour · " + (paCfgActuelle.mode_approbation ? "Approbation requise" : "Auto");
+      document.getElementById("pa-max").value = paCfgActuelle.max_par_jour || 5;
+      document.getElementById("pa-approb").checked = !!paCfgActuelle.mode_approbation;
+      var btnP = document.getElementById("pa-pause");
+      if (btnP) btnP.textContent = paCfgActuelle.pause ? "▶ Reprendre le moteur" : "⏸ Mettre en pause";
+
+      tb.innerHTML = liste.map(function (p) {
+        var badgeType = p.type_cible === "pme" ? '<span class="badge-mini" style="background:#38bdf8;color:#081026;padding:2px 6px;border-radius:6px;font-size:.72rem;font-weight:700">PME</span> ' : '<span class="badge-mini" style="background:#FACC15;color:#081026;padding:2px 6px;border-radius:6px;font-size:.72rem;font-weight:700">AGENCE</span> ';
+        var suivi = [];
+        if (p.ouvert_le) suivi.push("👁 " + (p.nb_ouvertures || 1) + "×");
+        if (p.clique_le) suivi.push("🖱 " + (p.nb_clics || 1) + "×");
+        if (p.rebond_le) suivi.push("⚠ Rebond");
+        var actions = [];
+        if (p.statut === "a_contacter" && !p.approuve) actions.push('<button type="button" class="bouton bouton-jaune bouton-petit pa-act" data-act="approuver" data-id="' + esc(p.id) + '">Approuver</button>');
+        if (p.statut !== "repondu") actions.push('<button type="button" class="bouton bouton-contour-clair bouton-petit pa-act" data-act="repondu" data-id="' + esc(p.id) + '">Répondu</button>');
+        if (p.statut !== "stop") actions.push('<button type="button" class="bouton bouton-contour-clair bouton-petit pa-act" data-act="stop" data-id="' + esc(p.id) + '">Stop</button>');
+        return "<tr>" +
+          "<td>" + badgeType + "<strong>" + esc(p.nom) + "</strong><br><small style='opacity:.75'>" + esc(p.courriel) + "</small></td>" +
+          "<td>" + esc([p.ville, p.specialite].filter(Boolean).join(" · ") || "—") + (p.signal_achat ? "<br><small style='opacity:.72'>" + esc(p.signal_achat.slice(0, 75)) + "</small>" : "") + "</td>" +
+          "<td><strong>" + esc(p.statut || "a_contacter") + "</strong>" + (p.approuve === false ? "<br><small style='color:#FACC15'>En attente d'approbation</small>" : "") + "</td>" +
+          "<td>" + (suivi.length ? suivi.join(" · ") : "—") + "</td>" +
+          "<td style='display:flex;gap:6px;flex-wrap:wrap'>" + actions.join("") + "</td>" +
+        "</tr>";
+      }).join("") || '<tr><td colspan="5">Aucun prospect enregistré.</td></tr>';
+
+      tb.querySelectorAll(".pa-act").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          var id = b.getAttribute("data-id");
+          var act = b.getAttribute("data-act");
+          if (act === "approuver") await appelProspection({ action: "approuver", id: id, approuve: true });
+          else await appelProspection({ action: "statut", id: id, statut: act });
+          chargerProspectionAuto();
+        });
+      });
+      if (msg) msg.textContent = "Webhook Resend prêt : https://gippffybbnhbnrxqwlla.supabase.co/functions/v1/prospection-agences?webhook=resend";
+    } catch (e) {
+      if (msg) msg.textContent = "Prospection auto : " + (e && e.message ? e.message : "erreur");
+    }
+  }
+
+  var btnPaPause = document.getElementById("pa-pause");
+  if (btnPaPause) btnPaPause.addEventListener("click", async function () {
+    await appelProspection({ action: "config", pause: !paCfgActuelle.pause });
+    chargerProspectionAuto();
+  });
+  var btnPaCfg = document.getElementById("pa-sauver-cfg");
+  if (btnPaCfg) btnPaCfg.addEventListener("click", async function () {
+    await appelProspection({
+      action: "config",
+      max_par_jour: Number(document.getElementById("pa-max").value || 5),
+      mode_approbation: !!document.getElementById("pa-approb").checked,
+    });
+    chargerProspectionAuto();
+  });
+  var btnPaLancer = document.getElementById("pa-lancer");
+  if (btnPaLancer) btnPaLancer.addEventListener("click", async function () {
+    btnPaLancer.disabled = true;
+    try {
+      var res = await appelProspection({ action: "lancer" });
+      var msg = document.getElementById("pa-msg");
+      if (msg) msg.textContent = res.en_pause ? "Le moteur est en pause." : ("Lot terminé : " + (res.envoyes || 0) + " envoyé(s), " + (res.relances || 0) + " relance(s).");
+      chargerProspectionAuto();
+    } finally { btnPaLancer.disabled = false; }
+  });
+  var formPaAjout = document.getElementById("pa-form-ajout");
+  if (formPaAjout) formPaAjout.addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    await appelProspection({
+      action: "ajouter",
+      type_cible: document.getElementById("pa-type").value,
+      nom: document.getElementById("pa-nom").value,
+      courriel: document.getElementById("pa-courriel").value,
+      ville: document.getElementById("pa-ville").value,
+      specialite: document.getElementById("pa-spec").value,
+      signal_achat: document.getElementById("pa-signal").value,
+    });
+    formPaAjout.reset();
+    chargerProspectionAuto();
+  });
+
+  document.getElementById("bouton-actualiser").addEventListener("click", function () { charger().catch(function () {}); chargerEtat(); chargerJumeau(); chargerTableau(); chargerVisiteurs(); chargerProspects(); chargerProspectionAuto(); });
   document.getElementById("bouton-deconnexion").addEventListener("click", async function () {
     await sb.auth.signOut(); location.replace("connexion.html");
   });
   message("Chargement…", "info");
-  charger().then(function () { if (!document.getElementById("admin").hidden) { chargerEtat(); chargerJumeau(); chargerTableau(); chargerVisiteurs(); chargerProspects(); } })
+  charger().then(function () { if (!document.getElementById("admin").hidden) { chargerEtat(); chargerJumeau(); chargerTableau(); chargerVisiteurs(); chargerProspects(); chargerProspectionAuto(); } })
     .catch(function () { message("Impossible de charger les clients.", "erreur"); });
 })();
