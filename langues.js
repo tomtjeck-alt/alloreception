@@ -121,7 +121,7 @@
     "le soir|la fin de semaine|quand vous êtes sous une voiture|en français et en anglais (Pro et Premium)|les jours fériés": "in the evening|on weekends|while you're under a car|in French and English (Pro & Premium)|on holidays",
     "le soir": "in the evening",
     "Elle répond à vos clients 24 h sur 24, note leurs demandes de rendez-vous et vous envoie un résumé par courriel.": "She answers your customers 24/7, takes down appointment requests, and emails you a summary after every call.",
-    "Français et anglais sur tous les forfaits payants · Gardez votre numéro actuel · Appels simultanés illimités · Base de données hébergée à Montréal · Prix en dollars canadiens, taxes en sus.": "French and English on all paid plans · Keep your current number · Unlimited simultaneous calls · Database hosted in Montréal · Prices in Canadian dollars, taxes extra.",
+    "Français et anglais sur tous les forfaits payants · Gardez votre numéro actuel · Plusieurs appels en même temps · Base de données hébergée à Montréal · Prix en dollars canadiens, taxes en sus.": "French and English on all paid plans · Keep your current number · Several calls at the same time · Database hosted in Montréal · Prices in Canadian dollars, taxes extra.",
     "Tester la réceptionniste : +1 782 223-3839": "Test the receptionist live: +1 782 223-3839",
     "Voir une démo ▶": "Watch a demo ▶",
     "Exemple d'appel répondu par Alloreception.ca": "Sample call answered by Alloreception.ca",
