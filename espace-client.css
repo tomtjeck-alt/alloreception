@@ -1,0 +1,389 @@
+/* ==========================================================================
+   Espace Client — Allo Réception (design unifié sur tous les forfaits)
+   Uniformise les cartes, l'alignement, les boutons et la fenêtre Facturer.
+   ========================================================================== */
+
+body.espace-client-page {
+  background:
+    radial-gradient(900px 420px at 12% -10%, rgba(250, 204, 21, 0.07), transparent 60%),
+    radial-gradient(800px 420px at 88% 0%, rgba(59, 130, 246, 0.09), transparent 60%),
+    var(--fond, #070b1a);
+}
+
+.espace-client-page .section-compte {
+  padding-top: 28px;
+  padding-bottom: 56px;
+}
+
+.espace-client-page .conteneur {
+  max-width: 1180px;
+}
+
+/* --- En-tête client uniforme --- */
+.espace-client-page .entete-espace {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(19, 31, 68, 0.94), rgba(10, 16, 38, 0.96));
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 14px 36px rgba(3, 7, 20, 0.36);
+}
+
+.espace-client-page .entete-espace h1 {
+  margin: 2px 0 0;
+  font-size: clamp(1.35rem, 2.3vw, 1.8rem);
+  letter-spacing: -0.02em;
+}
+
+.espace-client-page .actions-espace {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.espace-client-page .actions-espace .bouton {
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+/* --- Grille principale KPI : 4 cartes parfaitement égales et alignées --- */
+.espace-client-page .grille-stats {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  align-items: stretch !important;
+  margin: 0 0 22px !important;
+}
+
+.espace-client-page .grille-stats .stat,
+.espace-client-page .grille-stats .stat.stat-large {
+  grid-column: span 1 !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 152px;
+  padding: 18px 20px !important;
+  border-radius: 16px !important;
+  background: linear-gradient(180deg, rgba(16, 25, 56, 0.92), rgba(10, 16, 38, 0.96)) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  box-shadow: 0 10px 26px rgba(3, 7, 20, 0.28);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.espace-client-page .grille-stats .stat:hover {
+  border-color: rgba(250, 204, 21, 0.35) !important;
+  transform: translateY(-1px);
+}
+
+.espace-client-page .grille-stats .stat .mono {
+  margin: 0 0 8px;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texte-doux, #94a3b8);
+}
+
+.espace-client-page .grille-stats .stat-val {
+  margin: 0 0 8px;
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.espace-client-page .grille-stats .stat-detail {
+  margin: auto 0 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--texte-doux, #94a3b8);
+}
+
+/* --- Uniformisation de toutes les cartes secondaires --- */
+.espace-client-page #bienvenue,
+.espace-client-page #en-preparation,
+.espace-client-page #bloc-suggestions,
+.espace-client-page #alerte-minutes,
+.espace-client-page #bloc-prevision-appels,
+.espace-client-page #bloc-crm-natif,
+.espace-client-page #bloc-qr,
+.espace-client-page #bloc-relance-auto,
+.espace-client-page #bloc-parrainage,
+.espace-client-page .promo-campagne-25j,
+.espace-client-page #bloc-app-mobile,
+.espace-client-page #zone-2fa {
+  border-radius: 18px !important;
+  padding: 20px 24px !important;
+  margin: 0 0 20px !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  background: linear-gradient(180deg, rgba(15, 23, 51, 0.92), rgba(9, 14, 34, 0.96)) !important;
+  box-shadow: 0 14px 34px rgba(3, 7, 20, 0.32);
+}
+
+.espace-client-page #bloc-crm-natif .crm-hub-kpis {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  margin: 16px 0 18px !important;
+}
+
+.espace-client-page #bloc-crm-natif .crm-kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 88px;
+  padding: 14px 16px !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid rgba(148, 163, 184, 0.15) !important;
+}
+
+.espace-client-page #bloc-crm-natif .crm-item {
+  border-radius: 14px !important;
+  padding: 14px 16px !important;
+  background: rgba(7, 11, 26, 0.55) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  align-items: center !important;
+}
+
+.espace-client-page #bloc-crm-natif .crm-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.espace-client-page #bloc-crm-natif .crm-item-actions .bouton {
+  white-space: nowrap;
+  border-radius: 10px;
+}
+
+/* --- Fenêtre modale Facturer (design moderne + boutons 100 % fonctionnels) --- */
+.facture-modale-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 8, 22, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.facture-modale-fond[hidden] {
+  display: none !important;
+}
+
+.facture-modale {
+  width: 100%;
+  max-width: 580px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #121c3f 0%, #0a1026 100%);
+  border: 1px solid rgba(250, 204, 21, 0.3);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+  padding: 22px 24px 24px;
+  color: #f8fafc;
+}
+
+.facture-modale-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.facture-modale-entete h3 {
+  margin: 2px 0 0;
+  font-size: 1.25rem;
+  color: #ffffff;
+}
+
+.facture-fermer {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font-size: 1rem;
+  cursor: pointer;
+  flex: none;
+}
+
+.facture-fermer:hover {
+  background: rgba(250, 204, 21, 0.16);
+  border-color: rgba(250, 204, 21, 0.5);
+  color: #facc15;
+}
+
+.facture-feuille {
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 14px;
+  padding: 22px 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.facture-feuille-haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.facture-feuille-haut h4 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #0f1733;
+}
+
+.facture-badge-num {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #0f1733;
+  color: #facc15;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.facture-lignes {
+  display: grid;
+  gap: 10px;
+  font-size: 0.94rem;
+}
+
+.facture-ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.facture-ligne span:first-child {
+  color: #475569;
+  font-weight: 600;
+}
+
+.facture-ligne strong {
+  text-align: right;
+  color: #0f172a;
+}
+
+.facture-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f1733;
+}
+
+.facture-paiement-lien {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  word-break: break-all;
+}
+
+.facture-paiement-lien a {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.facture-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.facture-actions .bouton {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 0.9rem;
+}
+
+.facture-actions .facture-btn-principal {
+  grid-column: 1 / -1;
+}
+
+.facture-feedback {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: #7ee2a8;
+  text-align: center;
+  min-height: 1.2em;
+}
+
+/* --- Impression propre : imprime uniquement la facture --- */
+@media print {
+  body.impression-facture > *:not(#modal-facture) {
+    display: none !important;
+  }
+  body.impression-facture #modal-facture {
+    position: static !important;
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+  body.impression-facture .facture-modale {
+    max-width: 100% !important;
+    max-height: none !important;
+    background: #ffffff !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  body.impression-facture .facture-modale-entete,
+  body.impression-facture .facture-actions,
+  body.impression-facture .facture-feedback {
+    display: none !important;
+  }
+  body.impression-facture .facture-feuille {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+}
+
+/* --- Responsive tablette & mobile --- */
+@media (max-width: 980px) {
+  .espace-client-page .grille-stats,
+  .espace-client-page #bloc-crm-natif .crm-hub-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .espace-client-page .grille-stats,
+  .espace-client-page #bloc-crm-natif .crm-hub-kpis,
+  .facture-actions {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .espace-client-page .entete-espace,
+  .espace-client-page #bloc-crm-natif {
+    padding: 16px !important;
+  }
+}

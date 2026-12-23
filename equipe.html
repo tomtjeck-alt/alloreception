@@ -13,13 +13,15 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=67">
+  <link rel="stylesheet" href="equipe.css?v=1">
 </head>
-<body data-page="equipe">
+<body class="equipe-page" data-page="equipe">
 
   <header class="entete">
     <div class="conteneur entete-contenu">
       <a href="/" class="logo"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo<span>reception.ca</span></a>
       <nav class="menu" id="menu">
+        <a href="messagerie.html">Messagerie</a>
         <a href="/">Retour au site</a>
         <button type="button" id="btn-deconnexion" class="bouton bouton-contour-clair bouton-petit" hidden>Déconnexion</button>
       </nav>
@@ -53,23 +55,25 @@
             Inscrivez votre identifiant ci-dessus, puis cliquez : un lien pour choisir un nouveau mot de passe sera envoyé à cette adresse.<br>
             Enter your username above, then click: a link to choose a new password will be sent to that address.
           </p>
-          <div style="margin-top:20px;padding:14px 16px;border-radius:10px;border:1px solid rgba(96,165,250,.3);background:rgba(59,130,246,.08);text-align:left;font-size:.88rem;line-height:1.5">
-            <p style="margin:0 0 8px;font-weight:700;color:#93C5FD">Première connexion — Guide en 3 étapes</p>
-            <ol lang="fr" style="margin:0 0 10px;padding-left:18px">
-              <li><strong>Connexion :</strong> entrez votre adresse <code>@alloreception.ca</code> et le mot de passe temporaire reçu dans votre courriel de bienvenue (ou cliquez sur « Mot de passe oublié ? » pour recevoir un lien).</li>
-              <li><strong>Étape 1 — Mot de passe :</strong> choisissez votre propre mot de passe (10 caractères minimum).</li>
-              <li><strong>Étape 2 — Accord de confidentialité :</strong> il s'affiche <strong>directement ici après la connexion</strong>. Lisez-le, inscrivez votre nom complet et votre adresse postale, cochez la case, puis cliquez sur « Signer ». Une confirmation vous est envoyée par courriel.</li>
-              <li><strong>Étape 3 — Tableau de bord :</strong> votre espace s'ouvre immédiatement après la signature.</li>
-            </ol>
-            <p lang="fr" style="margin:0 0 12px;font-size:.82rem;opacity:.85">Astuce : si un ancien message « Accès refusé » s'affiche, rechargez complètement la page (<code>Ctrl + F5</code> ou <code>Cmd + Shift + R</code>).</p>
-            <p style="margin:0 0 6px;font-weight:700;color:#93C5FD">First login — 3-step guide</p>
-            <ol lang="en" style="margin:0;padding-left:18px;opacity:.9">
-              <li><strong>Sign in:</strong> enter your <code>@alloreception.ca</code> email and the temporary password from your welcome email (or use "Forgot password?").</li>
-              <li><strong>Step 1 — Password:</strong> choose your own password (at least 10 characters).</li>
-              <li><strong>Step 2 — Confidentiality agreement:</strong> it appears <strong>right here after login</strong>. Read it, enter your full name and mailing address, tick the box, and click "Sign". A confirmation is sent by email.</li>
-              <li><strong>Step 3 — Dashboard:</strong> your workspace opens right after signing.</li>
-            </ol>
-          </div>
+          <details class="eq-guide-connexion">
+            <summary>Première connexion — Guide en 3 étapes / First login guide</summary>
+            <div class="eq-guide-corps">
+              <ol lang="fr" style="margin:0 0 10px;padding-left:18px">
+                <li><strong>Connexion :</strong> entrez votre adresse <code>@alloreception.ca</code> et le mot de passe temporaire reçu dans votre courriel de bienvenue (ou cliquez sur « Mot de passe oublié ? » pour recevoir un lien).</li>
+                <li><strong>Étape 1 — Mot de passe :</strong> choisissez votre propre mot de passe (10 caractères minimum).</li>
+                <li><strong>Étape 2 — Accord de confidentialité :</strong> il s'affiche <strong>directement ici après la connexion</strong>. Lisez-le, inscrivez votre nom complet et votre adresse postale, cochez la case, puis cliquez sur « Signer ». Une confirmation vous est envoyée par courriel.</li>
+                <li><strong>Étape 3 — Tableau de bord :</strong> votre espace s'ouvre immédiatement après la signature.</li>
+              </ol>
+              <p lang="fr" style="margin:0 0 12px;font-size:.82rem;opacity:.85">Astuce : si un ancien message « Accès refusé » s'affiche, rechargez complètement la page (<code>Ctrl + F5</code> ou <code>Cmd + Shift + R</code>).</p>
+              <p style="margin:0 0 6px;font-weight:700;color:#93C5FD">First login — 3-step guide</p>
+              <ol lang="en" style="margin:0;padding-left:18px;opacity:.9">
+                <li><strong>Sign in:</strong> enter your <code>@alloreception.ca</code> email and the temporary password from your welcome email (or use "Forgot password?").</li>
+                <li><strong>Step 1 — Password:</strong> choose your own password (at least 10 characters).</li>
+                <li><strong>Step 2 — Confidentiality agreement:</strong> it appears <strong>right here after login</strong>. Read it, enter your full name and mailing address, tick the box, and click "Sign". A confirmation is sent by email.</li>
+                <li><strong>Step 3 — Dashboard:</strong> your workspace opens right after signing.</li>
+              </ol>
+            </div>
+          </details>
         </div>
 
         <div id="bloc-parcours" class="carte-compte" style="max-width:760px;text-align:left;margin:0 auto" hidden>
@@ -133,7 +137,7 @@
 
           <p id="eq-message" class="message" hidden></p>
 
-          <div id="eq-intro" style="padding:14px 16px;border-radius:10px;border:1px solid rgba(250,204,21,.4);background:rgba(250,204,21,.08);margin-bottom:18px" hidden>
+          <div id="eq-intro" class="eq-banniere-intro" hidden>
             <p class="surtitre" style="margin:0 0 6px">Étape 3 sur 3 · Step 3 of 3</p>
             <p lang="fr" style="margin:0 0 6px">Votre accès est prêt. Naviguez dans les onglets ci-dessous pour suivre le projet, vos tâches, votre journal quotidien et l'évolution d'Allo Réception.</p>
             <p lang="en" style="margin:0 0 10px;opacity:.85">Your access is ready. Use the tabs below to follow the project, your tasks, your daily log and Allo Réception's progress.</p>
@@ -164,75 +168,90 @@
               <div class="stat"><p class="mono">Journal / Validées</p><p class="stat-val" id="kpi-journal">0</p></div>
             </div>
 
-            <div id="eq-progression" style="padding:14px 16px;border-radius:10px;border:1px solid rgba(74,222,128,.35);background:rgba(34,197,94,.07);margin-bottom:20px" hidden>
-              <p style="margin:0 0 8px;font-weight:700">Ma progression</p>
+            <div id="eq-progression" class="eq-carte-progression" hidden>
+              <p class="eq-carte-titre">Ma progression</p>
               <div class="grille-stats grille-admin" style="margin-bottom:10px">
                 <div class="stat"><p class="mono">Tâches approuvées</p><p class="stat-val" id="prog-taches">0</p></div>
                 <div class="stat"><p class="mono">Mon apport</p><p class="stat-val" id="prog-pct" style="color:var(--vert)">0 %</p><p class="stat-detail" id="prog-detail"></p></div>
                 <div class="stat"><p class="mono">Clients payants</p><p class="stat-val" id="prog-clients">0</p><p class="stat-detail" id="prog-objectif"></p></div>
               </div>
-              <p style="margin:0 0 6px;font-size:.9rem;line-height:1.5">Mon apport = mes points (tâches et contributions approuvées par le fondateur) divisés par le total des points des collaborateurs actifs. Mes points et mon pourcentage sont privés : personne d'autre ne les voit, et je ne vois pas ceux des autres.</p>
-              <p style="margin:0 0 6px;font-size:.78rem;opacity:.7">Incorporation prévue au plus tard à 200 clients payants.</p>
-              <p style="margin:0;font-size:.85rem;opacity:.85"><strong>Indication seulement, pas un engagement.</strong> La formule finale sera fixée dans l'entente, après relecture juridique. / <em>Indication only, not a commitment. The final formula will be set in the agreement, after legal review.</em></p>
+              <p class="eq-note-discret">Mon apport = mes points (tâches et contributions approuvées par le fondateur) divisés par le total des points des collaborateurs actifs. Mes points et mon pourcentage sont privés : personne d'autre ne les voit, et je ne vois pas ceux des autres.</p>
+              <p class="eq-note-discret">Incorporation prévue au plus tard à 200 clients payants. <strong>Indication seulement, pas un engagement.</strong> La formule finale sera fixée dans l'entente, après relecture juridique. / <em>Indication only, not a commitment. The final formula will be set in the agreement, after legal review.</em></p>
             </div>
 
-            <div id="eq-travail" style="padding:14px 16px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:rgba(148,163,184,.07);margin-bottom:20px" hidden>
-              <p style="margin:0 0 8px;font-weight:700">Travail approuvé de l'équipe <span style="font-weight:400;opacity:.7">/ <em>Approved team work</em></span></p>
-              <ul id="eq-travail-liste" style="margin:0;padding-left:18px;font-size:.9rem;line-height:1.6"></ul>
-              <p id="eq-travail-vide" style="margin:0;font-size:.9rem;opacity:.75" hidden>Rien d'approuvé pour le moment. / <em>Nothing approved yet.</em></p>
-              <p style="margin:8px 0 0;font-size:.8rem;opacity:.7">Les points ne sont pas affichés dans cette liste. / <em>Points are not shown in this list.</em></p>
+            <div class="eq-grille-travail">
+              <div class="eq-panneau">
+                <h3>Vos tâches assignées</h3>
+                <div id="eq-taches"></div>
+              </div>
+
+              <div class="eq-panneau">
+                <h3>Avancée du jour &amp; Ma vision</h3>
+                <form id="form-eq-journal" class="formulaire">
+                  <label>Type de note
+                    <select name="type">
+                      <option value="journal">Avancée du jour (tâche / code / action)</option>
+                      <option value="vision">Idée / Ma vision pour Allo Réception</option>
+                    </select>
+                  </label>
+                  <label>Ce que j'ai avancé ou ce que je propose
+                    <textarea name="contenu" rows="3" placeholder="Ex. Page garage testée sur mobile, ou idée d'amélioration…" required></textarea>
+                  </label>
+                  <button type="submit" class="bouton bouton-jaune bouton-petit">Enregistrer dans mon journal</button>
+                </form>
+
+                <h3 style="margin-top:6px">Mon historique journalier</h3>
+                <div id="eq-historique"></div>
+              </div>
             </div>
 
-            <div style="padding:14px 16px;border-radius:10px;border:1px solid rgba(250,204,21,.35);background:rgba(250,204,21,.07);margin-bottom:20px">
-              <p style="margin:0 0 6px;font-weight:700">Comment les points sont calculés <span style="font-weight:400;opacity:.7">/ <em>How points are calculated</em></span></p>
-              <ul style="margin:0;padding-left:18px;font-size:.9rem;line-height:1.6">
-                <li>Chaque tâche ou contribution approuvée par le fondateur vaut 1, 2 ou 3 points (petite, moyenne, grosse). Une pull request ou une entrée de journal faite de votre propre initiative compte aussi. / <em>Each task or contribution approved by the founder is worth 1, 2 or 3 points. Work you do on your own initiative counts too.</em></li>
-                <li>Mon pourcentage = mes points divisés par le total des points des collaborateurs actifs. / <em>My percentage = my points divided by the total points of active collaborators.</em></li>
-                <li>Le pot commun est de 30 % au maximum : le fondateur garde au moins 70 %. / <em>The shared pool is 30 % at most: the founder keeps at least 70 %.</em></li>
-                <li>Les points et le pourcentage sont privés : chacun ne voit que les siens. / <em>Points and percentage are private: everyone sees only their own.</em></li>
-              </ul>
-              <p style="margin:6px 0 0;font-size:.8rem;opacity:.7">Indication seulement, pas un engagement : la formule finale sera fixée dans l'entente, après relecture juridique. / <em>Indication only, not a commitment.</em></p>
+            <div class="eq-accordeons">
+              <details id="eq-travail" class="eq-accordeon" hidden>
+                <summary>Travail approuvé de l'équipe / Approved team work</summary>
+                <div class="eq-accordeon-corps">
+                  <ul id="eq-travail-liste"></ul>
+                  <p id="eq-travail-vide" style="margin:0;font-size:.9rem;opacity:.75" hidden>Rien d'approuvé pour le moment. / <em>Nothing approved yet.</em></p>
+                  <p style="margin:8px 0 0;font-size:.8rem;opacity:.7">Les points ne sont pas affichés dans cette liste. / <em>Points are not shown in this list.</em></p>
+                </div>
+              </details>
+
+              <details class="eq-accordeon accent-or">
+                <summary>Comment les points sont calculés / How points are calculated</summary>
+                <div class="eq-accordeon-corps">
+                  <ul>
+                    <li>Chaque tâche ou contribution approuvée par le fondateur vaut 1, 2 ou 3 points (petite, moyenne, grosse). Une pull request ou une entrée de journal faite de votre propre initiative compte aussi. / <em>Each task or contribution approved by the founder is worth 1, 2 or 3 points. Work you do on your own initiative counts too.</em></li>
+                    <li>Mon pourcentage = mes points divisés par le total des points des collaborateurs actifs. / <em>My percentage = my points divided by the total points of active collaborators.</em></li>
+                    <li>Le pot commun est de 30 % au maximum : le fondateur garde au moins 70 %. / <em>The shared pool is 30 % at most: the founder keeps at least 70 %.</em></li>
+                    <li>Les points et le pourcentage sont privés : chacun ne voit que les siens. / <em>Points and percentage are private: everyone sees only their own.</em></li>
+                  </ul>
+                  <p style="margin:8px 0 0;font-size:.8rem;opacity:.7">Indication seulement, pas un engagement : la formule finale sera fixée dans l'entente, après relecture juridique. / <em>Indication only, not a commitment.</em></p>
+                </div>
+              </details>
+
+              <details class="eq-accordeon accent-bleu">
+                <summary>Règles de contribution GitHub</summary>
+                <div class="eq-accordeon-corps">
+                  <ul>
+                    <li>Travaillez uniquement sur votre branche personnelle puis ouvrez une Pull Request vers <code>main</code>.</li>
+                    <li>Ne jamais inscrire de clé, mot de passe ou donnée personnelle dans le code ou les commits.</li>
+                    <li>Aucune publication directe sans validation par un autre membre de l'équipe. Tout ce qui touche au paiement (Stripe) doit être validé par le fondateur.</li>
+                  </ul>
+                </div>
+              </details>
+
+              <details class="eq-accordeon">
+                <summary>Changer mon mot de passe</summary>
+                <div class="eq-accordeon-corps">
+                  <form id="form-changer-mdp" class="formulaire" style="max-width:440px">
+                    <label>Nouveau mot de passe (10 caractères minimum)
+                      <input type="password" name="nouveau" minlength="10" autocomplete="new-password" required>
+                    </label>
+                    <button type="submit" class="bouton bouton-bleu bouton-petit">Mettre à jour le mot de passe</button>
+                  </form>
+                  <p id="eq-mdp-message" class="message" hidden style="margin-top:10px"></p>
+                </div>
+              </details>
             </div>
-
-            <div style="padding:14px 16px;border-radius:10px;border:1px solid rgba(96,165,250,.3);background:rgba(59,130,246,.08);margin-bottom:20px">
-              <p style="margin:0 0 6px;font-weight:700">Règles de contribution GitHub</p>
-              <ul style="margin:0;padding-left:18px;font-size:.9rem;line-height:1.5">
-                <li>Travaillez uniquement sur votre branche personnelle puis ouvrez une Pull Request vers <code>main</code>.</li>
-                <li>Ne jamais inscrire de clé, mot de passe ou donnée personnelle dans le code ou les commits.</li>
-                <li>Aucune publication directe sans validation par un autre membre de l'équipe. Tout ce qui touche au paiement (Stripe) doit être validé par le fondateur.</li>
-              </ul>
-            </div>
-
-            <h3 style="margin:0 0 12px;font-size:1.15rem">Vos tâches assignées</h3>
-            <div id="eq-taches" style="display:grid;gap:12px;margin-bottom:24px"></div>
-
-            <h3 style="margin:0 0 10px;font-size:1.15rem">Avancée du jour &amp; Ma vision</h3>
-            <form id="form-eq-journal" class="formulaire" style="padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03);margin-bottom:18px">
-              <label>Type de note
-                <select name="type">
-                  <option value="journal">Avancée du jour (tâche / code / action)</option>
-                  <option value="vision">Idée / Ma vision pour Allo Réception</option>
-                </select>
-              </label>
-              <label>Ce que j'ai avancé ou ce que je propose
-                <textarea name="contenu" rows="3" placeholder="Ex. Page garage testée sur mobile, ou idée d'amélioration…" required></textarea>
-              </label>
-              <button type="submit" class="bouton bouton-jaune bouton-petit">Enregistrer dans mon journal</button>
-            </form>
-
-            <h3 style="margin:0 0 10px;font-size:1.05rem">Mon historique journalier</h3>
-            <div id="eq-historique" style="display:grid;gap:10px;margin-bottom:24px"></div>
-
-            <details style="border-top:1px solid rgba(255,255,255,.12);padding-top:14px">
-              <summary style="cursor:pointer;font-weight:600">Changer mon mot de passe</summary>
-              <form id="form-changer-mdp" class="formulaire" style="margin-top:12px;max-width:440px">
-                <label>Nouveau mot de passe (10 caractères minimum)
-                  <input type="password" name="nouveau" minlength="10" autocomplete="new-password" required>
-                </label>
-                <button type="submit" class="bouton bouton-bleu bouton-petit">Mettre à jour le mot de passe</button>
-              </form>
-              <p id="eq-mdp-message" class="message" hidden style="margin-top:10px"></p>
-            </details>
           </section>
 
           <!-- 2. SYSTÈME -->

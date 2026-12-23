@@ -19,8 +19,9 @@
   <link rel="stylesheet" href="style.css?v=64">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
+  <link rel="stylesheet" href="espace-client.css?v=1">
 </head>
-<body data-page="espace">
+<body class="espace-client-page" data-page="espace">
 
   <header class="entete">
     <div class="conteneur entete-contenu">
@@ -290,12 +291,50 @@
     </div>
   </div>
 
+  <div id="modal-facture" class="facture-modale-fond" role="dialog" aria-modal="true" aria-labelledby="facture-titre-modale" hidden>
+    <div class="facture-modale">
+      <div class="facture-modale-entete">
+        <div>
+          <p class="surtitre" style="margin:0">Facturation client</p>
+          <h3 id="facture-titre-modale">Facture / Reçu prêt à envoyer</h3>
+        </div>
+        <button type="button" id="facture-btn-fermer" class="facture-fermer" aria-label="Fermer">✕</button>
+      </div>
+      <div class="facture-feuille" id="facture-feuille">
+        <div class="facture-feuille-haut">
+          <div>
+            <h4 id="facture-entreprise">Allo Réception</h4>
+            <p id="facture-date" style="margin:4px 0 0;font-size:.84rem;color:#64748b"></p>
+          </div>
+          <span class="facture-badge-num" id="facture-numero">FAC-000000</span>
+        </div>
+        <div class="facture-lignes">
+          <div class="facture-ligne"><span>Client</span><strong id="facture-client">—</strong></div>
+          <div class="facture-ligne"><span>Téléphone</span><strong id="facture-tel">—</strong></div>
+          <div class="facture-ligne"><span>Prestation</span><strong id="facture-service">—</strong></div>
+        </div>
+        <div class="facture-total">
+          <span>Montant total</span>
+          <span id="facture-montant">À confirmer</span>
+        </div>
+        <p class="facture-paiement-lien" id="facture-paiement-wrap" hidden>Paiement en ligne : <a id="facture-paiement-lien" href="#" target="_blank" rel="noopener"></a></p>
+      </div>
+      <div class="facture-actions">
+        <button type="button" id="facture-btn-imprimer" class="bouton bouton-jaune facture-btn-principal">🖨️ Imprimer / Enregistrer en PDF</button>
+        <button type="button" id="facture-btn-copier" class="bouton bouton-contour-clair">📋 Copier le message</button>
+        <a id="facture-btn-whatsapp" class="bouton bouton-contour-clair" href="#" target="_blank" rel="noopener" hidden>📲 Envoyer sur WhatsApp</a>
+        <a id="facture-btn-sms" class="bouton bouton-contour-clair" href="#" hidden>💬 Envoyer par SMS</a>
+      </div>
+      <p id="facture-feedback" class="facture-feedback" aria-live="polite"></p>
+    </div>
+  </div>
+
   <script src="config.js?v=18"></script>
   <script src="script.js?v=33"></script>
   <script src="assistant.js?v=26"></script>
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="qrcode.js?v=1"></script>
-  <script src="compte.js?v=51"></script>
+  <script src="compte.js?v=52"></script>
 </body>
 </html>

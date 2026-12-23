@@ -1,0 +1,483 @@
+/* ==========================================================================
+   Espace Équipe — Allo Réception (design unifié avec messagerie.css)
+   Palette : #070B1A (fond), #0F1733 (cartes), #FACC15 (accent or), #22C55E (succès)
+   ========================================================================== */
+
+body.equipe-page {
+  background:
+    radial-gradient(900px 420px at 12% -10%, rgba(250, 204, 21, 0.08), transparent 60%),
+    radial-gradient(800px 420px at 88% 0%, rgba(59, 130, 246, 0.1), transparent 60%),
+    var(--fond, #070b1a);
+}
+
+.equipe-page .section-compte {
+  padding-top: 28px;
+  padding-bottom: 56px;
+}
+
+.equipe-page .conteneur {
+  max-width: 1200px;
+}
+
+/* Éviter le doublon du bouton Déconnexion quand le tableau de bord est ouvert */
+.equipe-page:has(#bloc-espace:not([hidden])) #btn-deconnexion {
+  display: none;
+}
+
+.equipe-page .entete .menu {
+  gap: 12px;
+  align-items: center;
+}
+
+.equipe-page .entete .menu a {
+  white-space: nowrap;
+}
+
+/* --- Cartes Connexion & Parcours d'accueil --- */
+.equipe-page #bloc-connexion {
+  max-width: 540px;
+  margin: 12px auto 0;
+  padding: 28px 28px 24px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(16, 25, 56, 0.96), rgba(9, 14, 34, 0.98));
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 24px 56px rgba(3, 7, 20, 0.5);
+}
+
+.equipe-page #bloc-connexion h1,
+.equipe-page #bloc-parcours h1 {
+  margin-top: 4px;
+  margin-bottom: 10px;
+  letter-spacing: -0.02em;
+}
+
+.equipe-page #bloc-parcours {
+  max-width: 760px;
+  margin: 12px auto 0;
+  padding: 28px;
+  text-align: left;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(16, 25, 56, 0.96), rgba(9, 14, 34, 0.98));
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 24px 56px rgba(3, 7, 20, 0.5);
+}
+
+.equipe-page .eq-guide-connexion {
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(96, 165, 250, 0.25);
+  background: rgba(59, 130, 246, 0.07);
+  text-align: left;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.equipe-page .eq-guide-connexion summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #93c5fd;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.equipe-page .eq-guide-connexion summary::-webkit-details-marker {
+  display: none;
+}
+
+.equipe-page .eq-guide-connexion summary::after {
+  content: "▾";
+  font-size: 0.9rem;
+  opacity: 0.8;
+  transition: transform 0.2s ease;
+}
+
+.equipe-page .eq-guide-connexion[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.equipe-page .eq-guide-corps {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+/* --- En-tête du tableau de bord --- */
+.equipe-page .entete-espace {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+  margin-bottom: 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(19, 31, 68, 0.94), rgba(10, 16, 38, 0.96));
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 14px 36px rgba(3, 7, 20, 0.36);
+}
+
+.equipe-page .entete-espace h1 {
+  margin: 2px 0 4px;
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  letter-spacing: -0.02em;
+}
+
+.equipe-page #eq-meta {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--texte-doux, #94a3b8);
+}
+
+.equipe-page .actions-espace {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.equipe-page .actions-espace .bouton {
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+/* --- Bannière d'intro étape 3 --- */
+.equipe-page .eq-banniere-intro {
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(250, 204, 21, 0.38);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.1), rgba(250, 204, 21, 0.03));
+  margin-bottom: 18px;
+}
+
+/* --- Barre d'onglets moderne (sans coupure de mots) --- */
+.equipe-page .admin-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding: 6px;
+  margin: 0 0 22px;
+  border-radius: 16px;
+  background: rgba(12, 20, 44, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+}
+
+.equipe-page .admin-nav a {
+  flex: none;
+  white-space: nowrap;
+  padding: 9px 14px;
+  border-radius: 11px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--texte-doux, #cbd5e1);
+  border: 1px solid transparent;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.equipe-page .admin-nav a:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.equipe-page .admin-nav a.actif {
+  color: #070b1a;
+  background: var(--jaune, #facc15);
+  border-color: var(--jaune, #facc15);
+  box-shadow: 0 6px 18px rgba(250, 204, 21, 0.24);
+}
+
+/* --- Conteneur de chaque onglet --- */
+.equipe-page .admin-page {
+  padding: 24px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(14, 22, 50, 0.92), rgba(9, 14, 34, 0.96));
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 18px 44px rgba(3, 7, 20, 0.38);
+}
+
+.equipe-page .admin-titre,
+.equipe-page .etat-entete h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  letter-spacing: -0.015em;
+}
+
+.equipe-page .etat-direct {
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(96, 165, 250, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  color: #bfdbfe;
+}
+
+/* --- Grille KPI --- */
+.equipe-page .grille-stats.grille-admin {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.equipe-page .grille-stats .stat {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.equipe-page .grille-stats .stat:hover {
+  border-color: rgba(250, 204, 21, 0.32);
+  transform: translateY(-1px);
+}
+
+.equipe-page .grille-stats .stat .mono {
+  margin: 0 0 6px;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texte-doux, #94a3b8);
+}
+
+.equipe-page .grille-stats .stat-val {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+/* --- Carte Ma progression --- */
+.equipe-page .eq-carte-progression {
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.09), rgba(15, 23, 51, 0.5));
+  margin-bottom: 22px;
+}
+
+.equipe-page .eq-carte-titre {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.equipe-page .eq-note-discret {
+  margin: 6px 0 0;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--texte-doux, #94a3b8);
+}
+
+/* --- Espace principal : Tâches + Journal côte à côte sur grand écran --- */
+.equipe-page .eq-grille-travail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 22px;
+}
+
+.equipe-page .eq-panneau {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  min-width: 0;
+}
+
+.equipe-page .eq-panneau h3 {
+  margin: 0 0 12px;
+  font-size: 1.06rem;
+  letter-spacing: -0.01em;
+  color: #f8fafc;
+}
+
+.equipe-page #eq-taches {
+  display: grid;
+  gap: 12px;
+}
+
+.equipe-page #eq-taches > div,
+.equipe-page #eq-historique > div {
+  border-radius: 14px !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  background: rgba(15, 23, 51, 0.72) !important;
+  transition: border-color 0.16s ease;
+}
+
+.equipe-page #eq-taches > div:hover,
+.equipe-page #eq-historique > div:hover {
+  border-color: rgba(250, 204, 21, 0.35) !important;
+}
+
+/* --- Formulaire journal --- */
+.equipe-page #form-eq-journal {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  margin-bottom: 18px;
+}
+
+.equipe-page .formulaire input,
+.equipe-page .formulaire select,
+.equipe-page .formulaire textarea {
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(7, 11, 26, 0.78);
+  color: #f8fafc;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.equipe-page .formulaire input:focus,
+.equipe-page .formulaire select:focus,
+.equipe-page .formulaire textarea:focus {
+  outline: none;
+  border-color: rgba(250, 204, 21, 0.65);
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.15);
+}
+
+.equipe-page #eq-historique {
+  display: grid;
+  gap: 10px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* --- Blocs repliables (Règles, Points, Travail approuvé, Mot de passe) --- */
+.equipe-page .eq-accordeons {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.equipe-page .eq-accordeon {
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(255, 255, 255, 0.025);
+  overflow: hidden;
+}
+
+.equipe-page .eq-accordeon.accent-or {
+  border-color: rgba(250, 204, 21, 0.28);
+  background: rgba(250, 204, 21, 0.045);
+}
+
+.equipe-page .eq-accordeon.accent-bleu {
+  border-color: rgba(96, 165, 250, 0.28);
+  background: rgba(59, 130, 246, 0.055);
+}
+
+.equipe-page .eq-accordeon > summary {
+  cursor: pointer;
+  padding: 14px 18px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #f8fafc;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.equipe-page .eq-accordeon > summary::-webkit-details-marker {
+  display: none;
+}
+
+.equipe-page .eq-accordeon > summary::after {
+  content: "▾";
+  font-size: 0.9rem;
+  color: var(--texte-doux, #94a3b8);
+  transition: transform 0.2s ease;
+}
+
+.equipe-page .eq-accordeon[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.equipe-page .eq-accordeon-corps {
+  padding: 0 18px 16px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  padding-top: 12px;
+}
+
+.equipe-page .eq-accordeon-corps ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* --- Tableaux & Colonnes --- */
+.equipe-page .tableau-admin {
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(7, 11, 26, 0.55);
+  overflow-x: auto;
+}
+
+.equipe-page .admin-colonnes {
+  gap: 14px;
+}
+
+.equipe-page .admin-colonne {
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(7, 11, 26, 0.45);
+  padding: 14px;
+}
+
+/* --- Responsive mobile & tablette --- */
+@media (max-width: 960px) {
+  .equipe-page .eq-grille-travail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .equipe-page .entete-espace {
+    padding: 16px 18px;
+  }
+  .equipe-page .admin-page {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .equipe-page .eq-panneau {
+    padding: 14px;
+  }
+  .equipe-page #bloc-connexion,
+  .equipe-page #bloc-parcours {
+    padding: 20px 18px;
+  }
+  .equipe-page .entete .menu {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    width: auto;
+    padding: 0;
+    margin-left: auto;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    font-size: 0.85rem;
+  }
+}
