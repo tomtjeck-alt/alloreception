@@ -10,12 +10,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css?v=67">
+  <link rel="stylesheet" href="etudiants.css?v=1">
 </head>
-<body>
+<body class="etudiants-page" data-page="etudiants">
   <header class="entete">
-    <div class="conteneur entete-ligne">
-      <a class="logo" href="/">Allo<span>reception.ca</span></a>
-      <nav class="nav" aria-label="Navigation espace étudiants">
+    <div class="conteneur entete-contenu">
+      <a class="logo" href="/"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo<span>reception.ca</span></a>
+      <nav class="menu" aria-label="Navigation espace étudiants">
         <a href="solution.html" target="_blank" rel="noopener">Solution</a>
         <a href="forfaits.html" target="_blank" rel="noopener">Forfaits</a>
         <a href="agence.html" target="_blank" rel="noopener">Portail Agence</a>
@@ -27,18 +28,20 @@
   <main>
     <section class="section section-sombre">
       <div class="conteneur">
-        <p class="surtitre">Programme Riipen Level UP · Canada (60 h · 4 à 6 semaines)</p>
-        <h1>Bienvenue dans votre Espace de travail — Allo Réception</h1>
-        <p class="intro">Tout ce qu'il vous faut pour réussir votre mandat en toute autonomie : accès directs à nos outils, plan d'action semaine par semaine, livrables attendus et générateur de bilan hebdomadaire pour Thomas.</p>
+        <div class="etud-hero">
+          <p class="surtitre">Programme Riipen Level UP · Canada (60 h · 4 à 6 semaines)</p>
+          <h1>Bienvenue dans votre Espace de travail — Allo Réception</h1>
+          <p class="intro">Tout ce qu'il vous faut pour réussir votre mandat en toute autonomie : accès directs à nos outils, plan d'action semaine par semaine, livrables attendus et générateur de bilan hebdomadaire pour l'équipe.</p>
+        </div>
 
-        <div class="crm-hub" style="margin:22px 0">
+        <div class="crm-hub">
           <div class="crm-hub-entete">
             <div>
               <p class="mono" style="margin:0 0 4px;color:#7ee2a8">Trousse d'outils · Accès Jour 1</p>
               <h2 style="margin:0;font-size:1.25rem">Vos ressources &amp; environnements de test</h2>
             </div>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
+          <div class="etud-ressources">
             <a href="/" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">🌐 Site public &amp; extraits audio</a>
             <a href="solution.html#video-promo" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">🎬 Vidéo présentation (50 s)</a>
             <a href="forfaits.html" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">💳 Forfaits &amp; comparatif ($ CAD)</a>
@@ -46,7 +49,7 @@
             <a href="securite.html" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">🔒 Fiche Sécurité &amp; Loi 25</a>
             <a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" class="bouton bouton-contour-clair bouton-petit" download>📱 APK Android</a>
           </div>
-          <p style="margin:12px 0 0;font-size:.86rem;opacity:.85"><strong>Sécurité &amp; confidentialité :</strong> travaillez uniquement sur les pages publiques et le compte test qui vous sera fourni au lancement. Aucune donnée client réelle ni clé d'API n'est partagée.</p>
+          <p class="etud-securite-note"><strong>Sécurité &amp; confidentialité :</strong> travaillez uniquement sur les pages publiques et le compte test qui vous sera fourni au lancement. Aucune donnée client réelle ni clé d'API n'est partagée. Les échanges directs avec l'équipe se font via la messagerie <strong>Riipen</strong>.</p>
         </div>
 
         <div class="crm-hub">
@@ -65,16 +68,16 @@
 
           <div id="zone-plan" style="margin-top:16px"></div>
 
-          <div style="margin-top:20px;padding:14px;border-radius:12px;background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.28)">
+          <div class="etud-hebdo">
             <p class="mono" style="margin:0 0 6px;color:#93C5FD">Point hebdomadaire (20 min avec Thomas · Inspection · Avancement · Apprentissage)</p>
-            <p style="margin:0 0 10px;font-size:.9rem">Cochez vos tâches terminées ci-dessus, puis cliquez sur le bouton pour copier votre bilan prêt à coller dans la messagerie <strong>Riipen</strong> chaque vendredi.</p>
+            <p style="margin:0 0 12px;font-size:.9rem">Cochez vos tâches terminées ci-dessus, puis cliquez sur le bouton pour copier votre bilan prêt à coller dans la messagerie <strong>Riipen</strong> chaque vendredi.</p>
             <button type="button" id="btn-copier-bilan" class="bouton bouton-jaune bouton-petit">📋 Copier mon bilan hebdomadaire pour Riipen</button>
             <span id="etat-copie" style="margin-left:10px;color:#7ee2a8;font-size:.88rem" hidden>Bilan copié ✔</span>
           </div>
 
-          <details style="margin-top:18px;padding:14px 16px;border-radius:12px;background:rgba(250,204,21,.06);border:1px solid rgba(250,204,21,.25)">
-            <summary style="cursor:pointer;font-weight:700;color:#FACC15">📘 Méthode de vente B2B consultative (à appliquer sur tous les échanges PME &amp; Agences)</summary>
-            <div style="margin-top:12px;font-size:.9rem;line-height:1.6">
+          <details class="etud-accordeon">
+            <summary>📘 Méthode de vente B2B consultative (à appliquer sur tous les échanges PME &amp; Agences)</summary>
+            <div class="etud-accordeon-corps">
               <p style="margin:0 0 8px"><strong>Principe clé :</strong> <em>La vente B2B n'est pas une série de trucs pour convaincre, c'est une méthode pour aider deux organisations à prendre de bonnes décisions.</em></p>
               <ul style="margin:0 0 10px;padding-left:18px">
                 <li><strong>Distinguer demande formulée et besoin réel :</strong> écouter pour comprendre (perte d'appels en chantier, absences/no-shows, ligne occupée, conformité Loi 25).</li>
@@ -151,15 +154,17 @@
 
       function rendre() {
         var p = PLANS[active];
-        var html = '<h3 style="margin:0 0 6px">' + p.titre + '</h3>' +
+        var faites = p.etapes.filter(function (_, i) { return !!etat[active + "_" + i]; }).length;
+        var html = '<div class="etud-plan-entete"><h3 style="margin:0">' + p.titre + '</h3>' +
+          '<span class="etud-plan-badge">' + faites + ' / ' + p.etapes.length + ' étapes cochées</span></div>' +
           '<p style="margin:0 0 8px;opacity:.9">' + p.objectif + '</p>' +
           '<p style="margin:0 0 14px;font-size:.86rem;color:#93C5FD"><strong>Outils recommandés :</strong> ' + p.outils + '</p>' +
-          '<div style="display:flex;flex-direction:column;gap:10px">';
+          '<div class="etud-etapes">';
         p.etapes.forEach(function (t, i) {
           var id = active + "_" + i;
           var chk = etat[id] ? " checked" : "";
-          html += '<label style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);cursor:pointer">' +
-            '<input type="checkbox" data-id="' + id + '"' + chk + ' style="width:auto;margin-top:3px"><span>' + t + '</span></label>';
+          html += '<label class="etud-etape">' +
+            '<input type="checkbox" data-id="' + id + '"' + chk + '><span>' + t + '</span></label>';
         });
         html += '</div>';
         zone.innerHTML = html;
@@ -167,6 +172,7 @@
           cb.addEventListener("change", function () {
             etat[cb.dataset.id] = cb.checked;
             try { localStorage.setItem(cle, JSON.stringify(etat)); } catch (e) {}
+            rendre();
           });
         });
       }
