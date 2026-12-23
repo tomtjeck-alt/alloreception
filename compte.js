@@ -1295,6 +1295,13 @@
               sb.from("agenda_rdv").update({ avis_google_envoye_le: new Date().toISOString() }).eq("id", r.id).then(function () { chargerRdvNatif(); });
             });
         };
+        // Appelée depuis la fenêtre de la facture : envoie vraiment le texto ou le courriel par le serveur.
+        window.__alloEnvoyerFacture = async function (rdvId, canal) {
+          var rep = await fonction("facture-envoyer", { rdv_id: rdvId, canal: canal, confirmer: true });
+          chargerRdvNatif();
+          return rep;
+        };
+        var chiffres10 = function (t) { return String(t || "").replace(/\D/g, "").slice(-10); };
         // La fenêtre est ouverte AVANT tout await, sinon le navigateur la bloque
         var ouvrirFactureRdv = async function (r, w) {
           if (w === undefined) w = ouvrirFenetreFacture();
@@ -1306,21 +1313,42 @@
             (r.service ? " (" + r.service + ")" : "") + (montant > 0 ? " — Montant : " + montant.toFixed(2) + " $ CAD" : "") +
             (lienPayEntreprise ? ". Réglez en ligne ici : " + lienPayEntreprise : ".");
           await sb.from("agenda_rdv").update({ facture_le: new Date().toISOString() }).eq("id", r.id);
-          if (w) {
-            w.document.write('<!doctype html><html lang="fr-CA"><head><meta charset="utf-8"><title>' + numF + '</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#0F172A;max-width:560px;margin:auto}h1{margin:0 0 6px}.box{border:1px solid #CBD5E1;border-radius:12px;padding:18px;margin:18px 0}.btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F1733;color:#FACC15;text-decoration:none;font-weight:700;margin:6px 6px 0 0;border:0;cursor:pointer}@media print{.noprint{display:none}}</style></head><body>' +
+          var tel10 = chiffres10(r.client_telephone);
+          var contact = tel10.length === 10 ? cacheCrm.find(function (c) { return chiffres10(c.telephone) === tel10 && c.courriel; }) : null;
+          var aTel = !!(r.client_telephone && String(r.client_telephone).trim());
+          if (w && !w.closed) {
+            var btnClasse = "btn";
+            var zoneEnvoi = '';
+            if (aTel) {
+              zoneEnvoi += '<button class="btn" id="b-sms">💬 Envoyer par texto</button>' +
+                '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + esc(String(r.client_telephone).replace(/\D/g, "")) + '?text=' + encodeURIComponent(txtSms) + '">📲 WhatsApp</a>';
+            } else {
+              zoneEnvoi += '<p class="astuce">Ajoutez le numéro du client pour lui envoyer la facture.</p>';
+            }
+            if (contact) zoneEnvoi += '<button class="btn" id="b-mail">✉️ Envoyer par courriel</button>';
+            else zoneEnvoi += '<p class="astuce">Pour l\'envoyer par courriel, ajoutez l\'adresse du client dans le Carnet Clients (même numéro de téléphone).</p>';
+            w.document.open();
+            w.document.write('<!doctype html><html lang="fr-CA"><head><meta charset="utf-8"><title>' + numF + '</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#0F172A;max-width:560px;margin:auto}h1{margin:0 0 6px}.box{border:1px solid #CBD5E1;border-radius:12px;padding:18px;margin:18px 0}.btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F1733;color:#FACC15;text-decoration:none;font-weight:700;margin:6px 6px 0 0;border:0;cursor:pointer;font-size:1rem}.btn.sec{background:#E2E8F0;color:#0F172A}.astuce{color:#475569;font-size:.9rem;margin:10px 0 0}#etat{margin-top:14px;padding:10px 12px;border-radius:8px;display:none}#etat.ok{display:block;background:#DCFCE7;color:#14532D}#etat.ko{display:block;background:#FEE2E2;color:#7F1D1D}#confirm{display:none;margin-top:12px;padding:12px;border:1px solid #CBD5E1;border-radius:10px}@media print{.noprint{display:none}}</style></head><body>' +
               '<h1>Facture / Reçu · ' + esc(e.nom || "Allo Réception") + '</h1><p style="color:#475569;margin:0">' + numF + ' · ' + esc(dateF) + '</p>' +
-              '<div class="box"><p><strong>Client :</strong> ' + esc(r.client_nom) + (r.client_telephone ? ' (' + esc(r.client_telephone) + ')' : '') + '</p>' +
+              '<div class="box"><p><strong>Client :</strong> ' + esc(r.client_nom) + (aTel ? ' (' + esc(r.client_telephone) + ')' : '') + '</p>' +
               '<p><strong>Prestation :</strong> ' + esc(r.service || "Service") + '</p>' +
               '<p><strong>Montant :</strong> ' + (montant > 0 ? montant.toFixed(2) + ' $ CAD' : 'À confirmer') + '</p>' +
-              (lienPayEntreprise ? '<p><strong>Paiement sécurisé :</strong> <a href="' + esc(lienPayEntreprise) + '" target="_blank">' + esc(lienPayEntreprise) + '</a></p>' : '') +
+              (lienPayEntreprise ? '<p><strong>Paiement sécurisé :</strong> <a href="' + esc(lienPayEntreprise) + '" target="_blank" rel="noopener">' + esc(lienPayEntreprise) + '</a></p>' : '') +
               '</div><div class="noprint">' +
-              '<button class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button>' +
-              (r.client_telephone ? '<a class="btn" href="sms:' + esc(r.client_telephone) + '?body=' + encodeURIComponent(txtSms) + '">💬 Envoyer par SMS</a>' : '') +
-              (r.client_telephone ? '<a class="btn" target="_blank" href="https://wa.me/' + esc(r.client_telephone.replace(/\D/g, "")) + '?text=' + encodeURIComponent(txtSms) + '">📲 WhatsApp</a>' : '') +
-              '</div></body></html>');
+              '<button class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button>' + zoneEnvoi +
+              '<div id="confirm"><p id="confirm-txt" style="margin:0 0 8px"></p><button class="btn" id="b-oui">Oui, envoyer</button><button class="btn sec" id="b-non">Annuler</button></div>' +
+              '<div id="etat" role="status"></div></div>' +
+              '<script>(function(){var rdv=' + JSON.stringify(String(r.id)).replace(/</g, "\\u003c") + ',canal=null;' +
+              'var $=function(i){return document.getElementById(i)};' +
+              'function demander(c,t){canal=c;$("confirm-txt").textContent=t;$("confirm").style.display="block";$("etat").className="";$("etat").textContent=""}' +
+              'if($("b-sms"))$("b-sms").onclick=function(){demander("sms","Envoyer cette facture par texto à ' + esc(String(r.client_telephone || "")).replace(/[\\'"\r\n]/g, "") + ' ?")};' +
+              'if($("b-mail"))$("b-mail").onclick=function(){demander("courriel","Envoyer cette facture par courriel à ' + esc(String(contact ? contact.courriel : "")).replace(/[\\'"\r\n]/g, "") + ' ?")};' +
+              '$("b-non").onclick=function(){$("confirm").style.display="none"};' +
+              '$("b-oui").onclick=async function(){var b=this;b.disabled=true;try{await window.opener.__alloEnvoyerFacture(rdv,canal);$("etat").className="ok";$("etat").textContent=canal==="sms"?"Texto envoyé ✔":"Courriel envoyé ✔";}catch(x){$("etat").className="ko";$("etat").textContent=(x&&x.message)||"L\'envoi a échoué. Réessayez.";}b.disabled=false;$("confirm").style.display="none"};' +
+              '})();<\/script></body></html>');
             w.document.close();
           }
-          message("Facture " + numF + " générée ✔ (prête à imprimer ou envoyer par SMS / WhatsApp).", "succes");
+          message("Facture " + numF + " générée ✔", "succes");
           chargerRdvNatif();
         };
         listeRdvNatif.innerHTML = rows.map(function (r) {
