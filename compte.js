@@ -486,6 +486,8 @@
         if (btnAgenda) btnAgenda.textContent = e.agenda_connecte ? "Déconnecter" : "Connecter mon Google Agenda";
       }
       rafraichirAgenda();
+      // Lien « Mes réglages » de l'Espace client : aller directement à la case des rappels
+      if (e.rendez_vous && location.hash === "#bloc-agenda" && blocAgenda) setTimeout(function () { blocAgenda.scrollIntoView({ block: "start" }); }, 300);
       var retourAgenda = new URLSearchParams(location.search).get("agenda");
       if (retourAgenda === "ok") message("Google Agenda connecté avec succès !", "succes");
       else if (retourAgenda === "annule") message("Connexion à Google Agenda annulée.", "info");
@@ -1201,6 +1203,11 @@
         tabRdv.addEventListener("click", function () { activerOngletCrm("rdv"); });
         tabCrm.addEventListener("click", function () { activerOngletCrm("crm"); });
       }
+      // Rappels, avis Google et acompte : fonctions des forfaits avec rendez-vous (Pro, Premium)
+      var formPro = nom("form-auto-rdv");
+      if (formPro && !e.rendez_vous) {
+        Array.prototype.forEach.call(formPro.children, function (el) { el.hidden = el.id !== "info-forfait-pro"; el.style.display = el.hidden ? "none" : ""; });
+      }
       async function chargerRdvNatif() {
         if (!listeRdvNatif) return;
         var res = await sb.from("agenda_rdv").select("*").eq("entreprise_id", e.id).order("debut", { ascending: true }).limit(50);
@@ -1212,10 +1219,6 @@
         if (nom("kpi-rdv-actifs")) nom("kpi-rdv-actifs").textContent = String(actifs);
         if (nom("kpi-rdv-factures")) nom("kpi-rdv-factures").textContent = String(factures.length);
         if (nom("kpi-rdv-montant")) nom("kpi-rdv-montant").textContent = totalFacture.toLocaleString("fr-CA") + " $";
-        if (!rows.length) {
-          listeRdvNatif.innerHTML = '<p style="opacity:.75;margin:6px 0">Aucun rendez-vous dans votre agenda natif pour le moment.</p>';
-          return;
-        }
         var mLienPay = String(e.consignes || "").match(/\[PAIEMENT:(https:\/\/[^\s\]]+)\]/i);
         var lienPayEntreprise = mLienPay ? mLienPay[1] : "";
         var mLienAvis = String(e.consignes || "").match(/\[AVIS_GOOGLE:(https:\/\/[^\s\]]+)\]/i);
@@ -1224,8 +1227,14 @@
         if (badgeNoShow) {
           badgeNoShow.textContent = e.sms_confirmation_actif
             ? "🔔 Anti-no-show 24h/2h : Actif ✓"
-            : "🔔 Anti-no-show : activer dans Mes réglages";
+            : "🔔 Anti-no-show : activer dans ";
           badgeNoShow.style.color = e.sms_confirmation_actif ? "#7ee2a8" : "#FACC15";
+          if (!e.sms_confirmation_actif) {
+            var lienReglages = document.createElement("a");
+            lienReglages.href = "installation.html#bloc-agenda";
+            lienReglages.textContent = "Mes réglages";
+            badgeNoShow.appendChild(lienReglages);
+          }
         }
         var formAutoRdv = nom("form-auto-rdv");
         if (formAutoRdv && !formAutoRdv.dataset.init) {
@@ -1253,6 +1262,10 @@
             message("Liens automatiques (Avis Google & Acompte Stripe) enregistrés ✔", "succes");
             chargerRdvNatif();
           });
+        }
+        if (!rows.length) {
+          listeRdvNatif.innerHTML = '<p style="opacity:.75;margin:6px 0">Aucun rendez-vous dans votre agenda natif pour le moment.</p>';
+          return;
         }
         var ouvrirFactureRdv = async function (r) {
           var montant = Number(r.montant || 0);
@@ -1295,8 +1308,8 @@
             '<div><strong>' + esc(r.client_nom) + '</strong>' + (r.service ? ' · ' + esc(r.service) : '') + (mt > 0 ? ' · <strong style="color:#FACC15">' + mt.toFixed(2) + ' $</strong>' : '') + badges +
             '<br><span style="opacity:.8;font-size:.84rem">📅 ' + esc(d) + (r.client_telephone ? ' · <a href="tel:' + esc(r.client_telephone) + '">' + esc(r.client_telephone) + '</a>' : '') + '</span></div></div>' +
             '<div class="crm-item-actions">' +
-            (r.client_telephone && r.statut !== "termine" ? '<button type="button" class="bouton bouton-contour-clair bouton-petit rdv-acompte" data-id="' + esc(r.id) + '" title="Envoyer le lien d\'acompte Stripe par SMS">🔒 Acompte</button>' : '') +
-            (r.client_telephone ? '<button type="button" class="bouton bouton-contour-clair bouton-petit rdv-avis" data-id="' + esc(r.id) + '" title="Demander un avis Google par SMS">⭐ Avis</button>' : '') +
+            (e.rendez_vous && r.client_telephone && r.statut !== "termine" ? '<button type="button" class="bouton bouton-contour-clair bouton-petit rdv-acompte" data-id="' + esc(r.id) + '" title="Envoyer le lien d\'acompte Stripe par SMS">🔒 Acompte</button>' : '') +
+            (e.rendez_vous && r.client_telephone ? '<button type="button" class="bouton bouton-contour-clair bouton-petit rdv-avis" data-id="' + esc(r.id) + '" title="Demander un avis Google par SMS">⭐ Avis</button>' : '') +
             '<button type="button" class="bouton bouton-contour-clair bouton-petit rdv-facturer" data-id="' + esc(r.id) + '">💳 Facturer</button>' +
             '<select class="rdv-statut" data-id="' + esc(r.id) + '" style="width:auto;margin:0;padding:6px 10px;border-radius:8px;font-size:.82rem">' +
             '<option value="confirme"' + (r.statut === "confirme" ? " selected" : "") + '>Confirmé</option>' +
