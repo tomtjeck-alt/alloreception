@@ -1262,22 +1262,86 @@
             (r.service ? " (" + r.service + ")" : "") + (montant > 0 ? " — Montant : " + montant.toFixed(2) + " $ CAD" : "") +
             (lienPayEntreprise ? ". Réglez en ligne ici : " + lienPayEntreprise : ".");
           await sb.from("agenda_rdv").update({ facture_le: new Date().toISOString() }).eq("id", r.id);
-          var w = window.open("", "_blank", "width=620,height=740");
-          if (w) {
-            w.document.write('<!doctype html><html lang="fr-CA"><head><meta charset="utf-8"><title>' + numF + '</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#0F172A;max-width:560px;margin:auto}h1{margin:0 0 6px}.box{border:1px solid #CBD5E1;border-radius:12px;padding:18px;margin:18px 0}.btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F1733;color:#FACC15;text-decoration:none;font-weight:700;margin:6px 6px 0 0;border:0;cursor:pointer}@media print{.noprint{display:none}}</style></head><body>' +
-              '<h1>Facture / Reçu · ' + esc(e.nom || "Allo Réception") + '</h1><p style="color:#475569;margin:0">' + numF + ' · ' + esc(dateF) + '</p>' +
-              '<div class="box"><p><strong>Client :</strong> ' + esc(r.client_nom) + (r.client_telephone ? ' (' + esc(r.client_telephone) + ')' : '') + '</p>' +
-              '<p><strong>Prestation :</strong> ' + esc(r.service || "Service") + '</p>' +
-              '<p><strong>Montant :</strong> ' + (montant > 0 ? montant.toFixed(2) + ' $ CAD' : 'À confirmer') + '</p>' +
-              (lienPayEntreprise ? '<p><strong>Paiement sécurisé :</strong> <a href="' + esc(lienPayEntreprise) + '" target="_blank">' + esc(lienPayEntreprise) + '</a></p>' : '') +
-              '</div><div class="noprint">' +
-              '<button class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button>' +
-              (r.client_telephone ? '<a class="btn" href="sms:' + esc(r.client_telephone) + '?body=' + encodeURIComponent(txtSms) + '">💬 Envoyer par SMS</a>' : '') +
-              (r.client_telephone ? '<a class="btn" target="_blank" href="https://wa.me/' + esc(r.client_telephone.replace(/\D/g, "")) + '?text=' + encodeURIComponent(txtSms) + '">📲 WhatsApp</a>' : '') +
-              '</div></body></html>');
-            w.document.close();
+
+          var modale = nom("modal-facture");
+          if (modale) {
+            if (nom("facture-entreprise")) nom("facture-entreprise").textContent = e.nom || "Allo Réception";
+            if (nom("facture-date")) nom("facture-date").textContent = dateF;
+            if (nom("facture-numero")) nom("facture-numero").textContent = numF;
+            if (nom("facture-client")) nom("facture-client").textContent = r.client_nom || "Client";
+            if (nom("facture-tel")) nom("facture-tel").textContent = r.client_telephone || "Non renseigné";
+            if (nom("facture-service")) nom("facture-service").textContent = r.service || "Prestation";
+            if (nom("facture-montant")) nom("facture-montant").textContent = montant > 0 ? montant.toFixed(2) + " $ CAD" : "À confirmer";
+
+            var wrapPay = nom("facture-paiement-wrap");
+            var lienPay = nom("facture-paiement-lien");
+            if (wrapPay && lienPay) {
+              if (lienPayEntreprise) {
+                lienPay.href = lienPayEntreprise;
+                lienPay.textContent = lienPayEntreprise;
+                wrapPay.hidden = false;
+              } else {
+                wrapPay.hidden = true;
+              }
+            }
+
+            var feedback = nom("facture-feedback");
+            if (feedback) feedback.textContent = "";
+
+            var digits = String(r.client_telephone || "").replace(/\D/g, "");
+            var waNum = digits.length === 10 ? "1" + digits : digits;
+            var btnWa = nom("facture-btn-whatsapp");
+            var btnSms = nom("facture-btn-sms");
+            if (btnWa) {
+              if (waNum.length >= 10) {
+                btnWa.href = "https://wa.me/" + waNum + "?text=" + encodeURIComponent(txtSms);
+                btnWa.hidden = false;
+              } else {
+                btnWa.hidden = true;
+              }
+            }
+            if (btnSms) {
+              if (digits.length >= 7) {
+                btnSms.href = "sms:" + r.client_telephone + "?body=" + encodeURIComponent(txtSms);
+                btnSms.hidden = false;
+              } else {
+                btnSms.hidden = true;
+              }
+            }
+
+            var fermerModale = function () {
+              modale.hidden = true;
+              document.body.classList.remove("impression-facture");
+            };
+            var btnFermer = nom("facture-btn-fermer");
+            if (btnFermer) btnFermer.onclick = fermerModale;
+            modale.onclick = function (ev) { if (ev.target === modale) fermerModale(); };
+            document.onkeydown = function (ev) { if (ev.key === "Escape" && !modale.hidden) fermerModale(); };
+
+            var btnImprimer = nom("facture-btn-imprimer");
+            if (btnImprimer) {
+              btnImprimer.onclick = function () {
+                document.body.classList.add("impression-facture");
+                window.print();
+                setTimeout(function () { document.body.classList.remove("impression-facture"); }, 500);
+              };
+            }
+
+            var btnCopier = nom("facture-btn-copier");
+            if (btnCopier) {
+              btnCopier.onclick = async function () {
+                try {
+                  await navigator.clipboard.writeText(txtSms);
+                  if (feedback) feedback.textContent = "Message de facture copié dans le presse-papiers ✔";
+                } catch (_) {
+                  if (feedback) feedback.textContent = txtSms;
+                }
+              };
+            }
+
+            modale.hidden = false;
           }
-          message("Facture " + numF + " générée ✔ (prête à imprimer ou envoyer par SMS / WhatsApp).", "succes");
+          message("Facture " + numF + " générée ✔ (prête à imprimer, copier ou envoyer).", "succes");
           chargerRdvNatif();
         };
         listeRdvNatif.innerHTML = rows.map(function (r) {
