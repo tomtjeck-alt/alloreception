@@ -123,7 +123,7 @@
       return "Prix de lancement : Gratuit (3 appels gratuits de 3 min 20 s, sans carte" + promo + "), Solo 33 $/mois (75 min), Essentiel 89 $/mois (300 min), Pro 199 $/mois (700 min, Google Agenda + SMS) et Premium 399 $/mois (1 500 min). Français et anglais sur tous les forfaits payants. En annuel, 2 mois offerts.";
     }
     if (/d[eé]mo|tester|appeler|num[eé]ro/.test(t)) {
-      return "Vous pouvez appeler notre réceptionniste de démonstration 24/7 au +1 782 223-3839.";
+      return "Écoutez nos extraits audio sur la page d'accueil, ou essayez vous-même avec le forfait Gratuit (3 appels, sans carte).";
     }
     return "Pour toute demande précise ou offre partenaire sur mesure, écrivez-nous à contact@alloreception.ca ou cliquez sur « Choisir mon forfait » ci-dessous.";
   }
