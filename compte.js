@@ -1291,7 +1291,6 @@
             var digits = String(r.client_telephone || "").replace(/\D/g, "");
             var waNum = digits.length === 10 ? "1" + digits : digits;
             var btnWa = nom("facture-btn-whatsapp");
-            var btnSms = nom("facture-btn-sms");
             if (btnWa) {
               if (waNum.length >= 10) {
                 btnWa.href = "https://wa.me/" + waNum + "?text=" + encodeURIComponent(txtSms);
@@ -1300,14 +1299,42 @@
                 btnWa.hidden = true;
               }
             }
-            if (btnSms) {
-              if (digits.length >= 7) {
-                btnSms.href = "sms:" + r.client_telephone + "?body=" + encodeURIComponent(txtSms);
-                btnSms.hidden = false;
-              } else {
-                btnSms.hidden = true;
+            // Envoi réel par le serveur (texto depuis le numéro Allo Réception, ou courriel), avec confirmation
+            var aTel = !!(r.client_telephone && String(r.client_telephone).trim());
+            var tel10 = digits.slice(-10);
+            var contact = tel10.length === 10 ? cacheCrm.find(function (c) { return String(c.telephone || "").replace(/\D/g, "").slice(-10) === tel10 && c.courriel; }) : null;
+            var btnEnvSms = nom("facture-btn-envoi-sms"), btnEnvMail = nom("facture-btn-envoi-courriel");
+            var blocConf = nom("facture-confirmation"), txtConf = nom("facture-confirmation-txt");
+            var canalChoisi = null;
+            if (btnEnvSms) btnEnvSms.hidden = !aTel;
+            if (btnEnvMail) btnEnvMail.hidden = !contact;
+            if (nom("facture-note-tel")) nom("facture-note-tel").hidden = aTel;
+            if (nom("facture-note-courriel")) nom("facture-note-courriel").hidden = !!contact;
+            if (blocConf) blocConf.hidden = true;
+            var demanderEnvoi = function (canal, texte) {
+              canalChoisi = canal;
+              if (txtConf) txtConf.textContent = texte;
+              if (blocConf) blocConf.hidden = false;
+              if (feedback) feedback.textContent = "";
+            };
+            if (btnEnvSms) btnEnvSms.onclick = function () { demanderEnvoi("sms", "Envoyer cette facture par texto à " + r.client_telephone + " ?"); };
+            if (btnEnvMail) btnEnvMail.onclick = function () { demanderEnvoi("courriel", "Envoyer cette facture par courriel à " + contact.courriel + " ?"); };
+            var btnNon = nom("facture-confirmer-non"), btnOui = nom("facture-confirmer-oui");
+            if (btnNon) btnNon.onclick = function () { if (blocConf) blocConf.hidden = true; };
+            if (btnOui) btnOui.onclick = async function () {
+              if (!canalChoisi) return;
+              var canalEnvoi = canalChoisi;
+              btnOui.disabled = true;
+              try {
+                await fonction("facture-envoyer", { rdv_id: r.id, canal: canalEnvoi, confirmer: true });
+                if (feedback) feedback.textContent = (canalEnvoi === "sms" ? "Texto envoyé ✔" : "Courriel envoyé ✔");
+                chargerRdvNatif();
+              } catch (err) {
+                if (feedback) feedback.textContent = "⚠ " + ((err && err.message) || "L'envoi a échoué. Réessayez.");
               }
-            }
+              btnOui.disabled = false;
+              if (blocConf) blocConf.hidden = true;
+            };
 
             var fermerModale = function () {
               modale.hidden = true;
