@@ -756,6 +756,10 @@ dialog.paiement {
   box-shadow: var(--ombre-forte);
   overflow: auto;
 }
+dialog.confirmation { width: min(420px, calc(100% - 32px)); padding: 22px; border: 1px solid var(--bordure-forte); border-radius: 16px; background: var(--carte); color: var(--texte); box-shadow: var(--ombre-forte); }
+dialog.confirmation::backdrop { background: rgba(3, 6, 16, 0.72); }
+dialog.confirmation h3 { margin: 0 0 8px; }
+dialog.confirmation div { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 dialog.paiement::backdrop { background: rgba(3, 6, 16, 0.72); backdrop-filter: blur(4px); }
 .paiement-fermer {
   position: absolute; top: 14px; right: 14px; z-index: 2;

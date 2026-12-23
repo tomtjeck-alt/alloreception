@@ -1272,6 +1272,33 @@
           listeRdvNatif.innerHTML = '<p style="opacity:.75;margin:6px 0">Aucun rendez-vous dans votre agenda natif pour le moment.</p>';
           return;
         }
+        var demander = function (titre, texte, oui, non, surOui) {
+          var d = document.createElement("dialog");
+          d.className = "confirmation";
+          d.innerHTML = "<h3></h3><p></p><div><button type=\"button\" class=\"bouton bouton-contour-clair bouton-petit\"></button><button type=\"button\" class=\"bouton bouton-jaune bouton-petit\"></button></div>";
+          d.querySelector("h3").textContent = titre;
+          d.querySelector("p").textContent = texte;
+          var boutons = d.querySelectorAll("button");
+          boutons[0].textContent = non;
+          boutons[1].textContent = oui;
+          boutons[0].addEventListener("click", function () { d.close(); d.remove(); });
+          boutons[1].addEventListener("click", function () { d.close(); d.remove(); surOui(); });
+          d.addEventListener("close", function () { d.remove(); });
+          document.body.appendChild(d);
+          d.showModal();
+          boutons[0].focus();
+        };
+        var proposerAvis = function (r) {
+          if (!e.rendez_vous || !lienAvisEntreprise || !r.client_telephone || r.avis_google_envoye_le) return;
+          demander("Demander un avis Google ?",
+            "Un SMS prêt à envoyer à " + (r.client_nom || "ce client") + " s'ouvrira sur cet appareil. Sinon, la demande peut partir automatiquement plus tard.",
+            "Préparer le SMS", "Plus tard",
+            function () {
+              var txt = "Merci pour votre visite chez " + (e.nom || "notre équipe") + " ! Votre avis en 10 secondes nous aide énormément : " + lienAvisEntreprise;
+              window.open("sms:" + r.client_telephone + "?body=" + encodeURIComponent(txt), "_blank");
+              sb.from("agenda_rdv").update({ avis_google_envoye_le: new Date().toISOString() }).eq("id", r.id).then(function () { chargerRdvNatif(); });
+            });
+        };
         var ouvrirFactureRdv = async function (r) {
           var montant = Number(r.montant || 0);
           var dateF = new Date().toLocaleDateString("fr-CA", { dateStyle: "long" });
@@ -1456,18 +1483,28 @@
         listeRdvNatif.querySelectorAll(".rdv-statut").forEach(function (sel) {
           sel.addEventListener("change", async function () {
             var val = this.value;
-            await sb.from("agenda_rdv").update({ statut: val }).eq("id", this.dataset.id);
+            var res = await sb.from("agenda_rdv").update({ statut: val }).eq("id", this.dataset.id);
+            if (res.error) { message(enFrancais(res.error), "erreur"); return chargerRdvNatif(); }
             if (val === "termine") {
               var found = rows.find(function (x) { return x.id === sel.dataset.id; });
+              if (found) proposerAvis(found);
               if (found && !found.facture_le) { ouvrirFactureRdv(found); return; }
             }
             chargerRdvNatif();
           });
         });
         listeRdvNatif.querySelectorAll(".rdv-suppr").forEach(function (bt) {
-          bt.addEventListener("click", async function () {
-            await sb.from("agenda_rdv").delete().eq("id", this.dataset.id);
-            chargerRdvNatif();
+          bt.addEventListener("click", function () {
+            var r = rows.find(function (x) { return x.id === bt.dataset.id; });
+            if (!r) return;
+            demander("Supprimer ce rendez-vous ?",
+              (r.client_nom || "Client") + (r.debut ? " · " + new Date(r.debut).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" }) : "") + ". Cette action est définitive.",
+              "Supprimer", "Annuler",
+              async function () {
+                var res = await sb.from("agenda_rdv").delete().eq("id", r.id);
+                if (res.error) message(enFrancais(res.error), "erreur");
+                chargerRdvNatif();
+              });
           });
         });
       }
