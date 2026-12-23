@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=67">
-  <link rel="stylesheet" href="messagerie.css?v=2">
+  <link rel="stylesheet" href="messagerie.css?v=3">
 </head>
 <body data-page="messagerie" class="messagerie-page">
 
@@ -51,16 +51,22 @@
         </div>
 
         <div id="bloc-messagerie" class="carte-compte" hidden>
-          <p class="surtitre">Messagerie interne</p>
-          <h1 id="msg-nom">Conversations</h1>
-          <p id="msg-meta" class="intro-compte"></p>
+          <div class="messagerie-entete-bloc">
+            <div class="messagerie-entete-infos">
+              <p class="surtitre">Messagerie interne</p>
+              <h1 id="msg-nom">Conversations</h1>
+              <p id="msg-meta" class="intro-compte"></p>
+            </div>
+            <div class="messagerie-entete-actions">
+              <button type="button" id="btn-notif" class="bouton bouton-contour-clair bouton-petit bouton-notif" hidden>🔔 Activer les notifications</button>
+            </div>
+          </div>
           <p id="msg-etat" class="message" hidden></p>
 
           <div class="messagerie-cadre" id="cadre">
             <aside class="messagerie-colonne" aria-label="Canaux et conversations">
               <div class="messagerie-tete">
                 <h2>Équipes</h2>
-                <button type="button" id="btn-notif" class="bouton bouton-contour-clair bouton-petit" hidden>🔔 Activer les notifications</button>
               </div>
               <div id="liste-canaux" class="messagerie-liste canaux"></div>
               <div class="messagerie-tete">
