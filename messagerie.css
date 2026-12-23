@@ -7,7 +7,7 @@
 }
 .messagerie-cadre {
   display: grid;
-  grid-template-columns: minmax(220px, 300px) 1fr;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
   gap: 16px;
   min-height: 62vh;
 }
@@ -17,6 +17,7 @@
   border: 1px solid var(--bordure);
   border-radius: 16px;
   min-height: 420px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -58,11 +59,19 @@
   background: rgba(250, 204, 21, 0.08);
   border-color: rgba(250, 204, 21, 0.35);
 }
-.messagerie-item strong {
-  display: block;
-  color: var(--titre);
+.messagerie-ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
-.messagerie-item span {
+.messagerie-item strong {
+  flex: 1;
+  min-width: 0;
+  color: var(--titre);
+  overflow-wrap: anywhere;
+}
+.messagerie-item .detail {
   display: block;
   font-size: 0.82rem;
   color: var(--texte-doux);
@@ -103,7 +112,8 @@
   padding: 12px;
   border-top: 1px solid var(--bordure);
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
   gap: 8px;
 }
 .messagerie-envoi textarea {
@@ -116,10 +126,166 @@
 }
 @media (max-width: 800px) {
   .messagerie-cadre {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .messagerie-colonne,
-  .messagerie-fil {
-    min-height: 280px;
+  .messagerie-cadre:not(.fil-ouvert) .messagerie-fil,
+  .messagerie-cadre.fil-ouvert .messagerie-colonne {
+    display: none;
+  }
+  .messagerie-cadre #btn-retour {
+    display: inline-flex;
+  }
+  .messagerie-envoi {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .messagerie-envoi #btn-envoyer {
+    grid-column: 1 / -1;
+  }
+}
+
+/* v2 : hauteur fixe du fil, pastilles, présence, réponses, réactions, pièces jointes */
+.messagerie-cadre {
+  height: 72vh;
+  min-height: 520px;
+}
+.messagerie-colonne {
+  overflow: auto;
+}
+.messagerie-colonne .messagerie-liste {
+  flex: none;
+  overflow: visible;
+}
+.messagerie-messages {
+  min-height: 0;
+}
+.messagerie-bulle {
+  flex: none;
+}
+.messagerie-tete h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.messagerie-cadre #btn-retour {
+  display: none;
+}
+@media (max-width: 800px) {
+  .messagerie-cadre #btn-retour {
+    display: inline-flex;
+  }
+}
+.pastille {
+  background: var(--jaune, #facc15);
+  color: #070b1a;
+  border-radius: 999px;
+  padding: 0 7px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.point {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: #64748b;
+}
+.point.en-ligne {
+  background: #22c55e;
+}
+.statut {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+  white-space: nowrap;
+}
+.frappe {
+  margin: 0;
+  padding: 0 14px;
+  min-height: 1.4em;
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+.citation {
+  margin: 0 0 6px;
+  padding-left: 8px;
+  border-left: 3px solid var(--jaune, #facc15);
+  color: var(--texte-doux);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.reaction,
+.piece-jointe,
+.fermer {
+  background: transparent;
+  color: var(--texte);
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.reaction.mienne {
+  border-color: var(--jaune, #facc15);
+  background: rgba(250, 204, 21, 0.18);
+}
+.piece-jointe {
+  display: block;
+  margin-top: 4px;
+  text-align: left;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.barre {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--texte-doux);
+  overflow-wrap: anywhere;
+}
+.barre[hidden] {
+  display: none;
+}
+.joindre {
+  position: relative;
+  cursor: pointer;
+}
+.joindre input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Sur téléphone : garder « Espace équipe » et « Déconnexion » visibles, sans menu à ouvrir. */
+.messagerie-page #msg-nom,
+.messagerie-page #msg-meta {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) {
+  .messagerie-page .entete .menu {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    padding: 0;
+    margin-left: auto;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    font-size: 0.85rem;
   }
 }
