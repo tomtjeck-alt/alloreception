@@ -12,8 +12,32 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  flex-wrap: wrap;
   gap: 12px 20px;
   margin-bottom: 16px;
+}
+.messagerie-entete-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+.bouton-notif {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background: rgba(250, 204, 21, 0.08);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  color: var(--titre);
+}
+.bouton-notif[hidden] {
+  display: none;
 }
 .messagerie-entete-infos h1 {
   margin: 0 0 4px;
@@ -174,6 +198,76 @@
   text-align: center;
   color: var(--texte-doux);
 }
+.point {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: #64748b;
+}
+.point.en-ligne {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+}
+.statut {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+  white-space: nowrap;
+}
+.frappe {
+  margin: 0;
+  padding: 2px 18px 4px;
+  min-height: 1.4em;
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+.citation {
+  margin: 0 0 8px;
+  padding: 4px 10px;
+  border-left: 3px solid var(--jaune, #facc15);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 0 8px 8px 0;
+  color: var(--texte-doux);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.reaction,
+.fermer {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--texte);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.reaction.mienne {
+  border-color: var(--jaune, #facc15);
+  background: rgba(250, 204, 21, 0.18);
+}
+.barre {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.82rem;
+  color: var(--texte-doux);
+}
+.barre[hidden] {
+  display: none;
+}
 
 .messagerie-envoi {
   padding: 12px 14px;
@@ -274,4 +368,159 @@
   .messagerie-tete #btn-appel-video {
     margin-left: 0;
   }
+}
+
+/* ==========================================================================
+   v3 : Enregistrement vocal, Copier/Modifier un message, Appels audio & vidéo
+   ========================================================================== */
+
+.messagerie-tete-droite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.messagerie-tete-droite .statut {
+  margin-left: 0;
+}
+
+.btn-appel {
+  white-space: nowrap;
+  border-radius: 999px !important;
+  padding: 5px 11px !important;
+  font-size: 0.8rem !important;
+}
+
+.messagerie-envoi {
+  grid-template-columns: auto auto minmax(0, 1fr) auto !important;
+}
+
+.btn-vocal {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px !important;
+  white-space: nowrap;
+  font-size: 1rem;
+}
+
+.btn-vocal.enregistrement {
+  background: rgba(239, 68, 68, 0.22) !important;
+  border-color: rgba(248, 113, 113, 0.75) !important;
+  color: #fecaca !important;
+  animation: pulse-vocal 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse-vocal {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+  50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+}
+
+.barre-edition {
+  color: #facc15 !important;
+  background: rgba(250, 204, 21, 0.08);
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(250, 204, 21, 0.28);
+}
+
+.vocal-lecteur {
+  display: block;
+  width: 100%;
+  min-width: 220px;
+  max-width: 320px;
+  height: 36px;
+  margin-top: 6px;
+  border-radius: 999px;
+}
+
+/* Panneau d'appel audio / vidéo */
+.messagerie-appel {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(250, 204, 21, 0.28);
+  background: linear-gradient(135deg, rgba(22, 34, 74, 0.96), rgba(10, 16, 38, 0.98));
+}
+
+.messagerie-appel[hidden] {
+  display: none !important;
+}
+
+.appel-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#appel-statut {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #facc15;
+}
+
+.appel-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.appel-videos {
+  position: relative;
+  margin-top: 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #040713;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  aspect-ratio: 16 / 9;
+  max-height: 320px;
+}
+
+.appel-videos[hidden] {
+  display: none !important;
+}
+
+#video-distante {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#video-locale {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 28%;
+  max-width: 150px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid #facc15;
+  background: #0f1733;
+}
+
+@media (max-width: 800px) {
+  .messagerie-envoi {
+    grid-template-columns: auto auto minmax(0, 1fr) !important;
+  }
+  .messagerie-envoi #btn-envoyer {
+    grid-column: 1 / -1;
+  }
+}
+
+.messagerie-appel.sonnerie {
+  border-color: rgba(250, 204, 21, 0.85);
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35);
+  animation: pulse-sonnerie 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse-sonnerie {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25); }
+  50% { box-shadow: 0 0 0 8px rgba(250, 204, 21, 0); }
 }

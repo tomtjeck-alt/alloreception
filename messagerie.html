@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co wss://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co wss://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Messagerie interne — Alloreception.ca</title>
   <meta name="description" content="Messagerie interne réservée aux membres invités d'Allo Réception.">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=67">
-  <link rel="stylesheet" href="messagerie.css?v=7">
+  <link rel="stylesheet" href="messagerie.css?v=8">
 </head>
 <body data-page="messagerie" class="messagerie-page">
 
@@ -57,11 +57,18 @@
               <h1 id="msg-nom">Conversations</h1>
               <p id="msg-meta" class="intro-compte"></p>
             </div>
+            <div class="messagerie-entete-actions">
+              <button type="button" id="btn-notif" class="bouton bouton-contour-clair bouton-petit bouton-notif" hidden>🔔 Activer les notifications</button>
+            </div>
           </div>
           <p id="msg-etat" class="message" hidden></p>
 
           <div class="messagerie-cadre" id="cadre">
-            <aside class="messagerie-colonne" aria-label="Liste des conversations">
+            <aside class="messagerie-colonne" aria-label="Canaux et conversations">
+              <div class="messagerie-tete">
+                <h2>Équipes</h2>
+              </div>
+              <div id="liste-canaux" class="messagerie-liste canaux"></div>
               <div class="messagerie-tete">
                 <h2>Conversations</h2>
               </div>
@@ -82,36 +89,54 @@
               <div class="messagerie-tete">
                 <button type="button" id="btn-retour" class="bouton bouton-contour-clair bouton-petit">← Retour</button>
                 <h2 id="titre-fil">Choisissez une conversation</h2>
-                <button type="button" id="btn-appel-audio" class="bouton bouton-contour-clair bouton-petit" hidden>Appel vocal</button>
-                <button type="button" id="btn-appel-video" class="bouton bouton-contour-clair bouton-petit" hidden>Appel vidéo</button>
+                <div class="messagerie-tete-droite">
+                  <span id="statut-fil" class="statut"></span>
+                  <button type="button" id="btn-appel-audio" class="bouton bouton-contour-clair bouton-petit btn-appel" title="Lancer un appel vocal" hidden>Appel vocal</button>
+                  <button type="button" id="btn-appel-video" class="bouton bouton-contour-clair bouton-petit btn-appel" title="Lancer un appel vidéo" hidden>Appel vidéo</button>
+                </div>
               </div>
               <div id="zone-appel" class="messagerie-appel" hidden>
-                <p id="appel-titre">Appel</p>
-                <div class="messagerie-appel-videos">
+                <div class="appel-entete">
+                  <p id="appel-titre">Appel</p>
+                  <span id="appel-statut">Appel en cours…</span>
+                  <div class="appel-controles messagerie-appel-actions">
+                    <button type="button" id="btn-accepter-appel" class="bouton bouton-jaune bouton-petit" hidden>Accepter</button>
+                    <button type="button" id="btn-appel-accepter" class="bouton bouton-jaune bouton-petit" hidden>✓ Accepter</button>
+                    <button type="button" id="btn-refuser-appel" class="bouton bouton-contour-clair bouton-petit" hidden>Refuser</button>
+                    <button type="button" id="btn-appel-refuser" class="bouton bouton-contour-clair bouton-petit" hidden>✕ Refuser</button>
+                    <button type="button" id="btn-appel-micro" class="bouton bouton-contour-clair bouton-petit" hidden>🎙️ Micro</button>
+                    <button type="button" id="btn-appel-camera" class="bouton bouton-contour-clair bouton-petit" hidden>📷 Caméra</button>
+                    <button type="button" id="btn-raccrocher" class="bouton bouton-contour-clair bouton-petit" hidden>Raccrocher</button>
+                    <button type="button" id="btn-appel-raccrocher" class="bouton bouton-danger bouton-petit" hidden>Raccrocher</button>
+                  </div>
+                </div>
+                <div class="messagerie-appel-videos" id="appel-videos">
                   <video id="video-distant" autoplay playsinline></video>
+                  <video id="video-distante" autoplay playsinline></video>
                   <video id="video-local" autoplay muted playsinline></video>
+                  <video id="video-locale" autoplay playsinline muted></video>
                 </div>
-                <div class="messagerie-appel-actions">
-                  <button type="button" id="btn-accepter-appel" class="bouton bouton-jaune bouton-petit" hidden>Accepter</button>
-                  <button type="button" id="btn-refuser-appel" class="bouton bouton-contour-clair bouton-petit" hidden>Refuser</button>
-                  <button type="button" id="btn-raccrocher" class="bouton bouton-contour-clair bouton-petit" hidden>Raccrocher</button>
-                </div>
+                <audio id="audio-distant" autoplay playsinline></audio>
               </div>
               <div id="liste-messages" class="messagerie-messages">
                 <p class="messagerie-vide">Les messages de la conversation s'affichent ici.</p>
               </div>
+              <p id="frappe" class="frappe" aria-live="polite"></p>
               <form id="form-envoi" class="messagerie-envoi" hidden>
-                <div id="barre-fichier" class="messagerie-piece" hidden></div>
+                <div id="barre-edition" class="barre barre-edition" hidden></div>
+                <div id="barre-reponse" class="barre" hidden></div>
+                <div id="barre-fichier" class="barre messagerie-piece" hidden></div>
                 <div class="messagerie-outils">
                   <button type="button" id="btn-photo" class="bouton bouton-contour-clair bouton-petit" title="Envoyer une photo">Photo</button>
                   <button type="button" id="btn-image" class="bouton bouton-contour-clair bouton-petit" title="Envoyer une image">Image</button>
                   <button type="button" id="btn-fichier" class="bouton bouton-contour-clair bouton-petit" title="Envoyer un fichier">Fichier</button>
+                  <button type="button" id="btn-vocal" class="bouton bouton-contour-clair btn-vocal" title="Enregistrer un message vocal" aria-label="Enregistrer un message vocal">🎙️</button>
                   <input type="file" id="champ-photo" accept="image/*" capture="environment" hidden>
                   <input type="file" id="champ-image" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
-                  <input type="file" id="champ-fichier" accept=".pdf,.txt,.csv,.zip,.doc,.docx,.xls,.xlsx,application/pdf,text/plain,text/csv,application/zip,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+                  <input type="file" id="champ-fichier" accept=".pdf,.txt,.csv,.zip,.doc,.docx,.xls,.xlsx,application/pdf,text/plain,text/csv,application/zip,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,audio/*" hidden>
                 </div>
                 <label class="sans-coupure" for="champ-message">Message</label>
-                <textarea id="champ-message" maxlength="4000" rows="2" placeholder="Écrire un message…"></textarea>
+                <textarea id="champ-message" maxlength="4000" rows="2" placeholder="Écrire un message…" aria-label="Message"></textarea>
                 <button type="submit" id="btn-envoyer" class="bouton bouton-jaune">Envoyer</button>
               </form>
             </section>
@@ -124,6 +149,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="messagerie.js?v=6"></script>
+  <script src="messagerie.js?v=7"></script>
 </body>
 </html>

@@ -323,7 +323,15 @@
         <button type="button" id="facture-btn-imprimer" class="bouton bouton-jaune facture-btn-principal">🖨️ Imprimer / Enregistrer en PDF</button>
         <button type="button" id="facture-btn-copier" class="bouton bouton-contour-clair">📋 Copier le message</button>
         <a id="facture-btn-whatsapp" class="bouton bouton-contour-clair" href="#" target="_blank" rel="noopener" hidden>📲 Envoyer sur WhatsApp</a>
-        <a id="facture-btn-sms" class="bouton bouton-contour-clair" href="#" hidden>💬 Envoyer par SMS</a>
+        <button type="button" id="facture-btn-envoi-sms" class="bouton bouton-contour-clair" hidden>💬 Envoyer par texto</button>
+        <button type="button" id="facture-btn-envoi-courriel" class="bouton bouton-contour-clair" hidden>✉️ Envoyer par courriel</button>
+      </div>
+      <p id="facture-note-tel" class="facture-feedback" hidden>Ajoutez le numéro du client pour lui envoyer la facture.</p>
+      <p id="facture-note-courriel" class="facture-feedback" hidden>Pour l'envoyer par courriel, ajoutez l'adresse du client dans le Carnet Clients (même numéro de téléphone).</p>
+      <div id="facture-confirmation" class="facture-actions" hidden style="border-top:1px solid #CBD5E1;padding-top:12px">
+        <p id="facture-confirmation-txt" style="margin:0 0 8px;width:100%"></p>
+        <button type="button" id="facture-confirmer-oui" class="bouton bouton-jaune">Oui, envoyer</button>
+        <button type="button" id="facture-confirmer-non" class="bouton bouton-contour-clair">Annuler</button>
       </div>
       <p id="facture-feedback" class="facture-feedback" aria-live="polite"></p>
     </div>
@@ -335,6 +343,6 @@
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="qrcode.js?v=1"></script>
-  <script src="compte.js?v=52"></script>
+  <script src="compte.js?v=53"></script>
 </body>
 </html>
