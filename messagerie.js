@@ -19,7 +19,11 @@
     "audio/wav": "wav",
   };
   const EXT_AUDIO = /\.(webm|ogg|m4a|mp3|wav)$/i;
-  const ICE_SERVERS = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }];
+  const ICE_SERVERS = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" },
+  ];
 
   const $ = (id) => document.getElementById(id);
   const cfg = window.ALLO_CONFIG || {};
@@ -103,7 +107,9 @@
   let pc = null;
   let fluxLocal = null;
   let offreEntrante = null;
+  let iceEnAttente = [];
   let modeVideoAppel = false;
+  let timerSonnerie = null;
   const cacheAudio = new Map();
 
   // ---------- Petits outils ----------
@@ -593,8 +599,12 @@
         recevoirReponseAppel(payload).catch(signaler);
       })
       .on("broadcast", { event: "appel-ice" }, ({ payload }) => {
-        if (id !== conversationActive || !payload || payload.de === moi.user_id) return;
-        if (pc && payload.candidate) pc.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(() => {});
+        if (id !== conversationActive || !payload || payload.de === moi.user_id || !payload.candidate) return;
+        if (pc && pc.remoteDescription) {
+          pc.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(() => {});
+        } else {
+          iceEnAttente.push(payload.candidate);
+        }
       })
       .on("broadcast", { event: "appel-fin" }, ({ payload }) => {
         if (id !== conversationActive || !payload || payload.de === moi.user_id) return;
@@ -818,23 +828,34 @@
     }
   });
 
-  // ---------- Enregistrement vocal (v3) ----------
-  function arreterEnregistrementVocal(annuler) {
-    if (timerVocal) clearInterval(timerVocal);
-    timerVocal = null;
-    if (enregistreur && enregistreur.state !== "inactive") {
-      if (annuler) enregistreur.onstop = null;
-      try { enregistreur.stop(); } catch (_) {}
-    }
-    enregistreur = null;
+  // ---------- Enregistrement vocal (v3.1) ----------
+  function libererMicroVocal() {
     if (fluxVocal) {
       fluxVocal.getTracks().forEach((t) => t.stop());
       fluxVocal = null;
     }
+  }
+
+  function arreterEnregistrementVocal(annuler) {
+    if (timerVocal) clearInterval(timerVocal);
+    timerVocal = null;
+    const rec = enregistreur;
+    enregistreur = null;
     if (btnVocal) {
       btnVocal.classList.remove("enregistrement");
       btnVocal.textContent = "🎙️";
       btnVocal.title = "Enregistrer un message vocal";
+    }
+    if (rec && rec.state !== "inactive") {
+      if (annuler) {
+        rec.onstop = null;
+        try { rec.stop(); } catch (_) {}
+        libererMicroVocal();
+      } else {
+        try { rec.stop(); } catch (_) { libererMicroVocal(); }
+      }
+    } else {
+      libererMicroVocal();
     }
   }
 
@@ -852,25 +873,32 @@
       try {
         afficher(msgEtat, "", false);
         fluxVocal = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mime = MediaRecorder.isTypeSupported("audio/webm")
-          ? "audio/webm"
-          : MediaRecorder.isTypeSupported("audio/mp4")
-            ? "audio/mp4"
-            : "audio/ogg";
+        const candidats = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"];
+        const mimeChoisi = candidats.find((m) => MediaRecorder.isTypeSupported(m)) || "";
         morceauxVocaux = [];
-        enregistreur = new MediaRecorder(fluxVocal, { mimeType: mime });
+        enregistreur = mimeChoisi ? new MediaRecorder(fluxVocal, { mimeType: mimeChoisi }) : new MediaRecorder(fluxVocal);
         enregistreur.ondataavailable = (ev) => {
           if (ev.data && ev.data.size > 0) morceauxVocaux.push(ev.data);
         };
         enregistreur.onstop = () => {
-          const blob = new Blob(morceauxVocaux, { type: mime });
-          if (blob.size > 0 && blob.size <= TAILLE_MAX) {
-            const ext = TYPES[mime] || "webm";
-            fichier = new File([blob], "vocal-" + new Date().toISOString().slice(11, 19).replace(/:/g, "-") + "." + ext, { type: mime });
-            rendreBarres();
+          const mimeBrut = (enregistreur && enregistreur.mimeType) || mimeChoisi || "audio/webm";
+          const mimePropre = mimeBrut.split(";")[0] || "audio/webm";
+          const blob = new Blob(morceauxVocaux, { type: mimePropre });
+          libererMicroVocal();
+          if (!blob.size) {
+            signaler(new Error("Aucun son capté : parlez au moins 1 seconde avant d'arrêter."));
+            return;
           }
+          if (blob.size > TAILLE_MAX) {
+            signaler(new Error("Message vocal trop long (10 Mo au maximum)."));
+            return;
+          }
+          const ext = TYPES[mimePropre] || "webm";
+          fichier = new File([blob], "vocal-" + new Date().toISOString().slice(11, 19).replace(/:/g, "-") + "." + ext, { type: mimePropre });
+          rendreBarres();
+          afficher(msgEtat, "🎙️ Message vocal prêt : cliquez sur « Envoyer » pour l'expédier.", false);
         };
-        enregistreur.start();
+        enregistreur.start(250);
         debutVocal = Date.now();
         btnVocal.classList.add("enregistrement");
         btnVocal.textContent = "⏹ 0:00";
@@ -887,6 +915,46 @@
     });
   }
 
+  // ---------- Sonnerie d'appel (v3.1) ----------
+  function bipSonnerie(entrante) {
+    preparerSon();
+    if (!audio || audio.state !== "running") return;
+    const t = audio.currentTime;
+    const jouerNote = (freq, debut, duree, vol) => {
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t + debut);
+      gain.gain.setValueAtTime(0.001, t + debut);
+      gain.gain.linearRampToValueAtTime(vol, t + debut + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + debut + duree);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t + debut);
+      osc.stop(t + debut + duree + 0.02);
+    };
+    if (entrante) {
+      jouerNote(659, 0, 0.22, 0.16);
+      jouerNote(880, 0.24, 0.32, 0.16);
+      jouerNote(659, 0.65, 0.22, 0.14);
+      jouerNote(880, 0.89, 0.32, 0.14);
+    } else {
+      jouerNote(440, 0, 0.7, 0.07);
+    }
+  }
+
+  function demarrerSonnerie(entrante) {
+    arreterSonnerie();
+    bipSonnerie(entrante);
+    timerSonnerie = setInterval(() => bipSonnerie(entrante), entrante ? 2200 : 2800);
+    if (zoneAppel) zoneAppel.classList.add("sonnerie");
+  }
+
+  function arreterSonnerie() {
+    if (timerSonnerie) clearInterval(timerSonnerie);
+    timerSonnerie = null;
+    if (zoneAppel) zoneAppel.classList.remove("sonnerie");
+  }
+
   // ---------- Appels audio & vidéo WebRTC (v3) ----------
   function majControlesAppel(etat) {
     if (!zoneAppel) return;
@@ -897,6 +965,17 @@
     btnAppelCamera.hidden = etat !== "actif" || !modeVideoAppel;
     btnAppelRaccrocher.hidden = etat !== "actif" && etat !== "sortant";
     appelVideos.hidden = !(etat === "actif" && modeVideoAppel);
+    if (etat === "actif" || etat === "inactif") arreterSonnerie();
+  }
+
+  async function viderIceEnAttente() {
+    if (!pc || !pc.remoteDescription) return;
+    const liste = iceEnAttente.splice(0);
+    for (const cand of liste) {
+      try {
+        await pc.addIceCandidate(new RTCIceCandidate(cand));
+      } catch (_) {}
+    }
   }
 
   function creerConnexionWebRTC() {
@@ -905,19 +984,29 @@
       if (ev.candidate) diffuser("appel-ice", { candidate: ev.candidate.toJSON() });
     };
     c.ontrack = (ev) => {
-      const stream = ev.streams && ev.streams[0];
-      if (!stream) return;
+      const stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
       if (modeVideoAppel) {
         videoDistante.srcObject = stream;
-      } else {
-        audioDistant.srcObject = stream;
+        videoDistante.muted = false;
+        videoDistante.play().catch(() => {});
+      }
+      audioDistant.srcObject = stream;
+      audioDistant.muted = false;
+      audioDistant.play().catch(() => {});
+    };
+    c.oniceconnectionstatechange = () => {
+      if (c.iceConnectionState === "connected" || c.iceConnectionState === "completed") {
+        appelStatut.textContent = modeVideoAppel ? "🎥 Appel vidéo connecté" : "📞 Appel audio connecté";
+        majControlesAppel("actif");
+      } else if (c.iceConnectionState === "failed") {
+        raccrocherAppel(false, "Connexion réseau bloquée entre les deux appareils (pare-feu / 4G).");
       }
     };
     c.onconnectionstatechange = () => {
       if (c.connectionState === "connected") {
-        appelStatut.textContent = (modeVideoAppel ? "🎥 Appel vidéo connecté" : "📞 Appel audio connecté");
+        appelStatut.textContent = modeVideoAppel ? "🎥 Appel vidéo connecté" : "📞 Appel audio connecté";
         majControlesAppel("actif");
-      } else if (c.connectionState === "disconnected" || c.connectionState === "failed" || c.connectionState === "closed") {
+      } else if (c.connectionState === "failed" || c.connectionState === "closed") {
         raccrocherAppel(false);
       }
     };
@@ -931,18 +1020,23 @@
       return;
     }
     try {
+      preparerSon();
       raccrocherAppel(false);
       modeVideoAppel = !!avecVideo;
       fluxLocal = await navigator.mediaDevices.getUserMedia({ audio: true, video: modeVideoAppel });
-      if (modeVideoAppel) videoLocale.srcObject = fluxLocal;
+      if (modeVideoAppel) {
+        videoLocale.srcObject = fluxLocal;
+        videoLocale.play().catch(() => {});
+      }
       pc = creerConnexionWebRTC();
       fluxLocal.getTracks().forEach((t) => pc.addTrack(t, fluxLocal));
       const offre = await pc.createOffer();
       await pc.setLocalDescription(offre);
-      appelStatut.textContent = (modeVideoAppel ? "🎥 Appel vidéo en cours…" : "📞 Appel audio en cours…");
+      appelStatut.textContent = modeVideoAppel ? "🎥 Appel vidéo en cours… (ça sonne)" : "📞 Appel audio en cours… (ça sonne)";
       majControlesAppel("sortant");
+      demarrerSonnerie(false);
       if (modeVideoAppel) appelVideos.hidden = false;
-      diffuser("appel-offre", { sdp: offre, video: modeVideoAppel });
+      diffuser("appel-offre", { sdp: { type: offre.type, sdp: offre.sdp }, video: modeVideoAppel });
     } catch (_) {
       raccrocherAppel(false);
       signaler(new Error("Autorisez le micro (et la caméra pour la vidéo) pour lancer l'appel."));
@@ -955,25 +1049,38 @@
     modeVideoAppel = !!payload.video;
     appelStatut.textContent = (modeVideoAppel ? "🎥 Appel vidéo entrant de " : "📞 Appel audio entrant de ") + nomDe(payload.de);
     majControlesAppel("entrant");
-    son();
+    demarrerSonnerie(true);
+    if ("Notification" in window && Notification.permission === "granted" && !ongletActif()) {
+      try {
+        new Notification((modeVideoAppel ? "Appel vidéo de " : "Appel audio de ") + nomDe(payload.de), {
+          body: "Cliquez pour répondre dans la messagerie.",
+          icon: "apple-touch-icon.png",
+        });
+      } catch (_) {}
+    }
   }
 
   async function accepterAppel() {
     if (!offreEntrante) return;
     try {
+      preparerSon();
       const payload = offreEntrante;
       offreEntrante = null;
       modeVideoAppel = !!payload.video;
       fluxLocal = await navigator.mediaDevices.getUserMedia({ audio: true, video: modeVideoAppel });
-      if (modeVideoAppel) videoLocale.srcObject = fluxLocal;
+      if (modeVideoAppel) {
+        videoLocale.srcObject = fluxLocal;
+        videoLocale.play().catch(() => {});
+      }
       pc = creerConnexionWebRTC();
       fluxLocal.getTracks().forEach((t) => pc.addTrack(t, fluxLocal));
       await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+      await viderIceEnAttente();
       const reponse = await pc.createAnswer();
       await pc.setLocalDescription(reponse);
-      appelStatut.textContent = (modeVideoAppel ? "🎥 Appel vidéo connecté" : "📞 Appel audio connecté");
+      appelStatut.textContent = modeVideoAppel ? "🎥 Connexion vidéo en cours…" : "📞 Connexion audio en cours…";
       majControlesAppel("actif");
-      diffuser("appel-reponse", { sdp: reponse });
+      diffuser("appel-reponse", { sdp: { type: reponse.type, sdp: reponse.sdp } });
     } catch (_) {
       raccrocherAppel(true);
       signaler(new Error("Impossible d'accepter l'appel : vérifiez les autorisations micro/caméra."));
@@ -983,7 +1090,8 @@
   async function recevoirReponseAppel(payload) {
     if (!pc || !payload.sdp) return;
     await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-    appelStatut.textContent = (modeVideoAppel ? "🎥 Appel vidéo connecté" : "📞 Appel audio connecté");
+    await viderIceEnAttente();
+    appelStatut.textContent = modeVideoAppel ? "🎥 Connexion vidéo en cours…" : "📞 Connexion audio en cours…";
     majControlesAppel("actif");
   }
 
@@ -998,6 +1106,7 @@
       fluxLocal = null;
     }
     offreEntrante = null;
+    iceEnAttente = [];
     if (videoDistante) videoDistante.srcObject = null;
     if (videoLocale) videoLocale.srcObject = null;
     if (audioDistant) audioDistant.srcObject = null;

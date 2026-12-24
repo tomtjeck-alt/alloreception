@@ -577,3 +577,14 @@
     grid-column: 1 / -1;
   }
 }
+
+.messagerie-appel.sonnerie {
+  border-color: rgba(250, 204, 21, 0.85);
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35);
+  animation: pulse-sonnerie 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse-sonnerie {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25); }
+  50% { box-shadow: 0 0 0 8px rgba(250, 204, 21, 0); }
+}
