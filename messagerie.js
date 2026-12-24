@@ -47,6 +47,7 @@
   const frappeEl = $("frappe");
   const champMessage = $("champ-message");
   const champFichier = $("champ-fichier");
+  const champPhoto = $("champ-photo");
   const barreEdition = $("barre-edition");
   const barreReponse = $("barre-reponse");
   const barreFichier = $("barre-fichier");
@@ -1295,18 +1296,22 @@
     });
   }
 
-  champFichier.addEventListener("change", function () {
-    const choisi = champFichier.files[0];
+  function selectionnerFichier(inputEl) {
+    const choisi = inputEl.files && inputEl.files[0];
     if (!choisi) return;
-    if (!TYPES[choisi.type] || choisi.size > TAILLE_MAX) {
-      champFichier.value = "";
-      signaler(new Error("Pièce jointe refusée : PDF ou image (PNG, JPG, WEBP, GIF), 10 Mo au maximum."));
+    const mime = (choisi.type || "").split(";")[0];
+    if (!TYPES[mime] || choisi.size > TAILLE_MAX) {
+      inputEl.value = "";
+      signaler(new Error("Fichier refusé : photo, image, PDF ou audio (10 Mo au maximum)."));
       return;
     }
     afficher(msgEtat, "", false);
     fichier = choisi;
     rendreBarres();
-  });
+  }
+
+  champFichier.addEventListener("change", () => selectionnerFichier(champFichier));
+  if (champPhoto) champPhoto.addEventListener("change", () => selectionnerFichier(champPhoto));
 
   champMessage.addEventListener("input", function () {
     const maintenant = Date.now();
