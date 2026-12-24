@@ -522,6 +522,18 @@
   gap: 10px;
 }
 
+#appel-duree {
+  margin-left: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  color: #e2e8f0;
+}
+
+#appel-duree[hidden] {
+  display: none;
+}
+
 #appel-statut {
   font-weight: 700;
   font-size: 0.9rem;
