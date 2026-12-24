@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co wss://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co wss://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Messagerie interne — Alloreception.ca</title>
   <meta name="description" content="Messagerie interne réservée aux dirigeants d'Allo Réception.">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=67">
-  <link rel="stylesheet" href="messagerie.css?v=3">
+  <link rel="stylesheet" href="messagerie.css?v=4">
 </head>
 <body data-page="messagerie" class="messagerie-page">
 
@@ -89,18 +89,41 @@
               <div class="messagerie-tete">
                 <button type="button" id="btn-retour" class="bouton bouton-contour-clair bouton-petit">← Retour</button>
                 <h2 id="titre-fil">Choisissez une conversation</h2>
-                <span id="statut-fil" class="statut"></span>
+                <div class="messagerie-tete-droite">
+                  <span id="statut-fil" class="statut"></span>
+                  <button type="button" id="btn-appel-audio" class="bouton bouton-contour-clair bouton-petit btn-appel" title="Lancer un appel audio" hidden>📞 Audio</button>
+                  <button type="button" id="btn-appel-video" class="bouton bouton-contour-clair bouton-petit btn-appel" title="Lancer un appel vidéo" hidden>🎥 Vidéo</button>
+                </div>
+              </div>
+              <div id="zone-appel" class="messagerie-appel" hidden>
+                <div class="appel-entete">
+                  <span id="appel-statut">Appel en cours…</span>
+                  <div class="appel-controles">
+                    <button type="button" id="btn-appel-accepter" class="bouton bouton-jaune bouton-petit" hidden>✓ Accepter</button>
+                    <button type="button" id="btn-appel-refuser" class="bouton bouton-contour-clair bouton-petit" hidden>✕ Refuser</button>
+                    <button type="button" id="btn-appel-micro" class="bouton bouton-contour-clair bouton-petit" hidden>🎙️ Micro</button>
+                    <button type="button" id="btn-appel-camera" class="bouton bouton-contour-clair bouton-petit" hidden>📷 Caméra</button>
+                    <button type="button" id="btn-appel-raccrocher" class="bouton bouton-danger bouton-petit" hidden>Raccrocher</button>
+                  </div>
+                </div>
+                <div id="appel-videos" class="appel-videos" hidden>
+                  <video id="video-distante" autoplay playsinline></video>
+                  <video id="video-locale" autoplay playsinline muted></video>
+                </div>
+                <audio id="audio-distant" autoplay playsinline></audio>
               </div>
               <div id="liste-messages" class="messagerie-messages">
                 <p class="messagerie-vide">Les messages de la conversation s'affichent ici.</p>
               </div>
               <p id="frappe" class="frappe" aria-live="polite"></p>
               <form id="form-envoi" class="messagerie-envoi" hidden>
+                <div id="barre-edition" class="barre barre-edition" hidden></div>
                 <div id="barre-reponse" class="barre" hidden></div>
                 <div id="barre-fichier" class="barre" hidden></div>
-                <label class="joindre bouton bouton-contour-clair" title="Joindre un PDF ou une image (10 Mo au maximum)">📎
-                  <input type="file" id="champ-fichier" accept="application/pdf,image/png,image/jpeg,image/webp,image/gif" aria-label="Joindre un PDF ou une image">
+                <label class="joindre bouton bouton-contour-clair" title="Joindre un PDF, une image ou un audio (10 Mo max)">📎
+                  <input type="file" id="champ-fichier" accept="application/pdf,image/png,image/jpeg,image/webp,image/gif,audio/*" aria-label="Joindre un fichier">
                 </label>
+                <button type="button" id="btn-vocal" class="bouton bouton-contour-clair btn-vocal" title="Enregistrer un message vocal" aria-label="Enregistrer un message vocal">🎙️</button>
                 <textarea id="champ-message" maxlength="4000" rows="2" placeholder="Écrire un message…" aria-label="Message"></textarea>
                 <button type="submit" id="btn-envoyer" class="bouton bouton-jaune">Envoyer</button>
               </form>
@@ -114,6 +137,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="messagerie.js?v=2"></script>
+  <script src="messagerie.js?v=3"></script>
 </body>
 </html>
