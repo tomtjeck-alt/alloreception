@@ -892,8 +892,13 @@
       nom("e-statut").className = "pastille-statut statut-" + e.statut;
       nom("e-numero").textContent = tel(e.numero_vapi) || (e.numero_en_attente ? "En préparation" : "—");
       if (e.numero_en_attente && !e.numero_vapi) nom("en-preparation").hidden = false;
+      // Rendez-vous, carnet de clients, code QR et bouton d'appel : à partir du forfait Essentiel.
+      // Affichage seulement : aucune donnée enregistrée n'est effacée.
+      var outilsEssentiel = !gratuit && ["essentiel", "pro", "premium"].indexOf(e.forfait) !== -1;
+      if (nom("bloc-crm-natif")) nom("bloc-crm-natif").hidden = !outilsEssentiel;
+      if (nom("info-essentiel")) nom("info-essentiel").hidden = outilsEssentiel;
       var blocQr = nom("bloc-qr"), imgQr = nom("img-qr"), btnQr = nom("bouton-imprimer-qr");
-      if (e.numero_vapi && blocQr && imgQr && btnQr && typeof window.qrcode === "function") {
+      if (outilsEssentiel && e.numero_vapi && blocQr && imgQr && btnQr && typeof window.qrcode === "function") {
         // Code QR fabriqué dans le navigateur (qrcode.js) : le numéro n'est envoyé à aucun service extérieur.
         var qr = window.qrcode(0, "M");
         qr.addData("tel:" + e.numero_vapi);

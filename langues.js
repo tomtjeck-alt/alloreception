@@ -419,6 +419,8 @@
     "Adresse": "Address",
     "123 rue Principale, Gatineau": "123 Main Street, Ottawa",
     "Votre numéro de téléphone actuel": "Your current business phone number",
+    "Rendez-vous, carnet de clients, code QR et bouton d'appel": "Appointments, client list, QR code and call button",
+    "Disponible avec Essentiel.": "Available with Essentiel.",
     "Les textos d'alerte en cas d'urgence (forfaits payants) arrivent à ce numéro, ou au numéro de transfert si vous en indiquez un. Sans numéro, vous ne recevrez aucune alerte.": "Emergency text alerts (paid plans) go to this number, or to the transfer number if you enter one. Without a number, you will not receive any alerts.",
     "Heures d'ouverture *": "Business hours *",
     "Lundi au vendredi 8 h à 17 h, samedi 9 h à 13 h, fermé le dimanche": "Monday to Friday 8 AM–5 PM, Saturday 9 AM–1 PM, closed Sunday",
