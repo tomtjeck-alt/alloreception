@@ -101,8 +101,9 @@
             </div>
             <div class="grille-2">
               <label>Adresse<input name="adresse" maxlength="200" placeholder="123 rue Principale, Ottawa ou Gatineau"></label>
-              <label>Votre numéro de téléphone actuel<input name="telephone_entreprise" type="tel" maxlength="20" placeholder="819 555-1234"></label>
+              <label>Votre numéro de téléphone actuel<input name="telephone_entreprise" type="tel" maxlength="20" placeholder="819 555-1234" aria-describedby="aide-alerte"></label>
             </div>
+            <p id="aide-alerte" class="note-formulaire" style="margin:-6px 0 14px">Les textos d'alerte en cas d'urgence (forfaits payants) arrivent à ce numéro, ou au numéro de transfert si vous en indiquez un. Sans numéro, vous ne recevrez aucune alerte.</p>
             <label>Heures d'ouverture *<textarea name="heures" rows="2" required maxlength="500" placeholder="Lundi au vendredi 8 h à 17 h, samedi 9 h à 13 h, fermé le dimanche"></textarea></label>
             <label>Services et prix<textarea name="services_prix" rows="4" maxlength="3000" placeholder="Ex. : Retouche ourlet : 20 $ · Coupe femme : 65 $ · Changement d'huile : 79 $"></textarea></label>
             <label>Consignes pour la réceptionniste<textarea name="consignes" rows="3" maxlength="2000" placeholder="Ex. : on ne fait pas de carrosserie. Pour une urgence, dire de laisser son numéro."></textarea></label>
