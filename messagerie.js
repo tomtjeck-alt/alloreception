@@ -1,18 +1,7 @@
-// Messagerie interne des dirigeants d'Allo Réception.
-// La vraie protection est dans la base (RLS) : les contrôles de cette page ne sont que du confort.
+// Messagerie interne des membres inscrits d'Allo Réception.
+// Phase 1 : messages texte. Phase 2 : images, photos et fichiers. Phase 3 : appels vocaux et vidéo.
 (function () {
   "use strict";
-
-  const EMOJIS = ["👍", "✅", "❤️"];
-  const ORDRE_CANAUX = ["Général", "Ventes", "Technique"];
-  const TAILLE_MAX = 10 * 1024 * 1024;
-  const TYPES = {
-    "application/pdf": "pdf",
-    "image/png": "png",
-    "image/jpeg": "jpg",
-    "image/webp": "webp",
-    "image/gif": "gif",
-  };
 
   const $ = (id) => document.getElementById(id);
   const cfg = window.ALLO_CONFIG || {};
@@ -27,22 +16,48 @@
   const formEnvoi = $("form-envoi");
   const choixMembre = $("choix-membre");
   const cadre = $("cadre");
-  const listeCanaux = $("liste-canaux");
   const listeConversations = $("liste-conversations");
   const listeMessages = $("liste-messages");
   const titreFil = $("titre-fil");
-  const statutFil = $("statut-fil");
-  const frappeEl = $("frappe");
   const champMessage = $("champ-message");
-  const champFichier = $("champ-fichier");
-  const barreReponse = $("barre-reponse");
-  const barreFichier = $("barre-fichier");
   const btnEnvoyer = $("btn-envoyer");
-  const btnNotif = $("btn-notif");
   const btnRetour = $("btn-retour");
+  const btnPhoto = $("btn-photo");
+  const btnImage = $("btn-image");
+  const btnFichier = $("btn-fichier");
+  const champPhoto = $("champ-photo");
+  const champImage = $("champ-image");
+  const champFichier = $("champ-fichier");
+  const barreFichier = $("barre-fichier");
+  const btnAppelAudio = $("btn-appel-audio");
+  const btnAppelVideo = $("btn-appel-video");
+  const zoneAppel = $("zone-appel");
+  const appelTitre = $("appel-titre");
+  const videoDistant = $("video-distant");
+  const videoLocal = $("video-local");
+  const btnAccepterAppel = $("btn-accepter-appel");
+  const btnRefuserAppel = $("btn-refuser-appel");
+  const btnRaccrocher = $("btn-raccrocher");
   const elNom = $("msg-nom");
   const elMeta = $("msg-meta");
-  const titrePage = document.title;
+  const RTC_CONFIG = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+
+  const TAILLE_MAX = 10 * 1024 * 1024;
+  const TYPES = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/gif": "gif",
+    "application/pdf": "pdf",
+    "text/plain": "txt",
+    "text/csv": "csv",
+    "application/zip": "zip",
+    "application/msword": "doc",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+    "application/vnd.ms-excel": "xls",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+  };
+  const CHAMPS_MESSAGE = "id, auteur_id, contenu, cree_le, lu, lu_le, fichier_chemin, fichier_nom, fichier_type, fichier_taille";
 
   if (!cfg.supabaseUrl || !cfg.supabaseCleAnon || !window.supabase) {
     afficher(msgConnexion, "La connexion au serveur est indisponible pour le moment.", true);
@@ -56,23 +71,17 @@
   let conversations = [];
   let nonLus = new Map();
   let conversationActive = null;
-  let jeton = 0; // change à chaque ouverture : une réponse en retard est ignorée
   let messages = [];
-  let reactions = [];
-  let signature = "";
-  let reponseA = null;
-  let fichier = null;
-  const brouillons = new Map();
-  let enLigne = new Set();
-  let canalGlobal = null;
-  let canalPresence = null;
-  let canalConv = null;
+  let canal = null;
   let minuteur = null;
-  let dernierEnvoiFrappe = 0;
-  let finFrappe = null;
-  let audio = null;
+  let pieceJointe = null;
+  let appel = null;
+  let pc = null;
+  let fluxLocal = null;
+  let iceVus = new Set();
+  let candidatsEnAttente = [];
+  let iceLocaux = [];
 
-  // ---------- Petits outils ----------
   function estCourrielPro(mail) {
     return /^[a-z0-9._%+-]+@alloreception\.ca$/i.test(String(mail || "").trim());
   }
@@ -91,26 +100,14 @@
     return el;
   }
 
-  function bouton(classe, texte, action) {
-    const b = creer("button", classe, texte);
-    b.type = "button";
-    b.addEventListener("click", action);
-    return b;
-  }
-
   function nomDe(userId) {
     const m = membres.find((x) => x.user_id === userId);
     return m ? m.nom_affiche : "Dirigeant";
   }
 
   function autreMembre(conv) {
-    if (!moi || !conv || conv.type === "canal") return null;
+    if (!moi || !conv) return null;
     return conv.membre_min === moi.user_id ? conv.membre_max : conv.membre_min;
-  }
-
-  function titreDe(conv) {
-    if (!conv) return "Conversation";
-    return conv.type === "canal" ? "# " + conv.nom : nomDe(autreMembre(conv));
   }
 
   function heure(iso) {
@@ -120,18 +117,42 @@
     return d.toLocaleString("fr-CA", { dateStyle: "short", timeStyle: "short" });
   }
 
-  function ongletActif() {
-    return !document.hidden && document.hasFocus();
+  function estImage(type) {
+    return /^image\/(jpeg|png|webp|gif)$/i.test(String(type || ""));
   }
 
-  function visible() {
-    // sur téléphone, le fil peut être masqué derrière la liste
-    return ongletActif() && listeMessages.offsetParent !== null;
+  function extensionDe(fichier) {
+    if (fichier && TYPES[fichier.type]) return TYPES[fichier.type];
+    const nom = String((fichier && fichier.name) || "").toLowerCase();
+    const ext = nom.includes(".") ? nom.split(".").pop() : "";
+    const parExt = {
+      jpg: "jpg",
+      jpeg: "jpg",
+      png: "png",
+      webp: "webp",
+      gif: "gif",
+      pdf: "pdf",
+      txt: "txt",
+      csv: "csv",
+      zip: "zip",
+      doc: "doc",
+      docx: "docx",
+      xls: "xls",
+      xlsx: "xlsx",
+    };
+    return parExt[ext] || "";
   }
 
-  // ---------- Accès ----------
+  function typeDe(fichier) {
+    if (fichier && TYPES[fichier.type]) return fichier.type;
+    const ext = extensionDe(fichier);
+    const trouve = Object.keys(TYPES).find((t) => TYPES[t] === ext);
+    return trouve || "";
+  }
+
   function montrerConnexion() {
-    arreterTout();
+    arreterEcoute();
+    pieceJointe = null;
     blocConnexion.hidden = false;
     blocMessagerie.hidden = true;
     btnDeconnexion.hidden = true;
@@ -145,36 +166,9 @@
     zoneCompte.classList.add("ouverte");
   }
 
-  function arreterTout() {
-    jeton++;
-    moi = null;
-    conversationActive = null;
-    membres = [];
-    conversations = [];
-    messages = [];
-    reactions = [];
-    signature = "";
-    reponseA = null;
-    fichier = null;
-    brouillons.clear();
-    nonLus = new Map();
-    enLigne = new Set();
-    canalGlobal = canalPresence = canalConv = null;
-    sb.removeAllChannels();
-    if (minuteur) clearInterval(minuteur);
-    minuteur = null;
-    champMessage.value = "";
-    champFichier.value = "";
-    listeCanaux.textContent = "";
-    listeConversations.textContent = "";
-    listeMessages.textContent = "";
-    titreFil.textContent = "Choisissez une conversation";
-    statutFil.textContent = "";
-    frappeEl.textContent = "";
-    formEnvoi.hidden = true;
-    cadre.classList.remove("fil-ouvert");
-    rendreBarres();
-    document.title = titrePage;
+  function erreurTables(err) {
+    const texte = String((err && (err.message || err.code || err.hint)) || err || "");
+    return /does not exist|schema cache|PGRST|404|messagerie_/i.test(texte);
   }
 
   async function verifierAcces(user) {
@@ -182,9 +176,14 @@
       throw new Error("Accès refusé : utilisez un identifiant @alloreception.ca.");
     }
     const authz = await sb.rpc("messagerie_est_autorise");
-    if (authz.error) throw new Error("Impossible de vérifier l'accès.");
+    if (authz.error) {
+      if (erreurTables(authz.error)) {
+        throw new Error("La messagerie n'est pas encore activée sur le serveur. Les tables doivent être créées dans la base au Canada.");
+      }
+      throw new Error(authz.error.message || "Impossible de vérifier l'accès.");
+    }
     if (!authz.data) {
-      throw new Error("Cet espace est réservé aux 4 dirigeants. Un compte collaborateur n'y a pas accès.");
+      throw new Error("Cet espace est réservé aux membres invités. Un compte non inscrit n'y a pas accès.");
     }
     const profil = await sb
       .from("messagerie_utilisateurs")
@@ -192,24 +191,26 @@
       .eq("user_id", user.id)
       .maybeSingle();
     if (profil.error) throw new Error(profil.error.message);
-    if (!profil.data || !profil.data.actif) throw new Error("Cet espace est réservé aux 4 dirigeants.");
+    if (!profil.data || !profil.data.actif) {
+      throw new Error("Cet espace est réservé aux membres invités.");
+    }
     return profil.data;
   }
 
-  // ---------- Listes ----------
   async function chargerMembres() {
     const rep = await sb
       .from("messagerie_utilisateurs")
-      .select("user_id, nom_affiche, courriel, actif")
+      .select("user_id, nom_affiche, courriel")
+      .eq("actif", true)
       .order("nom_affiche");
     if (rep.error) throw new Error(rep.error.message);
     membres = rep.data || [];
     choixMembre.textContent = "";
-    const vide = creer("option", "", "Choisir un dirigeant");
+    const vide = creer("option", "", "Choisir un membre");
     vide.value = "";
     choixMembre.appendChild(vide);
     membres
-      .filter((m) => m.actif && m.user_id !== moi.user_id)
+      .filter((m) => m.user_id !== moi.user_id)
       .forEach((m) => {
         const opt = creer("option", "", m.nom_affiche);
         opt.value = m.user_id;
@@ -218,338 +219,197 @@
   }
 
   async function chargerConversations() {
-    const session = moi;
     const [rep, compte] = await Promise.all([
       sb
         .from("messagerie_conversations")
-        .select("id, type, nom, membre_min, membre_max, dernier_message_le, cree_le")
+        .select("id, membre_min, membre_max, dernier_message_le, cree_le")
         .order("dernier_message_le", { ascending: false, nullsFirst: false }),
       sb.rpc("messagerie_non_lus"),
     ]);
-    if (session !== moi) return;
-    if (rep.error || compte.error) throw new Error("La messagerie n'est pas à jour sur le serveur. Réessayez plus tard.");
+    if (rep.error) throw new Error(rep.error.message);
     conversations = rep.data || [];
-    nonLus = new Map((compte.data || []).map((l) => [l.conversation_id, Number(l.nb)]));
+    nonLus = new Map();
+    if (!compte.error) {
+      (compte.data || []).forEach((l) => nonLus.set(l.conversation_id, Number(l.nb)));
+    }
     rendreConversations();
   }
 
-  function itemConversation(conv) {
-    const btn = bouton("messagerie-item" + (conversationActive === conv.id ? " actif" : ""), undefined, function () {
-      ouvrirConversation(conv.id).catch(signaler);
-    });
-    const ligne = creer("span", "messagerie-ligne");
-    const autre = autreMembre(conv);
-    if (autre) {
-      const point = creer("span", "point" + (enLigne.has(autre) ? " en-ligne" : ""));
-      point.title = enLigne.has(autre) ? "En ligne" : "Hors ligne";
-      ligne.appendChild(point);
-    }
-    ligne.appendChild(creer("strong", "", titreDe(conv)));
-    const nb = nonLus.get(conv.id) || 0;
-    if (nb) {
-      const pastille = creer("span", "pastille", nb > 99 ? "99+" : String(nb));
-      pastille.setAttribute("aria-label", nb + " non lu(s)");
-      ligne.appendChild(pastille);
-    }
-    btn.appendChild(ligne);
-    btn.appendChild(
-      creer("span", "detail", conv.dernier_message_le ? "Dernier message : " + heure(conv.dernier_message_le) : "Aucun message")
-    );
-    return btn;
-  }
-
   function rendreConversations() {
-    listeCanaux.textContent = "";
     listeConversations.textContent = "";
-    conversations
-      .filter((c) => c.type === "canal")
-      .sort((a, b) => ORDRE_CANAUX.indexOf(a.nom) - ORDRE_CANAUX.indexOf(b.nom))
-      .forEach((c) => listeCanaux.appendChild(itemConversation(c)));
-    const duos = conversations.filter((c) => c.type !== "canal");
-    if (!duos.length) listeConversations.appendChild(creer("p", "messagerie-vide", "Aucune conversation pour le moment."));
-    duos.forEach((c) => listeConversations.appendChild(itemConversation(c)));
-    let total = 0;
-    nonLus.forEach((n) => (total += n));
-    document.title = (total ? "(" + total + ") " : "") + titrePage;
-    rendreStatut();
-  }
-
-  function rendreStatut() {
-    const conv = conversations.find((c) => c.id === conversationActive);
-    if (!conv) {
-      statutFil.textContent = "";
-    } else if (conv.type === "canal") {
-      statutFil.textContent = enLigne.size + " en ligne";
-    } else {
-      statutFil.textContent = enLigne.has(autreMembre(conv)) ? "En ligne" : "Hors ligne";
+    if (!conversations.length) {
+      listeConversations.appendChild(creer("p", "messagerie-vide", "Aucune conversation pour le moment."));
+      return;
     }
+    conversations.forEach((conv) => {
+      const btn = creer("button", "messagerie-item" + (conversationActive === conv.id ? " actif" : ""));
+      btn.type = "button";
+      const ligne = creer("span", "messagerie-ligne");
+      ligne.appendChild(creer("strong", "", nomDe(autreMembre(conv))));
+      const nb = nonLus.get(conv.id) || 0;
+      if (nb) ligne.appendChild(creer("span", "pastille", String(nb)));
+      btn.appendChild(ligne);
+      btn.appendChild(
+        creer("span", "detail", conv.dernier_message_le ? "Dernier message : " + heure(conv.dernier_message_le) : "Aucun message")
+      );
+      btn.addEventListener("click", function () {
+        return ouvrirConversation(conv.id).catch(signaler);
+      });
+      listeConversations.appendChild(btn);
+    });
   }
 
-  // ---------- Fil de messages ----------
   async function chargerMessages() {
-    const id = conversationActive;
-    const moment = jeton;
-    if (!id) return;
-    const [rep, reac] = await Promise.all([
-      sb
-        .from("messagerie_messages")
-        .select("id, auteur_id, contenu, cree_le, repond_a, fichier_chemin, fichier_nom")
-        .eq("conversation_id", id)
-        .order("cree_le", { ascending: false })
-        .limit(200),
-      sb.from("messagerie_reactions").select("message_id, user_id, emoji").eq("conversation_id", id),
-    ]);
-    // La personne a changé de conversation pendant l'attente : on jette la réponse.
-    if (moment !== jeton || id !== conversationActive) return;
-    if (rep.error || reac.error) throw new Error("Les messages n'ont pas pu être chargés.");
-    messages = (rep.data || []).reverse();
-    reactions = reac.data || [];
+    if (!conversationActive) return;
+    const rep = await sb
+      .from("messagerie_messages")
+      .select(CHAMPS_MESSAGE)
+      .eq("conversation_id", conversationActive)
+      .order("cree_le", { ascending: true });
+    if (rep.error) throw new Error(rep.error.message);
+    messages = rep.data || [];
     rendreMessages();
     await marquerLu();
   }
 
-  async function marquerLu() {
-    const id = conversationActive;
-    if (!id || !nonLus.get(id) || !visible()) return;
-    const rep = await sb.rpc("messagerie_marquer_lu", { p_conv: id });
-    if (rep.error) return;
-    nonLus.delete(id);
-    rendreConversations();
+  async function telecharger(message) {
+    const rep = await sb.storage.from("messagerie").download(message.fichier_chemin);
+    if (rep.error) throw new Error("Le fichier n'a pas pu être téléchargé.");
+    const url = URL.createObjectURL(rep.data);
+    const lien = creer("a");
+    lien.href = url;
+    lien.download = message.fichier_nom || "fichier";
+    if (document.body && document.body.appendChild) document.body.appendChild(lien);
+    if (lien.click) lien.click();
+    if (lien.remove) lien.remove();
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 60000);
   }
 
   function rendreMessages() {
-    const nouvelle = JSON.stringify([conversationActive, messages, reactions]);
-    if (nouvelle === signature) return;
-    const enBas = !signature || listeMessages.scrollHeight - listeMessages.scrollTop - listeMessages.clientHeight < 80;
-    signature = nouvelle;
     listeMessages.textContent = "";
     if (!messages.length) {
       listeMessages.appendChild(creer("p", "messagerie-vide", "Aucun message encore. Écrivez le premier."));
       return;
     }
-    messages.forEach((m) => listeMessages.appendChild(bulleDe(m)));
-    if (enBas) listeMessages.scrollTop = listeMessages.scrollHeight;
-  }
-
-  function extrait(m) {
-    const texte = m.contenu || (m.fichier_nom ? "📎 " + m.fichier_nom : "");
-    return texte.length > 90 ? texte.slice(0, 90) + "…" : texte;
-  }
-
-  function bulleDe(m) {
-    const bulle = creer("div", "messagerie-bulle" + (m.auteur_id === moi.user_id ? " moi" : ""));
-    if (m.repond_a) {
-      const cite = messages.find((x) => x.id === m.repond_a);
-      bulle.appendChild(
-        creer("blockquote", "citation", cite ? nomDe(cite.auteur_id) + " : " + extrait(cite) : "Réponse à un message plus ancien")
-      );
-    }
-    if (m.contenu) bulle.appendChild(creer("p", "", m.contenu));
-    if (m.fichier_chemin) {
-      bulle.appendChild(bouton("piece-jointe", "📎 " + m.fichier_nom, () => telecharger(m).catch(signaler)));
-    }
-    bulle.appendChild(creer("small", "", nomDe(m.auteur_id) + " · " + heure(m.cree_le)));
-
-    const actions = creer("div", "actions");
-    EMOJIS.forEach((emoji) => {
-      const qui = reactions.filter((r) => r.message_id === m.id && r.emoji === emoji);
-      const mienne = qui.some((r) => r.user_id === moi.user_id);
-      const b = bouton("reaction" + (qui.length ? " utilisee" : "") + (mienne ? " mienne" : ""), emoji + (qui.length ? " " + qui.length : ""), () =>
-        basculerReaction(m, emoji, mienne).catch(signaler)
-      );
-      b.title = qui.length ? qui.map((r) => nomDe(r.user_id)).join(", ") : "Réagir";
-      b.setAttribute("aria-pressed", String(mienne));
-      actions.appendChild(b);
+    messages.forEach((m) => {
+      const bulle = creer("div", "messagerie-bulle" + (m.auteur_id === moi.user_id ? " moi" : ""));
+      if (m.fichier_chemin && estImage(m.fichier_type)) {
+        const img = creer("img", "messagerie-image");
+        img.alt = m.fichier_nom || "Image";
+        bulle.appendChild(img);
+        sb.storage
+          .from("messagerie")
+          .download(m.fichier_chemin)
+          .then(function (rep) {
+            if (!rep.error && rep.data) img.src = URL.createObjectURL(rep.data);
+          })
+          .catch(function () {});
+      } else if (m.fichier_chemin) {
+        const bouton = creer("button", "piece-jointe", "Fichier : " + (m.fichier_nom || "télécharger"));
+        bouton.type = "button";
+        bouton.addEventListener("click", function () {
+          return telecharger(m).catch(signaler);
+        });
+        bulle.appendChild(bouton);
+      }
+      if (m.contenu) bulle.appendChild(creer("p", "", m.contenu));
+      const statut = m.auteur_id === moi.user_id ? (m.lu ? " · Lu" : " · Non lu") : "";
+      bulle.appendChild(creer("small", "", nomDe(m.auteur_id) + " · " + heure(m.cree_le) + statut));
+      listeMessages.appendChild(bulle);
     });
-    actions.appendChild(
-      bouton("reaction repondre", "Répondre", () => {
-        reponseA = m;
-        rendreBarres();
-        champMessage.focus();
-      })
-    );
-    bulle.appendChild(actions);
-    return bulle;
+    listeMessages.scrollTop = listeMessages.scrollHeight;
   }
 
-  async function basculerReaction(m, emoji, mienne) {
-    const id = conversationActive;
-    const rep = mienne
-      ? await sb.from("messagerie_reactions").delete().match({ message_id: m.id, user_id: moi.user_id, emoji: emoji })
-      : await sb.from("messagerie_reactions").insert({ message_id: m.id, user_id: moi.user_id, conversation_id: id, emoji: emoji });
-    if (rep.error) throw new Error("La réaction n'a pas pu être enregistrée.");
-    diffuser("reaction");
-    await chargerMessages();
-  }
-
-  async function telecharger(m) {
-    const rep = await sb.storage.from("messagerie").download(m.fichier_chemin);
-    if (rep.error) throw new Error("Le fichier n'a pas pu être téléchargé.");
-    const url = URL.createObjectURL(rep.data);
-    const lien = creer("a");
-    lien.href = url;
-    lien.download = m.fichier_nom;
-    document.body.appendChild(lien);
-    lien.click();
-    lien.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  }
-
-  // ---------- Ouvrir une conversation ----------
-  function rendreBarres() {
-    barreReponse.textContent = "";
-    barreReponse.hidden = !reponseA;
-    if (reponseA) {
-      barreReponse.appendChild(creer("span", "", "Réponse à " + nomDe(reponseA.auteur_id) + " : " + extrait(reponseA)));
-      barreReponse.appendChild(
-        bouton("fermer", "✕", () => {
-          reponseA = null;
-          rendreBarres();
-        })
-      );
-    }
-    barreFichier.textContent = "";
-    barreFichier.hidden = !fichier;
-    if (fichier) {
-      barreFichier.appendChild(creer("span", "", "📎 " + fichier.name));
-      barreFichier.appendChild(
-        bouton("fermer", "✕", () => {
-          fichier = null;
-          champFichier.value = "";
-          rendreBarres();
-        })
-      );
-    }
+  async function marquerLu() {
+    if (!conversationActive) return;
+    const rep = await sb.rpc("messagerie_marquer_lu", { p_conv: conversationActive });
+    if (rep.error) return;
+    nonLus.delete(conversationActive);
+    rendreConversations();
   }
 
   async function ouvrirConversation(id) {
-    cadre.classList.add("fil-ouvert");
-    if (id === conversationActive) {
-      await marquerLu();
-      return;
-    }
-    // Chaque conversation garde son propre brouillon : rien ne part au mauvais destinataire.
-    if (conversationActive) {
-      brouillons.set(conversationActive, { texte: champMessage.value, fichier: fichier, reponseA: reponseA });
-    }
     conversationActive = id;
-    jeton++;
-    const b = brouillons.get(id) || {};
-    champMessage.value = b.texte || "";
-    fichier = b.fichier || null;
-    reponseA = b.reponseA || null;
-    champFichier.value = "";
-    rendreBarres();
-    messages = [];
-    reactions = [];
-    signature = "";
-    listeMessages.textContent = "";
-    listeMessages.appendChild(creer("p", "messagerie-vide", "Chargement…"));
-    frappeEl.textContent = "";
-    titreFil.textContent = titreDe(conversations.find((c) => c.id === id));
+    cadre.classList.add("fil-ouvert");
+    const conv = conversations.find((c) => c.id === id);
+    titreFil.textContent = conv ? nomDe(autreMembre(conv)) : "Conversation";
     formEnvoi.hidden = false;
+    if (btnAppelAudio) btnAppelAudio.hidden = false;
+    if (btnAppelVideo) btnAppelVideo.hidden = false;
     rendreConversations();
-    ecouterConversation(id);
     await chargerMessages();
   }
 
-  // ---------- Temps réel ----------
-  function ecouterConversation(id) {
-    if (canalConv) sb.removeChannel(canalConv);
-    canalConv = sb.channel("messagerie:conv:" + id, { config: { private: true } });
-    canalConv
-      .on("broadcast", { event: "frappe" }, ({ payload }) => {
-        if (id !== conversationActive || !payload || payload.de === moi.user_id) return;
-        frappeEl.textContent = nomDe(payload.de) + " est en train d'écrire…";
-        clearTimeout(finFrappe);
-        finFrappe = setTimeout(() => (frappeEl.textContent = ""), 3500);
-      })
-      .on("broadcast", { event: "reaction" }, () => {
-        if (id === conversationActive) chargerMessages().catch(signaler);
-      })
-      .subscribe();
+  function arreterEcoute() {
+    if (canal) {
+      sb.removeChannel(canal);
+      canal = null;
+    }
+    if (minuteur) {
+      clearInterval(minuteur);
+      minuteur = null;
+    }
   }
 
-  function diffuser(evenement) {
-    if (canalConv && moi) canalConv.send({ type: "broadcast", event: evenement, payload: { de: moi.user_id } });
-  }
-
-  async function ecouterTout() {
-    await sb.realtime.setAuth();
+  function ecouterTempsReel() {
+    arreterEcoute();
     if (!moi) return;
-    canalGlobal = sb
-      .channel("messagerie-nouveaux")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messagerie_messages" }, ({ new: m }) =>
-        nouveauMessage(m).catch(signaler)
+    canal = sb
+      .channel("messagerie-texte")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messagerie_messages" },
+        function (payload) {
+          return recevoirTempsReel(payload && payload.new).catch(signaler);
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "messagerie_messages" },
+        function () {
+          if (conversationActive) return chargerMessages().catch(function () {});
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messagerie_appels" },
+        function (payload) {
+          return recevoirAppel(payload && payload.new).catch(signaler);
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "messagerie_appels" },
+        function (payload) {
+          return majAppel(payload && payload.new).catch(signaler);
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messagerie_appels_ice" },
+        function (payload) {
+          return recevoirIce(payload && payload.new).catch(function () {});
+        }
       )
       .subscribe();
-    canalPresence = sb.channel("messagerie:presence", { config: { private: true, presence: { key: moi.user_id } } });
-    canalPresence
-      .on("presence", { event: "sync" }, () => {
-        enLigne = new Set(Object.keys(canalPresence.presenceState()));
-        rendreConversations();
-      })
-      .subscribe((etat) => {
-        if (etat === "SUBSCRIBED") canalPresence.track({});
-      });
-    // Filet de sécurité si le temps réel coupe.
-    minuteur = setInterval(() => {
-      chargerConversations().then(chargerMessages).catch(() => {});
+    minuteur = setInterval(function () {
+      chargerConversations().catch(function () {});
+      if (conversationActive) chargerMessages().catch(function () {});
     }, 10000);
   }
 
-  async function nouveauMessage(m) {
-    if (!moi) return;
-    if (m.conversation_id === conversationActive && m.auteur_id !== moi.user_id) frappeEl.textContent = "";
+  async function recevoirTempsReel(message) {
+    if (!message || !moi) return;
     await chargerConversations();
-    if (m.auteur_id !== moi.user_id && !ongletActif()) notifier(m);
-    if (m.conversation_id === conversationActive) await chargerMessages();
-  }
-
-  // ---------- Notifications ----------
-  function majBoutonNotif() {
-    btnNotif.hidden = !("Notification" in window) || Notification.permission === "granted";
-    btnNotif.disabled = "Notification" in window && Notification.permission === "denied";
-    btnNotif.textContent = btnNotif.disabled ? "🔕 Notifications bloquées par le navigateur" : "🔔 Activer les notifications";
-  }
-
-  function preparerSon() {
-    const Contexte = window.AudioContext || window.webkitAudioContext;
-    if (!Contexte) return;
-    if (!audio) audio = new Contexte();
-    if (audio.state === "suspended") audio.resume().catch(() => {});
-  }
-
-  function son() {
-    if (!audio || audio.state !== "running") return;
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    osc.frequency.value = 880;
-    gain.gain.setValueAtTime(0.12, audio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.25);
-    osc.connect(gain).connect(audio.destination);
-    osc.start();
-    osc.stop(audio.currentTime + 0.25);
-  }
-
-  function notifier(m) {
-    if (!("Notification" in window) || Notification.permission !== "granted") return;
-    son();
-    try {
-      const conv = conversations.find((c) => c.id === m.conversation_id);
-      // Le contenu du message n'est pas affiché : un écran verrouillé peut être vu par d'autres.
-      const n = new Notification("Nouveau message de " + nomDe(m.auteur_id), {
-        body: conv && conv.type === "canal" ? titreDe(conv) : "Messagerie interne",
-        icon: "apple-touch-icon.png",
-        tag: m.conversation_id,
-      });
-      n.onclick = () => {
-        window.focus();
-        ouvrirConversation(m.conversation_id).catch(signaler);
-        n.close();
-      };
-    } catch (e) {
-      /* certains téléphones n'autorisent pas ce type de notification : le son suffit */
+    if (message.conversation_id === conversationActive) {
+      const deja = messages.some((m) => m.id === message.id);
+      if (!deja) {
+        messages.push(message);
+        rendreMessages();
+      }
+      await marquerLu();
     }
   }
 
@@ -557,33 +417,318 @@
     afficher(msgEtat, (err && err.message) || "Une erreur est survenue.", true);
   }
 
-  // ---------- Entrée ----------
+  function montrerAppel(titre, options) {
+    if (!zoneAppel) return;
+    zoneAppel.hidden = false;
+    if (appelTitre) appelTitre.textContent = titre;
+    if (btnAccepterAppel) btnAccepterAppel.hidden = !options.accepter;
+    if (btnRefuserAppel) btnRefuserAppel.hidden = !options.refuser;
+    if (btnRaccrocher) btnRaccrocher.hidden = !options.raccrocher;
+  }
+
+  function cacherAppel() {
+    if (zoneAppel) zoneAppel.hidden = true;
+    if (btnAccepterAppel) btnAccepterAppel.hidden = true;
+    if (btnRefuserAppel) btnRefuserAppel.hidden = true;
+    if (btnRaccrocher) btnRaccrocher.hidden = true;
+    if (videoLocal) videoLocal.srcObject = null;
+    if (videoDistant) videoDistant.srcObject = null;
+  }
+
+  function arreterFlux() {
+    if (fluxLocal && fluxLocal.getTracks) {
+      fluxLocal.getTracks().forEach(function (piste) {
+        if (piste.stop) piste.stop();
+      });
+    }
+    fluxLocal = null;
+    if (pc) {
+      pc.close();
+      pc = null;
+    }
+    candidatsEnAttente = [];
+    iceLocaux = [];
+    iceVus = new Set();
+  }
+
+  function envoyerIceLocaux() {
+    if (!appel || !appel.id || !moi) return;
+    const liste = iceLocaux.slice();
+    iceLocaux = [];
+    liste.forEach(function (candidat) {
+      sb.from("messagerie_appels_ice").insert({
+        appel_id: appel.id,
+        auteur_id: moi.user_id,
+        candidat: candidat,
+      });
+    });
+  }
+
+  async function obtenirMedia(type) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Les appels ne sont pas disponibles sur cet appareil.");
+    }
+    return navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: type === "video",
+    });
+  }
+
+  function creerConnexion() {
+    const Connexion = window.RTCPeerConnection;
+    if (!Connexion) throw new Error("Les appels ne sont pas disponibles sur cet appareil.");
+    pc = new Connexion(RTC_CONFIG);
+    pc.onicecandidate = function (ev) {
+      if (!ev.candidate || !moi) return;
+      const candidat = ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate;
+      if (!appel || !appel.id) {
+        iceLocaux.push(candidat);
+        return;
+      }
+      sb.from("messagerie_appels_ice").insert({
+        appel_id: appel.id,
+        auteur_id: moi.user_id,
+        candidat: candidat,
+      });
+    };
+    pc.ontrack = function (ev) {
+      if (videoDistant && ev.streams && ev.streams[0]) videoDistant.srcObject = ev.streams[0];
+    };
+    if (fluxLocal && fluxLocal.getTracks) {
+      fluxLocal.getTracks().forEach(function (piste) {
+        pc.addTrack(piste, fluxLocal);
+      });
+    }
+    if (videoLocal) videoLocal.srcObject = fluxLocal;
+    return pc;
+  }
+
+  async function ajouterCandidatsEnAttente() {
+    if (!pc || !pc.remoteDescription) return;
+    const liste = candidatsEnAttente.slice();
+    candidatsEnAttente = [];
+    for (const candidat of liste) {
+      await pc.addIceCandidate(candidat);
+    }
+  }
+
+  async function chargerIce(appelId) {
+    const rep = await sb
+      .from("messagerie_appels_ice")
+      .select("id, appel_id, auteur_id, candidat")
+      .eq("appel_id", appelId)
+      .order("cree_le", { ascending: true });
+    if (rep.error) return;
+    for (const ligne of rep.data || []) {
+      await recevoirIce(ligne);
+    }
+  }
+
+  async function demarrerAppel(type) {
+    if (!moi || !conversationActive) return;
+    if (appel && appel.etat !== "termine" && appel.etat !== "refuse") {
+      throw new Error("Un appel est déjà en cours.");
+    }
+    const conv = conversations.find((c) => c.id === conversationActive);
+    const destinataire = autreMembre(conv);
+    if (!destinataire) throw new Error("Choisissez une conversation pour appeler.");
+    fluxLocal = await obtenirMedia(type);
+    creerConnexion();
+    const offre = await pc.createOffer();
+    await pc.setLocalDescription(offre);
+    const rep = await sb
+      .from("messagerie_appels")
+      .insert({
+        conversation_id: conversationActive,
+        appelant_id: moi.user_id,
+        destinataire_id: destinataire,
+        type: type,
+        etat: "sonnerie",
+        offre: { type: offre.type, sdp: offre.sdp },
+      })
+      .select("id, conversation_id, appelant_id, destinataire_id, type, etat, offre, reponse")
+      .maybeSingle();
+    if (rep.error) {
+      arreterFlux();
+      cacherAppel();
+      throw new Error(rep.error.message || "L'appel n'a pas pu être lancé.");
+    }
+    appel = rep.data;
+    envoyerIceLocaux();
+    montrerAppel(type === "video" ? "Appel vidéo en cours…" : "Appel vocal en cours…", {
+      accepter: false,
+      refuser: false,
+      raccrocher: true,
+    });
+  }
+
+  async function recevoirAppel(ligne) {
+    if (!ligne || !moi) return;
+    if (ligne.destinataire_id !== moi.user_id) return;
+    if (ligne.etat !== "sonnerie") return;
+    if (appel && appel.id !== ligne.id && appel.etat !== "termine" && appel.etat !== "refuse") return;
+    appel = ligne;
+    if (ligne.conversation_id && ligne.conversation_id !== conversationActive) {
+      await ouvrirConversation(ligne.conversation_id);
+    }
+    montrerAppel(
+      (ligne.type === "video" ? "Appel vidéo" : "Appel vocal") + " de " + nomDe(ligne.appelant_id),
+      { accepter: true, refuser: true, raccrocher: false }
+    );
+  }
+
+  async function accepterAppel() {
+    if (!appel || !moi || appel.destinataire_id !== moi.user_id) return;
+    fluxLocal = await obtenirMedia(appel.type);
+    creerConnexion();
+    await pc.setRemoteDescription(appel.offre);
+    await ajouterCandidatsEnAttente();
+    const reponse = await pc.createAnswer();
+    await pc.setLocalDescription(reponse);
+    const rep = await sb
+      .from("messagerie_appels")
+      .update({
+        etat: "accepte",
+        reponse: { type: reponse.type, sdp: reponse.sdp },
+      })
+      .eq("id", appel.id)
+      .select("id, conversation_id, appelant_id, destinataire_id, type, etat, offre, reponse")
+      .maybeSingle();
+    if (rep.error) throw new Error(rep.error.message || "L'appel n'a pas pu être accepté.");
+    appel = rep.data || Object.assign({}, appel, { etat: "accepte", reponse: reponse });
+    envoyerIceLocaux();
+    montrerAppel(appel.type === "video" ? "Appel vidéo en cours" : "Appel vocal en cours", {
+      accepter: false,
+      refuser: false,
+      raccrocher: true,
+    });
+    await chargerIce(appel.id);
+  }
+
+  async function majAppel(ligne) {
+    if (!ligne || !appel || ligne.id !== appel.id) return;
+    appel = Object.assign({}, appel, ligne);
+    if (ligne.etat === "accepte" && moi && appel.appelant_id === moi.user_id && pc && ligne.reponse) {
+      if (!pc.remoteDescription) {
+        await pc.setRemoteDescription(ligne.reponse);
+        await ajouterCandidatsEnAttente();
+        await chargerIce(appel.id);
+      }
+      montrerAppel(appel.type === "video" ? "Appel vidéo en cours" : "Appel vocal en cours", {
+        accepter: false,
+        refuser: false,
+        raccrocher: true,
+      });
+    }
+    if (ligne.etat === "refuse" || ligne.etat === "termine") {
+      arreterFlux();
+      cacherAppel();
+      appel = ligne;
+    }
+  }
+
+  async function recevoirIce(ligne) {
+    if (!ligne || !appel || ligne.appel_id !== appel.id || !moi) return;
+    if (ligne.auteur_id === moi.user_id) return;
+    if (iceVus.has(ligne.id)) return;
+    iceVus.add(ligne.id);
+    if (!pc || !pc.remoteDescription) {
+      candidatsEnAttente.push(ligne.candidat);
+      return;
+    }
+    await pc.addIceCandidate(ligne.candidat);
+  }
+
+  async function terminerAppel(etat) {
+    if (!appel) {
+      arreterFlux();
+      cacherAppel();
+      return;
+    }
+    const id = appel.id;
+    appel = Object.assign({}, appel, { etat: etat, termine_le: new Date().toISOString() });
+    arreterFlux();
+    cacherAppel();
+    await sb.from("messagerie_appels").update({ etat: etat, termine_le: appel.termine_le }).eq("id", id);
+  }
+
+  async function chargerAppelsEnAttente() {
+    if (!moi) return;
+    const rep = await sb
+      .from("messagerie_appels")
+      .select("id, conversation_id, appelant_id, destinataire_id, type, etat, offre, reponse")
+      .eq("destinataire_id", moi.user_id)
+      .eq("etat", "sonnerie");
+    if (rep.error || !rep.data || !rep.data.length) return;
+    await recevoirAppel(rep.data[0]);
+  }
+
+  function viderPieces() {
+    pieceJointe = null;
+    if (champPhoto) champPhoto.value = "";
+    if (champImage) champImage.value = "";
+    if (champFichier) champFichier.value = "";
+    rendreBarreFichier();
+  }
+
+  function rendreBarreFichier() {
+    if (!barreFichier) return;
+    barreFichier.textContent = "";
+    barreFichier.hidden = !pieceJointe;
+    if (!pieceJointe) return;
+    const genre = estImage(typeDe(pieceJointe)) ? "Image" : "Fichier";
+    barreFichier.appendChild(creer("span", "", genre + " prêt : " + pieceJointe.name));
+    const retirer = creer("button", "bouton bouton-contour-clair bouton-petit", "Retirer");
+    retirer.type = "button";
+    retirer.addEventListener("click", function () {
+      viderPieces();
+    });
+    barreFichier.appendChild(retirer);
+  }
+
+  function choisirPiece(fichier) {
+    if (!fichier) return;
+    const type = typeDe(fichier);
+    if (!type) {
+      afficher(msgEtat, "Ce type de fichier n'est pas accepté.", true);
+      viderPieces();
+      return;
+    }
+    if (!fichier.size || fichier.size > TAILLE_MAX) {
+      afficher(msgEtat, "Le fichier doit faire 10 Mo au maximum.", true);
+      viderPieces();
+      return;
+    }
+    pieceJointe = fichier;
+    afficher(msgEtat, "", false);
+    rendreBarreFichier();
+  }
+
   async function entrer(user) {
     moi = await verifierAcces(user);
     montrerMessagerie();
     elNom.textContent = "Bonjour " + moi.nom_affiche;
     elMeta.textContent = moi.courriel + " · messages internes seulement";
     afficher(msgEtat, "", false);
-    majBoutonNotif();
     await chargerMembres();
     await chargerConversations();
-    await ecouterTout();
-  }
-
-  async function refuser(err) {
-    await sb.auth.signOut();
-    montrerConnexion();
-    afficher(msgConnexion, err.message, true);
+    ecouterTempsReel();
+    await chargerAppelsEnAttente();
   }
 
   async function demarrer() {
     const sess = await sb.auth.getSession();
     const user = sess.data && sess.data.session && sess.data.session.user;
-    if (!user) return montrerConnexion();
+    if (!user) {
+      montrerConnexion();
+      return;
+    }
     try {
       await entrer(user);
     } catch (err) {
-      await refuser(err);
+      await sb.auth.signOut();
+      montrerConnexion();
+      afficher(msgConnexion, err.message, true);
     }
   }
 
@@ -601,11 +746,12 @@
       afficher(msgConnexion, "Identifiant @alloreception.ca ou mot de passe incorrect.", true);
       return;
     }
-    formConnexion.reset();
     try {
       await entrer(rep.data.user);
     } catch (err) {
-      await refuser(err);
+      await sb.auth.signOut();
+      montrerConnexion();
+      afficher(msgConnexion, err.message, true);
     }
   });
 
@@ -615,45 +761,53 @@
     if (!autre) return;
     afficher(msgEtat, "", false);
     const rep = await sb.rpc("messagerie_ouvrir_duo", { p_autre: autre });
-    if (rep.error) return signaler(new Error("Impossible d'ouvrir la conversation."));
-    try {
-      await chargerConversations();
-      await ouvrirConversation(rep.data);
-    } catch (err) {
-      signaler(err);
+    if (rep.error) {
+      afficher(msgEtat, rep.error.message || "Impossible d'ouvrir la conversation.", true);
+      return;
     }
+    await chargerConversations();
+    await ouvrirConversation(rep.data);
   });
 
   formEnvoi.addEventListener("submit", async function (e) {
     e.preventDefault();
-    // Tout est figé au moment de l'envoi, même si la personne change de conversation ensuite.
-    const id = conversationActive;
-    const texte = champMessage.value.trim();
-    const piece = fichier;
-    const citation = reponseA;
-    if (!id || !moi || (!texte && !piece) || btnEnvoyer.disabled) return;
+    if (!conversationActive || !moi) return;
+    const contenu = String(champMessage.value || "").trim();
+    const piece = pieceJointe;
+    if (!contenu && !piece) return;
     afficher(msgEtat, "", false);
     btnEnvoyer.disabled = true;
     try {
-      const ligne = { conversation_id: id, auteur_id: moi.user_id, contenu: texte, repond_a: citation ? citation.id : null };
+      const ligne = {
+        conversation_id: conversationActive,
+        auteur_id: moi.user_id,
+        contenu: contenu,
+      };
       if (piece) {
-        const chemin = id + "/" + crypto.randomUUID() + "." + TYPES[piece.type];
-        const envoi = await sb.storage.from("messagerie").upload(chemin, piece, { contentType: piece.type });
-        if (envoi.error) throw new Error("La pièce jointe n'a pas pu être envoyée (PDF ou image, 10 Mo au maximum).");
+        const type = typeDe(piece);
+        const ext = extensionDe(piece);
+        const chemin = conversationActive + "/" + crypto.randomUUID() + "." + ext;
+        const envoi = await sb.storage.from("messagerie").upload(chemin, piece, { contentType: type });
+        if (envoi.error) {
+          throw new Error("La pièce jointe n'a pas pu être envoyée. Image, photo ou fichier, 10 Mo au maximum.");
+        }
         ligne.fichier_chemin = chemin;
-        ligne.fichier_nom = piece.name.slice(-200);
+        ligne.fichier_nom = String(piece.name || "fichier").slice(0, 200);
+        ligne.fichier_type = type;
+        ligne.fichier_taille = piece.size;
       }
-      const rep = await sb.from("messagerie_messages").insert(ligne);
-      if (rep.error) throw new Error("Le message n'a pas pu être envoyé.");
-      brouillons.delete(id);
-      if (id === conversationActive) {
-        champMessage.value = "";
-        champFichier.value = "";
-        fichier = null;
-        reponseA = null;
-        rendreBarres();
+      const rep = await sb.from("messagerie_messages").insert(ligne).select(CHAMPS_MESSAGE).maybeSingle();
+      if (rep.error) {
+        afficher(msgEtat, rep.error.message || "Le message n'a pas pu être envoyé.", true);
+        return;
+      }
+      champMessage.value = "";
+      viderPieces();
+      if (rep.data) {
+        messages.push(rep.data);
+        rendreMessages();
+      } else {
         await chargerMessages();
-        listeMessages.scrollTop = listeMessages.scrollHeight;
       }
       await chargerConversations();
     } catch (err) {
@@ -663,56 +817,87 @@
     }
   });
 
-  champFichier.addEventListener("change", function () {
-    const choisi = champFichier.files[0];
-    if (!choisi) return;
-    if (!TYPES[choisi.type] || choisi.size > TAILLE_MAX) {
-      champFichier.value = "";
-      signaler(new Error("Pièce jointe refusée : PDF ou image (PNG, JPG, WEBP, GIF), 10 Mo au maximum."));
-      return;
-    }
-    afficher(msgEtat, "", false);
-    fichier = choisi;
-    rendreBarres();
-  });
+  function brancherChoix(bouton, champ) {
+    if (!bouton || !champ) return;
+    bouton.addEventListener("click", function () {
+      champ.click();
+    });
+    champ.addEventListener("change", function () {
+      const choisi = champ.files && champ.files[0];
+      choisirPiece(choisi);
+    });
+  }
 
-  champMessage.addEventListener("input", function () {
-    const maintenant = Date.now();
-    if (maintenant - dernierEnvoiFrappe < 2000) return;
-    dernierEnvoiFrappe = maintenant;
-    diffuser("frappe");
-  });
+  brancherChoix(btnPhoto, champPhoto);
+  brancherChoix(btnImage, champImage);
+  brancherChoix(btnFichier, champFichier);
 
-  champMessage.addEventListener("keydown", function (e) {
-    // Sur ordinateur : Entrée envoie, Maj+Entrée va à la ligne. Sur téléphone, Entrée va à la ligne.
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && window.matchMedia("(pointer: fine)").matches) {
-      e.preventDefault();
-      formEnvoi.requestSubmit();
-    }
-  });
+  if (btnAppelAudio) {
+    btnAppelAudio.addEventListener("click", function () {
+      return demarrerAppel("audio").catch(signaler);
+    });
+  }
+  if (btnAppelVideo) {
+    btnAppelVideo.addEventListener("click", function () {
+      return demarrerAppel("video").catch(signaler);
+    });
+  }
+  if (btnAccepterAppel) {
+    btnAccepterAppel.addEventListener("click", function () {
+      return accepterAppel().catch(signaler);
+    });
+  }
+  if (btnRefuserAppel) {
+    btnRefuserAppel.addEventListener("click", function () {
+      return terminerAppel("refuse").catch(signaler);
+    });
+  }
+  if (btnRaccrocher) {
+    btnRaccrocher.addEventListener("click", function () {
+      return terminerAppel("termine").catch(signaler);
+    });
+  }
 
-  btnNotif.addEventListener("click", async function () {
-    preparerSon();
-    await Notification.requestPermission();
-    majBoutonNotif();
-    if (Notification.permission === "granted") son();
+  btnRetour.addEventListener("click", function () {
+    cadre.classList.remove("fil-ouvert");
   });
-
-  btnRetour.addEventListener("click", () => cadre.classList.remove("fil-ouvert"));
-  document.addEventListener("pointerdown", preparerSon);
-  window.addEventListener("focus", () => marquerLu().catch(() => {}));
-  document.addEventListener("visibilitychange", () => marquerLu().catch(() => {}));
 
   btnDeconnexion.addEventListener("click", async function () {
+    if (appel && appel.etat !== "termine" && appel.etat !== "refuse") {
+      await terminerAppel("termine").catch(function () {});
+    }
     await sb.auth.signOut();
+    moi = null;
+    conversationActive = null;
+    viderPieces();
+    if (btnAppelAudio) btnAppelAudio.hidden = true;
+    if (btnAppelVideo) btnAppelVideo.hidden = true;
     montrerConnexion();
     afficher(msgConnexion, "Vous êtes déconnecté.", false);
   });
 
-  // Déconnexion faite dans un autre onglet.
-  sb.auth.onAuthStateChange((evenement) => {
-    if (evenement === "SIGNED_OUT" && moi) montrerConnexion();
-  });
+  window.MessagerieInterne = {
+    recevoirTempsReel: recevoirTempsReel,
+    rendreMessages: rendreMessages,
+    choisirPiece: choisirPiece,
+    demarrerAppel: demarrerAppel,
+    recevoirAppel: recevoirAppel,
+    accepterAppel: accepterAppel,
+    majAppel: majAppel,
+    recevoirIce: recevoirIce,
+    raccrocher: function () {
+      return terminerAppel("termine");
+    },
+    etat: function () {
+      return {
+        moi: moi,
+        messages: messages,
+        conversationActive: conversationActive,
+        pieceJointe: pieceJointe,
+        appel: appel,
+      };
+    },
+  };
 
   demarrer();
 })();
