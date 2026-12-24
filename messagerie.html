@@ -123,6 +123,9 @@
                 <label class="joindre bouton bouton-contour-clair" title="Joindre un PDF, une image ou un audio (10 Mo max)">📎
                   <input type="file" id="champ-fichier" accept="application/pdf,image/png,image/jpeg,image/webp,image/gif,audio/*" aria-label="Joindre un fichier">
                 </label>
+                <label class="joindre bouton bouton-contour-clair" id="btn-photo" title="Prendre ou envoyer une photo (10 Mo max)">📷
+                  <input type="file" id="champ-photo" accept="image/png,image/jpeg,image/webp,image/gif" capture="environment" aria-label="Prendre ou envoyer une photo">
+                </label>
                 <button type="button" id="btn-vocal" class="bouton bouton-contour-clair btn-vocal" title="Enregistrer un message vocal" aria-label="Enregistrer un message vocal">🎙️</button>
                 <textarea id="champ-message" maxlength="4000" rows="2" placeholder="Écrire un message…" aria-label="Message"></textarea>
                 <button type="submit" id="btn-envoyer" class="bouton bouton-jaune">Envoyer</button>
@@ -137,6 +140,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="messagerie.js?v=5"></script>
+  <script src="messagerie.js?v=6"></script>
 </body>
 </html>
