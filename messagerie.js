@@ -1,4 +1,4 @@
-// Messagerie interne des dirigeants d'Allo Réception.
+// Messagerie interne des travailleurs invités d'Allo Réception.
 // La vraie protection est dans la base (RLS) : les contrôles de cette page ne sont que du confort.
 (function () {
   "use strict";
@@ -36,6 +36,7 @@
   const msgEtat = $("msg-etat");
   const formConnexion = $("form-connexion");
   const formNouvelle = $("form-nouvelle");
+  const formInviter = $("form-inviter");
   const formEnvoi = $("form-envoi");
   const choixMembre = $("choix-membre");
   const cadre = $("cadre");
@@ -112,7 +113,9 @@
   let pc = null;
   let fluxLocal = null;
   let offreEntrante = null;
+  let appelCourant = null;
   let iceEnAttente = [];
+  let iceVus = new Set();
   let modeVideoAppel = false;
   let timerConnexion = null;
   let timerDuree = null;
@@ -150,7 +153,7 @@
 
   function nomDe(userId) {
     const m = membres.find((x) => x.user_id === userId);
-    return m ? m.nom_affiche : "Dirigeant";
+    return m ? m.nom_affiche : "Travailleur";
   }
 
   function autreMembre(conv) {
@@ -240,15 +243,17 @@
     const authz = await sb.rpc("messagerie_est_autorise");
     if (authz.error) throw new Error("Impossible de vérifier l'accès.");
     if (!authz.data) {
-      throw new Error("Cet espace est réservé aux 4 dirigeants. Un compte collaborateur n'y a pas accès.");
+      throw new Error("Cet espace est réservé aux travailleurs invités. Un compte non inscrit n'y a pas accès.");
     }
     const profil = await sb
       .from("messagerie_utilisateurs")
-      .select("user_id, courriel, nom_affiche, actif")
+      .select("user_id, courriel, nom_affiche, actif, role")
       .eq("user_id", user.id)
       .maybeSingle();
     if (profil.error) throw new Error(profil.error.message);
-    if (!profil.data || !profil.data.actif) throw new Error("Cet espace est réservé aux 4 dirigeants.");
+    if (!profil.data || !profil.data.actif) {
+      throw new Error("Cet espace est réservé aux travailleurs invités.");
+    }
     return profil.data;
   }
 
@@ -256,12 +261,12 @@
   async function chargerMembres() {
     const rep = await sb
       .from("messagerie_utilisateurs")
-      .select("user_id, nom_affiche, courriel, actif")
+      .select("user_id, nom_affiche, courriel, actif, role")
       .order("nom_affiche");
     if (rep.error) throw new Error(rep.error.message);
     membres = rep.data || [];
     choixMembre.textContent = "";
-    const vide = creer("option", "", "Choisir un dirigeant");
+    const vide = creer("option", "", "Choisir un travailleur");
     vide.value = "";
     choixMembre.appendChild(vide);
     membres
@@ -603,26 +608,6 @@
       .on("broadcast", { event: "edition" }, () => {
         if (id === conversationActive) chargerMessages().catch(signaler);
       })
-      .on("broadcast", { event: "appel-offre" }, ({ payload }) => {
-        if (id !== conversationActive || !payload || payload.de === moi.user_id) return;
-        recevoirOffreAppel(payload);
-      })
-      .on("broadcast", { event: "appel-reponse" }, ({ payload }) => {
-        if (id !== conversationActive || !payload || payload.de === moi.user_id) return;
-        recevoirReponseAppel(payload).catch(signaler);
-      })
-      .on("broadcast", { event: "appel-ice" }, ({ payload }) => {
-        if (id !== conversationActive || !payload || payload.de === moi.user_id || !payload.candidate) return;
-        if (pc && pc.remoteDescription) {
-          pc.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(() => {});
-        } else {
-          iceEnAttente.push(payload.candidate);
-        }
-      })
-      .on("broadcast", { event: "appel-fin" }, ({ payload }) => {
-        if (id !== conversationActive || !payload || payload.de === moi.user_id) return;
-        raccrocherAppel(false, nomDe(payload.de) + " a terminé l'appel.");
-      })
       .on("broadcast", { event: "appel-recu" }, ({ payload }) => {
         if (id !== conversationActive || !payload || payload.de === moi.user_id) return;
         accuseOffre = true;
@@ -683,6 +668,15 @@
       .channel("messagerie-nouveaux")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messagerie_messages" }, ({ new: m }) =>
         nouveauMessage(m).catch(signaler)
+      )
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messagerie_appels" }, ({ new: ligne }) =>
+        recevoirAppelTable(ligne).catch(signaler)
+      )
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messagerie_appels" }, ({ new: ligne }) =>
+        majAppelTable(ligne).catch(signaler)
+      )
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messagerie_appels_ice" }, ({ new: ligne }) =>
+        recevoirIceTable(ligne).catch(() => {})
       )
       .subscribe();
     canalPresence = sb.channel("messagerie:presence", { config: { private: true, presence: { key: moi.user_id } } });
@@ -767,9 +761,11 @@
     elMeta.textContent = moi.courriel + " · messages internes seulement";
     afficher(msgEtat, "", false);
     majBoutonNotif();
+    if (formInviter) formInviter.hidden = moi.role !== "admin";
     await chargerMembres();
     await chargerConversations();
     await ecouterTout();
+    await chargerAppelsEnAttente();
   }
 
   async function refuser(err) {
@@ -810,6 +806,31 @@
       await refuser(err);
     }
   });
+
+  if (formInviter) {
+    formInviter.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (!moi || moi.role !== "admin") {
+        signaler(new Error("Seuls les dirigeants administrateurs peuvent inviter un travailleur."));
+        return;
+      }
+      const mail = String(($("inviter-courriel") && $("inviter-courriel").value) || "").trim().toLowerCase();
+      const nom = String(($("inviter-nom") && $("inviter-nom").value) || "").trim();
+      if (!estCourrielPro(mail)) {
+        signaler(new Error("Identifiant professionnel @alloreception.ca requis."));
+        return;
+      }
+      const rep = await sb.rpc("messagerie_ajouter_membre", { p_courriel: mail, p_nom_affiche: nom });
+      if (rep.error) {
+        signaler(new Error(rep.error.message || "L'invitation n'a pas pu être enregistrée."));
+        return;
+      }
+      if ($("inviter-courriel")) $("inviter-courriel").value = "";
+      if ($("inviter-nom")) $("inviter-nom").value = "";
+      afficher(msgEtat, "Travailleur invité. Il pourra se connecter avec son compte.", false);
+      await chargerMembres();
+    });
+  }
 
   formNouvelle.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -864,6 +885,8 @@
         if (envoi.error) throw new Error("Le fichier ou message vocal n'a pas pu être envoyé (10 Mo max).");
         ligne.fichier_chemin = chemin;
         ligne.fichier_nom = piece.name.slice(-200);
+        ligne.fichier_type = mime;
+        ligne.fichier_taille = piece.size;
       }
       const rep = await sb.from("messagerie_messages").insert(ligne);
       if (rep.error) throw new Error("Le message n'a pas pu être envoyé.");
@@ -1107,10 +1130,15 @@
   function creerConnexionWebRTC(iceServers) {
     const c = new RTCPeerConnection({ iceServers: iceServers || ICE_SERVERS });
     c.onicecandidate = (ev) => {
-      if (ev.candidate) {
-        // Les candidats voyagent dans l'offre / la réponse (un seul message par sens), plus un par message.
-        console.info("[appel] candidat local :", ev.candidate.type || "?");
-      }
+      if (!ev.candidate) return;
+      console.info("[appel] candidat local :", ev.candidate.type || "?");
+      const candidat = ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate;
+      if (!appelCourant || !appelCourant.id || !moi) return;
+      sb.from("messagerie_appels_ice").insert({
+        appel_id: appelCourant.id,
+        auteur_id: moi.user_id,
+        candidat: candidat,
+      });
     };
     c.ontrack = (ev) => {
       const stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
@@ -1161,12 +1189,27 @@
       if (modeVideoAppel) appelVideos.hidden = false;
       const offre = await pc.createOffer();
       await pc.setLocalDescription(offre);
-      if (!(await attendreCanalPret())) throw new ErreurAppel("La messagerie n'est pas encore connectée : patientez quelques secondes et réessayez.");
       await attendreCollecteIce(pc);
       if (!pc) return; // raccroché pendant l'attente
+      const conv = conversations.find((c) => c.id === conversationActive);
+      const destinataire = autreMembre(conv);
+      if (!destinataire) throw new ErreurAppel("Choisissez une conversation à deux pour appeler.");
       const sdp = pc.localDescription;
+      const cree = await sb
+        .from("messagerie_appels")
+        .insert({
+          conversation_id: conversationActive,
+          appelant_id: moi.user_id,
+          destinataire_id: destinataire,
+          type: modeVideoAppel ? "video" : "audio",
+          etat: "sonnerie",
+          offre: { type: sdp.type, sdp: sdp.sdp },
+        })
+        .select("id, conversation_id, appelant_id, destinataire_id, type, etat, offre, reponse")
+        .maybeSingle();
+      if (cree.error) throw new ErreurAppel(cree.error.message || "L'appel n'a pas pu être envoyé.");
+      appelCourant = cree.data;
       accuseOffre = false;
-      await diffuserControle("appel-offre", { sdp: { type: sdp.type, sdp: sdp.sdp }, video: modeVideoAppel });
       appelStatut.textContent = modeVideoAppel ? "🎥 Appel vidéo en cours… (ça sonne)" : "📞 Appel audio en cours… (ça sonne)";
       demarrerSonnerie(false);
       // Diagnostic : l'autre appareil doit confirmer la réception de l'offre (sans raccrocher si ce n'est pas le cas).
@@ -1186,9 +1229,60 @@
     }
   }
 
+  async function recevoirAppelTable(ligne) {
+    if (!ligne || !moi || ligne.destinataire_id !== moi.user_id || ligne.etat !== "sonnerie") return;
+    if (appelCourant && appelCourant.id !== ligne.id && appelCourant.etat !== "termine" && appelCourant.etat !== "refuse") return;
+    if (ligne.conversation_id && ligne.conversation_id !== conversationActive) {
+      await ouvrirConversation(ligne.conversation_id);
+    }
+    recevoirOffreAppel({
+      de: ligne.appelant_id,
+      sdp: ligne.offre,
+      video: ligne.type === "video",
+      appel: ligne,
+    });
+  }
+
+  async function chargerAppelsEnAttente() {
+    if (!moi) return;
+    const rep = await sb
+      .from("messagerie_appels")
+      .select("id, conversation_id, appelant_id, destinataire_id, type, etat, offre, reponse")
+      .eq("destinataire_id", moi.user_id)
+      .eq("etat", "sonnerie");
+    if (rep.error || !rep.data || !rep.data.length) return;
+    await recevoirAppelTable(rep.data[0]);
+  }
+
+  async function majAppelTable(ligne) {
+    if (!ligne || !moi) return;
+    if (appelCourant && ligne.id === appelCourant.id) appelCourant = Object.assign({}, appelCourant, ligne);
+    if (ligne.etat === "accepte" && ligne.reponse && appelCourant && appelCourant.appelant_id === moi.user_id) {
+      await recevoirReponseAppel({ sdp: ligne.reponse });
+    }
+    if ((ligne.etat === "refuse" || ligne.etat === "termine") && appelCourant && ligne.id === appelCourant.id) {
+      raccrocherAppel(false, nomDe(ligne.appelant_id === moi.user_id ? ligne.destinataire_id : ligne.appelant_id) + " a terminé l'appel.");
+    }
+  }
+
+  async function recevoirIceTable(ligne) {
+    if (!ligne || !appelCourant || ligne.appel_id !== appelCourant.id || !moi) return;
+    if (ligne.auteur_id === moi.user_id) return;
+    if (iceVus.has(ligne.id)) return;
+    iceVus.add(ligne.id);
+    if (pc && pc.remoteDescription) {
+      try {
+        await pc.addIceCandidate(new RTCIceCandidate(ligne.candidat));
+      } catch (_) {}
+    } else {
+      iceEnAttente.push(ligne.candidat);
+    }
+  }
+
   function recevoirOffreAppel(payload) {
     if (pc) return;
     offreEntrante = payload;
+    if (payload.appel) appelCourant = payload.appel;
     diffuser("appel-recu");
     modeVideoAppel = !!payload.video;
     appelStatut.textContent = (modeVideoAppel ? "🎥 Appel vidéo entrant de " : "📞 Appel audio entrant de ") + nomDe(payload.de);
@@ -1226,11 +1320,21 @@
       appelStatut.textContent = modeVideoAppel ? "🎥 Connexion vidéo en cours…" : "📞 Connexion audio en cours…";
       majControlesAppel("actif");
       surveillerConnexion();
-      if (!(await attendreCanalPret())) throw new ErreurAppel("La messagerie n'est pas encore connectée : patientez quelques secondes et réessayez.");
       await attendreCollecteIce(pc);
       if (!pc) return; // raccroché pendant l'attente
       const sdp = pc.localDescription;
-      await diffuserControle("appel-reponse", { sdp: { type: sdp.type, sdp: sdp.sdp } });
+      if (!appelCourant || !appelCourant.id) throw new ErreurAppel("L'appel n'a pas pu être retrouvé.");
+      const maj = await sb
+        .from("messagerie_appels")
+        .update({
+          etat: "accepte",
+          reponse: { type: sdp.type, sdp: sdp.sdp },
+        })
+        .eq("id", appelCourant.id)
+        .select("id, conversation_id, appelant_id, destinataire_id, type, etat, offre, reponse")
+        .maybeSingle();
+      if (maj.error) throw new ErreurAppel(maj.error.message || "La réponse à l'appel n'a pas pu être envoyée.");
+      appelCourant = maj.data || Object.assign({}, appelCourant, { etat: "accepte", reponse: sdp });
     } catch (err) {
       raccrocherAppel(true);
       signaler(err instanceof ErreurAppel ? err : (err && /^envoi /.test(err.message || "")
@@ -1253,7 +1357,13 @@
   }
 
   function raccrocherAppel(notifierPair, infoFin) {
-    if (notifierPair) diffuser("appel-fin");
+    if (notifierPair && appelCourant && appelCourant.id) {
+      const etat = appelCourant.etat === "sonnerie" && appelCourant.destinataire_id === (moi && moi.user_id) ? "refuse" : "termine";
+      const idAppel = appelCourant.id;
+      sb.from("messagerie_appels").update({ etat: etat, termine_le: new Date().toISOString() }).eq("id", idAppel).then(function () {});
+    }
+    appelCourant = null;
+    iceVus = new Set();
     arreterMinuteries();
     if (pc) {
       try { pc.close(); } catch (_) {}
@@ -1350,6 +1460,16 @@
   sb.auth.onAuthStateChange((evenement) => {
     if (evenement === "SIGNED_OUT" && moi) montrerConnexion();
   });
+
+  window.MessagerieInterne = {
+    recevoirAppelTable: recevoirAppelTable,
+    majAppelTable: majAppelTable,
+    recevoirIceTable: recevoirIceTable,
+    demarrerAppel: demarrerAppel,
+    etat: function () {
+      return { moi: moi, messages: messages, conversationActive: conversationActive, appel: appelCourant };
+    },
+  };
 
   demarrer();
 })();

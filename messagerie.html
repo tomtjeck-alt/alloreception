@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co wss://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co wss://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Messagerie interne — Alloreception.ca</title>
-  <meta name="description" content="Messagerie interne réservée aux dirigeants d'Allo Réception.">
+  <meta name="description" content="Messagerie interne réservée aux travailleurs invités d'Allo Réception.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=67">
-  <link rel="stylesheet" href="messagerie.css?v=6">
+  <link rel="stylesheet" href="messagerie.css?v=7">
 </head>
 <body data-page="messagerie" class="messagerie-page">
 
@@ -32,11 +32,11 @@
       <div class="conteneur conteneur-compte" id="zone-compte">
 
         <div id="bloc-connexion" class="carte-compte">
-          <p class="surtitre">Dirigeants seulement</p>
+          <p class="surtitre">Travailleurs invités</p>
           <h1>Messagerie interne</h1>
           <p class="intro-compte">
             Connexion avec votre identifiant professionnel <strong>@alloreception.ca</strong>.
-            Les messages restent entre les dirigeants, dans la base au Canada.
+            Les messages restent entre les travailleurs invités, dans la base au Canada.
           </p>
           <p id="message" class="message" hidden></p>
           <form id="form-connexion" class="formulaire">
@@ -77,10 +77,19 @@
                 <form id="form-nouvelle" class="formulaire" style="margin-top:0">
                   <label>Nouvelle conversation
                     <select id="choix-membre" required>
-                      <option value="">Choisir un dirigeant</option>
+                      <option value="">Choisir un travailleur</option>
                     </select>
                   </label>
                   <button type="submit" class="bouton bouton-bleu bouton-petit">Ouvrir</button>
+                </form>
+                <form id="form-inviter" class="formulaire" hidden>
+                  <label>Inviter un travailleur
+                    <input type="email" id="inviter-courriel" name="courriel" placeholder="prenom@alloreception.ca" required>
+                  </label>
+                  <label>Nom affiché
+                    <input type="text" id="inviter-nom" name="nom" maxlength="80" required>
+                  </label>
+                  <button type="submit" class="bouton bouton-bleu bouton-petit">Inviter</button>
                 </form>
               </div>
             </aside>
@@ -140,6 +149,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="messagerie.js?v=6"></script>
+  <script src="messagerie.js?v=7"></script>
 </body>
 </html>
