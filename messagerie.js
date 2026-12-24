@@ -24,6 +24,7 @@
     { urls: "stun:stun1.l.google.com:19302" },
     { urls: "stun:stun.cloudflare.com:3478" },
   ];
+  const DELAI_CONNEXION_MS = 20000; // sans connexion après 20 s : message clair et raccrochage
 
   const $ = (id) => document.getElementById(id);
   const cfg = window.ALLO_CONFIG || {};
@@ -109,6 +110,11 @@
   let offreEntrante = null;
   let iceEnAttente = [];
   let modeVideoAppel = false;
+  let timerConnexion = null;
+  let timerDuree = null;
+  let debutAppel = 0;
+  let appelEtabli = false;
+  const appelDuree = $("appel-duree");
   let timerSonnerie = null;
   const cacheAudio = new Map();
 
@@ -978,35 +984,99 @@
     }
   }
 
-  function creerConnexionWebRTC() {
-    const c = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+  // Demande au serveur des identifiants TURN temporaires (1 h). En cas d'échec : on garde les STUN actuels.
+  async function recupererIceServers() {
+    try {
+      const rep = await Promise.race([
+        sb.functions.invoke("messagerie-turn?forceFunctionRegion=ca-central-1", { body: {} }),
+        new Promise((_, rejeter) => setTimeout(() => rejeter(new Error("délai")), 4000)),
+      ]);
+      const liste = rep && !rep.error && rep.data && rep.data.iceServers;
+      if (Array.isArray(liste) && liste.length) {
+        console.info("[appel] relais TURN obtenu");
+        return liste.concat(ICE_SERVERS);
+      }
+      console.warn("[appel] relais TURN indisponible, STUN seulement");
+    } catch (_) {
+      console.warn("[appel] relais TURN non joignable, STUN seulement");
+    }
+    return ICE_SERVERS;
+  }
+
+  function formaterDuree(sec) {
+    return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  }
+
+  function arreterMinuteries() {
+    if (timerConnexion) clearTimeout(timerConnexion);
+    timerConnexion = null;
+    if (timerDuree) clearInterval(timerDuree);
+    timerDuree = null;
+    appelEtabli = false;
+    if (appelDuree) {
+      appelDuree.textContent = "";
+      appelDuree.hidden = true;
+    }
+  }
+
+  // Compteur de durée : démarre une seule fois, quand la connexion est vraiment établie.
+  function appelConnecte() {
+    appelStatut.textContent = modeVideoAppel ? "🎥 Appel vidéo connecté" : "📞 Appel audio connecté";
+    majControlesAppel("actif");
+    if (timerConnexion) clearTimeout(timerConnexion);
+    timerConnexion = null;
+    if (appelEtabli) return;
+    appelEtabli = true;
+    debutAppel = Date.now();
+    if (appelDuree) {
+      appelDuree.hidden = false;
+      appelDuree.textContent = formaterDuree(0);
+      timerDuree = setInterval(() => {
+        appelDuree.textContent = formaterDuree(Math.floor((Date.now() - debutAppel) / 1000));
+      }, 1000);
+    }
+  }
+
+  // Après 20 s sans connexion : message clair et raccrochage.
+  function surveillerConnexion() {
+    if (timerConnexion) clearTimeout(timerConnexion);
+    timerConnexion = setTimeout(() => {
+      timerConnexion = null;
+      if (pc && !appelEtabli) {
+        console.warn("[appel] pas de connexion après 20 s, état ICE :", pc.iceConnectionState);
+        raccrocherAppel(true, "La connexion n'a pas pu s'établir en 20 secondes (réseau ou pare-feu). L'appel est terminé : réessayez, ou changez de réseau.");
+      }
+    }, DELAI_CONNEXION_MS);
+  }
+
+  function creerConnexionWebRTC(iceServers) {
+    const c = new RTCPeerConnection({ iceServers: iceServers || ICE_SERVERS });
     c.onicecandidate = (ev) => {
-      if (ev.candidate) diffuser("appel-ice", { candidate: ev.candidate.toJSON() });
+      if (ev.candidate) {
+        console.info("[appel] candidat local :", ev.candidate.type || "?");
+        diffuser("appel-ice", { candidate: ev.candidate.toJSON() });
+      }
     };
     c.ontrack = (ev) => {
       const stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
-      if (modeVideoAppel) {
-        videoDistante.srcObject = stream;
-        videoDistante.muted = false;
-        videoDistante.play().catch(() => {});
-      }
-      audioDistant.srcObject = stream;
-      audioDistant.muted = false;
-      audioDistant.play().catch(() => {});
+      // Un seul élément joue le son (sinon écho) : la vidéo en appel vidéo, la balise audio sinon.
+      const cible = modeVideoAppel ? videoDistante : audioDistant;
+      cible.srcObject = stream;
+      cible.muted = false;
+      cible.play().catch(() => {});
     };
     c.oniceconnectionstatechange = () => {
+      console.info("[appel] état ICE :", c.iceConnectionState);
       if (c.iceConnectionState === "connected" || c.iceConnectionState === "completed") {
-        appelStatut.textContent = modeVideoAppel ? "🎥 Appel vidéo connecté" : "📞 Appel audio connecté";
-        majControlesAppel("actif");
+        appelConnecte();
+      } else if (c.iceConnectionState === "disconnected" && appelEtabli) {
+        appelStatut.textContent = "⚠ Connexion instable…";
       } else if (c.iceConnectionState === "failed") {
         raccrocherAppel(false, "Connexion réseau bloquée entre les deux appareils (pare-feu / 4G).");
       }
     };
     c.onconnectionstatechange = () => {
-      if (c.connectionState === "connected") {
-        appelStatut.textContent = modeVideoAppel ? "🎥 Appel vidéo connecté" : "📞 Appel audio connecté";
-        majControlesAppel("actif");
-      } else if (c.connectionState === "failed" || c.connectionState === "closed") {
+      if (c.connectionState === "failed" || c.connectionState === "closed") {
         raccrocherAppel(false);
       }
     };
@@ -1023,12 +1093,13 @@
       preparerSon();
       raccrocherAppel(false);
       modeVideoAppel = !!avecVideo;
+      const icePromesse = recupererIceServers();
       fluxLocal = await navigator.mediaDevices.getUserMedia({ audio: true, video: modeVideoAppel });
       if (modeVideoAppel) {
         videoLocale.srcObject = fluxLocal;
         videoLocale.play().catch(() => {});
       }
-      pc = creerConnexionWebRTC();
+      pc = creerConnexionWebRTC(await icePromesse);
       fluxLocal.getTracks().forEach((t) => pc.addTrack(t, fluxLocal));
       const offre = await pc.createOffer();
       await pc.setLocalDescription(offre);
@@ -1067,12 +1138,13 @@
       const payload = offreEntrante;
       offreEntrante = null;
       modeVideoAppel = !!payload.video;
+      const icePromesse = recupererIceServers();
       fluxLocal = await navigator.mediaDevices.getUserMedia({ audio: true, video: modeVideoAppel });
       if (modeVideoAppel) {
         videoLocale.srcObject = fluxLocal;
         videoLocale.play().catch(() => {});
       }
-      pc = creerConnexionWebRTC();
+      pc = creerConnexionWebRTC(await icePromesse);
       fluxLocal.getTracks().forEach((t) => pc.addTrack(t, fluxLocal));
       await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
       await viderIceEnAttente();
@@ -1080,6 +1152,7 @@
       await pc.setLocalDescription(reponse);
       appelStatut.textContent = modeVideoAppel ? "🎥 Connexion vidéo en cours…" : "📞 Connexion audio en cours…";
       majControlesAppel("actif");
+      surveillerConnexion();
       diffuser("appel-reponse", { sdp: { type: reponse.type, sdp: reponse.sdp } });
     } catch (_) {
       raccrocherAppel(true);
@@ -1091,12 +1164,18 @@
     if (!pc || !payload.sdp) return;
     await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
     await viderIceEnAttente();
-    appelStatut.textContent = modeVideoAppel ? "🎥 Connexion vidéo en cours…" : "📞 Connexion audio en cours…";
+    arreterSonnerie();
     majControlesAppel("actif");
+    // La connexion peut déjà être établie pendant les attentes ci-dessus : ne pas écraser « connecté ».
+    if (!appelEtabli) {
+      appelStatut.textContent = modeVideoAppel ? "🎥 Connexion vidéo en cours…" : "📞 Connexion audio en cours…";
+      surveillerConnexion();
+    }
   }
 
   function raccrocherAppel(notifierPair, infoFin) {
     if (notifierPair) diffuser("appel-fin");
+    arreterMinuteries();
     if (pc) {
       try { pc.close(); } catch (_) {}
       pc = null;
