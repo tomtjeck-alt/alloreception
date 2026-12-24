@@ -4,7 +4,7 @@
   "use strict";
 
   const EMOJIS = ["👍", "✅", "❤️"];
-  const ORDRE_CANAUX = ["Général", "Ventes", "Technique"];
+  const ORDRE_CANAUX = ["Général", "Ventes", "Technique", "Étudiants"];
   const TAILLE_MAX = 10 * 1024 * 1024;
   const TYPES = {
     "application/pdf": "pdf",
@@ -12,7 +12,14 @@
     "image/jpeg": "jpg",
     "image/webp": "webp",
     "image/gif": "gif",
+    "audio/webm": "webm",
+    "audio/ogg": "ogg",
+    "audio/mp4": "m4a",
+    "audio/mpeg": "mp3",
+    "audio/wav": "wav",
   };
+  const EXT_AUDIO = /\.(webm|ogg|m4a|mp3|wav)$/i;
+  const ICE_SERVERS = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }];
 
   const $ = (id) => document.getElementById(id);
   const cfg = window.ALLO_CONFIG || {};
@@ -35,11 +42,26 @@
   const frappeEl = $("frappe");
   const champMessage = $("champ-message");
   const champFichier = $("champ-fichier");
+  const barreEdition = $("barre-edition");
   const barreReponse = $("barre-reponse");
   const barreFichier = $("barre-fichier");
+  const btnVocal = $("btn-vocal");
   const btnEnvoyer = $("btn-envoyer");
   const btnNotif = $("btn-notif");
   const btnRetour = $("btn-retour");
+  const btnAppelAudio = $("btn-appel-audio");
+  const btnAppelVideo = $("btn-appel-video");
+  const zoneAppel = $("zone-appel");
+  const appelStatut = $("appel-statut");
+  const btnAppelAccepter = $("btn-appel-accepter");
+  const btnAppelRefuser = $("btn-appel-refuser");
+  const btnAppelMicro = $("btn-appel-micro");
+  const btnAppelCamera = $("btn-appel-camera");
+  const btnAppelRaccrocher = $("btn-appel-raccrocher");
+  const appelVideos = $("appel-videos");
+  const videoDistante = $("video-distante");
+  const videoLocale = $("video-locale");
+  const audioDistant = $("audio-distant");
   const elNom = $("msg-nom");
   const elMeta = $("msg-meta");
   const titrePage = document.title;
@@ -61,6 +83,7 @@
   let reactions = [];
   let signature = "";
   let reponseA = null;
+  let editionDe = null;
   let fichier = null;
   const brouillons = new Map();
   let enLigne = new Set();
@@ -71,6 +94,17 @@
   let dernierEnvoiFrappe = 0;
   let finFrappe = null;
   let audio = null;
+  // v3 : vocal & appels WebRTC
+  let enregistreur = null;
+  let fluxVocal = null;
+  let morceauxVocaux = [];
+  let timerVocal = null;
+  let debutVocal = 0;
+  let pc = null;
+  let fluxLocal = null;
+  let offreEntrante = null;
+  let modeVideoAppel = false;
+  const cacheAudio = new Map();
 
   // ---------- Petits outils ----------
   function estCourrielPro(mail) {
@@ -155,7 +189,12 @@
     reactions = [];
     signature = "";
     reponseA = null;
+    editionDe = null;
     fichier = null;
+    arreterEnregistrementVocal(true);
+    raccrocherAppel(false);
+    if (btnAppelAudio) btnAppelAudio.hidden = true;
+    if (btnAppelVideo) btnAppelVideo.hidden = true;
     brouillons.clear();
     nonLus = new Map();
     enLigne = new Set();
@@ -293,7 +332,7 @@
     const [rep, reac] = await Promise.all([
       sb
         .from("messagerie_messages")
-        .select("id, auteur_id, contenu, cree_le, repond_a, fichier_chemin, fichier_nom")
+        .select("id, auteur_id, contenu, cree_le, modifie_le, repond_a, fichier_chemin, fichier_nom")
         .eq("conversation_id", id)
         .order("cree_le", { ascending: false })
         .limit(200),
@@ -346,9 +385,40 @@
     }
     if (m.contenu) bulle.appendChild(creer("p", "", m.contenu));
     if (m.fichier_chemin) {
-      bulle.appendChild(bouton("piece-jointe", "📎 " + m.fichier_nom, () => telecharger(m).catch(signaler)));
+      if (EXT_AUDIO.test(m.fichier_nom || m.fichier_chemin)) {
+        const lecteur = creer("audio", "vocal-lecteur");
+        lecteur.controls = true;
+        lecteur.preload = "none";
+        if (cacheAudio.has(m.fichier_chemin)) {
+          lecteur.src = cacheAudio.get(m.fichier_chemin);
+        } else {
+          const btnEcouter = bouton("piece-jointe", "🎙️ Écouter le message vocal", async () => {
+            btnEcouter.disabled = true;
+            btnEcouter.textContent = "Chargement du vocal…";
+            try {
+              const rep = await sb.storage.from("messagerie").download(m.fichier_chemin);
+              if (rep.error) throw new Error("Impossible de charger le message vocal.");
+              const url = URL.createObjectURL(rep.data);
+              cacheAudio.set(m.fichier_chemin, url);
+              lecteur.src = url;
+              lecteur.hidden = false;
+              btnEcouter.remove();
+              lecteur.play().catch(() => {});
+            } catch (err) {
+              btnEcouter.disabled = false;
+              btnEcouter.textContent = "🎙️ Écouter le message vocal";
+              signaler(err);
+            }
+          });
+          lecteur.hidden = true;
+          bulle.appendChild(btnEcouter);
+        }
+        bulle.appendChild(lecteur);
+      } else {
+        bulle.appendChild(bouton("piece-jointe", "📎 " + m.fichier_nom, () => telecharger(m).catch(signaler)));
+      }
     }
-    bulle.appendChild(creer("small", "", nomDe(m.auteur_id) + " · " + heure(m.cree_le)));
+    bulle.appendChild(creer("small", "", nomDe(m.auteur_id) + " · " + heure(m.cree_le) + (m.modifie_le ? " · modifié" : "")));
 
     const actions = creer("div", "actions");
     EMOJIS.forEach((emoji) => {
@@ -363,11 +433,37 @@
     });
     actions.appendChild(
       bouton("reaction repondre", "Répondre", () => {
+        editionDe = null;
         reponseA = m;
         rendreBarres();
         champMessage.focus();
       })
     );
+    if (m.contenu) {
+      actions.appendChild(
+        bouton("reaction", "📋 Copier", async (ev) => {
+          const btnCop = ev.currentTarget;
+          try {
+            await navigator.clipboard.writeText(m.contenu);
+            btnCop.textContent = "✓ Copié";
+            setTimeout(() => (btnCop.textContent = "📋 Copier"), 1600);
+          } catch (_) {
+            signaler(new Error("Copie impossible sur ce navigateur."));
+          }
+        })
+      );
+      if (m.auteur_id === moi.user_id) {
+        actions.appendChild(
+          bouton("reaction", "✏️ Modifier", () => {
+            reponseA = null;
+            editionDe = m;
+            champMessage.value = m.contenu;
+            rendreBarres();
+            champMessage.focus();
+          })
+        );
+      }
+    }
     bulle.appendChild(actions);
     return bulle;
   }
@@ -397,6 +493,21 @@
 
   // ---------- Ouvrir une conversation ----------
   function rendreBarres() {
+    if (barreEdition) {
+      barreEdition.textContent = "";
+      barreEdition.hidden = !editionDe;
+      if (editionDe) {
+        barreEdition.appendChild(creer("span", "", "✏️ Modification du message : " + extrait(editionDe)));
+        barreEdition.appendChild(
+          bouton("fermer", "Annuler", () => {
+            editionDe = null;
+            champMessage.value = "";
+            rendreBarres();
+          })
+        );
+      }
+      btnEnvoyer.textContent = editionDe ? "Enregistrer" : "Envoyer";
+    }
     barreReponse.textContent = "";
     barreReponse.hidden = !reponseA;
     if (reponseA) {
@@ -438,6 +549,7 @@
     champMessage.value = b.texte || "";
     fichier = b.fichier || null;
     reponseA = b.reponseA || null;
+    editionDe = null;
     champFichier.value = "";
     rendreBarres();
     messages = [];
@@ -448,6 +560,8 @@
     frappeEl.textContent = "";
     titreFil.textContent = titreDe(conversations.find((c) => c.id === id));
     formEnvoi.hidden = false;
+    if (btnAppelAudio) btnAppelAudio.hidden = false;
+    if (btnAppelVideo) btnAppelVideo.hidden = false;
     rendreConversations();
     ecouterConversation(id);
     await chargerMessages();
@@ -467,11 +581,32 @@
       .on("broadcast", { event: "reaction" }, () => {
         if (id === conversationActive) chargerMessages().catch(signaler);
       })
+      .on("broadcast", { event: "edition" }, () => {
+        if (id === conversationActive) chargerMessages().catch(signaler);
+      })
+      .on("broadcast", { event: "appel-offre" }, ({ payload }) => {
+        if (id !== conversationActive || !payload || payload.de === moi.user_id) return;
+        recevoirOffreAppel(payload);
+      })
+      .on("broadcast", { event: "appel-reponse" }, ({ payload }) => {
+        if (id !== conversationActive || !payload || payload.de === moi.user_id) return;
+        recevoirReponseAppel(payload).catch(signaler);
+      })
+      .on("broadcast", { event: "appel-ice" }, ({ payload }) => {
+        if (id !== conversationActive || !payload || payload.de === moi.user_id) return;
+        if (pc && payload.candidate) pc.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(() => {});
+      })
+      .on("broadcast", { event: "appel-fin" }, ({ payload }) => {
+        if (id !== conversationActive || !payload || payload.de === moi.user_id) return;
+        raccrocherAppel(false, nomDe(payload.de) + " a terminé l'appel.");
+      })
       .subscribe();
   }
 
-  function diffuser(evenement) {
-    if (canalConv && moi) canalConv.send({ type: "broadcast", event: evenement, payload: { de: moi.user_id } });
+  function diffuser(evenement, extra) {
+    if (canalConv && moi) {
+      canalConv.send({ type: "broadcast", event: evenement, payload: Object.assign({ de: moi.user_id }, extra || {}) });
+    }
   }
 
   async function ecouterTout() {
@@ -631,15 +766,35 @@
     const texte = champMessage.value.trim();
     const piece = fichier;
     const citation = reponseA;
+    const enEdition = editionDe;
     if (!id || !moi || (!texte && !piece) || btnEnvoyer.disabled) return;
     afficher(msgEtat, "", false);
     btnEnvoyer.disabled = true;
     try {
+      if (enEdition) {
+        if (!texte) throw new Error("Le message modifié ne peut pas être vide.");
+        const rep = await sb
+          .from("messagerie_messages")
+          .update({ contenu: texte, modifie_le: new Date().toISOString() })
+          .eq("id", enEdition.id)
+          .eq("auteur_id", moi.user_id);
+        if (rep.error) throw new Error("La modification n'a pas pu être enregistrée.");
+        diffuser("edition");
+        if (id === conversationActive) {
+          editionDe = null;
+          champMessage.value = "";
+          rendreBarres();
+          await chargerMessages();
+        }
+        return;
+      }
       const ligne = { conversation_id: id, auteur_id: moi.user_id, contenu: texte, repond_a: citation ? citation.id : null };
       if (piece) {
-        const chemin = id + "/" + crypto.randomUUID() + "." + TYPES[piece.type];
-        const envoi = await sb.storage.from("messagerie").upload(chemin, piece, { contentType: piece.type });
-        if (envoi.error) throw new Error("La pièce jointe n'a pas pu être envoyée (PDF ou image, 10 Mo au maximum).");
+        const mime = (piece.type || "audio/webm").split(";")[0];
+        const ext = TYPES[mime] || "webm";
+        const chemin = id + "/" + crypto.randomUUID() + "." + ext;
+        const envoi = await sb.storage.from("messagerie").upload(chemin, piece, { contentType: mime });
+        if (envoi.error) throw new Error("Le fichier ou message vocal n'a pas pu être envoyé (10 Mo max).");
         ligne.fichier_chemin = chemin;
         ligne.fichier_nom = piece.name.slice(-200);
       }
@@ -662,6 +817,217 @@
       btnEnvoyer.disabled = false;
     }
   });
+
+  // ---------- Enregistrement vocal (v3) ----------
+  function arreterEnregistrementVocal(annuler) {
+    if (timerVocal) clearInterval(timerVocal);
+    timerVocal = null;
+    if (enregistreur && enregistreur.state !== "inactive") {
+      if (annuler) enregistreur.onstop = null;
+      try { enregistreur.stop(); } catch (_) {}
+    }
+    enregistreur = null;
+    if (fluxVocal) {
+      fluxVocal.getTracks().forEach((t) => t.stop());
+      fluxVocal = null;
+    }
+    if (btnVocal) {
+      btnVocal.classList.remove("enregistrement");
+      btnVocal.textContent = "🎙️";
+      btnVocal.title = "Enregistrer un message vocal";
+    }
+  }
+
+  if (btnVocal) {
+    btnVocal.addEventListener("click", async function () {
+      if (!conversationActive || !moi) return;
+      if (enregistreur && enregistreur.state === "recording") {
+        arreterEnregistrementVocal(false);
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        signaler(new Error("L'enregistrement vocal n'est pas pris en charge par ce navigateur."));
+        return;
+      }
+      try {
+        afficher(msgEtat, "", false);
+        fluxVocal = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mime = MediaRecorder.isTypeSupported("audio/webm")
+          ? "audio/webm"
+          : MediaRecorder.isTypeSupported("audio/mp4")
+            ? "audio/mp4"
+            : "audio/ogg";
+        morceauxVocaux = [];
+        enregistreur = new MediaRecorder(fluxVocal, { mimeType: mime });
+        enregistreur.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) morceauxVocaux.push(ev.data);
+        };
+        enregistreur.onstop = () => {
+          const blob = new Blob(morceauxVocaux, { type: mime });
+          if (blob.size > 0 && blob.size <= TAILLE_MAX) {
+            const ext = TYPES[mime] || "webm";
+            fichier = new File([blob], "vocal-" + new Date().toISOString().slice(11, 19).replace(/:/g, "-") + "." + ext, { type: mime });
+            rendreBarres();
+          }
+        };
+        enregistreur.start();
+        debutVocal = Date.now();
+        btnVocal.classList.add("enregistrement");
+        btnVocal.textContent = "⏹ 0:00";
+        btnVocal.title = "Cliquez pour arrêter l'enregistrement";
+        timerVocal = setInterval(() => {
+          const sec = Math.floor((Date.now() - debutVocal) / 1000);
+          btnVocal.textContent = "⏹ " + Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+          if (sec >= 180) arreterEnregistrementVocal(false);
+        }, 500);
+      } catch (_) {
+        arreterEnregistrementVocal(true);
+        signaler(new Error("Autorisez l'accès au microphone pour enregistrer un message vocal."));
+      }
+    });
+  }
+
+  // ---------- Appels audio & vidéo WebRTC (v3) ----------
+  function majControlesAppel(etat) {
+    if (!zoneAppel) return;
+    zoneAppel.hidden = etat === "inactif";
+    btnAppelAccepter.hidden = etat !== "entrant";
+    btnAppelRefuser.hidden = etat !== "entrant";
+    btnAppelMicro.hidden = etat !== "actif";
+    btnAppelCamera.hidden = etat !== "actif" || !modeVideoAppel;
+    btnAppelRaccrocher.hidden = etat !== "actif" && etat !== "sortant";
+    appelVideos.hidden = !(etat === "actif" && modeVideoAppel);
+  }
+
+  function creerConnexionWebRTC() {
+    const c = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    c.onicecandidate = (ev) => {
+      if (ev.candidate) diffuser("appel-ice", { candidate: ev.candidate.toJSON() });
+    };
+    c.ontrack = (ev) => {
+      const stream = ev.streams && ev.streams[0];
+      if (!stream) return;
+      if (modeVideoAppel) {
+        videoDistante.srcObject = stream;
+      } else {
+        audioDistant.srcObject = stream;
+      }
+    };
+    c.onconnectionstatechange = () => {
+      if (c.connectionState === "connected") {
+        appelStatut.textContent = (modeVideoAppel ? "🎥 Appel vidéo connecté" : "📞 Appel audio connecté");
+        majControlesAppel("actif");
+      } else if (c.connectionState === "disconnected" || c.connectionState === "failed" || c.connectionState === "closed") {
+        raccrocherAppel(false);
+      }
+    };
+    return c;
+  }
+
+  async function demarrerAppel(avecVideo) {
+    if (!conversationActive || !moi) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      signaler(new Error("Les appels audio/vidéo ne sont pas pris en charge par ce navigateur."));
+      return;
+    }
+    try {
+      raccrocherAppel(false);
+      modeVideoAppel = !!avecVideo;
+      fluxLocal = await navigator.mediaDevices.getUserMedia({ audio: true, video: modeVideoAppel });
+      if (modeVideoAppel) videoLocale.srcObject = fluxLocal;
+      pc = creerConnexionWebRTC();
+      fluxLocal.getTracks().forEach((t) => pc.addTrack(t, fluxLocal));
+      const offre = await pc.createOffer();
+      await pc.setLocalDescription(offre);
+      appelStatut.textContent = (modeVideoAppel ? "🎥 Appel vidéo en cours…" : "📞 Appel audio en cours…");
+      majControlesAppel("sortant");
+      if (modeVideoAppel) appelVideos.hidden = false;
+      diffuser("appel-offre", { sdp: offre, video: modeVideoAppel });
+    } catch (_) {
+      raccrocherAppel(false);
+      signaler(new Error("Autorisez le micro (et la caméra pour la vidéo) pour lancer l'appel."));
+    }
+  }
+
+  function recevoirOffreAppel(payload) {
+    if (pc) return;
+    offreEntrante = payload;
+    modeVideoAppel = !!payload.video;
+    appelStatut.textContent = (modeVideoAppel ? "🎥 Appel vidéo entrant de " : "📞 Appel audio entrant de ") + nomDe(payload.de);
+    majControlesAppel("entrant");
+    son();
+  }
+
+  async function accepterAppel() {
+    if (!offreEntrante) return;
+    try {
+      const payload = offreEntrante;
+      offreEntrante = null;
+      modeVideoAppel = !!payload.video;
+      fluxLocal = await navigator.mediaDevices.getUserMedia({ audio: true, video: modeVideoAppel });
+      if (modeVideoAppel) videoLocale.srcObject = fluxLocal;
+      pc = creerConnexionWebRTC();
+      fluxLocal.getTracks().forEach((t) => pc.addTrack(t, fluxLocal));
+      await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+      const reponse = await pc.createAnswer();
+      await pc.setLocalDescription(reponse);
+      appelStatut.textContent = (modeVideoAppel ? "🎥 Appel vidéo connecté" : "📞 Appel audio connecté");
+      majControlesAppel("actif");
+      diffuser("appel-reponse", { sdp: reponse });
+    } catch (_) {
+      raccrocherAppel(true);
+      signaler(new Error("Impossible d'accepter l'appel : vérifiez les autorisations micro/caméra."));
+    }
+  }
+
+  async function recevoirReponseAppel(payload) {
+    if (!pc || !payload.sdp) return;
+    await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+    appelStatut.textContent = (modeVideoAppel ? "🎥 Appel vidéo connecté" : "📞 Appel audio connecté");
+    majControlesAppel("actif");
+  }
+
+  function raccrocherAppel(notifierPair, infoFin) {
+    if (notifierPair) diffuser("appel-fin");
+    if (pc) {
+      try { pc.close(); } catch (_) {}
+      pc = null;
+    }
+    if (fluxLocal) {
+      fluxLocal.getTracks().forEach((t) => t.stop());
+      fluxLocal = null;
+    }
+    offreEntrante = null;
+    if (videoDistante) videoDistante.srcObject = null;
+    if (videoLocale) videoLocale.srcObject = null;
+    if (audioDistant) audioDistant.srcObject = null;
+    majControlesAppel("inactif");
+    if (infoFin) afficher(msgEtat, infoFin, false);
+  }
+
+  if (btnAppelAudio) btnAppelAudio.addEventListener("click", () => demarrerAppel(false));
+  if (btnAppelVideo) btnAppelVideo.addEventListener("click", () => demarrerAppel(true));
+  if (btnAppelAccepter) btnAppelAccepter.addEventListener("click", () => accepterAppel());
+  if (btnAppelRefuser) btnAppelRefuser.addEventListener("click", () => raccrocherAppel(true));
+  if (btnAppelRaccrocher) btnAppelRaccrocher.addEventListener("click", () => raccrocherAppel(true));
+  if (btnAppelMicro) {
+    btnAppelMicro.addEventListener("click", () => {
+      if (!fluxLocal) return;
+      const track = fluxLocal.getAudioTracks()[0];
+      if (!track) return;
+      track.enabled = !track.enabled;
+      btnAppelMicro.textContent = track.enabled ? "🎙️ Micro" : "🔇 Micro coupé";
+    });
+  }
+  if (btnAppelCamera) {
+    btnAppelCamera.addEventListener("click", () => {
+      if (!fluxLocal) return;
+      const track = fluxLocal.getVideoTracks()[0];
+      if (!track) return;
+      track.enabled = !track.enabled;
+      btnAppelCamera.textContent = track.enabled ? "📷 Caméra" : "🚫 Caméra coupée";
+    });
+  }
 
   champFichier.addEventListener("change", function () {
     const choisi = champFichier.files[0];
