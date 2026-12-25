@@ -454,7 +454,7 @@
       }
     } catch (_) { if (info) info.textContent = "Prospection indisponible pour l'instant."; }
   }
-  var VILLES_AUTO = ["Ottawa", "Gatineau", "Montréal", "Toronto"];
+  var VILLES_AUTO = ["Ottawa", "Gatineau", "Montréal"];
   var idxAuto = 0;
   var chkAuto = document.getElementById("pr-auto");
   if (chkAuto) {
