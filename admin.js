@@ -448,25 +448,23 @@
       if (info) info.textContent = action === "rechercher"
         ? ((r.data.ajoutes || 0) + " nouvelle(s) entreprise(s) ajoutée(s) · " + nbNouveaux + " à contacter · " + nbContactes + " déjà contacté(s) masqué(s).")
         : (nbNouveaux + " prospect(s) à contacter · " + nbContactes + " déjà contacté(s) masqué(s).");
-      if (!action && !PROSPECTS.length && !chargerProspects._autoLance) {
-        chargerProspects._autoLance = true;
-        chargerProspects("rechercher", { ville: "", secteur: "plombier_electricien" });
-      }
     } catch (_) { if (info) info.textContent = "Prospection indisponible pour l'instant."; }
   }
   var VILLES_AUTO = ["Ottawa", "Gatineau", "Montréal"];
   var idxAuto = 0;
   var chkAuto = document.getElementById("pr-auto");
   if (chkAuto) {
-    var sauveAuto = localStorage.getItem("allo_pr_auto");
-    if (sauveAuto !== null) chkAuto.checked = sauveAuto === "1";
-    chkAuto.addEventListener("change", function () { localStorage.setItem("allo_pr_auto", chkAuto.checked ? "1" : "0"); });
+    // Décochée par défaut ; même cochée : page visible et au plus une recherche par heure.
+    chkAuto.checked = localStorage.getItem("allo_pr_auto_v2") === "1";
+    chkAuto.addEventListener("change", function () { localStorage.setItem("allo_pr_auto_v2", chkAuto.checked ? "1" : "0"); });
     setInterval(function () {
-      if (!chkAuto.checked || document.getElementById("admin").hidden) return;
+      if (!chkAuto.checked || document.visibilityState !== "visible" || document.getElementById("admin").hidden) return;
+      if (Date.now() - Number(localStorage.getItem("allo_pr_auto_dernier") || 0) < 3600000) return;
+      localStorage.setItem("allo_pr_auto_dernier", String(Date.now()));
       var ville = VILLES_AUTO[idxAuto % VILLES_AUTO.length];
       idxAuto += 1;
       chargerProspects("rechercher", { ville: ville, secteur: "plombier_electricien" });
-    }, 300000);
+    }, 60000);
   }
   var btnRech = document.getElementById("pr-rechercher");
   if (btnRech) btnRech.addEventListener("click", function () {
