@@ -54,7 +54,7 @@
     function afficher() {
       var h = location.hash.slice(1), j = (h.match(/^j=([0-9a-f-]{36})$/i) || [])[1];
       // Sans « # » : retour d'un désabonnement déjà fait (lien des agences).
-      var etat = j ? "confirmer" : (h === "lien-invalide" || h === "erreur" ? h : "fait");
+      var etat = j ? "confirmer" : (h.indexOf("j=") === 0 ? "lien-invalide" : h === "lien-invalide" || h === "erreur" ? h : "fait");
       if (j) document.getElementById("forme").action = "https://gippffybbnhbnrxqwlla.supabase.co/functions/v1/desabonnement?page=1&jeton=" + j;
       document.querySelectorAll("[data-etat]").forEach(function (e) { e.style.display = e.getAttribute("data-etat") === etat ? "block" : "none"; });
     }
