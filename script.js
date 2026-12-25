@@ -581,22 +581,37 @@ if (!document.getElementById("allo-langues-script")) {
   document.body.appendChild(sLang);
 }
 
-// Menus déroulants dans l'en-tête avec sous-titres descriptifs (style TradeZero)
+// 6 menus déroulants dans l'en-tête avec sous-titres (style TradeZero) + vues courtes par rubrique
 (function () {
   var nav = document.querySelector("header.entete nav.menu#menu");
   if (!nav) return;
 
   var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+  if (page === "") page = "index.html";
+
   var groupes = [
+    {
+      label: "Accueil",
+      actifs: ["index.html"],
+      items: [
+        { titre: "Présentation", sous: "Votre réceptionniste virtuelle 24/7", href: "index.html?vue=presentation" },
+        { titre: "Comparatif des coûts", sous: "Une fraction du coût d'un poste", href: "index.html?vue=couts" },
+        { titre: "Prête en 3 étapes", sous: "Mise en route en 5 minutes sans technicien", href: "index.html?vue=etapes" },
+        { titre: "Calculateur d'appels manqués", sous: "Estimer ce que vous coûtent vos absences", href: "index.html?vue=calculateur" },
+        { titre: "Simulateur d'accueil", sous: "Écouter votre propre message d'accueil", href: "index.html?vue=simulateur" },
+        { titre: "Ottawa-Gatineau & Loi 25", sous: "Notre mission et protection de vos données", href: "index.html?vue=mission" },
+      ],
+    },
     {
       label: "Solution",
       actifs: ["solution.html", "videos.html"],
       items: [
-        { titre: "Comment ça marche", sous: "Votre réceptionniste virtuelle 24/7", href: "solution.html" },
-        { titre: "Vidéo de présentation", sous: "Tout comprendre en 1 minute", href: "solution.html#video-promo" },
-        { titre: "Simulateur d'accueil", sous: "Écouter votre propre message d'accueil", href: "index.html#simulateur-accueil" },
-        { titre: "Calculateur d'appels manqués", sous: "Estimer ce que vous coûtent les absences", href: "index.html#calculateur" },
-        { titre: "Vidéos & démonstrations", sous: "Guides par forfait et mises en situation", href: "videos.html" },
+        { titre: "Comment ça marche", sous: "Ce qui se passe quand votre téléphone sonne", href: "solution.html?vue=comment" },
+        { titre: "Avant / Après", sous: "Boîte vocale vs réponse immédiate 24/7", href: "solution.html?vue=probleme" },
+        { titre: "Vidéo de présentation", sous: "Tout comprendre en 1 minute", href: "solution.html?vue=video" },
+        { titre: "Ce qui est inclus", sous: "Agenda, rappels SMS, avis Google & Loi 25", href: "solution.html?vue=inclus" },
+        { titre: "Démarrer en 3 étapes", sous: "Activation rapide sans matériel", href: "solution.html?vue=etapes" },
+        { titre: "Toutes nos vidéos", sous: "Guides et démonstrations par forfait", href: "videos.html" },
       ],
     },
     {
@@ -613,9 +628,13 @@ if (!document.getElementById("allo-langues-script")) {
       label: "Forfaits",
       actifs: ["forfaits.html", "renvoi-appels.html"],
       items: [
-        { titre: "Voir tous les forfaits", sous: "Gratuit 0 $, Solo 33 $, Essentiel 89 $, Pro 199 $, Premium 399 $", href: "forfaits.html" },
+        { titre: "Les 5 forfaits", sous: "Gratuit 0 $, Solo 33 $, Essentiel 89 $, Pro 199 $, Premium 399 $", href: "forfaits.html?vue=grille" },
         { titre: "Forfait Gratuit (0 $)", sous: "3 appels gratuits de 3 min 20 s, sans carte", href: "forfaits.html?commencer=1#gratuit" },
-        { titre: "Installation & renvoi d'appel", sous: "Gardez votre numéro actuel en 5 minutes", href: "renvoi-appels.html" },
+        { titre: "Options & minutes", sous: "Dépassement, packs de minutes et partenaires", href: "forfaits.html?vue=options" },
+        { titre: "Tableau comparatif", sous: "Comparer toutes les fonctions en détail", href: "forfaits.html?vue=comparatif" },
+        { titre: "Installation par forfait", sous: "Guides pas à pas et vidéos", href: "forfaits.html?vue=installation" },
+        { titre: "Questions facturation", sous: "Annulation, changement et dépassement", href: "forfaits.html?vue=questions" },
+        { titre: "Renvoi d'appel", sous: "Gardez votre numéro actuel en 5 minutes", href: "renvoi-appels.html" },
       ],
     },
     {
@@ -627,19 +646,20 @@ if (!document.getElementById("allo-langues-script")) {
         { titre: "Contact & équipe Ottawa", sous: "Parler directement à notre équipe", href: "contact.html" },
       ],
     },
+    {
+      label: "Espace client",
+      actifs: ["espace-client.html", "installation.html", "connexion.html"],
+      items: [
+        { titre: "Mon espace client", sous: "Appels, agenda, carnet clients et factures", href: "espace-client.html" },
+        { titre: "Mes réglages & installation", sous: "Horaires, consignes, Google Agenda et numéro", href: "installation.html" },
+        { titre: "Se connecter", sous: "Accès sécurisé par lien ou mot de passe", href: "connexion.html" },
+      ],
+    },
   ];
 
   var frag = document.createDocumentFragment();
-  var lienAccueil = document.createElement("a");
-  lienAccueil.href = "/";
-  lienAccueil.textContent = "Accueil";
-  if (page === "" || page === "index.html") {
-    lienAccueil.className = "actif";
-    lienAccueil.setAttribute("aria-current", "page");
-  }
-  frag.appendChild(lienAccueil);
-
   var drops = [];
+
   groupes.forEach(function (g) {
     var wrap = document.createElement("div");
     wrap.className = "nav-drop";
@@ -691,12 +711,6 @@ if (!document.getElementById("allo-langues-script")) {
     frag.appendChild(wrap);
   });
 
-  var lienCompte = document.createElement("a");
-  lienCompte.href = "espace-client.html";
-  lienCompte.className = "lien-compte" + (page === "espace-client.html" || page === "installation.html" ? " actif" : "");
-  lienCompte.textContent = "Espace client";
-  frag.appendChild(lienCompte);
-
   nav.textContent = "";
   nav.appendChild(frag);
 
@@ -716,4 +730,70 @@ if (!document.getElementById("allo-langues-script")) {
       });
     }
   });
+
+  // Vues courtes ciblées : chaque choix de menu affiche uniquement la rubrique demandée
+  var main = document.querySelector("main");
+  if (!main) return;
+  var sections = Array.prototype.slice.call(main.querySelectorAll(":scope > section"));
+  if (sections.length < 3) return;
+
+  var params = new URLSearchParams(location.search);
+  var vue = (params.get("vue") || "").toLowerCase();
+  var hash = (location.hash || "").toLowerCase();
+
+  var cartes = null;
+  if (page === "index.html") {
+    if (!vue) {
+      if (hash === "#calculateur") vue = "calculateur";
+      else if (hash === "#simulateur-accueil") vue = "simulateur";
+      else if (hash === "#mission-humaine" || hash === "#vos-donnees") vue = "mission";
+      else vue = "presentation";
+    }
+    cartes = {
+      presentation: [0, 1],
+      couts: [2, 3],
+      etapes: [4, 6],
+      calculateur: [5],
+      simulateur: [7],
+      mission: [8, 9],
+    };
+  } else if (page === "solution.html") {
+    if (!vue) {
+      if (hash === "#video-promo") vue = "video";
+      else vue = "comment";
+    }
+    cartes = {
+      probleme: [1],
+      comment: [2],
+      video: [3],
+      inclus: [4],
+      etapes: [5, 6],
+    };
+  } else if (page === "forfaits.html") {
+    if (!vue) {
+      if (hash === "#depassement") vue = "options";
+      else if (hash === "#guide-installation-forfaits") vue = "installation";
+      else if (hash === "#essai" || hash === "#annuler") vue = "questions";
+      else vue = "grille";
+    }
+    cartes = {
+      grille: [0, 1],
+      options: [2],
+      comparatif: [3],
+      installation: [4],
+      questions: [5, 6],
+    };
+  }
+
+  if (cartes && cartes[vue]) {
+    var visibles = cartes[vue];
+    sections.forEach(function (sec, idx) {
+      if (visibles.indexOf(idx) === -1) sec.classList.add("vue-masquee");
+      else sec.classList.remove("vue-masquee");
+    });
+    // Ouvrir les tableaux comparatifs automatiquement quand on choisit « Tableau comparatif »
+    if (page === "forfaits.html" && vue === "comparatif") {
+      sections[3] && sections[3].querySelectorAll("details.detail-tableau").forEach(function (d) { d.open = true; });
+    }
+  }
 })();

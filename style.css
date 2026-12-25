@@ -3852,9 +3852,12 @@ textarea:focus {
   transition: opacity 0.18s var(--courbe-douce), transform 0.2s var(--courbe-douce), visibility 0.18s;
   z-index: 60;
 }
-.nav-drop:last-of-type .nav-panneau {
+.nav-drop:nth-last-of-type(-n+2) .nav-panneau {
   left: auto;
   right: 0;
+}
+.vue-masquee {
+  display: none !important;
 }
 .nav-drop.ouvert > .nav-panneau {
   opacity: 1;
