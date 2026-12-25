@@ -294,7 +294,7 @@
               <h2 class="admin-titre" id="titre-prospects" style="margin:0">Recherche locale &amp; prospection automatique (OpenStreetMap · LCAP)</h2>
               <button type="button" id="pr-toggle-auto" class="bouton bouton-contour-clair bouton-petit">⏸ Pause la prospection</button>
             </div>
-            <p class="admin-intro">Recherche gratuite via OpenStreetMap. L'envoi automatique LCAP tourne du lundi au vendredi à 9 h 15 (plombiers &amp; électriciens, Ottawa-Gatineau) avec contrôle qualité et pause en un clic.</p>
+            <p class="admin-intro">Recherche gratuite via OpenStreetMap. L'envoi automatique LCAP tourne du lundi au vendredi à 9 h 15 (plombiers &amp; électriciens, Ottawa-Gatineau et Montréal) avec contrôle qualité et pause en un clic.</p>
             <div class="admin-filtres">
               <label>Ville (Ottawa, Gatineau, Montréal ou Toronto)
                 <input id="pr-ville" list="pr-villes" value="" placeholder="Ottawa, Gatineau, Montréal ou Toronto">
@@ -323,7 +323,7 @@
               </label>
               <button type="button" id="pr-rechercher" class="bouton bouton-jaune bouton-petit">Rechercher des entreprises</button>
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
-                <input type="checkbox" id="pr-auto" checked> Recherche auto
+                <input type="checkbox" id="pr-auto"> Recherche auto (1 par heure)
               </label>
               <label>Statut
                 <select id="pr-statut">
@@ -512,7 +512,7 @@
   <script src="script.js?v=37"></script>
   <script src="anim.js?v=27"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="admin.js?v=28"></script>
+  <script src="admin.js?v=29"></script>
   <script src="admin-equipe.js?v=7"></script>
 </body>
 </html>
