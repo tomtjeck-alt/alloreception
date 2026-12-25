@@ -3649,6 +3649,11 @@ summary:focus-visible {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.13);
   box-shadow: var(--bordure-reflet);
+  white-space: nowrap;
+  font-size: clamp(0.68rem, 1.15vw, 0.84rem);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Boutons tactiles et raffinés */
