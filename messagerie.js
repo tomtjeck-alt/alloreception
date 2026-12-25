@@ -1,4 +1,4 @@
-// Messagerie interne des dirigeants d'Allo Réception.
+// Messagerie interne des travailleurs invités d'Allo Réception.
 // La vraie protection est dans la base (RLS) : les contrôles de cette page ne sont que du confort.
 (function () {
   "use strict";
@@ -36,6 +36,7 @@
   const msgEtat = $("msg-etat");
   const formConnexion = $("form-connexion");
   const formNouvelle = $("form-nouvelle");
+  const formInviter = $("form-inviter");
   const formEnvoi = $("form-envoi");
   const choixMembre = $("choix-membre");
   const cadre = $("cadre");
@@ -150,7 +151,7 @@
 
   function nomDe(userId) {
     const m = membres.find((x) => x.user_id === userId);
-    return m ? m.nom_affiche : "Dirigeant";
+    return m ? m.nom_affiche : "Travailleur";
   }
 
   function autreMembre(conv) {
@@ -240,15 +241,17 @@
     const authz = await sb.rpc("messagerie_est_autorise");
     if (authz.error) throw new Error("Impossible de vérifier l'accès.");
     if (!authz.data) {
-      throw new Error("Cet espace est réservé aux 4 dirigeants. Un compte collaborateur n'y a pas accès.");
+      throw new Error("Cet espace est réservé aux travailleurs invités. Un compte non inscrit n'y a pas accès.");
     }
     const profil = await sb
       .from("messagerie_utilisateurs")
-      .select("user_id, courriel, nom_affiche, actif")
+      .select("user_id, courriel, nom_affiche, actif, role")
       .eq("user_id", user.id)
       .maybeSingle();
     if (profil.error) throw new Error(profil.error.message);
-    if (!profil.data || !profil.data.actif) throw new Error("Cet espace est réservé aux 4 dirigeants.");
+    if (!profil.data || !profil.data.actif) {
+      throw new Error("Cet espace est réservé aux travailleurs invités.");
+    }
     return profil.data;
   }
 
@@ -256,12 +259,12 @@
   async function chargerMembres() {
     const rep = await sb
       .from("messagerie_utilisateurs")
-      .select("user_id, nom_affiche, courriel, actif")
+      .select("user_id, nom_affiche, courriel, actif, role")
       .order("nom_affiche");
     if (rep.error) throw new Error(rep.error.message);
     membres = rep.data || [];
     choixMembre.textContent = "";
-    const vide = creer("option", "", "Choisir un dirigeant");
+    const vide = creer("option", "", "Choisir un travailleur");
     vide.value = "";
     choixMembre.appendChild(vide);
     membres
@@ -767,6 +770,7 @@
     elMeta.textContent = moi.courriel + " · messages internes seulement";
     afficher(msgEtat, "", false);
     majBoutonNotif();
+    if (formInviter) formInviter.hidden = moi.role !== "admin";
     await chargerMembres();
     await chargerConversations();
     await ecouterTout();
@@ -810,6 +814,31 @@
       await refuser(err);
     }
   });
+
+  if (formInviter) {
+    formInviter.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (!moi || moi.role !== "admin") {
+        signaler(new Error("Seules les personnes autorisées peuvent inviter un travailleur."));
+        return;
+      }
+      const mail = String(($("inviter-courriel") && $("inviter-courriel").value) || "").trim().toLowerCase();
+      const nom = String(($("inviter-nom") && $("inviter-nom").value) || "").trim();
+      if (!estCourrielPro(mail)) {
+        signaler(new Error("Identifiant professionnel @alloreception.ca requis."));
+        return;
+      }
+      const rep = await sb.rpc("messagerie_ajouter_membre", { p_courriel: mail, p_nom_affiche: nom });
+      if (rep.error) {
+        signaler(new Error(rep.error.message || "L'invitation n'a pas pu être enregistrée."));
+        return;
+      }
+      if ($("inviter-courriel")) $("inviter-courriel").value = "";
+      if ($("inviter-nom")) $("inviter-nom").value = "";
+      afficher(msgEtat, "Travailleur invité. Il pourra se connecter avec son compte.", false);
+      await chargerMembres();
+    });
+  }
 
   formNouvelle.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -864,6 +893,8 @@
         if (envoi.error) throw new Error("Le fichier ou message vocal n'a pas pu être envoyé (10 Mo max).");
         ligne.fichier_chemin = chemin;
         ligne.fichier_nom = piece.name.slice(-200);
+        ligne.fichier_type = mime;
+        ligne.fichier_taille = piece.size;
       }
       const rep = await sb.from("messagerie_messages").insert(ligne);
       if (rep.error) throw new Error("Le message n'a pas pu être envoyé.");
@@ -1350,6 +1381,15 @@
   sb.auth.onAuthStateChange((evenement) => {
     if (evenement === "SIGNED_OUT" && moi) montrerConnexion();
   });
+
+  window.MessagerieInterne = {
+    recevoirOffreAppel: recevoirOffreAppel,
+    recevoirReponseAppel: recevoirReponseAppel,
+    demarrerAppel: demarrerAppel,
+    etat: function () {
+      return { moi: moi, messages: messages, conversationActive: conversationActive };
+    },
+  };
 
   demarrer();
 })();
