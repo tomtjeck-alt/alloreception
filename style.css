@@ -3577,3 +3577,370 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   min-width: 0;
   overflow-wrap: break-word;
 }
+
+/* =========================================================
+   Finition web-designer subtile — ensemble du site (v69)
+   ========================================================= */
+:root {
+  --lueur-jaune: 0 8px 24px -6px rgba(250, 204, 21, 0.22);
+  --lueur-bleue: 0 20px 56px -20px rgba(110, 139, 255, 0.22);
+  --bordure-reflet: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --courbe-douce: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::selection {
+  background: rgba(250, 204, 21, 0.24);
+  color: #ffffff;
+}
+
+/* Typographie éditoriale et chiffres alignés */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+p, li {
+  text-wrap: pretty;
+}
+.montant,
+.prix,
+.stat-valeur,
+.agent-stats strong,
+.minutes strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessibilité clavier soignée */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid rgba(250, 204, 21, 0.78);
+  outline-offset: 3px;
+}
+
+/* En-tête verre dépoli plus fin */
+.entete {
+  background: rgba(7, 11, 26, 0.78);
+  backdrop-filter: saturate(170%) blur(18px);
+  -webkit-backdrop-filter: saturate(170%) blur(18px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.logo .logo-icone {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px -4px rgba(250, 204, 21, 0.32);
+  transition: transform 0.22s var(--courbe-douce);
+}
+.logo:hover .logo-icone {
+  transform: scale(1.04);
+}
+.menu a {
+  transition: color 0.18s var(--courbe-douce), background 0.18s var(--courbe-douce);
+}
+.menu a.actif {
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: var(--bordure-reflet);
+}
+
+/* Hero plus respirant, accent moins néon */
+.hero h1 .accent {
+  text-shadow: 0 10px 34px rgba(250, 204, 21, 0.22);
+}
+.pastille {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow: var(--bordure-reflet);
+  white-space: nowrap;
+  font-size: clamp(0.68rem, 1.15vw, 0.84rem);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Boutons tactiles et raffinés */
+.bouton {
+  letter-spacing: -0.005em;
+  transition:
+    transform 0.22s var(--courbe-douce),
+    box-shadow 0.24s var(--courbe-douce),
+    background 0.2s var(--courbe-douce),
+    border-color 0.2s var(--courbe-douce),
+    color 0.2s var(--courbe-douce);
+}
+.bouton:hover {
+  transform: translateY(-1.5px);
+}
+.bouton:active {
+  transform: translateY(0) scale(0.985);
+}
+.bouton-jaune {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 22px -6px rgba(250, 204, 21, 0.35);
+}
+.bouton-jaune:hover {
+  background: #FDE047;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 12px 28px -6px rgba(250, 204, 21, 0.44);
+}
+.bouton-bleu {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 22px -8px rgba(0, 0, 0, 0.45);
+}
+.bouton-contour-clair,
+.bouton-contour {
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.025);
+  box-shadow: var(--bordure-reflet);
+}
+.bouton-contour-clair:hover,
+.bouton-contour:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.065);
+}
+
+/* Surfaces et cartes : profondeur discrète avec filet supérieur */
+.carte,
+.fonctions li,
+.etapes li,
+.panneau-comparaison,
+.forfait,
+.temoignage,
+.contact-carte {
+  background: linear-gradient(180deg, rgba(18, 27, 57, 0.88), rgba(13, 20, 44, 0.94));
+  border-color: rgba(255, 255, 255, 0.085);
+  box-shadow: var(--bordure-reflet), 0 12px 32px -16px rgba(0, 0, 0, 0.52);
+  transition:
+    transform 0.25s var(--courbe-douce),
+    border-color 0.25s var(--courbe-douce),
+    box-shadow 0.25s var(--courbe-douce);
+}
+.carte:hover,
+.fonctions li:hover,
+.etapes li:hover,
+.forfait:hover,
+.contact-carte:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.19);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 44px -16px rgba(0, 0, 0, 0.62);
+}
+.forfait-vedette,
+.forfait-vedette:hover {
+  border-color: rgba(250, 204, 21, 0.45);
+  box-shadow: inset 0 1px 0 rgba(250, 204, 21, 0.22), 0 20px 48px -18px rgba(250, 204, 21, 0.2);
+}
+.agent {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), var(--ombre-forte), var(--lueur-bleue);
+}
+.carte-icone {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: var(--bordure-reflet);
+}
+
+/* Accordéons FAQ et détails */
+details {
+  transition: border-color 0.2s var(--courbe-douce), background 0.2s var(--courbe-douce);
+}
+details[open] {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Champs de formulaires : contour doux au focus */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  transition: border-color 0.18s var(--courbe-douce), box-shadow 0.18s var(--courbe-douce), background 0.18s var(--courbe-douce);
+}
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  border-color: rgba(110, 139, 255, 0.6);
+  box-shadow: 0 0 0 3px rgba(110, 139, 255, 0.14);
+  outline: none;
+}
+
+/* Pied de page sobre */
+.pied {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.pied a {
+  transition: color 0.18s var(--courbe-douce);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bouton,
+  .carte,
+  .fonctions li,
+  .etapes li,
+  .forfait,
+  .logo .logo-icone {
+    transition: none;
+  }
+  .bouton:hover,
+  .carte:hover,
+  .fonctions li:hover,
+  .etapes li:hover,
+  .forfait:hover {
+    transform: none;
+  }
+}
+
+/* =========================================================
+   Menus déroulants dans l'en-tête (style TradeZero, v71)
+   ========================================================= */
+.entete {
+  overflow: visible;
+}
+.menu {
+  gap: 4px;
+}
+.nav-drop {
+  position: relative;
+}
+.nav-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: var(--texte);
+  font-family: inherit;
+  font-size: 0.93rem;
+  font-weight: 500;
+  padding: 8px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.18s var(--courbe-douce), background 0.18s var(--courbe-douce);
+}
+.nav-drop-btn:hover,
+.nav-drop.ouvert > .nav-drop-btn,
+.nav-drop:focus-within > .nav-drop-btn {
+  color: var(--titre);
+  background: rgba(255, 255, 255, 0.07);
+}
+.nav-drop-btn.actif {
+  color: var(--titre);
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: var(--bordure-reflet);
+}
+.nav-drop-chevron {
+  font-size: 0.72rem;
+  opacity: 0.72;
+  transition: transform 0.22s var(--courbe-douce), opacity 0.2s var(--courbe-douce);
+}
+.nav-drop.ouvert > .nav-drop-btn .nav-drop-chevron {
+  transform: rotate(180deg);
+  opacity: 1;
+  color: var(--jaune);
+}
+.nav-panneau {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  min-width: 310px;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgba(11, 17, 40, 0.96);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 24px 60px -12px rgba(0, 0, 0, 0.72);
+  display: grid;
+  gap: 4px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity 0.18s var(--courbe-douce), transform 0.2s var(--courbe-douce), visibility 0.18s;
+  z-index: 60;
+}
+.nav-drop:nth-last-of-type(-n+2) .nav-panneau {
+  left: auto;
+  right: 0;
+}
+.vue-masquee {
+  display: none !important;
+}
+.nav-drop.ouvert > .nav-panneau {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.nav-panneau a.nav-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  text-decoration: none;
+  background: transparent;
+  transition: background 0.16s var(--courbe-douce), border-color 0.16s var(--courbe-douce);
+  border: 1px solid transparent;
+}
+.nav-panneau a.nav-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+.nav-item-titre {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--titre);
+  line-height: 1.25;
+}
+.nav-panneau a.nav-item:hover .nav-item-titre {
+  color: var(--jaune);
+}
+.nav-item-sous {
+  font-size: 0.79rem;
+  font-weight: 400;
+  color: var(--texte-doux);
+  line-height: 1.35;
+}
+@media (hover: hover) and (min-width: 901px) {
+  .nav-drop:hover > .nav-panneau {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .nav-drop:hover > .nav-drop-btn .nav-drop-chevron {
+    transform: rotate(180deg);
+    opacity: 1;
+    color: var(--jaune);
+  }
+  /* Pont invisible pour éviter la fermeture entre le bouton et le panneau */
+  .nav-drop::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .nav-drop {
+    width: 100%;
+  }
+  .nav-drop-btn {
+    width: 100%;
+    justify-content: space-between;
+    padding: 11px 14px;
+    border-radius: 12px;
+  }
+  .nav-panneau {
+    position: static;
+    min-width: 0;
+    margin: 4px 0 8px;
+    padding: 6px;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    display: none;
+    box-shadow: none;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .nav-drop.ouvert > .nav-panneau {
+    display: grid;
+  }
+}
