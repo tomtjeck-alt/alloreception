@@ -390,7 +390,7 @@
     btn.className = "bouton " + (prospectionActive ? "bouton-contour-clair" : "bouton-jaune") + " bouton-petit";
   }
   function messageProspect(p) {
-    return "Bonjour l'équipe de " + p.nom + ",\n\n"
+    return (p.nom ? "Bonjour l'équipe de " + p.nom + "," : "Bonjour,") + "\n\n"
       + "Vous manquez parfois des appels quand vous êtes occupés avec un client ? "
       + "Allo Réception répond à vos appels et SMS 24/7, prend les rendez-vous directement dans Google Agenda et envoie les confirmations par texto.\n\n"
       + "Commencez gratuitement (3 appels gratuits de 3 min 20 s, sans carte) sur https://alloreception.ca.\n\n"
@@ -421,7 +421,9 @@
       var btnEnvoi = p.courriel && p.statut !== "desabonne"
         ? '<button type="button" class="bouton ' + (p.statut === "contacte" ? "bouton-contour-clair" : "bouton-jaune") + ' bouton-petit" data-envoyer="' + esc(p.id) + '">' + (p.statut === "contacte" ? "Envoyé ✓ (Renvoyer)" : "Envoyer courriel") + "</button> "
         : "";
-      return "<tr><td><strong>" + esc(p.nom) + "</strong></td><td>" + esc(p.secteur) + "<br><span class=\"note-compte\">" + esc(p.ville) + "</span></td><td>" + contact + "</td><td>" + sel + "</td><td>" + btnEnvoi + "<button type=\"button\" class=\"bouton bouton-contour-clair bouton-petit\" data-copier=\"" + esc(p.id) + "\">Copier message</button></td></tr>";
+      var aVerifier = String(p.raison_rejet || "").indexOf("À vérifier") === 0
+        ? "<br><span class=\"note-compte\">⚠️ " + esc(p.raison_rejet) + "</span>" : "";
+      return "<tr><td><strong>" + esc(p.nom || "(nom inconnu)") + "</strong>" + aVerifier + "</td><td>" + esc(p.secteur) + "<br><span class=\"note-compte\">" + esc(p.ville) + "</span></td><td>" + contact + "</td><td>" + sel + "</td><td>" + btnEnvoi + "<button type=\"button\" class=\"bouton bouton-contour-clair bouton-petit\" data-copier=\"" + esc(p.id) + "\">Copier message</button></td></tr>";
     }).join("");
   }
   async function chargerProspects(action, extra) {
@@ -517,7 +519,7 @@
           body: {
             action: "envoyer",
             id: pEnv.id,
-            sujet: "Ne manquez plus aucun appel chez " + pEnv.nom,
+            sujet: "Ne manquez plus aucun appel" + (pEnv.nom ? " chez " + pEnv.nom : ""),
             texte: messageProspect(pEnv),
           },
         });
