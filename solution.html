@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=70">
+  <link rel="stylesheet" href="style.css?v=71">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -62,24 +62,6 @@
       </div>
     </section>
 
-    <section class="cascade-zone" aria-label="Explorer la solution étape par étape">
-      <div class="conteneur">
-        <div class="cascade-intro">
-          <p class="surtitre">Explorer en cascade</p>
-          <h2>Tout découvrir en un clic, sans défiler</h2>
-          <p>Cliquez sur une étape ci-dessous pour afficher les détails.</p>
-        </div>
-        <div class="cascade-liste">
-          <details class="cascade-bloc" name="cascade-solution">
-            <summary class="cascade-btn">
-              <span class="cascade-num">01</span>
-              <span class="cascade-texte">
-                <span class="cascade-titre">Avant / Après : pourquoi aucun appel ne se perd</span>
-                <span class="cascade-resume">Boîte vocale vs réponse immédiate 24/7</span>
-              </span>
-              <span class="cascade-fleche" aria-hidden="true"></span>
-            </summary>
-            <div class="cascade-contenu">
     <!-- 2. Le problème, puis la réponse -->
     <section class="section">
       <div class="conteneur">
@@ -110,19 +92,6 @@
     </section>
 
     <!-- 3. Comment ça marche -->
-            </div>
-          </details>
-
-          <details class="cascade-bloc" name="cascade-solution">
-            <summary class="cascade-btn">
-              <span class="cascade-num">02</span>
-              <span class="cascade-texte">
-                <span class="cascade-titre">Ce qui se passe quand votre téléphone sonne</span>
-                <span class="cascade-resume">Accueil, prise de rendez-vous et résumé instantané</span>
-              </span>
-              <span class="cascade-fleche" aria-hidden="true"></span>
-            </summary>
-            <div class="cascade-contenu">
     <section class="section section-claire">
       <div class="conteneur">
         <div class="sol-entete">
@@ -202,19 +171,6 @@
     </section>
 
     <!-- 4. La vidéo (chargée seulement au clic) -->
-            </div>
-          </details>
-
-          <details class="cascade-bloc" name="cascade-solution">
-            <summary class="cascade-btn">
-              <span class="cascade-num">03</span>
-              <span class="cascade-texte">
-                <span class="cascade-titre">Tout comprendre en 1 minute (vidéo)</span>
-                <span class="cascade-resume">De l'inscription au premier rendez-vous pris</span>
-              </span>
-              <span class="cascade-fleche" aria-hidden="true"></span>
-            </summary>
-            <div class="cascade-contenu">
     <section class="section" id="video-promo">
       <div class="conteneur sol-video">
         <div class="sol-video-texte">
@@ -232,19 +188,6 @@
     </section>
 
     <!-- 5. Ce qui est inclus -->
-            </div>
-          </details>
-
-          <details class="cascade-bloc" name="cascade-solution">
-            <summary class="cascade-btn">
-              <span class="cascade-num">04</span>
-              <span class="cascade-texte">
-                <span class="cascade-titre">Ce qui est inclus &amp; démarrage en 3 étapes</span>
-                <span class="cascade-resume">Agenda, rappels SMS, Loi 25 et mise en route sans technicien</span>
-              </span>
-              <span class="cascade-fleche" aria-hidden="true"></span>
-            </summary>
-            <div class="cascade-contenu">
     <section class="section section-claire">
       <div class="conteneur">
         <div class="sol-entete">
@@ -276,12 +219,6 @@
     </section>
 
     <!-- 7. Passer à l'action -->
-            </div>
-          </details>
-        </div>
-      </div>
-    </section>
-
     <section class="section cta-final">
       <div class="conteneur">
         <h2>Votre réceptionniste vous attend</h2>
@@ -330,7 +267,7 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=35"></script>
+  <script src="script.js?v=36"></script>
   <script src="assistant.js?v=26"></script>
   <script src="anim.js?v=26"></script>
   <script>
@@ -348,19 +285,11 @@
       document.querySelectorAll('a[href="#video-promo"]').forEach(function (lien) {
         lien.addEventListener('click', function (e) {
           e.preventDefault();
-          var bloc = document.getElementById('video-promo');
-          var details = bloc && bloc.closest('details.cascade-bloc');
-          if (details && !details.open) details.open = true;
-          bloc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          document.getElementById('video-promo').scrollIntoView({ behavior: 'smooth', block: 'center' });
           lire();
         });
       });
-      if (location.hash === '#video-promo') {
-        var blocInit = document.getElementById('video-promo');
-        var detailsInit = blocInit && blocInit.closest('details.cascade-bloc');
-        if (detailsInit && !detailsInit.open) detailsInit.open = true;
-        lire();
-      }
+      if (location.hash === '#video-promo') lire();
     })();
   </script>
 </body>

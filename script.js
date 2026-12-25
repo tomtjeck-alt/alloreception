@@ -581,32 +581,139 @@ if (!document.getElementById("allo-langues-script")) {
   document.body.appendChild(sLang);
 }
 
-// Cascade interactive : un seul panneau ouvert par groupe + ouverture automatique sur ancre #id
+// Menus déroulants dans l'en-tête avec sous-titres descriptifs (style TradeZero)
 (function () {
-  var listes = document.querySelectorAll(".cascade-liste");
-  if (!listes.length) return;
-  listes.forEach(function (liste) {
-    var blocs = liste.querySelectorAll(":scope > details.cascade-bloc");
-    blocs.forEach(function (bloc) {
-      bloc.addEventListener("toggle", function () {
-        if (!bloc.open) return;
-        blocs.forEach(function (autre) {
-          if (autre !== bloc && autre.open) autre.open = false;
-        });
-      });
-    });
-  });
-  function ouvrirPourAncre(hash) {
-    if (!hash || hash.length < 2) return;
-    var cible = document.getElementById(hash.slice(1));
-    if (!cible) return;
-    var parent = cible.closest("details.cascade-bloc");
-    if (parent && !parent.open) parent.open = true;
+  var nav = document.querySelector("header.entete nav.menu#menu");
+  if (!nav) return;
+
+  var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+  var groupes = [
+    {
+      label: "Solution",
+      actifs: ["solution.html", "videos.html"],
+      items: [
+        { titre: "Comment ça marche", sous: "Votre réceptionniste virtuelle 24/7", href: "solution.html" },
+        { titre: "Vidéo de présentation", sous: "Tout comprendre en 1 minute", href: "solution.html#video-promo" },
+        { titre: "Simulateur d'accueil", sous: "Écouter votre propre message d'accueil", href: "index.html#simulateur-accueil" },
+        { titre: "Calculateur d'appels manqués", sous: "Estimer ce que vous coûtent les absences", href: "index.html#calculateur" },
+        { titre: "Vidéos & démonstrations", sous: "Guides par forfait et mises en situation", href: "videos.html" },
+      ],
+    },
+    {
+      label: "Métiers",
+      actifs: ["garage.html", "clinique.html", "plombier.html", "agence.html"],
+      items: [
+        { titre: "Garages mécaniques", sous: "Rendez-vous, devis et urgences auto", href: "garage.html" },
+        { titre: "Cliniques & santé", sous: "Accueil patients et rappels anti-absence", href: "clinique.html" },
+        { titre: "Plombiers & chantiers", sous: "Triage d'urgences et prise de messages", href: "plombier.html" },
+        { titre: "Portail Agences", sous: "Partenaires & marque blanche dès 0 $", href: "agence.html" },
+      ],
+    },
+    {
+      label: "Forfaits",
+      actifs: ["forfaits.html", "renvoi-appels.html"],
+      items: [
+        { titre: "Voir tous les forfaits", sous: "Gratuit 0 $, Solo 33 $, Essentiel 89 $, Pro 199 $, Premium 399 $", href: "forfaits.html" },
+        { titre: "Forfait Gratuit (0 $)", sous: "3 appels gratuits de 3 min 20 s, sans carte", href: "forfaits.html?commencer=1#gratuit" },
+        { titre: "Installation & renvoi d'appel", sous: "Gardez votre numéro actuel en 5 minutes", href: "renvoi-appels.html" },
+      ],
+    },
+    {
+      label: "Ressources",
+      actifs: ["faq.html", "securite.html", "contact.html"],
+      items: [
+        { titre: "Questions fréquentes (FAQ)", sous: "Réponses claires sur nos forfaits et le service", href: "faq.html" },
+        { titre: "Sécurité & Loi 25", sous: "Données hébergées à Montréal, zéro audio par défaut", href: "securite.html" },
+        { titre: "Contact & équipe Ottawa", sous: "Parler directement à notre équipe", href: "contact.html" },
+      ],
+    },
+  ];
+
+  var frag = document.createDocumentFragment();
+  var lienAccueil = document.createElement("a");
+  lienAccueil.href = "/";
+  lienAccueil.textContent = "Accueil";
+  if (page === "" || page === "index.html") {
+    lienAccueil.className = "actif";
+    lienAccueil.setAttribute("aria-current", "page");
   }
-  ouvrirPourAncre(location.hash);
-  window.addEventListener("hashchange", function () { ouvrirPourAncre(location.hash); });
+  frag.appendChild(lienAccueil);
+
+  var drops = [];
+  groupes.forEach(function (g) {
+    var wrap = document.createElement("div");
+    wrap.className = "nav-drop";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "nav-drop-btn" + (g.actifs.indexOf(page) >= 0 ? " actif" : "");
+    btn.setAttribute("aria-expanded", "false");
+    btn.appendChild(document.createTextNode(g.label));
+    var chev = document.createElement("span");
+    chev.className = "nav-drop-chevron";
+    chev.setAttribute("aria-hidden", "true");
+    chev.textContent = "▾";
+    btn.appendChild(chev);
+
+    var panneau = document.createElement("div");
+    panneau.className = "nav-panneau";
+    g.items.forEach(function (it) {
+      var a = document.createElement("a");
+      a.className = "nav-item";
+      a.href = it.href;
+      var t = document.createElement("span");
+      t.className = "nav-item-titre";
+      t.textContent = it.titre;
+      var s = document.createElement("span");
+      s.className = "nav-item-sous";
+      s.textContent = it.sous;
+      a.appendChild(t);
+      a.appendChild(s);
+      panneau.appendChild(a);
+    });
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var etaitOuvert = wrap.classList.contains("ouvert");
+      drops.forEach(function (d) {
+        d.classList.remove("ouvert");
+        d.querySelector(".nav-drop-btn").setAttribute("aria-expanded", "false");
+      });
+      if (!etaitOuvert) {
+        wrap.classList.add("ouvert");
+        btn.setAttribute("aria-expanded", "true");
+      }
+    });
+
+    wrap.appendChild(btn);
+    wrap.appendChild(panneau);
+    drops.push(wrap);
+    frag.appendChild(wrap);
+  });
+
+  var lienCompte = document.createElement("a");
+  lienCompte.href = "espace-client.html";
+  lienCompte.className = "lien-compte" + (page === "espace-client.html" || page === "installation.html" ? " actif" : "");
+  lienCompte.textContent = "Espace client";
+  frag.appendChild(lienCompte);
+
+  nav.textContent = "";
+  nav.appendChild(frag);
+
   document.addEventListener("click", function (e) {
-    var lien = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
-    if (lien) ouvrirPourAncre(lien.getAttribute("href"));
+    if (!nav.contains(e.target)) {
+      drops.forEach(function (d) {
+        d.classList.remove("ouvert");
+        d.querySelector(".nav-drop-btn").setAttribute("aria-expanded", "false");
+      });
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      drops.forEach(function (d) {
+        d.classList.remove("ouvert");
+        d.querySelector(".nav-drop-btn").setAttribute("aria-expanded", "false");
+      });
+    }
   });
 })();
