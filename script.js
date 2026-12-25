@@ -580,3 +580,33 @@ if (!document.getElementById("allo-langues-script")) {
   sLang.src = "langues.js?v=13";
   document.body.appendChild(sLang);
 }
+
+// Cascade interactive : un seul panneau ouvert par groupe + ouverture automatique sur ancre #id
+(function () {
+  var listes = document.querySelectorAll(".cascade-liste");
+  if (!listes.length) return;
+  listes.forEach(function (liste) {
+    var blocs = liste.querySelectorAll(":scope > details.cascade-bloc");
+    blocs.forEach(function (bloc) {
+      bloc.addEventListener("toggle", function () {
+        if (!bloc.open) return;
+        blocs.forEach(function (autre) {
+          if (autre !== bloc && autre.open) autre.open = false;
+        });
+      });
+    });
+  });
+  function ouvrirPourAncre(hash) {
+    if (!hash || hash.length < 2) return;
+    var cible = document.getElementById(hash.slice(1));
+    if (!cible) return;
+    var parent = cible.closest("details.cascade-bloc");
+    if (parent && !parent.open) parent.open = true;
+  }
+  ouvrirPourAncre(location.hash);
+  window.addEventListener("hashchange", function () { ouvrirPourAncre(location.hash); });
+  document.addEventListener("click", function (e) {
+    var lien = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (lien) ouvrirPourAncre(lien.getAttribute("href"));
+  });
+})();
