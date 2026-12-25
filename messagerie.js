@@ -1,4 +1,4 @@
-// Messagerie interne des membres inscrits d'Allo Réception.
+// Messagerie interne des travailleurs invités d'Allo Réception.
 // Conserve les fonctions déjà en ligne (vocaux, réactions, modification, canaux, notifications)
 // et les ajouts de cette session (photo, image, fichier, appels signalés dans la base).
 (function () {
@@ -14,6 +14,7 @@
   const msgEtat = $("msg-etat");
   const formConnexion = $("form-connexion");
   const formNouvelle = $("form-nouvelle");
+  const formInviter = $("form-inviter");
   const formEnvoi = $("form-envoi");
   const choixMembre = $("choix-membre");
   const cadre = $("cadre");
@@ -238,16 +239,16 @@
       throw new Error(authz.error.message || "Impossible de vérifier l'accès.");
     }
     if (!authz.data) {
-      throw new Error("Cet espace est réservé aux membres invités. Un compte non inscrit n'y a pas accès.");
+      throw new Error("Cet espace est réservé aux travailleurs invités. Un compte non inscrit n'y a pas accès.");
     }
     const profil = await sb
       .from("messagerie_utilisateurs")
-      .select("user_id, courriel, nom_affiche, actif")
+      .select("user_id, courriel, nom_affiche, actif, role")
       .eq("user_id", user.id)
       .maybeSingle();
     if (profil.error) throw new Error(profil.error.message);
     if (!profil.data || !profil.data.actif) {
-      throw new Error("Cet espace est réservé aux membres invités.");
+      throw new Error("Cet espace est réservé aux travailleurs invités.");
     }
     return profil.data;
   }
@@ -255,12 +256,12 @@
   async function chargerMembres() {
     const rep = await sb
       .from("messagerie_utilisateurs")
-      .select("user_id, nom_affiche, courriel, actif")
+      .select("user_id, nom_affiche, courriel, actif, role")
       .order("nom_affiche");
     if (rep.error) throw new Error(rep.error.message);
     membres = (rep.data || []).filter((m) => m.actif !== false);
     choixMembre.textContent = "";
-    const vide = creer("option", "", "Choisir un membre");
+    const vide = creer("option", "", "Choisir un travailleur");
     vide.value = "";
     choixMembre.appendChild(vide);
     membres
@@ -768,10 +769,21 @@
     if (audioDistant) audioDistant.srcObject = flux;
   }
 
-  function creerConnexion() {
+  async function recupererIceServers() {
+    if (!sb.functions || !sb.functions.invoke) return RTC_CONFIG.iceServers;
+    try {
+      const rep = await sb.functions.invoke("messagerie-turn?forceFunctionRegion=ca-central-1", { body: {} });
+      if (rep && rep.data && Array.isArray(rep.data.iceServers) && rep.data.iceServers.length) {
+        return rep.data.iceServers;
+      }
+    } catch (_) {}
+    return RTC_CONFIG.iceServers;
+  }
+
+  function creerConnexion(iceServers) {
     const Connexion = window.RTCPeerConnection;
     if (!Connexion) throw new Error("Les appels ne sont pas disponibles sur cet appareil.");
-    pc = new Connexion(RTC_CONFIG);
+    pc = new Connexion({ iceServers: iceServers || RTC_CONFIG.iceServers });
     pc.onicecandidate = function (ev) {
       if (!ev.candidate || !moi) return;
       const candidat = ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate;
@@ -857,7 +869,7 @@
     const destinataire = autreMembre(conv);
     if (!destinataire) throw new Error("Choisissez une conversation pour appeler.");
     fluxLocal = await obtenirMedia(type);
-    creerConnexion();
+    creerConnexion(await recupererIceServers());
     const offre = await pc.createOffer();
     await pc.setLocalDescription(offre);
     const rep = await sb
@@ -906,7 +918,7 @@
   async function accepterAppel() {
     if (!appel || !moi || appel.destinataire_id !== moi.user_id) return;
     fluxLocal = await obtenirMedia(appel.type);
-    creerConnexion();
+    creerConnexion(await recupererIceServers());
     await pc.setRemoteDescription(appel.offre);
     await ajouterCandidatsEnAttente();
     const reponse = await pc.createAnswer();
@@ -1122,6 +1134,7 @@
     elMeta.textContent = moi.courriel + " · messages internes seulement";
     afficher(msgEtat, "", false);
     majBoutonNotif();
+    if (formInviter) formInviter.hidden = moi.role !== "admin";
     await chargerMembres();
     await chargerConversations();
     ecouterTempsReel();
@@ -1166,6 +1179,31 @@
       afficher(msgConnexion, err.message, true);
     }
   });
+
+  if (formInviter) {
+    formInviter.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (!moi || moi.role !== "admin") {
+        signaler(new Error("Seules les personnes autorisées peuvent inviter un travailleur."));
+        return;
+      }
+      const mail = String(($("inviter-courriel") && $("inviter-courriel").value) || "").trim().toLowerCase();
+      const nom = String(($("inviter-nom") && $("inviter-nom").value) || "").trim();
+      if (!estCourrielPro(mail)) {
+        signaler(new Error("Identifiant professionnel @alloreception.ca requis."));
+        return;
+      }
+      const rep = await sb.rpc("messagerie_ajouter_membre", { p_courriel: mail, p_nom_affiche: nom });
+      if (rep.error) {
+        signaler(new Error(rep.error.message || "L'invitation n'a pas pu être enregistrée."));
+        return;
+      }
+      if ($("inviter-courriel")) $("inviter-courriel").value = "";
+      if ($("inviter-nom")) $("inviter-nom").value = "";
+      afficher(msgEtat, "Travailleur invité. Il pourra se connecter avec son compte.", false);
+      await chargerMembres();
+    });
+  }
 
   formNouvelle.addEventListener("submit", async function (e) {
     e.preventDefault();

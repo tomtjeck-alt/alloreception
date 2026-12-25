@@ -390,7 +390,7 @@
     btn.className = "bouton " + (prospectionActive ? "bouton-contour-clair" : "bouton-jaune") + " bouton-petit";
   }
   function messageProspect(p) {
-    return "Bonjour l'équipe de " + p.nom + ",\n\n"
+    return (p.nom ? "Bonjour l'équipe de " + p.nom + "," : "Bonjour,") + "\n\n"
       + "Vous manquez parfois des appels quand vous êtes occupés avec un client ? "
       + "Allo Réception répond à vos appels et SMS 24/7, prend les rendez-vous directement dans Google Agenda et envoie les confirmations par texto.\n\n"
       + "Commencez gratuitement (3 appels gratuits de 3 min 20 s, sans carte) sur https://alloreception.ca.\n\n"
@@ -421,7 +421,9 @@
       var btnEnvoi = p.courriel && p.statut !== "desabonne"
         ? '<button type="button" class="bouton ' + (p.statut === "contacte" ? "bouton-contour-clair" : "bouton-jaune") + ' bouton-petit" data-envoyer="' + esc(p.id) + '">' + (p.statut === "contacte" ? "Envoyé ✓ (Renvoyer)" : "Envoyer courriel") + "</button> "
         : "";
-      return "<tr><td><strong>" + esc(p.nom) + "</strong></td><td>" + esc(p.secteur) + "<br><span class=\"note-compte\">" + esc(p.ville) + "</span></td><td>" + contact + "</td><td>" + sel + "</td><td>" + btnEnvoi + "<button type=\"button\" class=\"bouton bouton-contour-clair bouton-petit\" data-copier=\"" + esc(p.id) + "\">Copier message</button></td></tr>";
+      var aVerifier = String(p.raison_rejet || "").indexOf("À vérifier") === 0
+        ? "<br><span class=\"note-compte\">⚠️ " + esc(p.raison_rejet) + "</span>" : "";
+      return "<tr><td><strong>" + esc(p.nom || "(nom inconnu)") + "</strong>" + aVerifier + "</td><td>" + esc(p.secteur) + "<br><span class=\"note-compte\">" + esc(p.ville) + "</span></td><td>" + contact + "</td><td>" + sel + "</td><td>" + btnEnvoi + "<button type=\"button\" class=\"bouton bouton-contour-clair bouton-petit\" data-copier=\"" + esc(p.id) + "\">Copier message</button></td></tr>";
     }).join("");
   }
   async function chargerProspects(action, extra) {
@@ -446,25 +448,23 @@
       if (info) info.textContent = action === "rechercher"
         ? ((r.data.ajoutes || 0) + " nouvelle(s) entreprise(s) ajoutée(s) · " + nbNouveaux + " à contacter · " + nbContactes + " déjà contacté(s) masqué(s).")
         : (nbNouveaux + " prospect(s) à contacter · " + nbContactes + " déjà contacté(s) masqué(s).");
-      if (!action && !PROSPECTS.length && !chargerProspects._autoLance) {
-        chargerProspects._autoLance = true;
-        chargerProspects("rechercher", { ville: "", secteur: "plombier_electricien" });
-      }
     } catch (_) { if (info) info.textContent = "Prospection indisponible pour l'instant."; }
   }
-  var VILLES_AUTO = ["Ottawa", "Gatineau", "Montréal", "Toronto"];
+  var VILLES_AUTO = ["Ottawa", "Gatineau", "Montréal"];
   var idxAuto = 0;
   var chkAuto = document.getElementById("pr-auto");
   if (chkAuto) {
-    var sauveAuto = localStorage.getItem("allo_pr_auto");
-    if (sauveAuto !== null) chkAuto.checked = sauveAuto === "1";
-    chkAuto.addEventListener("change", function () { localStorage.setItem("allo_pr_auto", chkAuto.checked ? "1" : "0"); });
+    // Décochée par défaut ; même cochée : page visible et au plus une recherche par heure.
+    chkAuto.checked = localStorage.getItem("allo_pr_auto_v2") === "1";
+    chkAuto.addEventListener("change", function () { localStorage.setItem("allo_pr_auto_v2", chkAuto.checked ? "1" : "0"); });
     setInterval(function () {
-      if (!chkAuto.checked || document.getElementById("admin").hidden) return;
+      if (!chkAuto.checked || document.visibilityState !== "visible" || document.getElementById("admin").hidden) return;
+      if (Date.now() - Number(localStorage.getItem("allo_pr_auto_dernier") || 0) < 3600000) return;
+      localStorage.setItem("allo_pr_auto_dernier", String(Date.now()));
       var ville = VILLES_AUTO[idxAuto % VILLES_AUTO.length];
       idxAuto += 1;
       chargerProspects("rechercher", { ville: ville, secteur: "plombier_electricien" });
-    }, 300000);
+    }, 60000);
   }
   var btnRech = document.getElementById("pr-rechercher");
   if (btnRech) btnRech.addEventListener("click", function () {
@@ -517,7 +517,7 @@
           body: {
             action: "envoyer",
             id: pEnv.id,
-            sujet: "Ne manquez plus aucun appel chez " + pEnv.nom,
+            sujet: "Ne manquez plus aucun appel" + (pEnv.nom ? " chez " + pEnv.nom : ""),
             texte: messageProspect(pEnv),
           },
         });

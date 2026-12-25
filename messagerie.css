@@ -458,6 +458,18 @@
   gap: 10px;
 }
 
+#appel-duree {
+  margin-left: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  color: #e2e8f0;
+}
+
+#appel-duree[hidden] {
+  display: none;
+}
+
 #appel-statut {
   font-weight: 700;
   font-size: 0.9rem;
@@ -523,4 +535,14 @@
 @keyframes pulse-sonnerie {
   0%, 100% { box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25); }
   50% { box-shadow: 0 0 0 8px rgba(250, 204, 21, 0); }
+}
+
+/* Bouton Photo (intégré depuis la contribution de Kandjiep PR #26) */
+.messagerie-envoi {
+  grid-template-columns: auto auto auto minmax(0, 1fr) auto !important;
+}
+@media (max-width: 800px) {
+  .messagerie-envoi {
+    grid-template-columns: auto auto auto minmax(0, 1fr) !important;
+  }
 }

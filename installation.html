@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=64">
+  <link rel="stylesheet" href="style.css?v=72">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -30,7 +30,6 @@
           <a href="faq.html">FAQ</a>
           <a href="contact.html">Contact</a>
         <a href="espace-client.html" class="lien-compte">Espace client</a>
-        <a href="forfaits.html" class="bouton bouton-jaune bouton-petit">Commencer gratuitement</a>
       </nav>
     </div>
   </header>
@@ -101,8 +100,9 @@
             </div>
             <div class="grille-2">
               <label>Adresse<input name="adresse" maxlength="200" placeholder="123 rue Principale, Ottawa ou Gatineau"></label>
-              <label>Votre numéro de téléphone actuel<input name="telephone_entreprise" type="tel" maxlength="20" placeholder="819 555-1234"></label>
+              <label>Votre numéro de téléphone actuel<input name="telephone_entreprise" type="tel" maxlength="20" placeholder="819 555-1234" aria-describedby="aide-alerte"></label>
             </div>
+            <p id="aide-alerte" class="note-formulaire" style="margin:-6px 0 14px">Les textos d'alerte en cas d'urgence (forfaits payants) arrivent à ce numéro, ou au numéro de transfert si vous en indiquez un. Sans numéro, vous ne recevrez aucune alerte.</p>
             <label>Heures d'ouverture *<textarea name="heures" rows="2" required maxlength="500" placeholder="Lundi au vendredi 8 h à 17 h, samedi 9 h à 13 h, fermé le dimanche"></textarea></label>
             <label>Services et prix<textarea name="services_prix" rows="4" maxlength="3000" placeholder="Ex. : Retouche ourlet : 20 $ · Coupe femme : 65 $ · Changement d'huile : 79 $"></textarea></label>
             <label>Consignes pour la réceptionniste<textarea name="consignes" rows="3" maxlength="2000" placeholder="Ex. : on ne fait pas de carrosserie. Pour une urgence, dire de laisser son numéro."></textarea></label>
@@ -228,10 +228,10 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=32"></script>
+  <script src="script.js?v=37"></script>
   <script src="assistant.js?v=26"></script>
   <script src="anim.js?v=26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=52"></script>
+  <script src="compte.js?v=55"></script>
 </body>
 </html>
