@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co wss://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co wss://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Messagerie interne — Alloreception.ca</title>
-  <meta name="description" content="Messagerie interne réservée aux dirigeants d'Allo Réception.">
+  <meta name="description" content="Messagerie interne réservée à l'équipe d'Allo Réception.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=72">
-  <link rel="stylesheet" href="messagerie.css?v=6">
+  <link rel="stylesheet" href="messagerie.css?v=10">
 </head>
 <body data-page="messagerie" class="messagerie-page">
 
@@ -32,11 +32,11 @@
       <div class="conteneur conteneur-compte" id="zone-compte">
 
         <div id="bloc-connexion" class="carte-compte">
-          <p class="surtitre">Dirigeants seulement</p>
+          <p class="surtitre">Équipe seulement</p>
           <h1>Messagerie interne</h1>
           <p class="intro-compte">
             Connexion avec votre identifiant professionnel <strong>@alloreception.ca</strong>.
-            Les messages restent entre les dirigeants, dans la base au Canada.
+            Les messages restent dans l'équipe, dans la base au Canada.
           </p>
           <p id="message" class="message" hidden></p>
           <form id="form-connexion" class="formulaire">
@@ -63,6 +63,23 @@
           </div>
           <p id="msg-etat" class="message" hidden></p>
 
+          <div id="zone-appel" class="messagerie-appel" hidden>
+            <div class="appel-entete">
+              <span id="appel-statut">Appel en cours…</span> <span id="appel-duree" aria-label="Durée de l'appel" hidden></span>
+              <div class="appel-controles">
+                <button type="button" id="btn-appel-accepter" class="bouton bouton-jaune bouton-petit" hidden>✓ Accepter</button>
+                <button type="button" id="btn-appel-refuser" class="bouton bouton-contour-clair bouton-petit" hidden>✕ Refuser</button>
+                <button type="button" id="btn-appel-micro" class="bouton bouton-contour-clair bouton-petit" hidden>🎙️ Micro</button>
+                <button type="button" id="btn-appel-camera" class="bouton bouton-contour-clair bouton-petit" hidden>📷 Caméra</button>
+                <button type="button" id="btn-appel-raccrocher" class="bouton bouton-danger bouton-petit" hidden>Raccrocher</button>
+              </div>
+            </div>
+            <div id="appel-videos" class="appel-videos" hidden>
+              <video id="video-distante" autoplay playsinline></video>
+              <video id="video-locale" autoplay playsinline muted></video>
+            </div>
+            <audio id="audio-distant" autoplay playsinline></audio>
+          </div>
           <div class="messagerie-cadre" id="cadre">
             <aside class="messagerie-colonne" aria-label="Canaux et conversations">
               <div class="messagerie-tete">
@@ -77,10 +94,19 @@
                 <form id="form-nouvelle" class="formulaire" style="margin-top:0">
                   <label>Nouvelle conversation
                     <select id="choix-membre" required>
-                      <option value="">Choisir un dirigeant</option>
+                      <option value="">Choisir une personne</option>
                     </select>
                   </label>
                   <button type="submit" class="bouton bouton-bleu bouton-petit">Ouvrir</button>
+                </form>
+                <form id="form-inviter" class="formulaire" hidden>
+                  <label>Inviter un étudiant
+                    <input type="email" name="courriel" placeholder="Courriel de l'étudiant" required>
+                  </label>
+                  <label>Nom affiché
+                    <input type="text" name="nom" maxlength="80" required>
+                  </label>
+                  <button type="submit" class="bouton bouton-bleu bouton-petit">Inviter l'étudiant</button>
                 </form>
               </div>
             </aside>
@@ -95,23 +121,6 @@
                   <button type="button" id="btn-appel-video" class="bouton bouton-contour-clair bouton-petit btn-appel" title="Lancer un appel vidéo" hidden>🎥 Vidéo</button>
                 </div>
               </div>
-              <div id="zone-appel" class="messagerie-appel" hidden>
-                <div class="appel-entete">
-                  <span id="appel-statut">Appel en cours…</span> <span id="appel-duree" aria-label="Durée de l'appel" hidden></span>
-                  <div class="appel-controles">
-                    <button type="button" id="btn-appel-accepter" class="bouton bouton-jaune bouton-petit" hidden>✓ Accepter</button>
-                    <button type="button" id="btn-appel-refuser" class="bouton bouton-contour-clair bouton-petit" hidden>✕ Refuser</button>
-                    <button type="button" id="btn-appel-micro" class="bouton bouton-contour-clair bouton-petit" hidden>🎙️ Micro</button>
-                    <button type="button" id="btn-appel-camera" class="bouton bouton-contour-clair bouton-petit" hidden>📷 Caméra</button>
-                    <button type="button" id="btn-appel-raccrocher" class="bouton bouton-danger bouton-petit" hidden>Raccrocher</button>
-                  </div>
-                </div>
-                <div id="appel-videos" class="appel-videos" hidden>
-                  <video id="video-distante" autoplay playsinline></video>
-                  <video id="video-locale" autoplay playsinline muted></video>
-                </div>
-                <audio id="audio-distant" autoplay playsinline></audio>
-              </div>
               <div id="liste-messages" class="messagerie-messages">
                 <p class="messagerie-vide">Les messages de la conversation s'affichent ici.</p>
               </div>
@@ -120,13 +129,18 @@
                 <div id="barre-edition" class="barre barre-edition" hidden></div>
                 <div id="barre-reponse" class="barre" hidden></div>
                 <div id="barre-fichier" class="barre" hidden></div>
-                <label class="joindre bouton bouton-contour-clair" title="Joindre un PDF, une image ou un audio (10 Mo max)">📎
-                  <input type="file" id="champ-fichier" accept="application/pdf,image/png,image/jpeg,image/webp,image/gif,audio/*" aria-label="Joindre un fichier">
-                </label>
-                <label class="joindre bouton bouton-contour-clair" id="btn-photo" title="Prendre ou envoyer une photo (10 Mo max)">📷
-                  <input type="file" id="champ-photo" accept="image/png,image/jpeg,image/webp,image/gif" capture="environment" aria-label="Prendre ou envoyer une photo">
-                </label>
-                <button type="button" id="btn-vocal" class="bouton bouton-contour-clair btn-vocal" title="Enregistrer un message vocal" aria-label="Enregistrer un message vocal">🎙️</button>
+                <div class="messagerie-outils">
+                  <label class="joindre bouton bouton-contour-clair" title="Joindre un fichier : PDF, Word, Excel, texte, ZIP, image ou audio (10 Mo max)">📎
+                    <input type="file" id="champ-fichier" accept=".pdf,.txt,.csv,.zip,.doc,.docx,.xls,.xlsx,application/pdf,image/png,image/jpeg,image/webp,image/gif,audio/*" aria-label="Joindre un fichier">
+                  </label>
+                  <label class="joindre bouton bouton-contour-clair" id="btn-photo" title="Prendre ou envoyer une photo (10 Mo max)">📷
+                    <input type="file" id="champ-photo" accept="image/png,image/jpeg,image/webp,image/gif" capture="environment" aria-label="Prendre ou envoyer une photo">
+                  </label>
+                  <label class="joindre bouton bouton-contour-clair" title="Envoyer une image de la galerie (10 Mo max)">🖼️
+                    <input type="file" id="champ-image" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Envoyer une image">
+                  </label>
+                  <button type="button" id="btn-vocal" class="bouton bouton-contour-clair btn-vocal" title="Enregistrer un message vocal" aria-label="Enregistrer un message vocal">🎙️</button>
+                </div>
                 <textarea id="champ-message" maxlength="4000" rows="2" placeholder="Écrire un message…" aria-label="Message"></textarea>
                 <button type="submit" id="btn-envoyer" class="bouton bouton-jaune">Envoyer</button>
               </form>
@@ -140,6 +154,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="messagerie.js?v=6"></script>
+  <script src="messagerie.js?v=10"></script>
 </body>
 </html>

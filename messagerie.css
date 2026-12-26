@@ -1,4 +1,4 @@
-/* Messagerie interne des dirigeants — v3 design soigné */
+/* Messagerie interne de l'équipe — v3 design soigné */
 .messagerie-page .conteneur-compte {
   max-width: 480px;
 }
@@ -608,5 +608,48 @@
 @media (max-width: 800px) {
   .messagerie-envoi {
     grid-template-columns: auto auto auto minmax(0, 1fr) !important;
+  }
+}
+
+/* Version jumelée : outils groupés, aperçu des images, appel visible dans toutes les vues */
+.messagerie-outils {
+  display: flex;
+  gap: 8px;
+}
+.messagerie-envoi {
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+}
+.apercu-image {
+  display: block;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.messagerie-image {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+  border-radius: 12px;
+}
+.messagerie-appel {
+  margin-bottom: 14px;
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  border-radius: 14px;
+}
+@media (max-width: 800px) {
+  .messagerie-envoi {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .messagerie-appel {
+    position: sticky;
+    top: 116px;
+    z-index: 5;
   }
 }
