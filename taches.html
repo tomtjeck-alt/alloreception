@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co https://*.goatcounter.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Tâches — Alloreception.ca</title>
+  <meta name="description" content="Plateforme interne de suivi des tâches Allo Réception.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#070B1A">
+  <link rel="stylesheet" href="style.css?v=72">
+  <link rel="stylesheet" href="taches.css?v=3">
+</head>
+<body class="taches-page" data-page="taches" data-vue="toutes">
+
+  <header class="entete">
+    <div class="conteneur entete-contenu">
+      <a href="/" class="logo"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo<span>reception.ca</span></a>
+      <nav class="menu" id="menu">
+        <a href="equipe.html">Espace équipe</a>
+        <a href="admin.html">Administration</a>
+        <a href="/">Retour au site</a>
+        <button type="button" id="btn-deconnexion" class="bouton bouton-contour-clair bouton-petit" hidden>Déconnexion</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section section-compte">
+      <div class="conteneur">
+
+        <div id="bloc-connexion" class="carte-compte">
+          <p class="surtitre">Accès interne</p>
+          <h1>Tâches</h1>
+          <p style="font-size:.92rem;opacity:.85;margin-bottom:16px">
+            Connexion réservée aux identifiants professionnels <strong>@alloreception.ca</strong>.
+          </p>
+          <p id="message" class="message" hidden></p>
+          <form id="form-taches-connexion" class="formulaire">
+            <label>Identifiant professionnel (@alloreception.ca)
+              <input type="email" name="courriel" placeholder="prenom@alloreception.ca" autocomplete="username" required>
+            </label>
+            <label>Mot de passe
+              <input type="password" name="motdepasse" autocomplete="current-password" required>
+            </label>
+            <button type="submit" class="bouton bouton-jaune">Se connecter</button>
+          </form>
+        </div>
+
+        <div id="bloc-taches" hidden>
+          <div class="taches-entete">
+            <div>
+              <p class="surtitre">Plateforme de tâches</p>
+              <h1>Vue partagée</h1>
+              <p class="taches-meta" id="taches-meta"></p>
+            </div>
+            <button type="button" id="btn-actualiser" class="bouton bouton-contour-clair bouton-petit">Actualiser</button>
+          </div>
+
+          <nav class="taches-nav" aria-label="Vues des tâches">
+            <a href="taches.html" class="actif">Vue partagée</a>
+            <a href="taches.html#a-faire">À faire</a>
+            <a href="taches-a-approuver.html">À approuver</a>
+            <a href="taches-approuvees.html">Approuvées</a>
+          </nav>
+
+          <p id="taches-message" class="message" hidden></p>
+
+          <section class="taches-section" id="a-faire">
+            <h2>À faire</h2>
+            <div class="taches-liste" id="liste-a-faire"></div>
+          </section>
+
+          <section class="taches-section" id="section-en-cours">
+            <h2>En cours</h2>
+            <div class="taches-liste" id="liste-en-cours"></div>
+          </section>
+
+          <section class="taches-section">
+            <h2>Toutes les tâches, dans l’ordre d’exécution</h2>
+            <div class="taches-liste" id="liste-toutes"></div>
+          </section>
+
+          <form id="form-creer-tache" class="taches-form formulaire" hidden>
+            <h2 style="margin-top:0">Créer une tâche</h2>
+            <label>Première personne assignée
+              <select name="assigne_1" id="creer-assignee" required></select>
+            </label>
+            <label>Deuxième personne (facultatif)
+              <select name="assigne_2" id="creer-assignee-2">
+                <option value="">Aucune</option>
+              </select>
+            </label>
+            <label>Titre
+              <input type="text" name="titre" required>
+            </label>
+            <label>Détails
+              <textarea name="description" rows="3"></textarea>
+            </label>
+            <label>Ordre d’exécution
+              <input type="number" name="ordre" min="0" step="1" value="0">
+            </label>
+            <label>Prérequis (la tâche reste visible, mais ne pourra pas démarrer tant qu’ils ne sont pas terminés)
+              <select name="prerequis" id="creer-prerequis" multiple size="4"></select>
+            </label>
+            <label>Priorité
+              <select name="priorite">
+                <option value="haute">Haute</option>
+                <option value="normale" selected>Normale</option>
+                <option value="basse">Basse</option>
+              </select>
+            </label>
+            <button type="submit" class="bouton bouton-bleu bouton-petit">Assigner la tâche</button>
+          </form>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js?v=18"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
+  <script src="taches.js?v=5"></script>
+</body>
+</html>
