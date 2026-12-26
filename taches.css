@@ -1,0 +1,147 @@
+/* Plateforme de tâches Allo Réception — listes simples, sans tableau Jira */
+
+body.taches-page {
+  background:
+    radial-gradient(900px 420px at 12% -10%, rgba(250, 204, 21, 0.08), transparent 60%),
+    radial-gradient(800px 420px at 88% 0%, rgba(59, 130, 246, 0.1), transparent 60%),
+    var(--fond, #070b1a);
+}
+
+.taches-page .section-compte {
+  padding-top: 28px;
+  padding-bottom: 56px;
+}
+
+.taches-page .conteneur {
+  max-width: 1100px;
+}
+
+.taches-page #bloc-connexion {
+  max-width: 540px;
+  margin: 12px auto 0;
+  padding: 28px 28px 24px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(16, 25, 56, 0.96), rgba(9, 14, 34, 0.98));
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.taches-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 22px;
+}
+
+.taches-nav a {
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.taches-nav a.actif {
+  background: rgba(250, 204, 21, 0.16);
+  border-color: rgba(250, 204, 21, 0.55);
+}
+
+.taches-entete {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+
+.taches-meta {
+  margin: 0;
+  opacity: 0.8;
+  font-size: 0.92rem;
+}
+
+.taches-section {
+  margin-bottom: 26px;
+}
+
+.taches-section h2 {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+}
+
+.taches-liste {
+  display: grid;
+  gap: 10px;
+}
+
+.tache-carte {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.tache-titre {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.tache-assigne {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+}
+
+.tache-initiale {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.18);
+  color: #facc15;
+  font-weight: 700;
+}
+
+.tache-nom {
+  font-weight: 600;
+}
+
+.tache-attente {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+}
+
+.tache-desc,
+.tache-infos {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.tache-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.taches-vide {
+  margin: 0;
+  opacity: 0.75;
+}
+
+.taches-form {
+  margin-top: 28px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.taches-form select[multiple] {
+  min-height: 6.5rem;
+}
