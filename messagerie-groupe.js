@@ -564,6 +564,13 @@
         });
       });
       rendre();
+      // Plus il y a de monde, plus les images reçues sont légères, y compris celles déjà ouvertes.
+      const q = qualite();
+      if (a.qualite !== q) {
+        const images = [...a.mids].filter(([, cle]) => cle.endsWith(":video")).map(([mid]) => ({ mid: mid, qualite: q }));
+        if (images.length) await api({ action: "qualite", salon_id: a.salonId, pistes: images }).catch(() => {});
+        a.qualite = q;
+      }
       if (!liste.length) return;
       let r;
       try {
