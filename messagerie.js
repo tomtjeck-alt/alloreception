@@ -298,7 +298,7 @@
     }
     const profil = await sb
       .from("messagerie_utilisateurs")
-      .select("*") // lit « role » s'il existe, sans bloquer la connexion s'il n'existe pas encore
+      .select("user_id, nom_affiche, actif, role") // jamais les courriels : la base les refuse au navigateur
       .eq("user_id", user.id)
       .maybeSingle();
     if (profil.error) throw new Error(profil.error.message);
@@ -310,7 +310,7 @@
   async function chargerMembres() {
     const rep = await sb
       .from("messagerie_utilisateurs")
-      .select("user_id, nom_affiche, courriel, actif, role")
+      .select("user_id, nom_affiche, actif, role")
       .order("nom_affiche");
     if (rep.error) throw new Error(rep.error.message);
     membres = rep.data || [];
@@ -881,7 +881,7 @@
     }
     montrerMessagerie();
     elNom.textContent = "Bonjour " + moi.nom_affiche;
-    elMeta.textContent = moi.courriel + " · messages internes seulement";
+    elMeta.textContent = user.email + " · messages internes seulement";
     afficher(msgEtat, "", false);
     majBoutonNotif();
     await chargerMembres();
