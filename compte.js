@@ -5,7 +5,15 @@
   var zoneMsg = document.getElementById("message");
   var zoneMsgBas = document.getElementById("message-bas");
 
+  // Page Connexion : la carte reste cachée tant qu'on ne sait pas si la personne est déjà connectée.
+  function montrerCarteConnexion() {
+    var attente = document.getElementById("bloc-attente"), carte = document.getElementById("bloc-connexion");
+    if (attente) attente.hidden = true;
+    if (carte) carte.hidden = false;
+  }
+
   function message(texte, type) {
+    if (texte) montrerCarteConnexion();
     if (zoneMsg) {
       zoneMsg.textContent = texte || "";
       zoneMsg.className = "message" + (type ? " message-" + type : "");
@@ -202,6 +210,7 @@
       return /^[a-z0-9._%+-]+@alloreception\.ca$/i.test(String(mail || "").trim());
     }
     async function afficherFormNouveau() {
+      montrerCarteConnexion();
       formC.hidden = true;
       formN.hidden = false;
       try {
@@ -245,8 +254,10 @@
       messageLienInvalide();
     } else {
       sb.auth.getSession().then(function (r) {
-        if (r.data.session && typeHash !== "recovery") continuerApresMotDePasse();
-      });
+        if (!r.data.session) return montrerCarteConnexion();
+        if (typeHash === "recovery") return afficherFormNouveau();
+        return continuerApresMotDePasse();
+      }).catch(montrerCarteConnexion);
     }
 
     formC.addEventListener("submit", async function (ev) {

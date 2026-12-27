@@ -46,6 +46,7 @@
   const cfg = window.ALLO_CONFIG || {};
   const blocConnexion = $("bloc-connexion");
   const blocMessagerie = $("bloc-messagerie");
+  const blocAttente = $("bloc-attente"); // affiché tant qu'on ne sait pas si la personne est déjà connectée
   const zoneCompte = $("zone-compte");
   const btnDeconnexion = $("btn-deconnexion");
   const msgConnexion = $("message");
@@ -228,6 +229,7 @@
   // ---------- Accès ----------
   function montrerConnexion() {
     arreterTout();
+    if (blocAttente) blocAttente.hidden = true;
     blocConnexion.hidden = false;
     blocMessagerie.hidden = true;
     btnDeconnexion.hidden = true;
@@ -235,6 +237,7 @@
   }
 
   function montrerMessagerie() {
+    if (blocAttente) blocAttente.hidden = true;
     blocConnexion.hidden = true;
     blocMessagerie.hidden = false;
     btnDeconnexion.hidden = false;
@@ -983,8 +986,13 @@
   }
 
   async function demarrer() {
-    const sess = await sb.auth.getSession();
-    const user = sess.data && sess.data.session && sess.data.session.user;
+    let user = null;
+    try {
+      const sess = await sb.auth.getSession();
+      user = sess.data && sess.data.session && sess.data.session.user;
+    } catch (err) {
+      /* session illisible : la page de connexion s'affiche */
+    }
     if (!user) return montrerConnexion();
     try {
       await entrer(user);

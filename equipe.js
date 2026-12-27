@@ -10,6 +10,7 @@
   const URL_FN = `${cfg.supabaseUrl.replace(/\/+$/, "")}/functions/v1/collaborateurs`;
 
   const blocConnexion = document.getElementById("bloc-connexion");
+  const blocAttente = document.getElementById("bloc-attente"); // affiché tant qu'on ne sait pas si la personne est connectée
   const blocEspace = document.getElementById("bloc-espace");
   const btnDeconnexion = document.getElementById("btn-deconnexion");
   const btnDeconnexionTop = document.getElementById("eq-deconnexion-top");
@@ -417,6 +418,7 @@
   document.getElementById("tb-qui")?.addEventListener("change", afficherTachesProjet);
 
   function toutCacher() {
+    if (blocAttente) blocAttente.hidden = true;
     blocConnexion.hidden = true;
     blocEspace.hidden = true;
     blocParcours.hidden = true;
@@ -741,5 +743,5 @@
   btnDeconnexionTop?.addEventListener("click", deconnecter);
   btnActualiser?.addEventListener("click", () => chargerEspace());
 
-  chargerEspace();
+  chargerEspace().catch(montrerConnexion);
 })();

@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=74">
+  <link rel="stylesheet" href="attente.css?v=1">
   <link rel="stylesheet" href="equipe.css?v=1">
 </head>
 <body class="equipe-page" data-page="equipe">
@@ -32,7 +33,12 @@
     <section class="section section-compte">
       <div class="conteneur">
 
-        <div id="bloc-connexion" class="carte-compte" style="margin:0 auto">
+        <div id="bloc-attente" class="carte-compte bloc-attente" style="margin:0 auto" role="status">
+          <p>Ouverture en cours…</p>
+          <p class="bloc-attente-aide">C'est plus long que prévu. Vérifiez votre connexion Internet, puis rechargez la page.</p>
+        </div>
+
+        <div id="bloc-connexion" class="carte-compte" style="margin:0 auto" hidden>
           <p class="surtitre">Accès collaborateur</p>
           <h1>Espace Équipe</h1>
           <p style="font-size:.92rem;opacity:.85;margin-bottom:16px">
@@ -446,6 +452,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="equipe.js?v=12"></script>
+  <script src="equipe.js?v=13"></script>
 </body>
 </html>
