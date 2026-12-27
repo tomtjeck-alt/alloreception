@@ -209,13 +209,23 @@
     function estCourrielEquipe(mail) {
       return /^[a-z0-9._%+-]+@alloreception\.ca$/i.test(String(mail || "").trim());
     }
+    async function estCollaborateurUniquement(mail) {
+      if (!estCourrielEquipe(mail)) return false;
+      try {
+        // Un compte client (même en @alloreception.ca) possède une fiche dans mon_tableau :
+        // on le garde sur le parcours client au lieu de l'envoyer sur equipe.html.
+        return !(await monEntreprise());
+      } catch (e) {
+        return false;
+      }
+    }
     async function afficherFormNouveau() {
       montrerCarteConnexion();
       formC.hidden = true;
       formN.hidden = false;
       try {
         var s = (await sb.auth.getSession()).data.session;
-        if (s && s.user && estCourrielEquipe(s.user.email)) {
+        if (s && s.user && (await estCollaborateurUniquement(s.user.email))) {
           formN.motdepasse.minLength = 10;
           var lbl = formN.motdepasse.closest("label");
           if (lbl && lbl.firstChild && lbl.firstChild.nodeType === 3) {
@@ -314,7 +324,7 @@
       ev.preventDefault();
       var sess = (await sb.auth.getSession()).data.session;
       var courrielActuel = sess && sess.user && sess.user.email ? sess.user.email : "";
-      var estEquipe = estCourrielEquipe(courrielActuel);
+      var estEquipe = await estCollaborateurUniquement(courrielActuel);
       var minMdp = estEquipe ? 10 : 8;
       if (formN.motdepasse.value.length < minMdp) return message("Le mot de passe doit avoir au moins " + minMdp + " caractères.", "erreur");
       var b = formN.querySelector("button[type=submit]");
@@ -328,7 +338,8 @@
         return message(c === "session_not_found" || c === "otp_expired" ? "Le lien a expiré. Recommencez « Mot de passe oublié »." : "Votre mot de passe n'a PAS été enregistré : " + enFrancais(r.error), "erreur");
       }
       var mailFinal = courrielActuel || (r.data && r.data.user && r.data.user.email) || "";
-      var destination = (!retourValide && estCourrielEquipe(mailFinal)) ? "equipe.html" : retour;
+      var versEquipe = !retourValide && (courrielActuel ? estEquipe : await estCollaborateurUniquement(mailFinal));
+      var destination = versEquipe ? "equipe.html" : retour;
       location.replace(destination);
     });
   }
