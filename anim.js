@@ -268,13 +268,13 @@
     var m = now.getMonth() + 1, j = now.getDate();
 
     var SAISONS = {
-      "noel":          { fr: "🎄 Temps des Fêtes · Réponse 24/7", en: "🎄 Holiday Season · Answering 24/7" },
-      "nouvel-an":     { fr: "✨ Bonne année · Réponse 24/7", en: "✨ Happy New Year · Answering 24/7" },
-      "st-valentin":   { fr: "❤️ Joyeuse Saint-Valentin · Accueil 24/7", en: "❤️ Happy Valentine's Day · Answering 24/7" },
-      "saint-patrick": { fr: "☘️ Joyeuse Saint-Patrick · Réponse 24/7", en: "☘️ Happy St. Patrick's Day · Answering 24/7" },
-      "paques":        { fr: "🌷 Joyeuses Pâques · Réponse 24/7", en: "🌷 Happy Easter · Answering 24/7" },
-      "ete":           { fr: "🍁 Fête du Canada & Saint-Jean · 24/7", en: "🍁 Canada Day & Summer · Answering 24/7" },
-      "thanksgiving":  { fr: "🍂 Joyeuse Action de grâce · 24/7", en: "🍂 Happy Thanksgiving · Answering 24/7" },
+      "noel":          { fr: "🎄 Temps des Fêtes", en: "🎄 Holiday Season" },
+      "nouvel-an":     { fr: "✨ Bonne année", en: "✨ Happy New Year" },
+      "st-valentin":   { fr: "❤️ Joyeuse Saint-Valentin", en: "❤️ Happy Valentine's Day" },
+      "saint-patrick": { fr: "☘️ Joyeuse Saint-Patrick", en: "☘️ Happy St. Patrick's Day" },
+      "paques":        { fr: "🌷 Joyeuses Pâques", en: "🌷 Happy Easter" },
+      "ete":           { fr: "🍁 Fête du Canada & Saint-Jean", en: "🍁 Canada Day & Summer" },
+      "thanksgiving":  { fr: "🍂 Joyeuse Action de grâce", en: "🍂 Happy Thanksgiving" },
       "halloween":     { fr: "🎃 Joyeux Halloween · Aucun appel manqué", en: "🎃 Happy Halloween · Zero Missed Calls" },
     };
 
@@ -293,9 +293,10 @@
     document.documentElement.classList.add("saison-" + cle);
     var estEn = /^en/i.test(document.documentElement.lang || "");
 
-    // Petit ruban de la fête active juste au-dessus du titre principal (hero)
+    // Petit ruban de la fête active au-dessus du titre, sur l'accueil seulement
     var h1Hero = document.querySelector(".hero h1");
-    if (h1Hero && h1Hero.parentNode && !pagePriv && !document.querySelector(".noel-ruban-hero")) {
+    var accueil = /^\/(index\.html)?$/.test(window.location.pathname);
+    if (accueil && h1Hero && h1Hero.parentNode && !pagePriv && !document.querySelector(".noel-ruban-hero")) {
       var ruban = document.createElement("div");
       ruban.className = "noel-ruban-hero saison-ruban-" + cle;
       ruban.textContent = estEn ? SAISONS[cle].en : SAISONS[cle].fr;

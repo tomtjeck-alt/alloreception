@@ -399,7 +399,19 @@ if (bandeau) {
   var avant = lireConsentement();
   appliquerConsentement(avant);
   if (!avant) bandeau.hidden = false;
+  // « Choisir » ouvre les deux cases ; le bandeau reste court tant qu'on ne le demande pas.
+  var details = document.getElementById("temoins-details");
+  var btnChoisir = document.getElementById("temoins-choisir");
+  var ouvrirDetails = function () {
+    if (!details || !btnChoisir) return;
+    details.hidden = false;
+    btnChoisir.hidden = true;
+    btnChoisir.setAttribute("aria-expanded", "true");
+    bandeau.querySelector('[data-choix="selection"]').hidden = false;
+  };
+  if (btnChoisir) btnChoisir.addEventListener("click", function () { ouvrirDetails(); if (caseStats) caseStats.focus(); });
   var montrerBandeau = function () {
+    ouvrirDetails();
     var c = lireConsentement() || { stats: false, pub: false };
     if (caseStats) caseStats.checked = c.stats;
     if (casePub) casePub.checked = c.pub;
@@ -611,7 +623,7 @@ if (!document.getElementById("allo-langues-script")) {
         { titre: "Vidéo de présentation", sous: "Tout comprendre en 1 minute", href: "solution.html?vue=video" },
         { titre: "Ce qui est inclus", sous: "Agenda, rappels SMS, avis Google & Loi 25", href: "solution.html?vue=inclus" },
         { titre: "Démarrer en 3 étapes", sous: "Activation rapide sans matériel", href: "solution.html?vue=etapes" },
-        { titre: "Toutes nos vidéos", sous: "Guides et démonstrations par forfait", href: "videos.html" },
+        { titre: "Fonctionnement en images", sous: "Le parcours d'un appel en 4 étapes", href: "videos.html" },
       ],
     },
     {
