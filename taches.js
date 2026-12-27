@@ -143,6 +143,7 @@
   const vue = document.body.dataset.vue || "toutes";
 
   const blocConnexion = document.getElementById("bloc-connexion");
+  const blocAttente = document.getElementById("bloc-attente"); // affiché tant qu'on ne sait pas si la personne est connectée
   const blocTaches = document.getElementById("bloc-taches");
   const formConnexion = document.getElementById("form-taches-connexion");
   const msgConnexion = document.getElementById("message");
@@ -603,12 +604,14 @@
   }
 
   function montrerConnexion() {
+    if (blocAttente) blocAttente.hidden = true;
     if (blocConnexion) blocConnexion.hidden = false;
     if (blocTaches) blocTaches.hidden = true;
     if (btnDeconnexion) btnDeconnexion.hidden = true;
   }
 
   function montrerEspace() {
+    if (blocAttente) blocAttente.hidden = true;
     if (blocConnexion) blocConnexion.hidden = true;
     if (blocTaches) blocTaches.hidden = false;
     if (btnDeconnexion) btnDeconnexion.hidden = false;
@@ -738,5 +741,5 @@
 
   btnActualiser?.addEventListener("click", () => demarrerEspace());
 
-  demarrerEspace();
+  demarrerEspace().catch(montrerConnexion);
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,0 +1,6 @@
+/* Pendant qu'on vérifie si la personne est déjà connectée : jamais la page de connexion. */
+.bloc-attente { text-align: center; animation: attente-apparait .2s .3s both; }
+.bloc-attente[hidden] { display: none; }
+.bloc-attente-aide { visibility: hidden; animation: attente-aide 0s 12s forwards; }
+@keyframes attente-apparait { from { opacity: 0; } to { opacity: 1; } }
+@keyframes attente-aide { to { visibility: visible; } }
