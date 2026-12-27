@@ -147,6 +147,8 @@
   let reponseRecue = false;
   let timerSansReponse = null;
   const appelsClos = new Set();
+  let annonceAppel = null; // appel de groupe : caméra, écran, main levée (canal de présence)
+  let jetonAcces = ""; // pour quitter proprement un appel de groupe quand l'onglet se ferme
 
   // ---------- Petits outils ----------
   function estCourrielPro(mail) {
@@ -244,6 +246,8 @@
     fichier = null;
     arreterEnregistrementVocal(true);
     raccrocherAppel(false);
+    if (window.AlloGroupe) window.AlloGroupe.arreter();
+    annonceAppel = null;
     if (btnAppelAudio) btnAppelAudio.hidden = true;
     if (btnAppelVideo) btnAppelVideo.hidden = true;
     brouillons.clear();
@@ -296,7 +300,7 @@
   async function chargerMembres() {
     const rep = await sb
       .from("messagerie_utilisateurs")
-      .select("user_id, nom_affiche, courriel, actif")
+      .select("user_id, nom_affiche, courriel, actif, role")
       .order("nom_affiche");
     if (rep.error) throw new Error(rep.error.message);
     membres = rep.data || [];
@@ -658,6 +662,7 @@
     if (btnAppelAudio) btnAppelAudio.hidden = false;
     if (btnAppelVideo) btnAppelVideo.hidden = false;
     rendreConversations();
+    if (window.AlloGroupe) window.AlloGroupe.conversation(id);
     ecouterConversation(id);
     await chargerMessages();
   }
@@ -769,9 +774,10 @@
       .on("presence", { event: "sync" }, () => {
         enLigne = new Set(Object.keys(canalPresence.presenceState()));
         rendreConversations();
+        if (window.AlloGroupe) window.AlloGroupe.presence(canalPresence.presenceState());
       })
       .subscribe((etat) => {
-        if (etat === "SUBSCRIBED") canalPresence.track({});
+        if (etat === "SUBSCRIBED") canalPresence.track(annonceAppel ? { appel: annonceAppel } : {});
       });
     // Canal à part : s'il échoue, les messages continuent d'arriver.
     canalAppels = sb
@@ -788,6 +794,7 @@
     // Filet de sécurité si le temps réel coupe.
     minuteur = setInterval(() => {
       chargerConversations().then(chargerMessages).catch(() => {});
+      if (window.AlloGroupe) window.AlloGroupe.rafraichir();
     }, 10000);
   }
 
@@ -853,6 +860,12 @@
   // ---------- Entrée ----------
   async function entrer(user) {
     moi = await verifierAcces(user);
+    // Un étudiant a sa propre page. Le rôle vient de la base, jamais de l'adresse courriel.
+    if (moi.role === "etudiant" && document.body.dataset.page !== "etudiants-messagerie") {
+      moi = null;
+      window.location.replace("etudiants-messagerie.html");
+      return;
+    }
     montrerMessagerie();
     elNom.textContent = "Bonjour " + moi.nom_affiche;
     elMeta.textContent = moi.courriel + " · messages internes seulement";
@@ -862,7 +875,48 @@
     await chargerConversations();
     await ecouterTout();
     preparerInvitation();
+    await demarrerGroupe();
     await reprendreAppelEnAttente();
+  }
+
+  // ---------- Appels de groupe (messagerie-groupe.js) ----------
+  async function demarrerGroupe() {
+    if (!window.AlloGroupe || !moi) return;
+    const sess = await sb.auth.getSession();
+    jetonAcces = (sess.data && sess.data.session && sess.data.session.access_token) || "";
+    window.AlloGroupe.demarrer({
+      sb: sb,
+      moi: moi,
+      membres: () => membres,
+      nom: (id) => nomDe(id),
+      conversation: (id) => conversations.find((c) => c.id === id),
+      conversationActive: () => conversationActive,
+      titre: (id) => titreDe(conversations.find((c) => c.id === id)),
+      signaler: signaler,
+      informer: (texte) => afficher(msgEtat, texte, false),
+      annoncer: (donnees) => {
+        annonceAppel = donnees;
+        if (canalPresence) canalPresence.track(donnees ? { appel: donnees } : {});
+      },
+      sonner: (oui) => {
+        preparerSon();
+        if (oui) demarrerSonnerie(true);
+        else arreterSonnerie();
+      },
+      appelDeux: () => {
+        const conv = appelEtabli && conversations.find((c) => c.id === appelConv);
+        return conv && conv.type !== "canal" ? { conv: appelConv, pair: autreMembre(conv), video: modeVideoAppel } : null;
+      },
+      raccrocherDeux: () => raccrocherAppel(true),
+      quitterEnPartant: (corps) => {
+        fetch(cfg.supabaseUrl + "/functions/v1/messagerie-sfu", {
+          method: "POST",
+          keepalive: true,
+          headers: { "Content-Type": "application/json", apikey: cfg.supabaseCleAnon, Authorization: "Bearer " + jetonAcces },
+          body: JSON.stringify(corps),
+        }).catch(() => {});
+      },
+    });
   }
 
   // ---------- Invitations ----------
@@ -1143,6 +1197,7 @@
     btnAppelCamera.hidden = etat !== "actif" || !modeVideoAppel;
     btnAppelRaccrocher.hidden = etat !== "actif" && etat !== "sortant";
     appelVideos.hidden = !(etat === "actif" && modeVideoAppel);
+    if (window.AlloGroupe) window.AlloGroupe.appelDeux(etat === "actif" && appelEtabli);
     if (etat === "actif" || etat === "inactif") arreterSonnerie();
   }
 
@@ -1282,6 +1337,7 @@
     timerConnexion = null;
     if (appelEtabli) return;
     appelEtabli = true;
+    if (window.AlloGroupe) window.AlloGroupe.appelDeux(true);
     debutAppel = Date.now();
     if (appelDuree) {
       appelDuree.hidden = false;
@@ -1340,6 +1396,11 @@
 
   async function demarrerAppel(avecVideo) {
     if (!conversationActive || !moi) return;
+    if (window.AlloGroupe) {
+      const conv = conversations.find((x) => x.id === conversationActive);
+      if (conv && conv.type === "canal") return window.AlloGroupe.lancer(!!avecVideo);
+      if (window.AlloGroupe.enAppel()) return signaler(new Error("Quittez d'abord l'appel de groupe."));
+    }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       signaler(new Error("Les appels audio/vidéo ne sont pas pris en charge par ce navigateur."));
       return;
@@ -1405,6 +1466,10 @@
 
   function recevoirOffreAppel(payload) {
     if (pc || (payload.id && (payload.id === appelId || appelsClos.has(payload.id)))) return;
+    if (window.AlloGroupe && window.AlloGroupe.enAppel()) {
+      afficher(msgEtat, nomDe(payload.de) + " vous appelle : vous êtes déjà dans un appel de groupe.", false);
+      return;
+    }
     offreEntrante = payload;
     appelId = payload.id || null;
     appelConv = payload.conv || conversationActive;
@@ -1611,7 +1676,8 @@
   });
 
   // Déconnexion faite dans un autre onglet.
-  sb.auth.onAuthStateChange((evenement) => {
+  sb.auth.onAuthStateChange((evenement, session) => {
+    if (session && session.access_token) jetonAcces = session.access_token;
     if (evenement === "SIGNED_OUT" && moi) montrerConnexion();
   });
 

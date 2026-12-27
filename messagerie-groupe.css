@@ -1,0 +1,74 @@
+/* Appels de groupe : bandeaux, grille et choix des personnes. */
+.groupe [hidden] { display: none !important; }
+.groupe-bandeau {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 10px 14px; margin-bottom: 10px; border-radius: 12px;
+  border: 1px solid rgba(250, 204, 21, 0.45); background: rgba(250, 204, 21, 0.1);
+}
+.groupe-sonne { animation: pulse-sonnerie 1.4s ease-in-out infinite; }
+.groupe-appel {
+  padding: 12px; margin-bottom: 12px; border-radius: 16px;
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  background: linear-gradient(135deg, rgba(22, 34, 74, 0.96), rgba(10, 16, 38, 0.98));
+}
+.groupe-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 8px; }
+.groupe-compteur { margin-left: auto; font-weight: 700; color: #facc15; font-variant-numeric: tabular-nums; }
+.groupe-duree { font-variant-numeric: tabular-nums; opacity: 0.8; }
+.groupe-message { margin: 0 0 8px; color: #facc15; }
+.groupe-partage {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 12px; margin-bottom: 8px; border-radius: 10px; font-weight: 700;
+  border: 2px solid #facc15; background: rgba(250, 204, 21, 0.14);
+}
+.groupe-ecran { width: 100%; max-height: 38vh; margin-bottom: 8px; background: #040713; border-radius: 12px; object-fit: contain; }
+/* Pendant un partage, les personnes passent en petites vignettes. */
+.groupe-appel.avec-ecran .groupe-grille[data-n] { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.groupe { scroll-margin-top: 96px; }
+.groupe-grille { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.groupe-grille[data-n="1"] { grid-template-columns: minmax(0, 420px); justify-content: center; }
+.groupe-grille[data-n="5"], .groupe-grille[data-n="6"], .groupe-grille[data-n="7"],
+.groupe-grille[data-n="8"], .groupe-grille[data-n="9"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.groupe-grille[data-n="3"], .groupe-grille[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.groupe-grille[data-n="10"], .groupe-grille[data-n="11"], .groupe-grille[data-n="12"], .groupe-grille[data-n="13"],
+.groupe-grille[data-n="14"], .groupe-grille[data-n="15"], .groupe-grille[data-n="16"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.groupe-tuile {
+  position: relative; margin: 0; aspect-ratio: 16 / 9; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 12px; border: 2px solid rgba(148, 163, 184, 0.25); background: #040713;
+}
+.groupe-tuile.main { border-color: #facc15; }
+.groupe-tuile video { width: 100%; height: 100%; object-fit: cover; }
+.groupe-initiale {
+  display: grid; place-items: center; width: 42%; max-width: 64px; aspect-ratio: 1;
+  border-radius: 50%; background: #1e2a57; font-weight: 700; font-size: 1.3rem;
+}
+.groupe-tuile figcaption {
+  position: absolute; left: 6px; bottom: 6px; max-width: calc(100% - 12px);
+  padding: 2px 8px; border-radius: 8px; font-size: 0.78rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(4, 7, 19, 0.82);
+}
+.groupe-absents { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.groupe-absent { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; background: rgba(148, 163, 184, 0.14); }
+.groupe-rappeler { cursor: pointer; border: 0; background: none; color: #facc15; font: inherit; text-decoration: underline; }
+.groupe-barre { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+/* Micro et « Raccrocher » restent toujours sous la main. */
+.groupe-appel > .groupe-barre { position: sticky; bottom: 0; z-index: 2; padding: 8px 0; background: rgba(10, 16, 38, 0.97); }
+.groupe-fin { margin-left: auto; }
+.groupe-choix { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(4, 7, 19, 0.78); }
+.groupe-boite {
+  width: min(440px, 100%); max-height: 90vh; overflow: auto; padding: 20px; border-radius: 16px;
+  border: 1px solid rgba(250, 204, 21, 0.35); background: #0f1733; color: #e2e8f0;
+}
+.groupe-boite h2 { margin: 0 0 10px; font-size: 1.15rem; }
+.groupe-reste { margin: 10px 0 6px; font-weight: 700; }
+.groupe-alerte { margin: 0 0 8px; color: #facc15; }
+.groupe-liste { display: grid; gap: 4px; max-height: 45vh; overflow: auto; }
+.groupe-ligne { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+.groupe-ligne:hover { background: rgba(148, 163, 184, 0.12); }
+.groupe-ligne input { width: auto; }
+.groupe-role { margin-left: auto; font-size: 0.75rem; opacity: 0.7; }
+.groupe-boite [hidden] { display: none !important; }
+@media (max-width: 700px) {
+  .groupe-grille[data-n] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .groupe-fin { margin-left: 0; }
+}
