@@ -1124,11 +1124,15 @@
       var ETIQ_SUIVI = { nouveau: "Nouveau", rdv: "RDV pris", a_rappeler: "À rappeler", traite: "Traité" };
       var debutMoisIso = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
       var appelsMois = (appels.data || []).filter(function (a) { return a.debut && a.debut >= debutMoisIso; });
-      var rdvMois = appelsMois.filter(function (a) { return a.statut_suivi === "rdv"; }).length;
-      var valClient = Number(e.valeur_client_estimee || 150);
-      var gainEstime = (rdvMois > 0 ? rdvMois : Math.ceil(appelsMois.length * 0.4)) * valClient;
-      if (nom("e-roi")) nom("e-roi").textContent = gainEstime.toLocaleString("fr-CA") + " $";
-      if (nom("e-roi-detail")) nom("e-roi-detail").textContent = appelsMois.length + " appel(s) ce mois-ci · " + rdvMois + " rendez-vous";
+      var blocRoi = nom("bloc-roi");
+      if (blocRoi) blocRoi.hidden = !outilsEssentiel;
+      if (outilsEssentiel) {
+        var rdvMois = appelsMois.filter(function (a) { return a.statut_suivi === "rdv"; }).length;
+        var valClient = Number(e.valeur_client_estimee || 150);
+        var gainEstime = (rdvMois > 0 ? rdvMois : Math.ceil(appelsMois.length * 0.4)) * valClient;
+        if (nom("e-roi")) nom("e-roi").textContent = gainEstime.toLocaleString("fr-CA") + " $";
+        if (nom("e-roi-detail")) nom("e-roi-detail").textContent = appelsMois.length + " appel(s) ce mois-ci · " + rdvMois + " rendez-vous";
+      }
 
       if (!appels.data || !appels.data.length) {
         liste.innerHTML = '<p class="vide">Aucun appel pour l\'instant. Ils apparaîtront ici dès que votre réceptionniste répondra.</p>';
