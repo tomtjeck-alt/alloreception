@@ -115,10 +115,16 @@
     bFin.id = "groupe-raccrocher";
     barre.append(bFin);
     const sons = creer("div", "groupe-sons");
-    panneau.append(tete, messages, partage, ecran, grille, absents, barre, sons);
+    panneau.append(tete, messages, partage, ecran, grille, absents, barre);
 
-    zone.append(invitation, bandeau, panneau);
+    // Le son reste dans la page, même quand la bulle est détachée ou déplacée.
+    zone.append(bandeau, sons);
     bloc.insertBefore(zone, cadre);
+    const alerte = creer("div", "groupe bulle-sonnerie");
+    alerte.append(invitation);
+    document.body.append(alerte);
+    window.AlloBulle.installer(panneau, "Appel de groupe");
+    bEcran.hidden = !window.AlloBulle.partagePossible();
     ui = { zone, bandeau, invitation, panneau, titre, duree, compteur, messages, partage, ecran, grille, absents, bMicro, bCam, bEcran, bMain, sons, tuiles: new Map() };
 
     // « ➕ Ajouter » pendant un appel à deux.
@@ -451,7 +457,6 @@
       if (!(options && options.garderDeux) && ctx.appelDeux()) ctx.raccrocherDeux();
       ui.panneau.hidden = false;
       ui.bandeau.hidden = true;
-      ui.zone.scrollIntoView({ block: "start" });
       const c = ctx.conversation(convId);
       ui.titre.textContent = c ? ctx.titre(convId) : "Appel de groupe";
       ecouterAppel(a);
@@ -472,6 +477,7 @@
       a.horloge = setInterval(() => {
         const s = Math.floor((Date.now() - a.debut) / 1000);
         ui.duree.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+        quiParle(a);
       }, 1000);
       return true;
     } catch (e) {
@@ -867,6 +873,37 @@
     if (piste) el.play().catch(() => {});
   }
 
+  // La petite bulle montre la personne qui parle (la dernière entendue tant que personne d'autre ne parle).
+  function quiParle(a) {
+    if (!a.pc || !a.pc.getReceivers) return;
+    const niveaux = new Map();
+    a.pc.getReceivers().forEach((r) => {
+      const s = r.getSynchronizationSources ? r.getSynchronizationSources()[0] : null;
+      if (s && s.audioLevel) niveaux.set(r.track, s.audioLevel);
+    });
+    let fort = 0.02;
+    let qui = null;
+    a.recus.forEach((piste, cle) => {
+      const n = cle.endsWith(":audio") && niveaux.get(piste);
+      if (n > fort) {
+        fort = n;
+        qui = cle.slice(0, -6);
+      }
+    });
+    if (!qui || qui === a.vedette) return;
+    a.vedette = qui;
+    montrerVedette(a);
+  }
+
+  function montrerVedette(a) {
+    const moi = ctx.moi.user_id;
+    const autres = [...ui.tuiles.keys()].filter((id) => id !== moi);
+    const choisie = autres.includes(a.vedette)
+      ? a.vedette
+      : autres.find((id) => !ui.tuiles.get(id).video.hidden) || autres[0] || moi;
+    ui.tuiles.forEach((t, id) => t.bloc.classList.toggle("vedette", id === choisie));
+  }
+
   function rendre() {
     const a = appel;
     if (!a || !ui) return;
@@ -916,6 +953,8 @@
     });
     ui.sons.querySelectorAll("audio").forEach((el) => !sons.has(el.dataset.id) && el.remove());
 
+    montrerVedette(a);
+
     brancher(ui.ecran, ecran);
     ui.panneau.classList.toggle("avec-ecran", !!ecran);
     ui.ecran.hidden = !ecran;
@@ -939,10 +978,11 @@
       ui.absents.append(ligne);
     });
 
-    ui.bMicro.textContent = !a.flux.audio ? "🔇 Aucun micro" : a.micro ? "🎙️ Micro" : "🔇 Micro coupé";
+    const icone = window.AlloBulle.icone;
+    icone(ui.bMicro, !a.flux.audio ? "🔇 Aucun micro" : a.micro ? "🎙️ Micro" : "🔇 Micro coupé", !a.micro);
     ui.bMicro.disabled = !a.flux.audio;
-    ui.bCam.textContent = a.flux.video ? "📷 Caméra allumée" : "📷 Caméra éteinte";
-    ui.bEcran.textContent = a.flux.ecran ? "🖥️ Arrêter le partage" : "🖥️ Partager l'écran";
+    icone(ui.bCam, a.flux.video ? "📷 Caméra allumée" : "📷 Caméra éteinte", !a.flux.video);
+    icone(ui.bEcran, a.flux.ecran ? "🖥️ Arrêter le partage" : "🖥️ Partager l'écran");
     ui.bMain.textContent = a.main ? "✋ Baisser la main" : "✋ Lever la main";
     ui.bCam.setAttribute("aria-pressed", String(!!a.flux.video));
     ui.bMain.setAttribute("aria-pressed", String(a.main));

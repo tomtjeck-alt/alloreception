@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="style.css?v=72">
   <link rel="stylesheet" href="messagerie.css?v=10">
   <link rel="stylesheet" href="messagerie-groupe.css?v=1">
+  <link rel="stylesheet" href="messagerie-bulle.css?v=1">
 </head>
 <body data-page="messagerie" class="messagerie-page">
 
@@ -72,6 +73,7 @@
                 <button type="button" id="btn-appel-refuser" class="bouton bouton-contour-clair bouton-petit" hidden>✕ Refuser</button>
                 <button type="button" id="btn-appel-micro" class="bouton bouton-contour-clair bouton-petit" hidden>🎙️ Micro</button>
                 <button type="button" id="btn-appel-camera" class="bouton bouton-contour-clair bouton-petit" hidden>📷 Caméra</button>
+                <button type="button" id="btn-appel-ecran" class="bouton bouton-contour-clair bouton-petit" hidden>🖥️ Partager l'écran</button>
                 <button type="button" id="btn-appel-raccrocher" class="bouton bouton-danger bouton-petit" hidden>Raccrocher</button>
               </div>
             </div>
@@ -79,6 +81,7 @@
               <video id="video-distante" autoplay playsinline></video>
               <video id="video-locale" autoplay playsinline muted></video>
             </div>
+            <p id="appel-partage" class="bulle-partage" role="status" hidden></p>
             <audio id="audio-distant" autoplay playsinline></audio>
           </div>
           <div class="messagerie-cadre" id="cadre">
@@ -155,7 +158,8 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="messagerie-groupe.js?v=1"></script>
-  <script src="messagerie.js?v=11"></script>
+  <script src="messagerie-bulle.js?v=1"></script>
+  <script src="messagerie-groupe.js?v=2"></script>
+  <script src="messagerie.js?v=12"></script>
 </body>
 </html>

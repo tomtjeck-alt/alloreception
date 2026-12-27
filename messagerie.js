@@ -82,6 +82,9 @@
   const btnAppelMicro = $("btn-appel-micro");
   const btnAppelCamera = $("btn-appel-camera");
   const btnAppelRaccrocher = $("btn-appel-raccrocher");
+  const btnAppelEcran = $("btn-appel-ecran");
+  const appelPartage = $("appel-partage");
+  if ($("zone-appel")) window.AlloBulle.installer($("zone-appel"), "Appel");
   const appelVideos = $("appel-videos");
   const videoDistante = $("video-distante");
   const videoLocale = $("video-locale");
@@ -132,6 +135,9 @@
   let offreEntrante = null;
   let iceEnAttente = [];
   let modeVideoAppel = false;
+  let voieEcran = null; // petit canal entre les deux appareils : « je partage mon écran »
+  let pisteEcran = null; // mon écran, quand je le partage
+  let ecranDistant = false; // l'autre personne partage le sien
   let timerConnexion = null;
   let timerDuree = null;
   let debutAppel = 0;
@@ -667,6 +673,7 @@
     if (btnAppelVideo) btnAppelVideo.hidden = false;
     rendreConversations();
     if (window.AlloGroupe) window.AlloGroupe.conversation(id);
+    window.AlloBulle.replacer();
     ecouterConversation(id);
     await chargerMessages();
   }
@@ -1220,9 +1227,102 @@
     btnAppelMicro.hidden = etat !== "actif";
     btnAppelCamera.hidden = etat !== "actif" || !modeVideoAppel;
     btnAppelRaccrocher.hidden = etat !== "actif" && etat !== "sortant";
-    appelVideos.hidden = !(etat === "actif" && modeVideoAppel);
+    majPartage(etat === "actif");
     if (window.AlloGroupe) window.AlloGroupe.appelDeux(etat === "actif" && appelEtabli);
     if (etat === "actif" || etat === "inactif") arreterSonnerie();
+  }
+
+  // ---------- Partage d'écran dans un appel à deux ----------
+  // La place de l'image est réservée dès le début de l'appel : partager ne demande aucune nouvelle connexion.
+  function emetteurImage() {
+    const t = pc && pc.getTransceivers().find((x) => x.receiver.track.kind === "video");
+    return t && t.currentDirection && t.currentDirection.includes("send") ? t.sender : null;
+  }
+
+  function reserverImage(c) {
+    let t = c.getTransceivers().find((x) => x.receiver.track.kind === "video");
+    if (!t && c.signalingState === "stable") t = c.addTransceiver("video", { direction: "sendrecv", streams: [fluxLocal] });
+    if (!t) return; // l'autre page est plus ancienne : pas de partage dans cet appel audio
+    t.direction = "sendrecv";
+    if (t.sender.setStreams) t.sender.setStreams(fluxLocal);
+  }
+
+  function suivreVoieEcran(voie) {
+    voieEcran = voie;
+    voie.onopen = () => {
+      if (pisteEcran) annoncerEcran();
+      majPartage(true);
+    };
+    voie.onmessage = ({ data }) => {
+      if (voie !== voieEcran) return;
+      ecranDistant = data === "ecran:1";
+      majPartage(true);
+    };
+  }
+
+  function annoncerEcran() {
+    if (voieEcran && voieEcran.readyState === "open") voieEcran.send(pisteEcran ? "ecran:1" : "ecran:0");
+  }
+
+  function majPartage(actif) {
+    appelVideos.hidden = !(actif && (modeVideoAppel || ecranDistant));
+    appelVideos.classList.toggle("ecran-distant", ecranDistant);
+    appelVideos.classList.toggle("sans-camera", !modeVideoAppel);
+    if (appelPartage) {
+      appelPartage.textContent = [pisteEcran && "🖥️ Vous partagez votre écran.", ecranDistant && "🖥️ Écran partagé avec vous."].filter(Boolean).join(" ");
+      appelPartage.hidden = !actif || !appelPartage.textContent;
+    }
+    btnAppelCamera.disabled = !!pisteEcran; // l'écran prend la place de la caméra pendant le partage
+    if (!btnAppelEcran) return;
+    const possible = window.AlloBulle.partagePossible() && voieEcran && voieEcran.readyState === "open" && emetteurImage();
+    btnAppelEcran.hidden = !actif || !possible;
+    window.AlloBulle.icone(btnAppelEcran, pisteEcran ? "🖥️ Arrêter le partage" : "🖥️ Partager l'écran");
+  }
+
+  function majBoutonsImage() {
+    const son = fluxLocal && fluxLocal.getAudioTracks()[0];
+    const image = fluxLocal && fluxLocal.getVideoTracks()[0];
+    const parle = !son || son.enabled;
+    const filme = !image || image.enabled;
+    window.AlloBulle.icone(btnAppelMicro, parle ? "🎙️ Micro" : "🔇 Micro coupé", !parle);
+    window.AlloBulle.icone(btnAppelCamera, filme ? "📷 Caméra" : "🚫 Caméra coupée", !filme);
+  }
+
+  async function arreterPartage() {
+    const piste = pisteEcran;
+    if (!piste) return;
+    pisteEcran = null;
+    piste.stop();
+    const envoi = emetteurImage();
+    const camera = fluxLocal && fluxLocal.getVideoTracks()[0];
+    annoncerEcran();
+    majPartage(true);
+    if (envoi) await envoi.replaceTrack(camera || null).catch(() => {});
+  }
+
+  async function basculerPartage() {
+    if (pisteEcran) return arreterPartage();
+    const c = pc;
+    const envoi = emetteurImage();
+    if (!envoi) return;
+    let piste;
+    try {
+      piste = (await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false })).getVideoTracks()[0];
+    } catch (_) {
+      return; // annulé dans la fenêtre du navigateur
+    }
+    if (pc !== c || pisteEcran) return piste.stop(); // raccroché entre-temps
+    try {
+      await envoi.replaceTrack(piste);
+    } catch (_) {
+      piste.stop();
+      return signaler(new Error("Le partage d'écran n'a pas démarré. Réessayez."));
+    }
+    if (pc !== c) return piste.stop();
+    pisteEcran = piste;
+    piste.onended = () => pisteEcran === piste && arreterPartage(); // « Arrêter le partage » du navigateur
+    annoncerEcran();
+    majPartage(true);
   }
 
   async function viderIceEnAttente() {
@@ -1393,6 +1493,13 @@
       }
     };
     c.ontrack = (ev) => {
+      if (!modeVideoAppel && ev.track.kind === "video") {
+        // Appel audio : cette image ne sert qu'à un écran partagé, le son passe déjà par la balise audio.
+        videoDistante.srcObject = new MediaStream([ev.track]);
+        videoDistante.muted = true;
+        videoDistante.play().catch(() => {});
+        return;
+      }
       const stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
       // Un seul élément joue le son (sinon écho) : la vidéo en appel vidéo, la balise audio sinon.
       const cible = modeVideoAppel ? videoDistante : audioDistant;
@@ -1400,6 +1507,7 @@
       cible.muted = false;
       cible.play().catch(() => {});
     };
+    c.ondatachannel = (ev) => ev.channel.label === "ecran" && suivreVoieEcran(ev.channel);
     c.oniceconnectionstatechange = () => {
       console.info("[appel] état ICE :", c.iceConnectionState);
       if (c.iceConnectionState === "connected" || c.iceConnectionState === "completed") {
@@ -1443,6 +1551,9 @@
       }
       pc = creerConnexionWebRTC(await icePromesse);
       fluxLocal.getTracks().forEach((t) => pc.addTrack(t, fluxLocal));
+      reserverImage(pc);
+      suivreVoieEcran(pc.createDataChannel("ecran"));
+      majBoutonsImage();
       appelStatut.textContent = "Préparation de l'appel…";
       majControlesAppel("sortant");
       if (modeVideoAppel) appelVideos.hidden = false;
@@ -1547,6 +1658,8 @@
       fluxLocal.getTracks().forEach((t) => pc.addTrack(t, fluxLocal));
       await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
       await viderIceEnAttente();
+      reserverImage(pc);
+      majBoutonsImage();
       const reponse = await pc.createAnswer();
       await pc.setLocalDescription(reponse);
       appelStatut.textContent = modeVideoAppel ? "🎥 Connexion vidéo en cours…" : "📞 Connexion audio en cours…";
@@ -1609,6 +1722,10 @@
       try { pc.close(); } catch (_) {}
       pc = null;
     }
+    if (pisteEcran) pisteEcran.stop();
+    pisteEcran = null;
+    voieEcran = null;
+    ecranDistant = false;
     if (fluxLocal) {
       fluxLocal.getTracks().forEach((t) => t.stop());
       fluxLocal = null;
@@ -1634,7 +1751,7 @@
       const track = fluxLocal.getAudioTracks()[0];
       if (!track) return;
       track.enabled = !track.enabled;
-      btnAppelMicro.textContent = track.enabled ? "🎙️ Micro" : "🔇 Micro coupé";
+      majBoutonsImage();
     });
   }
   if (btnAppelCamera) {
@@ -1643,9 +1760,11 @@
       const track = fluxLocal.getVideoTracks()[0];
       if (!track) return;
       track.enabled = !track.enabled;
-      btnAppelCamera.textContent = track.enabled ? "📷 Caméra" : "🚫 Caméra coupée";
+      majBoutonsImage();
     });
   }
+
+  if (btnAppelEcran) btnAppelEcran.addEventListener("click", () => basculerPartage());
 
   function selectionnerFichier(inputEl) {
     const choisi = inputEl.files && inputEl.files[0];
