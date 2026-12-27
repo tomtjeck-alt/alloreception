@@ -3784,3 +3784,11 @@ textarea:focus {
 }
 /* Pages par métier : le bouton suit le titre, au centre. */
 .hero-court .boutons { justify-content: center; }
+
+/* Accueil : la phrase au-dessus du titre tient toujours sur une seule ligne. */
+.hero .surtitre-une-ligne { max-width: 100%; white-space: nowrap; font-size: 0.72rem; letter-spacing: 0.04em; padding: 6px 12px; }
+.surtitre-une-ligne::before { flex: none; }
+@media (max-width: 640px) {
+  .hero .surtitre-une-ligne { font-size: clamp(7px, 2.4vw, 12px); letter-spacing: 0; text-transform: none; gap: 6px; padding: 6px 10px; }
+  .surtitre-une-ligne::before { width: 5px; height: 5px; }
+}
