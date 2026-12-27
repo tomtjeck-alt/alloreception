@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=72">
+  <link rel="stylesheet" href="style.css?v=73">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -88,10 +88,10 @@
       </div>
       <div>
         <p class="pied-titre">Produit</p>
-        <a href="solution.html">Solution</a><a href="forfaits.html">Forfaits</a><a href="garage.html">Garages</a><a href="clinique.html">Cliniques</a><a href="plombier.html">Plombiers</a><a href="agence.html">Agences</a><a href="videos.html">Vidéos</a>      </div>
+        <a href="solution.html">Solution</a><a href="forfaits.html">Forfaits</a><a href="garage.html">Garages</a><a href="clinique.html">Cliniques</a><a href="plombier.html">Plombiers</a><a href="agence.html">Agences</a><a href="videos.html">En images</a>      </div>
       <div>
         <p class="pied-titre">Aide</p>
-        <a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a><a href="#" class="gerer-temoins">Gérer les témoins</a>
+        <a href="faq.html">FAQ</a><a href="securite.html">Sécurité &amp; Loi 25</a><a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" download>App Android (APK)</a><a href="contact.html">Contact</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a><a href="#" class="gerer-temoins">Gérer les témoins</a>
       </div>
       <div>
         <p class="pied-titre">Réseaux</p>
@@ -104,21 +104,24 @@
 
   <div class="temoins" id="temoins" role="dialog" aria-labelledby="temoins-titre" hidden>
     <p class="temoins-titre" id="temoins-titre">Témoins (cookies)</p>
-    <p>Le site fonctionne sans témoins. Vous pouvez en accepter deux, séparément. <a href="confidentialite.html#temoins-politique">En savoir plus</a></p>
+    <p>Le site fonctionne sans témoins. Vous choisissez si on peut compter les visites et mesurer nos annonces. <a href="confidentialite.html#temoins-politique">En savoir plus</a></p>
+    <div class="temoins-details" id="temoins-details" hidden>
     <label class="temoins-choix"><input type="checkbox" data-temoin="stats"><span><strong>Statistiques (GoatCounter)</strong>Compter les visites pour améliorer le site. Aucune publicité.</span></label>
     <label class="temoins-choix"><input type="checkbox" data-temoin="pub"><span><strong>Publicité (Meta)</strong>Le pixel Meta mesure nos annonces Facebook et Instagram et peut vous les montrer à nouveau.</span></label>
+    </div>
     <div class="temoins-boutons">
       <button type="button" class="bouton bouton-contour" data-choix="refuse">Tout refuser</button>
-      <button type="button" class="bouton bouton-contour" data-choix="selection">Enregistrer mes choix</button>
-      <button type="button" class="bouton bouton-bleu" data-choix="accepte">Tout accepter</button>
+      <button type="button" class="bouton bouton-contour" id="temoins-choisir" aria-expanded="false" aria-controls="temoins-details">Choisir</button>
+      <button type="button" class="bouton bouton-contour" data-choix="selection" hidden>Enregistrer mes choix</button>
+      <button type="button" class="bouton bouton-contour" data-choix="accepte">Tout accepter</button>
     </div>
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=37"></script>
+  <script src="script.js?v=38"></script>
   <script src="assistant.js?v=26"></script>
-  <script src="anim.js?v=26"></script>
+  <script src="anim.js?v=28"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=43"></script>
+  <script src="compte.js?v=56"></script>
 </body>
 </html>

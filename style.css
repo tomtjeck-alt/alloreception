@@ -224,7 +224,6 @@ h2 { font-size: 2.5rem; margin-bottom: 2rem; font-weight: 800; }
 }
 .en-direct { display: inline-flex; align-items: center; gap: 8px; color: var(--texte); }
 .point { width: 8px; height: 8px; border-radius: 50%; background: var(--vert); box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.18); }
-.agent-voix { padding: 26px 20px 10px; text-align: center; }
 .onde { display: flex; align-items: center; justify-content: center; gap: 4px; height: 70px; }
 .onde i {
   display: block;
@@ -367,8 +366,6 @@ h2 { font-size: 2.5rem; margin-bottom: 2rem; font-weight: 800; }
 .calc-resultat .calc-gros { font-family: var(--police-titre); font-size: 3.4rem; font-weight: 800; color: var(--jaune); line-height: 1.1; margin-bottom: 16px; text-shadow: 0 0 40px rgba(250,204,21,0.35); }
 .calc-resultat .bouton { margin-top: 20px; align-self: flex-start; }
 
-/* ===== Aperçu forfaits (accueil) ===== */
-.apercu-forfaits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .apercu {
   position: relative;
   background: var(--carte);
@@ -389,7 +386,6 @@ h2 { font-size: 2.5rem; margin-bottom: 2rem; font-weight: 800; }
   background: var(--jaune); color: var(--bleu-fonce);
   padding: 3px 10px; border-radius: 999px;
 }
-.apercu-vedette { border-color: rgba(250, 204, 21, 0.55); box-shadow: var(--lueur-jaune); }
 .note { text-align: center; color: var(--texte-doux); margin-top: 2rem; }
 /* Texte du bas de la page Forfaits : plus petit, 3 lignes au plus sur ordinateur */
 .note-forfaits { font-size: 0.8rem; line-height: 1.55; max-width: 1100px; margin-left: auto; margin-right: auto; }
@@ -608,15 +604,15 @@ details.detail-tableau[open] summary { margin-bottom: 14px; }
 
 /* ===== Téléphone ===== */
 @media (max-width: 640px) {
-  body { font-size: 16px; }
   h2 { font-size: 1.85rem; }
   .hero { padding: 56px 0 64px; }
   .hero h1 { font-size: 2.5rem; }
   .hero-court h1 { font-size: 2.1rem; }
   .section { padding: 64px 0; }
   .cta-final h2 { font-size: 2rem; }
-  .boutons .bouton, .boutons-centre .bouton { width: 100%; }
-  .etapes, .apercu-forfaits, .contact-grille, .pied-grille { grid-template-columns: 1fr; }
+  .etapes,
+  .contact-grille,
+  .pied-grille { grid-template-columns: 1fr; }
   .calc-champs, .calc-resultat, .contact-carte, .panneau-comparaison { padding: 26px; }
   .calc-resultat .calc-gros { font-size: 2.5rem; }
   .grille-videos { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -658,7 +654,6 @@ details.detail-tableau[open] summary { margin-bottom: 14px; }
   resize: vertical;
 }
 .formulaire input::placeholder, .formulaire textarea::placeholder { color: #8390B0; }
-.sans-coupure { white-space: nowrap; }
 .formulaire input:focus, .formulaire textarea:focus { outline: none; border-color: var(--jaune); box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.18); }
 .formulaire button[type=submit] { margin-top: 6px; }
 .formulaire button:disabled { opacity: 0.6; cursor: wait; transform: none; }
@@ -845,9 +840,6 @@ dialog.paiement.integre .checkout-secours { display: none; }
 .paiement.non-accepte #p-lien-stripe { opacity: 0.45; pointer-events: none; }
 
 /* ===== Pages juridiques ===== */
-.en-bref { border: 1px solid var(--bordure-forte); border-radius: var(--rayon); background: var(--carte); padding: 18px 22px; margin-bottom: 2rem; }
-.en-bref p { margin: 0 0 6px; }
-.en-bref ul { margin: 0; padding-left: 1.2rem; }
 .texte-long mark { background: rgba(250, 204, 21, 0.18); color: var(--jaune); border-radius: 4px; padding: 0 4px; }
 .texte-long .tableau-conteneur { margin: 1rem 0; }
 .comparatif.tableau-texte td { color: var(--texte-doux); font-weight: 500; }
@@ -1047,8 +1039,6 @@ html, body, body[style] { top: 0 !important; margin-top: 0 !important; }
   --reflet-haut: inset 0 1px 0 rgba(255, 255, 255, 0.13);
   --ressort: cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 ::selection { background: rgba(250, 204, 21, 0.28); color: #FFFFFF; }
 :focus-visible { outline: 2px solid var(--jaune); outline-offset: 3px; border-radius: 6px; }
@@ -1152,7 +1142,6 @@ p { text-wrap: pretty; }
 .calculateur,
 .apercu,
 .forfait,
-.demo-fenetre,
 .contact-carte,
 .tableau-conteneur,
 details {
@@ -1189,8 +1178,7 @@ details {
 }
 
 /* Cartes vedettes (Forfait Pro) avec couronne dorée */
-.forfait-vedette,
-.apercu-vedette {
+.forfait-vedette {
   border-color: rgba(250, 204, 21, 0.58);
   background:
     radial-gradient(ellipse 90% 45% at 50% 0%, rgba(250, 204, 21, 0.14), transparent 70%),
@@ -1287,13 +1275,6 @@ details {
 .cartes-colonne .carte {
   padding: 22px 24px;
 }
-.carte-num {
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--jaune);
-}
 
 /* =========================================================
    Raffinement Google Material 3 — Charte Allo Réception préservée, rendu humain et sobre
@@ -1343,7 +1324,6 @@ details {
 .panneau-comparaison,
 .calculateur,
 .contact-carte,
-.demo-fenetre,
 details {
   background: var(--carte);
   border: 1px solid var(--bordure);
@@ -1387,7 +1367,6 @@ a.bouton-contour-clair:visited,
 /* Suppression des effets gadgets néon/halo trop « IA » pour un rendu sobre, humain et crédible */
 .hero::before,
 .hero::after,
-.agent-lueur::before,
 .reseau-ia {
   display: none !important;
 }
@@ -1523,20 +1502,6 @@ a.bouton-contour-clair:visited,
   }
 }
 /* Palettes automatiques des autres fêtes du calendrier annuel */
-html.saison-nouvel-an { --fond: #060b1c; --carte: #0d1633; }
-html.saison-nouvel-an .saison-ruban-nouvel-an { background: #1e3a8a; border-color: #facc15; }
-html.saison-st-valentin { --fond: #1a0812; --carte: #280d1d; }
-html.saison-st-valentin .saison-ruban-st-valentin { background: #be123c; border-color: #fda4af; }
-html.saison-saint-patrick { --fond: #051c12; --carte: #0a2e1e; }
-html.saison-saint-patrick .saison-ruban-saint-patrick { background: #047857; border-color: #facc15; }
-html.saison-paques { --fond: #141229; --carte: #1e1b3a; }
-html.saison-paques .saison-ruban-paques { background: #7c3aed; border-color: #fde68a; }
-html.saison-ete { --fond: #081529; --carte: #102442; }
-html.saison-ete .saison-ruban-ete { background: #b91c1c; border-color: #fef08a; }
-html.saison-thanksgiving { --fond: #1c1008; --carte: #2b190d; }
-html.saison-thanksgiving .saison-ruban-thanksgiving { background: #b45309; border-color: #fde68a; }
-html.saison-halloween { --fond: #140a1f; --carte: #221233; }
-html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-color: #facc15; }
 
 @media (prefers-reduced-motion: reduce) {
   .parallaxe-img {
@@ -1586,8 +1551,7 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   .menu-bouton { display: inline-flex; }
 }
 .lt-icone svg,
-.merci-icone svg,
-.icone-inline svg {
+.merci-icone svg {
   width: 20px;
   height: 20px;
   fill: currentColor;
@@ -1619,14 +1583,12 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   color: var(--bleu-fonce);
   box-shadow: none;
 }
-.forfait-vedette,
-.apercu-vedette {
+.forfait-vedette {
   background: var(--carte-2);
   border-color: rgba(250, 204, 21, 0.55);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
 }
-.forfait-vedette:hover,
-.apercu-vedette:hover {
+.forfait-vedette:hover {
   border-color: var(--jaune);
 }
 .bouton-contour-clair,
@@ -1769,20 +1731,6 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   will-change: transform;
 }
 /* Palettes automatiques des autres fêtes du calendrier annuel */
-html.saison-nouvel-an { --fond: #060b1c; --carte: #0d1633; }
-html.saison-nouvel-an .saison-ruban-nouvel-an { background: #1e3a8a; border-color: #facc15; }
-html.saison-st-valentin { --fond: #1a0812; --carte: #280d1d; }
-html.saison-st-valentin .saison-ruban-st-valentin { background: #be123c; border-color: #fda4af; }
-html.saison-saint-patrick { --fond: #051c12; --carte: #0a2e1e; }
-html.saison-saint-patrick .saison-ruban-saint-patrick { background: #047857; border-color: #facc15; }
-html.saison-paques { --fond: #141229; --carte: #1e1b3a; }
-html.saison-paques .saison-ruban-paques { background: #7c3aed; border-color: #fde68a; }
-html.saison-ete { --fond: #081529; --carte: #102442; }
-html.saison-ete .saison-ruban-ete { background: #b91c1c; border-color: #fef08a; }
-html.saison-thanksgiving { --fond: #1c1008; --carte: #2b190d; }
-html.saison-thanksgiving .saison-ruban-thanksgiving { background: #b45309; border-color: #fde68a; }
-html.saison-halloween { --fond: #140a1f; --carte: #221233; }
-html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-color: #facc15; }
 
 @media (prefers-reduced-motion: reduce) {
   .illustration-scene svg,
@@ -1819,89 +1767,12 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
 }
 
 /* Lecteur vidéo promotionnel 16:9 (page Solution) */
-.video-promo-bloc {
-  max-width: 960px;
-  margin: 0 auto 48px;
-}
-.video-promo-entete {
-  text-align: center;
-  margin-bottom: 24px;
-}
-.video-promo-entete h2 {
-  margin-bottom: 0.6rem;
-}
-.video-promo-entete p {
-  color: var(--texte-doux);
-  margin: 0 auto;
-  max-width: 600px;
-}
-.video-promo-cadre {
-  background: var(--carte);
-  border: 1px solid var(--bordure-forte);
-  border-radius: 22px;
-  padding: 12px;
-  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.42);
-}
-.video-promo-cadre video {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 14px;
-  background: var(--fond);
-}
-.video-promo-legende {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px 18px;
-  padding: 14px 8px 4px;
-  font-size: 0.9rem;
-  color: var(--texte-doux);
-}
-.video-promo-legende strong {
-  color: var(--titre);
-}
-.solution-promesses {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-top: 20px;
-}
-.solution-promesse {
-  background: var(--carte);
-  border: 1px solid var(--bordure);
-  border-radius: 16px;
-  padding: 16px 18px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.solution-promesse .carte-icone {
-  width: 38px;
-  height: 38px;
-  margin: 0;
-  flex: none;
-}
-.solution-promesse strong {
-  display: block;
-  font-size: 0.96rem;
-  color: var(--titre);
-  line-height: 1.25;
-}
-.solution-promesse span {
-  display: block;
-  font-size: 0.84rem;
-  color: var(--texte-doux);
-  margin-top: 2px;
-}
 .parcours-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 22px;
 }
 @media (max-width: 900px) {
-  .solution-promesses,
   .parcours-3 {
     grid-template-columns: 1fr;
   }
@@ -1996,15 +1867,6 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   margin: 4px 0 0;
   padding: 10px 14px;
   background: var(--fond-2);
-}
-@media (max-width: 640px) {
-  .video-promo-cadre {
-    padding: 8px;
-    border-radius: 16px;
-  }
-  .video-promo-cadre video {
-    border-radius: 10px;
-  }
 }
 
 /* =========================================================
@@ -2246,15 +2108,6 @@ summary {
     padding: 10px 10px;
     font-size: 0.9rem;
   }
-  .defilant-illustrations .defilant-vignette {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-  }
-  .defilant-illustrations .defilant-vignette svg {
-    width: 22px;
-    height: 22px;
-  }
   .pied {
     padding: 48px 0 calc(92px + env(safe-area-inset-bottom, 0px));
   }
@@ -2307,12 +2160,6 @@ summary {
   animation: none !important;
 }
 /* Page Vidéos : 1 démonstration claire + fonctionnement + gains client */
-.video-showcase {
-  display: grid;
-  grid-template-columns: minmax(260px, 340px) 1fr;
-  gap: 36px;
-  align-items: start;
-}
 .video-cadre {
   text-align: center;
 }
@@ -2324,24 +2171,8 @@ summary {
   border-radius: 20px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
 }
-.etapes-verticales {
-  grid-template-columns: 1fr;
-  gap: 14px;
-}
-.etapes-verticales li {
-  display: grid;
-  grid-template-columns: 42px 1fr;
-  column-gap: 16px;
-  align-items: start;
-  padding: 20px 22px;
-}
-.etapes-verticales .etape-num {
-  grid-row: span 2;
-  margin-bottom: 0;
-}
 @media (max-width: 900px) {
-  .humain-grille,
-  .video-showcase { grid-template-columns: 1fr; }
+  .humain-grille { grid-template-columns: 1fr; }
   .video-cadre { max-width: 340px; margin: 0 auto; }
   .mot-fondateur { padding: 26px 22px; }
 }
@@ -2399,13 +2230,11 @@ summary {
 }
 /* Cartes à disposition horizontale : icône parfaitement centrée verticalement */
 .agent-profil,
-.solution-promesse,
 .option-haut,
 .ligne-temps li {
   align-items: center;
 }
 .agent-profil .carte-icone,
-.solution-promesse .carte-icone,
 .option-haut .carte-icone {
   margin: 0;
 }
@@ -2639,7 +2468,6 @@ summary {
   }
 }
 
-
 /* ===== Forfait Gratuit (page Forfaits) ===== */
 @media (min-width: 1025px) {
   .grille-forfaits.grille-forfaits-5 { grid-template-columns: repeat(5, 1fr); gap: 14px; }
@@ -2689,33 +2517,7 @@ dialog.inscription-gratuite { max-width: 520px; }
 .tableau-codes th, .tableau-codes td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bordure); }
 .tableau-codes code { font-size: 1rem; font-weight: 700; color: var(--titre); white-space: nowrap; }
 
-/* ===== Page Solution : vidéo + bloc « forfait Gratuit » côte à côte ===== */
-.video-promo-bloc-large { max-width: 1180px; }
-.video-promo-duo { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 22px; align-items: start; }
-.bloc-gratuit {
-  background: var(--carte);
-  border: 1px solid var(--bordure-forte);
-  border-radius: 22px;
-  padding: 26px 24px;
-  display: flex; flex-direction: column; gap: 12px;
-}
-.bloc-gratuit h3 { margin: 0; font-size: 1.35rem; }
-.bloc-gratuit p { margin: 0; color: var(--texte-doux); }
-.bloc-gratuit .surtitre { margin: 0; }
-.bloc-gratuit .liste-coches { margin: 4px 0; }
-.bloc-gratuit .bouton { align-self: flex-start; margin-top: auto; }
-.bloc-gratuit-note { font-size: 0.85rem; }
-@media (max-width: 960px) {
-  .video-promo-duo { grid-template-columns: 1fr; }
-  .bloc-gratuit .bouton { align-self: stretch; text-align: center; }
-}
 
-/* ===== Page Solution : vidéo verticale des forfaits (même cadre que la vidéo existante) ===== */
-.video-promo-vertical { max-width: 440px; margin: 0 auto; }
-.video-promo-vertical video { aspect-ratio: 9 / 16; }
-.video-forfaits-resume { margin: 26px auto 0; max-width: 760px; }
-.video-forfaits-resume p { margin-bottom: 10px; }
-.video-forfaits-resume .boutons-centre { margin-top: 18px; }
 
 /* ===== Page Solution (refonte) : même charte, icônes toujours centrées ===== */
 .sol-entete { text-align: center; max-width: 760px; margin: 0 auto 44px; }
@@ -3006,7 +2808,6 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   .noel-neige-ecran { display: none !important; }
 }
 
-
 /* ===== Design 2026 : Onde vocale animée, Bento Grid glassmorphism & barre d'action fixe mobile ===== */
 .onde-vocale {
   display: inline-flex;
@@ -3118,7 +2919,6 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   }
 }
 
-
 /* ===== Micro-interactions & états de survol premium (toutes les pages) ===== */
 .barre-lecture {
   position: fixed;
@@ -3175,7 +2975,6 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   .barre-lecture { display: none; }
 }
 
-
 /* ===== Sélecteur de métier dans le Hero + Bascule thème Clair / Sombre ===== */
 .metier-puces {
   display: flex;
@@ -3212,7 +3011,6 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   border-bottom: 1px solid rgba(250, 204, 21, .18);
 }
 
-
 /* ===== Alignement uniforme des cartes sur une seule ligne (bureau >= 1025 px, tout le site) ===== */
 @media (min-width: 1025px) {
   .cartes:not(.cartes-colonne),
@@ -3224,7 +3022,6 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   .grille-admin,
   .parcours-3,
   .etapes,
-  .apercu-forfaits,
   .contact-grille-3,
   .illustrations-grille {
     grid-template-columns: none !important;
@@ -3247,7 +3044,6 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   .grille-admin > *,
   .parcours-3 > *,
   .etapes > *,
-  .apercu-forfaits > *,
   .contact-grille-3 > *,
   .illustrations-grille > * {
     height: 100%;
@@ -3260,8 +3056,7 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   .admin-nav,
   .actions-espace,
   .entete-espace,
-  .boutons-centre,
-  .hero-actions {
+  .boutons-centre {
     display: flex;
     flex-wrap: nowrap;
     align-items: stretch;
@@ -3451,7 +3246,6 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   margin-left: 6px;
 }
 
-
 /* ===== Fondu croisé fluide (5 portraits diversifiés dans #accueil-bureau) ===== */
 .bureau-carrousel {
   position: absolute !important;
@@ -3508,7 +3302,6 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
 .cartes,
 .fonctions,
 .etapes,
-.apercu-forfaits,
 .etat-liste {
   align-items: stretch;
 }
@@ -3602,7 +3395,6 @@ p, li {
 }
 .montant,
 .prix,
-.stat-valeur,
 .agent-stats strong,
 .minutes strong {
   font-variant-numeric: tabular-nums;
@@ -3944,3 +3736,51 @@ textarea:focus {
     display: grid;
   }
 }
+
+/* =========================================================
+   Finitions : cartes lisibles, bandeau court, formulaires alignés
+   ========================================================= */
+/* Au-delà de 4 cartes, on passe sur plusieurs rangées au lieu de tout serrer sur une seule. */
+@media (min-width: 1025px) {
+  .cartes:not(.cartes-colonne):has(> :nth-child(5)),
+  .fonctions:has(> :nth-child(5)),
+  .options-grille:has(> :nth-child(5)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-auto-flow: row;
+    gap: 18px;
+  }
+  .cartes:not(.cartes-colonne):has(> :nth-child(6):last-child),
+  .fonctions:has(> :nth-child(6):last-child),
+  .options-grille:has(> :nth-child(6):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Bandeau des témoins : court, il ne cache plus le titre. */
+.temoins { max-width: 400px; padding: 16px 18px; font-size: 0.88rem; }
+.temoins p { margin-bottom: 12px; }
+.temoins .temoins-titre { font-size: 0.98rem; margin-bottom: 4px; }
+.temoins [hidden] { display: none; }
+.temoins-details { margin-bottom: 12px; }
+.temoins-boutons .bouton { flex: 1 1 0; min-width: max-content; padding: 10px 12px; }
+
+/* Case à cocher sur la même ligne que son texte. */
+.formulaire label.case-condition {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: start;
+  font-weight: 400; font-size: 0.92rem; line-height: 1.5; text-align: left; cursor: pointer;
+}
+.formulaire label.case-condition input { width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: var(--jaune); }
+
+@media (max-width: 640px) {
+  .temoins { padding: 14px 16px; }
+  .temoins-boutons { flex-direction: row; }
+  .temoins-boutons .bouton { width: auto; }
+}
+
+/* Extraits audio de l'accueil : deux par rangée sur téléphone, aucun mot coupé. */
+.extraits-audio { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 640px) {
+  .extraits-audio { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
+/* Pages par métier : le bouton suit le titre, au centre. */
+.hero-court .boutons { justify-content: center; }

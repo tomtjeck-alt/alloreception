@@ -1128,7 +1128,7 @@
         if (btnCsv) {
           btnCsv.hidden = false;
           btnCsv.addEventListener("click", function () {
-            var q = function (v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; };
+            var q = function (v) { return '"' + String(v || "").replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""') + '"'; };
             var lignes = ["Date,Appelant,Categorie,Duree_sec,Suivi,Resume"].concat(appels.data.map(function (a) {
               return [q(a.debut), q(tel(a.appelant) || "Masque"), q(a.categorie || "Appel"), a.duree_secondes, q(ETIQ_SUIVI[a.statut_suivi] || a.statut_suivi), q(a.resume)].join(",");
             }));
