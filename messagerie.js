@@ -82,6 +82,9 @@
   const btnAppelMicro = $("btn-appel-micro");
   const btnAppelCamera = $("btn-appel-camera");
   const btnAppelRaccrocher = $("btn-appel-raccrocher");
+  const btnAppelEcran = $("btn-appel-ecran");
+  const appelPartage = $("appel-partage");
+  if ($("zone-appel")) window.AlloBulle.installer($("zone-appel"), "Appel");
   const appelVideos = $("appel-videos");
   const videoDistante = $("video-distante");
   const videoLocale = $("video-locale");
@@ -132,6 +135,9 @@
   let offreEntrante = null;
   let iceEnAttente = [];
   let modeVideoAppel = false;
+  let voieEcran = null; // petit canal entre les deux appareils : « je partage mon écran »
+  let pisteEcran = null; // mon écran, quand je le partage
+  let ecranDistant = false; // l'autre personne partage le sien
   let timerConnexion = null;
   let timerDuree = null;
   let debutAppel = 0;
@@ -147,6 +153,11 @@
   let reponseRecue = false;
   let timerSansReponse = null;
   const appelsClos = new Set();
+  let annonceAppel = null; // appel de groupe : caméra, écran, main levée (canal de présence)
+  let jetonAcces = ""; // pour quitter proprement un appel de groupe quand l'onglet se ferme
+  let envoisPresence = []; // Supabase n'accepte que 5 annonces de présence par 30 s et par personne
+  let timerPresence = null;
+  let imagesAnnoncees = ""; // caméra et écran déjà annoncés
 
   // ---------- Petits outils ----------
   function estCourrielPro(mail) {
@@ -244,6 +255,9 @@
     fichier = null;
     arreterEnregistrementVocal(true);
     raccrocherAppel(false);
+    if (window.AlloGroupe) window.AlloGroupe.arreter();
+    annonceAppel = null;
+    clearTimeout(timerPresence);
     if (btnAppelAudio) btnAppelAudio.hidden = true;
     if (btnAppelVideo) btnAppelVideo.hidden = true;
     brouillons.clear();
@@ -296,7 +310,7 @@
   async function chargerMembres() {
     const rep = await sb
       .from("messagerie_utilisateurs")
-      .select("user_id, nom_affiche, courriel, actif")
+      .select("user_id, nom_affiche, courriel, actif, role")
       .order("nom_affiche");
     if (rep.error) throw new Error(rep.error.message);
     membres = rep.data || [];
@@ -658,6 +672,8 @@
     if (btnAppelAudio) btnAppelAudio.hidden = false;
     if (btnAppelVideo) btnAppelVideo.hidden = false;
     rendreConversations();
+    if (window.AlloGroupe) window.AlloGroupe.conversation(id);
+    window.AlloBulle.replacer();
     ecouterConversation(id);
     await chargerMessages();
   }
@@ -769,9 +785,12 @@
       .on("presence", { event: "sync" }, () => {
         enLigne = new Set(Object.keys(canalPresence.presenceState()));
         rendreConversations();
+        if (window.AlloGroupe) window.AlloGroupe.presence(canalPresence.presenceState());
       })
       .subscribe((etat) => {
-        if (etat === "SUBSCRIBED") canalPresence.track({});
+        if (etat !== "SUBSCRIBED") return;
+        imagesAnnoncees = null; // canal neuf : l'état doit repartir tout de suite
+        envoyerPresence();
       });
     // Canal à part : s'il échoue, les messages continuent d'arriver.
     canalAppels = sb
@@ -788,6 +807,7 @@
     // Filet de sécurité si le temps réel coupe.
     minuteur = setInterval(() => {
       chargerConversations().then(chargerMessages).catch(() => {});
+      if (window.AlloGroupe) window.AlloGroupe.rafraichir();
     }, 10000);
   }
 
@@ -853,6 +873,12 @@
   // ---------- Entrée ----------
   async function entrer(user) {
     moi = await verifierAcces(user);
+    // Un étudiant a sa propre page. Le rôle vient de la base, jamais de l'adresse courriel.
+    if (moi.role === "etudiant" && document.body.dataset.page !== "etudiants-messagerie") {
+      moi = null;
+      window.location.replace("etudiants-messagerie.html");
+      return;
+    }
     montrerMessagerie();
     elNom.textContent = "Bonjour " + moi.nom_affiche;
     elMeta.textContent = moi.courriel + " · messages internes seulement";
@@ -862,7 +888,66 @@
     await chargerConversations();
     await ecouterTout();
     preparerInvitation();
+    await demarrerGroupe();
     await reprendreAppelEnAttente();
+  }
+
+  // ---------- Appels de groupe (messagerie-groupe.js) ----------
+  async function demarrerGroupe() {
+    if (!window.AlloGroupe || !moi) return;
+    const sess = await sb.auth.getSession();
+    jetonAcces = (sess.data && sess.data.session && sess.data.session.access_token) || "";
+    window.AlloGroupe.demarrer({
+      sb: sb,
+      moi: moi,
+      membres: () => membres,
+      nom: (id) => nomDe(id),
+      conversation: (id) => conversations.find((c) => c.id === id),
+      conversationActive: () => conversationActive,
+      titre: (id) => titreDe(conversations.find((c) => c.id === id)),
+      signaler: signaler,
+      informer: (texte) => afficher(msgEtat, texte, false),
+      annoncer: (donnees) => {
+        annonceAppel = donnees;
+        envoyerPresence();
+      },
+      relais: recupererIceServers,
+      sonner: (oui) => {
+        preparerSon();
+        if (oui) demarrerSonnerie(true);
+        else arreterSonnerie();
+      },
+      appelDeux: () => {
+        const conv = appelEtabli && conversations.find((c) => c.id === appelConv);
+        return conv && conv.type !== "canal" ? { conv: appelConv, pair: autreMembre(conv), video: modeVideoAppel } : null;
+      },
+      raccrocherDeux: () => raccrocherAppel(true),
+      quitterEnPartant: (corps) => {
+        fetch(cfg.supabaseUrl + "/functions/v1/messagerie-sfu", {
+          method: "POST",
+          keepalive: true,
+          headers: { "Content-Type": "application/json", apikey: cfg.supabaseCleAnon, Authorization: "Bearer " + jetonAcces },
+          body: JSON.stringify(corps),
+        }).catch(() => {});
+      },
+    });
+  }
+
+  // Au-delà de la limite, seul le dernier état part, un peu plus tard. Deux places sont gardées pour la caméra et l'écran.
+  function envoyerPresence() {
+    clearTimeout(timerPresence);
+    if (!canalPresence) return;
+    const maintenant = Date.now();
+    envoisPresence = envoisPresence.filter((t) => maintenant - t < 30000);
+    const images = annonceAppel ? annonceAppel.v + ":" + annonceAppel.e : "";
+    const maximum = images === imagesAnnoncees ? 3 : 5;
+    if (envoisPresence.length >= maximum) {
+      timerPresence = setTimeout(envoyerPresence, envoisPresence[envoisPresence.length - maximum] + 30050 - maintenant);
+      return;
+    }
+    envoisPresence.push(maintenant);
+    imagesAnnoncees = images;
+    canalPresence.track(annonceAppel ? { appel: annonceAppel } : {});
   }
 
   // ---------- Invitations ----------
@@ -1142,8 +1227,102 @@
     btnAppelMicro.hidden = etat !== "actif";
     btnAppelCamera.hidden = etat !== "actif" || !modeVideoAppel;
     btnAppelRaccrocher.hidden = etat !== "actif" && etat !== "sortant";
-    appelVideos.hidden = !(etat === "actif" && modeVideoAppel);
+    majPartage(etat === "actif");
+    if (window.AlloGroupe) window.AlloGroupe.appelDeux(etat === "actif" && appelEtabli);
     if (etat === "actif" || etat === "inactif") arreterSonnerie();
+  }
+
+  // ---------- Partage d'écran dans un appel à deux ----------
+  // La place de l'image est réservée dès le début de l'appel : partager ne demande aucune nouvelle connexion.
+  function emetteurImage() {
+    const t = pc && pc.getTransceivers().find((x) => x.receiver.track.kind === "video");
+    return t && t.currentDirection && t.currentDirection.includes("send") ? t.sender : null;
+  }
+
+  function reserverImage(c) {
+    let t = c.getTransceivers().find((x) => x.receiver.track.kind === "video");
+    if (!t && c.signalingState === "stable") t = c.addTransceiver("video", { direction: "sendrecv", streams: [fluxLocal] });
+    if (!t) return; // l'autre page est plus ancienne : pas de partage dans cet appel audio
+    t.direction = "sendrecv";
+    if (t.sender.setStreams) t.sender.setStreams(fluxLocal);
+  }
+
+  function suivreVoieEcran(voie) {
+    voieEcran = voie;
+    voie.onopen = () => {
+      if (pisteEcran) annoncerEcran();
+      majPartage(true);
+    };
+    voie.onmessage = ({ data }) => {
+      if (voie !== voieEcran) return;
+      ecranDistant = data === "ecran:1";
+      majPartage(true);
+    };
+  }
+
+  function annoncerEcran() {
+    if (voieEcran && voieEcran.readyState === "open") voieEcran.send(pisteEcran ? "ecran:1" : "ecran:0");
+  }
+
+  function majPartage(actif) {
+    appelVideos.hidden = !(actif && (modeVideoAppel || ecranDistant));
+    appelVideos.classList.toggle("ecran-distant", ecranDistant);
+    appelVideos.classList.toggle("sans-camera", !modeVideoAppel);
+    if (appelPartage) {
+      appelPartage.textContent = [pisteEcran && "🖥️ Vous partagez votre écran.", ecranDistant && "🖥️ Écran partagé avec vous."].filter(Boolean).join(" ");
+      appelPartage.hidden = !actif || !appelPartage.textContent;
+    }
+    btnAppelCamera.disabled = !!pisteEcran; // l'écran prend la place de la caméra pendant le partage
+    if (!btnAppelEcran) return;
+    const possible = window.AlloBulle.partagePossible() && voieEcran && voieEcran.readyState === "open" && emetteurImage();
+    btnAppelEcran.hidden = !actif || !possible;
+    window.AlloBulle.icone(btnAppelEcran, pisteEcran ? "🖥️ Arrêter le partage" : "🖥️ Partager l'écran");
+  }
+
+  function majBoutonsImage() {
+    const son = fluxLocal && fluxLocal.getAudioTracks()[0];
+    const image = fluxLocal && fluxLocal.getVideoTracks()[0];
+    const parle = !son || son.enabled;
+    const filme = !image || image.enabled;
+    window.AlloBulle.icone(btnAppelMicro, parle ? "🎙️ Micro" : "🔇 Micro coupé", !parle);
+    window.AlloBulle.icone(btnAppelCamera, filme ? "📷 Caméra" : "🚫 Caméra coupée", !filme);
+  }
+
+  async function arreterPartage() {
+    const piste = pisteEcran;
+    if (!piste) return;
+    pisteEcran = null;
+    piste.stop();
+    const envoi = emetteurImage();
+    const camera = fluxLocal && fluxLocal.getVideoTracks()[0];
+    annoncerEcran();
+    majPartage(true);
+    if (envoi) await envoi.replaceTrack(camera || null).catch(() => {});
+  }
+
+  async function basculerPartage() {
+    if (pisteEcran) return arreterPartage();
+    const c = pc;
+    const envoi = emetteurImage();
+    if (!envoi) return;
+    let piste;
+    try {
+      piste = (await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false })).getVideoTracks()[0];
+    } catch (_) {
+      return; // annulé dans la fenêtre du navigateur
+    }
+    if (pc !== c || pisteEcran) return piste.stop(); // raccroché entre-temps
+    try {
+      await envoi.replaceTrack(piste);
+    } catch (_) {
+      piste.stop();
+      return signaler(new Error("Le partage d'écran n'a pas démarré. Réessayez."));
+    }
+    if (pc !== c) return piste.stop();
+    pisteEcran = piste;
+    piste.onended = () => pisteEcran === piste && arreterPartage(); // « Arrêter le partage » du navigateur
+    annoncerEcran();
+    majPartage(true);
   }
 
   async function viderIceEnAttente() {
@@ -1282,6 +1461,7 @@
     timerConnexion = null;
     if (appelEtabli) return;
     appelEtabli = true;
+    if (window.AlloGroupe) window.AlloGroupe.appelDeux(true);
     debutAppel = Date.now();
     if (appelDuree) {
       appelDuree.hidden = false;
@@ -1313,6 +1493,13 @@
       }
     };
     c.ontrack = (ev) => {
+      if (!modeVideoAppel && ev.track.kind === "video") {
+        // Appel audio : cette image ne sert qu'à un écran partagé, le son passe déjà par la balise audio.
+        videoDistante.srcObject = new MediaStream([ev.track]);
+        videoDistante.muted = true;
+        videoDistante.play().catch(() => {});
+        return;
+      }
       const stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
       // Un seul élément joue le son (sinon écho) : la vidéo en appel vidéo, la balise audio sinon.
       const cible = modeVideoAppel ? videoDistante : audioDistant;
@@ -1320,6 +1507,7 @@
       cible.muted = false;
       cible.play().catch(() => {});
     };
+    c.ondatachannel = (ev) => ev.channel.label === "ecran" && suivreVoieEcran(ev.channel);
     c.oniceconnectionstatechange = () => {
       console.info("[appel] état ICE :", c.iceConnectionState);
       if (c.iceConnectionState === "connected" || c.iceConnectionState === "completed") {
@@ -1340,6 +1528,11 @@
 
   async function demarrerAppel(avecVideo) {
     if (!conversationActive || !moi) return;
+    if (window.AlloGroupe) {
+      const conv = conversations.find((x) => x.id === conversationActive);
+      if (conv && conv.type === "canal") return window.AlloGroupe.lancer(!!avecVideo);
+      if (window.AlloGroupe.enAppel()) return signaler(new Error("Quittez d'abord l'appel de groupe."));
+    }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       signaler(new Error("Les appels audio/vidéo ne sont pas pris en charge par ce navigateur."));
       return;
@@ -1358,6 +1551,9 @@
       }
       pc = creerConnexionWebRTC(await icePromesse);
       fluxLocal.getTracks().forEach((t) => pc.addTrack(t, fluxLocal));
+      reserverImage(pc);
+      suivreVoieEcran(pc.createDataChannel("ecran"));
+      majBoutonsImage();
       appelStatut.textContent = "Préparation de l'appel…";
       majControlesAppel("sortant");
       if (modeVideoAppel) appelVideos.hidden = false;
@@ -1405,6 +1601,10 @@
 
   function recevoirOffreAppel(payload) {
     if (pc || (payload.id && (payload.id === appelId || appelsClos.has(payload.id)))) return;
+    if (window.AlloGroupe && window.AlloGroupe.enAppel()) {
+      afficher(msgEtat, nomDe(payload.de) + " vous appelle : vous êtes déjà dans un appel de groupe.", false);
+      return;
+    }
     offreEntrante = payload;
     appelId = payload.id || null;
     appelConv = payload.conv || conversationActive;
@@ -1458,6 +1658,8 @@
       fluxLocal.getTracks().forEach((t) => pc.addTrack(t, fluxLocal));
       await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
       await viderIceEnAttente();
+      reserverImage(pc);
+      majBoutonsImage();
       const reponse = await pc.createAnswer();
       await pc.setLocalDescription(reponse);
       appelStatut.textContent = modeVideoAppel ? "🎥 Connexion vidéo en cours…" : "📞 Connexion audio en cours…";
@@ -1520,6 +1722,10 @@
       try { pc.close(); } catch (_) {}
       pc = null;
     }
+    if (pisteEcran) pisteEcran.stop();
+    pisteEcran = null;
+    voieEcran = null;
+    ecranDistant = false;
     if (fluxLocal) {
       fluxLocal.getTracks().forEach((t) => t.stop());
       fluxLocal = null;
@@ -1545,7 +1751,7 @@
       const track = fluxLocal.getAudioTracks()[0];
       if (!track) return;
       track.enabled = !track.enabled;
-      btnAppelMicro.textContent = track.enabled ? "🎙️ Micro" : "🔇 Micro coupé";
+      majBoutonsImage();
     });
   }
   if (btnAppelCamera) {
@@ -1554,9 +1760,11 @@
       const track = fluxLocal.getVideoTracks()[0];
       if (!track) return;
       track.enabled = !track.enabled;
-      btnAppelCamera.textContent = track.enabled ? "📷 Caméra" : "🚫 Caméra coupée";
+      majBoutonsImage();
     });
   }
+
+  if (btnAppelEcran) btnAppelEcran.addEventListener("click", () => basculerPartage());
 
   function selectionnerFichier(inputEl) {
     const choisi = inputEl.files && inputEl.files[0];
@@ -1611,7 +1819,8 @@
   });
 
   // Déconnexion faite dans un autre onglet.
-  sb.auth.onAuthStateChange((evenement) => {
+  sb.auth.onAuthStateChange((evenement, session) => {
+    if (session && session.access_token) jetonAcces = session.access_token;
     if (evenement === "SIGNED_OUT" && moi) montrerConnexion();
   });
 

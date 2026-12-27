@@ -1,0 +1,71 @@
+/* L'appel flotte au-dessus de la conversation : bulle, grande fenêtre ou fenêtre détachée. */
+.bulle {
+  position: fixed; right: 16px; bottom: 16px; z-index: 110; width: 320px; max-width: calc(100vw - 24px);
+  display: flex; flex-direction: column; overflow: hidden; color: #e2e8f0;
+  border-radius: 16px; border: 1px solid rgba(250, 204, 21, 0.45); background: #0a1026;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+}
+.bulle[hidden], .bulle [hidden] { display: none !important; }
+.bulle-tete { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #16224a; }
+.bulle-poignee {
+  flex: 1; min-width: 0; min-height: 36px; padding: 0 8px; border: 0; background: none; color: inherit;
+  font: inherit; font-size: 0.8rem; text-align: left; cursor: move; touch-action: none; user-select: none;
+}
+.bulle-outil {
+  min-width: 36px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: none;
+  color: #facc15; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+}
+.bulle-outil:hover { background: rgba(250, 204, 21, 0.16); }
+.bulle button:focus-visible { outline: 2px solid #facc15; outline-offset: -2px; }
+.bulle-corps { min-height: 0; overflow: auto; }
+.bulle .messagerie-appel, .bulle .groupe-appel {
+  position: static; margin: 0; padding: 8px; border: 0; border-radius: 0; background: none;
+}
+.bulle .appel-videos { max-height: none; margin-top: 8px; }
+/* Un écran partagé se voit en entier, jamais coupé sur les bords. */
+.bulle .appel-videos.ecran-distant #video-distante { object-fit: contain; }
+.bulle .appel-videos.sans-camera #video-locale { display: none; }
+.bulle-partage { margin: 8px 0 0; font-size: 0.82rem; font-weight: 700; color: #facc15; }
+
+/* Petite bulle : une seule image, et des boutons réduits à leur icône. */
+.bulle:not(.grande) .appel-entete { gap: 6px; }
+.bulle:not(.grande) .appel-controles, .bulle:not(.grande) .groupe-barre { gap: 6px; justify-content: center; width: 100%; }
+.bulle:not(.grande) .groupe-appel > .groupe-barre { margin-top: 6px; padding: 0; background: none; }
+.bulle:not(.grande) .groupe-tete { gap: 8px; margin-bottom: 6px; font-size: 0.82rem; }
+.bulle:not(.grande) .bouton { min-height: 38px; padding: 6px 10px; font-size: 0.82rem; white-space: nowrap; }
+.bulle:not(.grande) .bulle-icone { width: 42px; padding: 0; overflow: hidden; justify-content: center; }
+.bulle:not(.grande) .bulle-icone::before { content: attr(data-icone); font-size: 1.1rem; }
+.bulle:not(.grande) .bulle-icone { font-size: 0; }
+.bulle:not(.grande) .bulle-icone.coupe { background: rgba(239, 68, 68, 0.32); }
+.bulle:not(.grande) #btn-appel-ajouter, .bulle:not(.grande) #groupe-ajouter,
+.bulle:not(.grande) #groupe-main, .bulle:not(.grande) .groupe-absents { display: none !important; }
+.bulle:not(.grande) .groupe-grille[data-n] { display: block; }
+.bulle:not(.grande) .groupe-tuile:not(.vedette) { display: none; }
+.bulle:not(.grande) .groupe-appel.avec-ecran .groupe-grille { display: none; }
+.bulle:not(.grande) .groupe-ecran { max-height: none; aspect-ratio: 16 / 9; margin-bottom: 0; }
+.bulle:not(.grande) .groupe-partage { padding: 4px 8px; margin-bottom: 6px; font-size: 0.78rem; }
+
+.bulle.grande {
+  inset: 24px !important; width: auto; max-width: 1180px; margin: auto; height: fit-content; max-height: calc(100vh - 48px);
+}
+.bulle.grande .bulle-poignee { cursor: default; }
+.bulle.grande .appel-videos { max-height: calc(100vh - 190px); margin-inline: auto; }
+.bulle.grande .groupe-ecran { max-height: 60vh; }
+/* Tout le monde tient dans la fenêtre, sans défiler. */
+.bulle.grande .groupe-grille[data-n] { max-width: calc((100vh - 230px) * 16 / 9); margin-inline: auto; }
+
+/* Fenêtre détachée : elle reste visible au-dessus des autres logiciels. */
+.bulle.detachee { inset: 0 !important; width: auto; max-width: none; border: 0; border-radius: 0; box-shadow: none; }
+
+/* L'appel entrant se voit où que l'on soit dans la page. */
+.bulle-sonnerie { position: fixed; z-index: 111; left: 12px; right: 12px; top: 84px; display: flex; justify-content: center; pointer-events: none; }
+.bulle-sonnerie > * { pointer-events: auto; max-width: 520px; margin: 0; color: #e2e8f0; background: #16224a; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5); }
+.bulle-sonnerie [hidden] { display: none !important; }
+
+@media (max-width: 700px) {
+  .bulle { width: 252px; }
+  .bulle-poignee span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bulle:not(.grande) .bulle-icone { width: 38px; }
+  .bulle:not(.grande) #appel-statut, .bulle:not(.grande) #appel-duree { font-size: 0.78rem; margin: 0; }
+  .bulle.grande { inset: 8px !important; max-height: calc(100vh - 16px); }
+}
