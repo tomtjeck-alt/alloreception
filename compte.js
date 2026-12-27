@@ -1122,11 +1122,11 @@
         .order("debut", { ascending: false }).limit(50);
       var liste = nom("liste-appels");
       var ETIQ_SUIVI = { nouveau: "Nouveau", rdv: "RDV pris", a_rappeler: "À rappeler", traite: "Traité" };
+      var debutMoisIso = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+      var appelsMois = (appels.data || []).filter(function (a) { return a.debut && a.debut >= debutMoisIso; });
       var blocRoi = nom("bloc-roi");
       if (blocRoi) blocRoi.hidden = !outilsEssentiel;
       if (outilsEssentiel) {
-        var debutMoisIso = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
-        var appelsMois = (appels.data || []).filter(function (a) { return a.debut && a.debut >= debutMoisIso; });
         var rdvMois = appelsMois.filter(function (a) { return a.statut_suivi === "rdv"; }).length;
         var valClient = Number(e.valeur_client_estimee || 150);
         var gainEstime = (rdvMois > 0 ? rdvMois : Math.ceil(appelsMois.length * 0.4)) * valClient;
