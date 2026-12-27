@@ -149,6 +149,9 @@
   const appelsClos = new Set();
   let annonceAppel = null; // appel de groupe : caméra, écran, main levée (canal de présence)
   let jetonAcces = ""; // pour quitter proprement un appel de groupe quand l'onglet se ferme
+  let envoisPresence = []; // Supabase n'accepte que 5 annonces de présence par 30 s et par personne
+  let timerPresence = null;
+  let imagesAnnoncees = ""; // caméra et écran déjà annoncés
 
   // ---------- Petits outils ----------
   function estCourrielPro(mail) {
@@ -248,6 +251,7 @@
     raccrocherAppel(false);
     if (window.AlloGroupe) window.AlloGroupe.arreter();
     annonceAppel = null;
+    clearTimeout(timerPresence);
     if (btnAppelAudio) btnAppelAudio.hidden = true;
     if (btnAppelVideo) btnAppelVideo.hidden = true;
     brouillons.clear();
@@ -777,7 +781,9 @@
         if (window.AlloGroupe) window.AlloGroupe.presence(canalPresence.presenceState());
       })
       .subscribe((etat) => {
-        if (etat === "SUBSCRIBED") canalPresence.track(annonceAppel ? { appel: annonceAppel } : {});
+        if (etat !== "SUBSCRIBED") return;
+        imagesAnnoncees = null; // canal neuf : l'état doit repartir tout de suite
+        envoyerPresence();
       });
     // Canal à part : s'il échoue, les messages continuent d'arriver.
     canalAppels = sb
@@ -896,8 +902,9 @@
       informer: (texte) => afficher(msgEtat, texte, false),
       annoncer: (donnees) => {
         annonceAppel = donnees;
-        if (canalPresence) canalPresence.track(donnees ? { appel: donnees } : {});
+        envoyerPresence();
       },
+      relais: recupererIceServers,
       sonner: (oui) => {
         preparerSon();
         if (oui) demarrerSonnerie(true);
@@ -917,6 +924,23 @@
         }).catch(() => {});
       },
     });
+  }
+
+  // Au-delà de la limite, seul le dernier état part, un peu plus tard. Deux places sont gardées pour la caméra et l'écran.
+  function envoyerPresence() {
+    clearTimeout(timerPresence);
+    if (!canalPresence) return;
+    const maintenant = Date.now();
+    envoisPresence = envoisPresence.filter((t) => maintenant - t < 30000);
+    const images = annonceAppel ? annonceAppel.v + ":" + annonceAppel.e : "";
+    const maximum = images === imagesAnnoncees ? 3 : 5;
+    if (envoisPresence.length >= maximum) {
+      timerPresence = setTimeout(envoyerPresence, envoisPresence[envoisPresence.length - maximum] + 30050 - maintenant);
+      return;
+    }
+    envoisPresence.push(maintenant);
+    imagesAnnoncees = images;
+    canalPresence.track(annonceAppel ? { appel: annonceAppel } : {});
   }
 
   // ---------- Invitations ----------

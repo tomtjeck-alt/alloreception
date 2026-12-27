@@ -9,7 +9,6 @@
   const BATTEMENT_MS = 15000; // signe de vie : jamais plus d'un toutes les 15 secondes
   const VIVANT_MS = 45000;
   const SEUIL_MICRO_COUPE = 6;
-  const ICE = [{ urls: "stun:stun.cloudflare.com:3478" }];
   const ETATS = { invite: "sonne…", refuse: "a refusé", sans_reponse: "n'a pas répondu", parti: "a quitté l'appel" };
 
   let ctx = null; // fourni par messagerie.js
@@ -417,23 +416,37 @@
     if (appel && appel.salonId === salonId) return true;
     if (appel) await quitter();
     entree = true;
+    const c0 = ctx; // si la messagerie se ferme pendant l'entrée (déconnexion), ctx change
     let micro = null;
     let avis = "";
+    let inscrit = false; // le serveur nous compte dans l'appel
+    const abandonner = () => {
+      if (micro) micro.stop();
+      if (inscrit) c0.quitterEnPartant({ action: "quitter", salon_id: salonId });
+      return false;
+    };
     try {
       try {
         micro = (await navigator.mediaDevices.getUserMedia({ audio: true })).getAudioTracks()[0];
       } catch (_) {
         avis = "Aucun micro trouvé ou autorisé : vous écoutez seulement.";
       }
-      if (!ctx) return false;
-      if (micro) micro.enabled = false; // ouvert seulement quand on sait combien de personnes sont là
+      if (ctx !== c0) return abandonner();
+      // Au-delà de 6 personnes, le micro reste coupé à l'arrivée : on le sait avant d'entrer.
+      const lignes = await c0.sb.from("messagerie_salon_membres").select("user_id, etat, maj_le").eq("salon_id", salonId);
+      if (ctx !== c0) return abandonner();
+      const autres = (lignes.data || []).filter((l) => l.user_id !== c0.moi.user_id && l.etat === "present" && Date.now() - Date.parse(l.maj_le) < VIVANT_MS).length;
+      const nombreux = !!lignes.error || autres + 1 > SEUIL_MICRO_COUPE;
+      const ouvert = !!micro && !nombreux;
+      if (micro) micro.enabled = ouvert;
       const a = {
         salonId, convId, video, pc: null, file: Promise.resolve(), parts: new Map(), recus: new Map(), mids: new Map(),
         flux: { audio: micro, video: null, ecran: null }, envois: {}, gen: { video: 0, ecran: 0 },
-        micro: false, main: false, arrivee: Date.now(), debut: Date.now(), premier: true,
+        micro: ouvert, main: false, arrivee: Date.now(), debut: Date.now(), reprises: [],
       };
-      await api({ action: "entrer", salon_id: salonId, micro: false });
-      if (!ctx) return false;
+      await api({ action: "entrer", salon_id: salonId, micro: ouvert });
+      inscrit = true;
+      if (ctx !== c0) return abandonner();
       appel = a;
       if (!(options && options.garderDeux) && ctx.appelDeux()) ctx.raccrocherDeux();
       ui.panneau.hidden = false;
@@ -441,18 +454,18 @@
       ui.zone.scrollIntoView({ block: "start" });
       const c = ctx.conversation(convId);
       ui.titre.textContent = c ? ctx.titre(convId) : "Appel de groupe";
-      dire(avis);
       ecouterAppel(a);
-      await connecter(a);
+      try {
+        await connecter(a);
+      } catch (e) {
+        if (e.statut === 403 || e.statut === 410) throw e;
+        await reconnecter(a); // négociation ratée : on recommence au lieu de rester muet
+      }
+      if (appel !== a) return false;
       await battement(a);
       if (appel !== a) return false;
-      // Au-delà de 6 personnes, le micro reste coupé à l'arrivée.
-      if (micro) {
-        const nombreux = presents() > SEUIL_MICRO_COUPE;
-        a.micro = !nombreux;
-        micro.enabled = a.micro;
-        if (nombreux) dire("Micro coupé à l'arrivée (plus de " + SEUIL_MICRO_COUPE + " personnes). Cliquez sur « Micro » pour parler.");
-      }
+      if (micro && nombreux) avis = "Micro coupé à l'arrivée (plus de " + SEUIL_MICRO_COUPE + " personnes). Cliquez sur « Micro » pour parler.";
+      dire(avis);
       annoncer();
       rendre();
       programmerBattement(a);
@@ -462,6 +475,7 @@
       }, 1000);
       return true;
     } catch (e) {
+      if (ctx !== c0) return abandonner();
       if (micro) micro.stop();
       if (appel) await quitter();
       ctx.signaler(e.statut ? e : new Error("Impossible de rejoindre l'appel. Vérifiez votre connexion et réessayez."));
@@ -480,7 +494,10 @@
   }
 
   async function connecter(a) {
-    const pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: "max-bundle" });
+    // Même relais que les appels à deux (messagerie-turn), avec retour à STUN s'il ne répond pas.
+    const serveurs = await ctx.relais();
+    if (appel !== a) return;
+    const pc = new RTCPeerConnection({ iceServers: serveurs, bundlePolicy: "max-bundle" });
     a.pc = pc;
     a.envois = {};
     a.mids = new Map();
@@ -498,14 +515,15 @@
   }
 
   async function publier(a, type, piste) {
+    const pc = a.pc;
     const options = { direction: "sendonly" };
     if (type === "video") {
       options.sendEncodings = [{ rid: "f" }, { rid: "h", scaleResolutionDownBy: 2 }, { rid: "q", scaleResolutionDownBy: 4 }];
     }
-    const t = a.pc.addTransceiver(piste, options);
-    await a.pc.setLocalDescription(await a.pc.createOffer());
-    const r = await api({ action: "publier", salon_id: a.salonId, sdp: a.pc.localDescription.sdp, pistes: [{ mid: t.mid, nom: type }] });
-    await a.pc.setRemoteDescription(r.sessionDescription);
+    const t = pc.addTransceiver(piste, options);
+    await pc.setLocalDescription(await pc.createOffer());
+    const r = await api({ action: "publier", salon_id: a.salonId, sdp: pc.localDescription.sdp, pistes: [{ mid: t.mid, nom: type }] });
+    await pc.setRemoteDescription(r.sessionDescription);
     if (!r.publiees.includes(type)) throw new Error("Publication refusée.");
     a.envois[type] = t;
   }
@@ -517,8 +535,26 @@
       p = { etat: "invite", micro: true, main: false, pistes: [], media: null, demandes: new Map() };
       appel.parts.set(id, p);
     }
-    if (!p.media && presences.has(id)) p.media = presences.get(id);
+    if (!p.media && presences.has(id)) {
+      p.media = presences.get(id);
+      depuisPresence(p);
+    }
     return p;
+  }
+
+  // Micro et main levée : ce que la personne annonce en direct gagne sur la base, qui peut avoir 15 s de retard.
+  function depuisPresence(p) {
+    if (!p.media) return;
+    p.micro = !!p.media.m;
+    p.main = !!p.media.h;
+  }
+
+  function depuisBase(p, ligne) {
+    p.etat = ligne.etat;
+    if (!p.media) {
+      p.micro = ligne.micro;
+      p.main = ligne.main_levee;
+    }
   }
 
   function presents() {
@@ -549,6 +585,8 @@
     const a = appel;
     if (!a || !a.pc) return;
     enFile(a, async () => {
+      const pc = a.pc;
+      if (!pc) return;
       const liste = [];
       a.parts.forEach((p, id) => {
         const veux = p.etat === "present" ? voulues(p) : new Map();
@@ -580,6 +618,7 @@
         if (e.statut !== 409) throw e;
         return;
       }
+      if (a.pc !== pc) return; // la connexion a été refaite entre-temps
       const recues = new Set();
       r.pistes.forEach((t) => {
         if (t.erreur || !t.mid) return;
@@ -589,9 +628,15 @@
       // Pas encore disponible : on redemandera au prochain changement.
       liste.forEach((d) => !recues.has(d.user_id + ":" + d.nom) && a.parts.get(d.user_id).demandes.delete(d.nom));
       if (r.sessionDescription) {
-        await a.pc.setRemoteDescription(r.sessionDescription);
-        await a.pc.setLocalDescription(await a.pc.createAnswer());
-        await api({ action: "repondre", salon_id: a.salonId, sdp: a.pc.localDescription.sdp });
+        try {
+          await pc.setRemoteDescription(r.sessionDescription);
+          await pc.setLocalDescription(await pc.createAnswer());
+          await api({ action: "repondre", salon_id: a.salonId, sdp: pc.localDescription.sdp });
+        } catch (e) {
+          console.warn("[appel de groupe] réponse refusée :", e.message);
+          if (a.pc === pc) reconnecter(a); // sans cela, la personne resterait muette
+          return;
+        }
       }
       rendre();
     }).catch(() => {});
@@ -602,9 +647,7 @@
     const changer = ({ new: l }) => {
       if (appel !== a || !l || l.user_id === ctx.moi.user_id) return;
       const p = personne(l.user_id);
-      p.etat = l.etat;
-      p.micro = l.micro;
-      p.main = l.main_levee;
+      depuisBase(p, l);
       abonner();
       rendre();
     };
@@ -628,8 +671,7 @@
     if (appel !== a) return;
     let r;
     try {
-      r = await api({ action: "battement", salon_id: a.salonId, micro: a.premier ? true : a.micro, main_levee: a.main });
-      a.premier = false;
+      r = await api({ action: "battement", salon_id: a.salonId, micro: a.micro, main_levee: a.main });
     } catch (e) {
       if (appel !== a) return;
       if (e.statut === 410) return quitter("Cet appel est terminé.");
@@ -641,9 +683,7 @@
     r.participants.forEach((x) => {
       if (x.user_id === ctx.moi.user_id) return;
       const p = personne(x.user_id);
-      p.etat = x.etat;
-      p.micro = x.micro;
-      p.main = x.main_levee;
+      depuisBase(p, x);
       p.pistes = x.pistes;
     });
     abonner();
@@ -665,13 +705,21 @@
   }
 
   async function reconnecter(a) {
-    if (appel !== a || a.reconnexion) return;
+    if (appel !== a) return;
+    if (a.reconnexion) {
+      a.aRefaire = true;
+      return;
+    }
+    a.reprises = a.reprises.filter((t) => Date.now() - t < 60000);
+    if (a.reprises.length >= 3) return quitter("La connexion échoue à répétition. Utilisez « Rejoindre » pour réessayer.");
+    a.reprises.push(Date.now());
     a.reconnexion = true;
     dire("Connexion coupée, reconnexion…");
     for (let essai = 0; essai < 3 && appel === a; essai++) {
       try {
         await api({ action: "entrer", salon_id: a.salonId, micro: a.micro });
-        a.pc.close();
+        if (a.pc) a.pc.close();
+        a.pc = null;
         a.recus = new Map();
         a.parts.forEach((p) => p.demandes.clear());
         a.arrivee = Date.now();
@@ -680,6 +728,10 @@
         a.reconnexion = false;
         annoncer();
         dire("");
+        if (a.aRefaire) {
+          a.aRefaire = false;
+          return reconnecter(a);
+        }
         abonner();
         return;
       } catch (e) {
@@ -709,10 +761,7 @@
     if (!appel) return rafraichir();
     appel.parts.forEach((p, id) => {
       p.media = suivant.get(id) || null;
-      if (p.media) {
-        p.micro = !!p.media.m;
-        p.main = !!p.media.h;
-      }
+      depuisPresence(p);
     });
     abonner();
     rendre();
@@ -763,7 +812,8 @@
       } catch (e) {
         piste.stop();
         a.flux[type] = null;
-        dire(e.message);
+        await reconnecter(a); // la connexion est restée à moitié négociée : on la refait
+        if (appel === a) dire(type === "ecran" ? "Le partage d'écran n'a pas démarré. Réessayez." : "La caméra n'a pas démarré. Réessayez.");
         return;
       }
       a.gen[type]++;
