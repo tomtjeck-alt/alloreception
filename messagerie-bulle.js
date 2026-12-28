@@ -94,6 +94,7 @@
       if (!b.fenetre) return;
       const f = b.fenetre;
       b.fenetre = null;
+      b.seule = false;
       boite.classList.remove("detachee");
       document.body.append(boite);
       bDetacher.textContent = "Détacher";
@@ -102,13 +103,17 @@
       placer(b);
       f.close();
     }
-    bDetacher.addEventListener("click", async () => {
-      if (b.fenetre) return rattacher();
+    let ouverture = false;
+    async function detacher() {
+      if (b.fenetre || ouverture || panneau.hidden) return;
+      ouverture = true;
       let f;
       try {
         f = await window.documentPictureInPicture.requestWindow({ width: 380, height: 330 });
       } catch (_) {
         return; // refusé par le navigateur : la bulle reste dans la page
+      } finally {
+        ouverture = false;
       }
       if (panneau.hidden) return f.close(); // raccroché entre-temps
       // Styles recopiés dans la fenêtre : prêts tout de suite, sans nouveau téléchargement.
@@ -134,7 +139,10 @@
       f.addEventListener("pagehide", rattacher);
       relancer(boite);
       placer(b);
-    });
+    }
+    bDetacher.addEventListener("click", () => (b.fenetre ? rattacher() : detacher()));
+    b.detacher = detacher;
+    b.rattacher = rattacher;
 
     // La bulle suit l'appel : elle s'ouvre et se ferme avec lui.
     const suivre = () => {
@@ -144,6 +152,7 @@
         rattacher();
         agrandir(false);
       }
+      suivreOnglets();
       placer(b);
     };
     new MutationObserver(suivre).observe(panneau, { attributes: true, attributeFilter: ["hidden"] });
@@ -151,6 +160,38 @@
     suivre();
     return b;
   }
+
+  // Pendant un appel, Chrome et Edge ouvrent d'eux-mêmes la fenêtre flottante quand on change d'onglet,
+  // et la referment au retour. Ailleurs, rien ne change : le bouton « Détacher » reste là.
+  const enAppel = () => bulles.find((b) => !b.boite.hidden);
+  function suivreOnglets() {
+    if (!("mediaSession" in navigator) || !("documentPictureInPicture" in window)) return;
+    try {
+      navigator.mediaSession.setActionHandler("enterpictureinpicture", enAppel() ? () => {
+        const b = enAppel();
+        if (b && !b.fenetre) b.detacher().then(() => (b.seule = !!b.fenetre));
+      } : null);
+    } catch (_) { /* action inconnue de ce navigateur */ }
+  }
+
+  // Une fenêtre ouverte toute seule se referme au retour ; celle ouverte avec « Détacher » reste.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) bulles.forEach((b) => b.seule && b.rattacher());
+  });
+
+  // Un lien suivi pendant un appel s'ouvre dans un nouvel onglet : sinon la page se ferme et l'appel aussi.
+  document.addEventListener("click", (e) => {
+    const lien = e.target.closest && e.target.closest("a[href]");
+    if (!lien || !enAppel() || lien.target || lien.hasAttribute("download")) return;
+    const ici = lien.getAttribute("href").startsWith("#");
+    if (ici || !/^https?:$/.test(lien.protocol)) return;
+    lien.target = "_blank";
+    lien.rel = "noopener";
+    setTimeout(() => {
+      lien.removeAttribute("target");
+      lien.removeAttribute("rel");
+    }, 0);
+  }, true);
 
   // Garde la bulle dans la page, au-dessus de la zone où l'on écrit.
   function placer(b, enMouvement) {

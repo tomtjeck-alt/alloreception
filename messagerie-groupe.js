@@ -5,7 +5,8 @@
 (function () {
   "use strict";
 
-  const MAX = 16;
+  const MAX = 16; // jamais affiché (demande du propriétaire)
+  const personnes = (n) => n + (n > 1 ? " personnes" : " personne");
   const BATTEMENT_MS = 15000; // signe de vie : jamais plus d'un toutes les 15 secondes
   const VIVANT_MS = 45000;
   const SEUIL_MICRO_COUPE = 6;
@@ -256,7 +257,7 @@
     const salon = rep.data;
     ui.bandeau.textContent = "";
     ui.bandeau.append(
-      creer("span", "", (salon.video ? "🎥" : "📞") + " Appel en cours — " + dedans + " / " + MAX),
+      creer("span", "", (salon.video ? "🎥" : "📞") + " Appel en cours — " + personnes(dedans)),
       bouton("bouton bouton-jaune bouton-petit", "Rejoindre", () => {
         if (ctx.appelDeux()) ctx.raccrocherDeux();
         arreterSonner();
@@ -325,7 +326,7 @@
     const maj = () => {
       const n = cases.filter((c) => c.checked).length;
       const libre = places - n;
-      reste.textContent = libre <= 0 ? "Aucune place restante (" + MAX + " / " + MAX + ")." : libre + " place(s) restante(s) sur " + MAX + ".";
+      reste.textContent = libre <= 0 ? "L'appel est plein." : n ? personnes(n) + " choisie" + (n > 1 ? "s" : "") + "." : "";
       cases.forEach((c) => (c.disabled = !c.checked && libre <= 0));
       ok.disabled = !n;
       ok.textContent = n ? "Appeler (" + n + ")" : "Cochez des personnes";
@@ -344,7 +345,7 @@
       });
       const collegueDehors = cases.some((c) => c.dataset.role !== "etudiant" && !c.checked);
       const avis = [];
-      if (laisses) avis.push(laisses + " étudiant(s) non coché(s) : l'appel est limité à " + MAX + " personnes.");
+      if (laisses) avis.push(laisses + " étudiant(s) non coché(s) : il n'y a plus de place dans l'appel.");
       if (libre <= 0 && collegueDehors) avis.push("Attention : il ne restera plus de place pour un collaborateur.");
       alerte.textContent = avis.join(" ");
       alerte.hidden = !avis.length;
@@ -910,7 +911,7 @@
     const moi = ctx.moi.user_id;
     const gens = [[moi, { etat: "present", micro: a.micro, main: a.main }]];
     a.parts.forEach((p, id) => p.etat === "present" && gens.push([id, p]));
-    ui.compteur.textContent = gens.length + " / " + MAX;
+    ui.compteur.textContent = personnes(gens.length);
     ui.grille.dataset.n = String(Math.min(16, gens.length));
     const vus = new Set();
     const sons = new Set();
