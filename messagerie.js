@@ -922,7 +922,7 @@
       },
       appelDeux: () => {
         const conv = appelEtabli && conversations.find((c) => c.id === appelConv);
-        return conv && conv.type !== "canal" ? { conv: appelConv, pair: autreMembre(conv), video: modeVideoAppel } : null;
+        return conv && conv.type !== "canal" ? { conv: appelConv, pair: autreMembre(conv), video: modeVideoAppel, camera: cameraAllumee() } : null;
       },
       raccrocherDeux: () => raccrocherAppel(true),
       quitterEnPartant: (corps) => {
@@ -1532,6 +1532,12 @@
       }
     };
     return c;
+  }
+
+  // Ma caméra dans l'appel à deux : allumée ou coupée.
+  function cameraAllumee() {
+    const piste = fluxLocal && fluxLocal.getVideoTracks()[0];
+    return !!piste && piste.readyState === "live" && piste.enabled;
   }
 
   async function demarrerAppel(avecVideo) {

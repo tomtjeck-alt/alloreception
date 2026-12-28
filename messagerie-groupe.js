@@ -201,7 +201,7 @@
     // L'autre personne de l'appel à deux ajoute quelqu'un : on la suit sans redemander.
     if (deux && deux.pair === ligne.invite_par && !appel) {
       ctx.raccrocherDeux();
-      rejoindre(salon.id, salon.conversation_id, salon.video);
+      rejoindre(salon.id, salon.conversation_id, salon.video, { camera: deux.camera });
       return;
     }
     arreterSonner();
@@ -407,7 +407,7 @@
       try {
         // Le serveur invite automatiquement l'autre personne de la conversation privée.
         const cree = await api({ action: "creer", conversation_id: deux.conv, video: deux.video });
-        if (await rejoindre(cree.salon_id, deux.conv, deux.video, { garderDeux: true })) {
+        if (await rejoindre(cree.salon_id, deux.conv, deux.video, { garderDeux: true, camera: deux.camera })) {
           await inviter(ids);
           ctx.raccrocherDeux();
         }
@@ -475,6 +475,10 @@
       annoncer();
       rendre();
       programmerBattement(a);
+      // Appel vidéo : la caméra s'allume à l'arrivée. En venant d'un appel à deux, elle garde l'état choisi (allumée ou coupée).
+      // Au-delà de 6 personnes, elle reste éteinte, comme le micro.
+      const filmer = options && options.camera !== undefined ? options.camera : video;
+      if (filmer && !nombreux) basculerImage("video");
       a.horloge = setInterval(() => {
         const s = Math.floor((Date.now() - a.debut) / 1000);
         ui.duree.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
