@@ -1092,7 +1092,7 @@
         var vide = incluses <= 0 && recharge < 1, texte;
         if (!e.minutes_a_l_usage) {
           texte = vide
-            ? "Vos minutes du mois sont épuisées : votre réceptionniste ne répond plus" + (e.transfert_actif && e.telephone_transfert ? ", vos appels sont transférés à votre numéro" : "") + ". Rechargez 100 minutes (35 $) pour qu'elle réponde de nouveau tout de suite, ou attendez le 1er du mois prochain."
+            ? "Vos minutes du mois sont épuisées. Votre réceptionniste répond toujours, mais prend seulement les messages (nom, numéro, raison de l'appel). Ajoutez des minutes pour retrouver le service complet."
             : presque
               ? reste + " Ajoutez un pack de 100 minutes pour 35 $ (sans expiration) pour ne manquer aucun appel."
               : "Besoin de plus de minutes ? Ajoutez un pack de 100 minutes pour 35 $ (sans expiration) ou passez au forfait supérieur.";
