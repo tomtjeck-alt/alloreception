@@ -113,13 +113,13 @@
     "Politique de confidentialité — Alloreception.ca": "Privacy Policy — Alloreception.ca",
 
     // Page d'accueil (index.html)
+    "Plusieurs appels en même temps, auto-guérison 24/7 et mémoire client omnicanale (appels + SMS).": "Several calls at the same time, 24/7 self-healing and omnichannel customer memory (calls + texts).",
     "Réceptionniste virtuelle · Partout au Canada": "Virtual Receptionist · Across Canada",
     "Ne perdez plus jamais": "Never miss",
     "un appel.": "a call again.",
     "Votre réceptionniste répond": "Your receptionist answers",
     "le soir": "in the evening",
     "Elle répond à vos clients 24 h sur 24, note leurs demandes de rendez-vous et vous envoie un résumé par courriel.": "She answers your customers 24/7, takes down appointment requests, and emails you a summary after every call.",
-    "Français et anglais sur tous les forfaits payants · Gardez votre numéro actuel · Plusieurs appels en même temps · Base de données hébergée à Montréal · Prix en dollars canadiens, taxes en sus.": "French and English on all paid plans · Keep your current number · Several calls at the same time · Database hosted in Montréal · Prices in Canadian dollars, taxes extra.",
     "Tester la réceptionniste : +1 782 223-3839": "Test the receptionist live: +1 782 223-3839",
     "Voir une démo ▶": "Watch a demo ▶",
     "Exemple d'appel répondu par Alloreception.ca": "Sample call answered by Alloreception.ca",
@@ -206,6 +206,13 @@
     "Comparer les forfaits →": "Compare plans →",
 
     // Solution & Vidéos
+    "Français d'ici, anglais & appels en même temps": "Local French, English & calls at the same time",
+    "Comprend les expressions québécoises et canadiennes, bascule en anglais et peut répondre à plusieurs appels à la fois.": "Understands Québec and Canadian expressions, switches to English and can answer several calls at once.",
+    "Zéro appel manqué en atelier": "No missed calls in the shop",
+    "Plusieurs appels pris en même temps pendant les changements de pneus saisonniers.": "Several calls answered at the same time during seasonal tire changes.",
+    "Que se passe-t-il si plusieurs clients appellent en même temps ?": "What happens if several customers call at the same time?",
+    "Plusieurs appels peuvent être pris en même temps, par exemple pendant les changements de pneus saisonniers. Cette capacité a une limite technique.": "Several calls can be answered at the same time, for example during seasonal tire changes. This capacity has a technical limit.",
+    "(dans une limite technique) ; protection anti-spam intégrée (plafond de 10 appels/heure par appelant).": "(within a technical limit); built-in spam protection (cap of 10 calls/hour per caller).",
     "Une réceptionniste qui ne prend jamais de pause": "A receptionist who never takes a break",
     "Répond à tous les appels": "Answers every call",
     "Jour, nuit, fins de semaine et jours fériés.": "Day, night, weekends, and statutory holidays.",
@@ -222,6 +229,12 @@
     "Des appels répondus, des demandes de rendez-vous notées, et un garagiste qui travaille en paix.": "Calls answered, appointment requests noted, and a shop owner working in peace.",
 
     // Forfaits (forfaits.html)
+    "Plusieurs appels en même temps, 24/7": "Several calls at the same time, 24/7",
+    "Plusieurs appels en même temps": "Several calls at the same time",
+    "✓ Tous les forfaits": "✓ All plans",
+    "Alloreception.ca grandira avec ses prestataires :": "Alloreception.ca will grow with its service providers:",
+    "vos retours d'expérience guident directement l'évolution de la plateforme pour mieux vous servir. · Français et anglais sur tous les forfaits payants · Gardez votre numéro actuel · Plusieurs appels en même temps, dans tous les forfaits · Parrainage : 100 min offertes chacun · Base de données hébergée à Montréal · Prix en dollars canadiens, taxes en sus.": "your feedback directly guides how the platform evolves to serve you better. · French and English on all paid plans · Keep your current number · Several calls at the same time, on all plans · Referral: 100 free min each · Database hosted in Montréal · Prices in Canadian dollars, taxes extra.",
+    "Un avis sur nos tarifs ? Votez en 30 s →": "Thoughts on our pricing? Vote in 30 s →",
     "Des prix simples, sans surprise": "Simple, transparent pricing",
     "Période de facturation": "Billing cycle",
     "Mensuel": "Monthly",
