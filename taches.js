@@ -38,15 +38,21 @@
     const brut = String((tache && tache.statut) || "a_faire");
     if (brut === "termine" || brut === "terminee") return "terminee";
     if (brut === "en_cours") return "en_cours";
+    if (brut === "a_faire") return "a_faire";
+    if (brut === "approuvee") return "approuvee";
+    if (/^[a-z][a-z0-9_]{1,39}$/.test(brut)) return brut;
     return "a_faire";
   }
 
-  function libelleStatut(tache) {
+  function libelleStatut(tache, flux) {
     const statut = statutNormalise(tache);
+    const depuisFlux = libelleStatutFlux(flux, statut);
+    if (depuisFlux) return depuisFlux;
     if (statut === "terminee") return "Revue en cours";
     if (statut === "approuvee") return "Approuvée";
     if (statut === "en_cours") return "En cours";
-    return "À faire";
+    if (statut === "a_faire") return "À faire";
+    return statut.replace(/_/g, " ");
   }
 
   function estMarqueeTerminee(tache) {
@@ -237,13 +243,9 @@
     return liste.length ? liste.join(", ") : "—";
   }
 
-  function colonnesKanban() {
-    return [
-      { statut: "a_faire", libelle: "À faire" },
-      { statut: "en_cours", libelle: "En cours" },
-      { statut: "terminee", libelle: "Revue en cours" },
-      { statut: "approuvee", libelle: "Approuvées" },
-    ];
+  function colonnesKanban(flux) {
+    const courant = flux && Array.isArray(flux.statuts) && flux.statuts.length ? flux : fluxParDefaut();
+    return courant.statuts.map((s) => ({ statut: s.id, libelle: s.libelle }));
   }
 
   function statutKanbanCible(statut) {
@@ -252,6 +254,7 @@
     if (brut === "en_cours") return "en_cours";
     if (brut === "approuvee") return "approuvee";
     if (brut === "a_faire") return "a_faire";
+    if (/^[a-z][a-z0-9_]{1,39}$/.test(brut)) return brut;
     return "";
   }
 
@@ -263,6 +266,7 @@
 
   function peutDeplacerKanban(tache, statutCible, contexte) {
     const ctx = contexte || {};
+    const flux = ctx.flux && Array.isArray(ctx.flux.statuts) ? ctx.flux : null;
     const cible = statutKanbanCible(statutCible);
     if (!tache || !cible) return { ok: false, raison: "Colonne inconnue." };
     const actuel = statutNormalise(tache);
@@ -273,7 +277,27 @@
     }
     const assigne = personneAssignee(tache, ctx.moiId);
     const controle = !!(tache.controleur_id && ctx.moiId && tache.controleur_id === ctx.moiId);
-    const admin = !!ctx.admin;
+    const admin = !!ctx.admin || aDroit(ctx.role, "approuver");
+    if (ctx.role === "lecteur" || (ctx.role && !peutModifierRole(ctx.role))) {
+      return { ok: false, raison: "Un lecteur ne peut pas déplacer une tâche." };
+    }
+    if (flux && !estFluxParDefaut(flux)) {
+      if (!transitionAutorisee(flux, actuel, cible)) {
+        return { ok: false, raison: "Ce passage n’est pas autorisé par le flux du projet." };
+      }
+      if (cible === "en_cours" && !peutDemarrer(tache, parId) && actuel === "a_faire") {
+        return {
+          ok: false,
+          raison: "La tâche dépendante ne peut pas passer à En cours tant que le prérequis n’est pas marqué Terminée.",
+        };
+      }
+      if (cible === "approuvee") {
+        if (!admin && !controle) return { ok: false, raison: "Seul le responsable de cette tâche peut l’approuver." };
+        return { ok: true, action: "approuver", points: 1 };
+      }
+      if (!assigne && !admin) return { ok: false, raison: "Seule la personne assignée peut déplacer cette tâche." };
+      return { ok: true, action: "statut", statut: cible === "terminee" ? "termine" : cible };
+    }
 
     if (cible === "en_cours") {
       if (actuel !== "a_faire") return { ok: false, raison: "Seule une tâche À faire peut passer En cours." };
@@ -363,6 +387,8 @@
       nom: String((piece && (piece.nom || piece.name)) || "").trim(),
       taille: Number((piece && (piece.taille != null ? piece.taille : piece.size)) || 0),
       type_mime: String((piece && (piece.type_mime || piece.type)) || ""),
+      contenu: String((piece && (piece.contenu || piece.url)) || ""),
+      chemin: String((piece && piece.chemin) || ""),
       cree_le: (piece && piece.cree_le) || "",
     };
   }
@@ -384,6 +410,8 @@
       nom: String(fichier.nom || fichier.name).trim(),
       taille: Number(fichier.taille != null ? fichier.taille : fichier.size),
       type_mime: String(fichier.type_mime || fichier.type || ""),
+      contenu: String(fichier.contenu || fichier.url || ""),
+      chemin: String(fichier.chemin || ""),
       cree_le: quand,
     };
   }
@@ -490,6 +518,544 @@
       if (estMarqueeTerminee(t)) return t;
       return Object.assign({}, t, { sprint: "" });
     });
+  }
+
+  const TYPES_NOTIFICATION = ["creation", "assignation", "statut", "commentaire", "piece", "modification"];
+
+  function typeNotificationValide(type) {
+    return TYPES_NOTIFICATION.indexOf(String(type || "")) !== -1;
+  }
+
+  function destinatairesNotification(tache, auteurId) {
+    const ids = [];
+    const vus = {};
+    function ajouter(id) {
+      const valeur = String(id || "").trim();
+      if (!valeur || valeur === String(auteurId || "") || vus[valeur]) return;
+      vus[valeur] = true;
+      ids.push(valeur);
+    }
+    ((tache && tache.assigne_ids) || []).forEach(ajouter);
+    if (tache && tache.collaborateur_id) ajouter(tache.collaborateur_id);
+    if (tache && tache.controleur_id) ajouter(tache.controleur_id);
+    return ids;
+  }
+
+  function nouvelleNotification(champs, maintenant) {
+    const type = String((champs && champs.type) || "");
+    const tacheId = String((champs && champs.tache_id) || "");
+    const destinataireId = String((champs && champs.destinataire_id) || "");
+    if (!typeNotificationValide(type) || !tacheId || !destinataireId) return null;
+    const quand = maintenant || new Date().toISOString();
+    return {
+      id: "n-" + String(quand) + "-" + destinataireId + "-" + type,
+      type: type,
+      tache_id: tacheId,
+      destinataire_id: destinataireId,
+      auteur_id: String((champs && champs.auteur_id) || ""),
+      texte: String((champs && champs.texte) || "").trim(),
+      lue: !!(champs && champs.lue),
+      cree_le: quand,
+    };
+  }
+
+  function notificationsPourPersonne(notifications, personneId) {
+    return (notifications || [])
+      .filter((n) => n && String(n.destinataire_id) === String(personneId || ""))
+      .slice()
+      .sort((a, b) => String(b.cree_le || "").localeCompare(String(a.cree_le || "")));
+  }
+
+  function notificationsNonLues(notifications, personneId) {
+    return notificationsPourPersonne(notifications, personneId).filter((n) => !n.lue);
+  }
+
+  function texteNotification(notification, tache) {
+    if (notification && notification.texte) return notification.texte;
+    const titre = (tache && (tache.titre || tache.cle)) || "une tâche";
+    const type = notification && notification.type;
+    if (type === "creation") return "Nouvelle tâche : " + titre;
+    if (type === "assignation") return "Tâche assignée : " + titre;
+    if (type === "statut") return "Statut changé : " + titre;
+    if (type === "commentaire") return "Nouveau commentaire : " + titre;
+    if (type === "piece") return "Pièce jointe ajoutée : " + titre;
+    if (type === "modification") return "Tâche modifiée : " + titre;
+    return "Mise à jour : " + titre;
+  }
+
+  function nouvelleEntreeHistorique(champs, maintenant) {
+    const tacheId = String((champs && champs.tache_id) || "");
+    const champ = String((champs && (champs.champ || champs.nouveau_statut)) || "").trim();
+    if (!tacheId || !champ) return null;
+    const quand = maintenant || new Date().toISOString();
+    return {
+      id: "h-" + String(quand) + "-" + champ,
+      tache_id: tacheId,
+      auteur_id: String((champs && champs.auteur_id) || ""),
+      champ: champ,
+      ancien: String((champs && (champs.ancien != null ? champs.ancien : champs.ancien_statut)) || ""),
+      nouveau: String((champs && (champs.nouveau != null ? champs.nouveau : champs.nouveau_statut)) || ""),
+      cree_le: quand,
+    };
+  }
+
+  function historiqueDeTache(historique, tacheId) {
+    return (historique || [])
+      .map((entree) =>
+        nouvelleEntreeHistorique(
+          {
+            tache_id: entree && entree.tache_id,
+            auteur_id: entree && entree.auteur_id,
+            champ: (entree && (entree.champ || (entree.nouveau_statut ? "statut" : ""))) || "",
+            ancien: entree && (entree.ancien != null ? entree.ancien : entree.ancien_statut),
+            nouveau: entree && (entree.nouveau != null ? entree.nouveau : entree.nouveau_statut),
+          },
+          (entree && entree.cree_le) || ""
+        )
+      )
+      .filter((entree) => entree && entree.tache_id === String(tacheId || ""))
+      .sort((a, b) => String(b.cree_le || "").localeCompare(String(a.cree_le || "")));
+  }
+
+  function texteHistorique(entree, personnes) {
+    const auteur = personnes && personnes[entree && entree.auteur_id];
+    const nom = auteur ? nomComplet(auteur) : "Membre";
+    const champ = (entree && entree.champ) || "champ";
+    const ancien = (entree && entree.ancien) || "vide";
+    const nouveau = (entree && entree.nouveau) || "vide";
+    const quand = entree && entree.cree_le ? formaterDateCourte(entree.cree_le) : "";
+    return nom + " a changé " + champ + " de " + ancien + " à " + nouveau + (quand ? " · " + quand : "");
+  }
+
+  function pieceAvecContenu(fichier) {
+    if (!pieceAcceptable(fichier)) return false;
+    const contenu = fichier && (fichier.contenu || fichier.url || fichier.chemin);
+    return !!String(contenu || "").trim();
+  }
+
+  function pieceTelechargeable(piece) {
+    return !!(piece && String((piece.contenu || piece.url || piece.chemin) || "").trim());
+  }
+
+  function documentsDesTaches(taches) {
+    return (taches || []).filter((t) => String((t && t.description) || "").trim());
+  }
+
+  function tachesArchivees(taches) {
+    return (taches || []).filter((t) => t && t.archivee);
+  }
+
+  function raccourcisEquipe() {
+    return [
+      { nom: "Backlog", href: "taches.html" },
+      { nom: "À approuver", href: "taches-a-approuver.html" },
+      { nom: "Approuvées", href: "taches-approuvees.html" },
+      { nom: "Espace équipe", href: "equipe.html" },
+    ];
+  }
+
+  function versionsDesSprints(sprints, taches, projetId) {
+    return sprintsDuProjet(sprints, projetId).map((sprint) => {
+      const dansSprint = tachesDuSprintPlanifie(taches, sprint);
+      const prog = progressionSprint(dansSprint);
+      return {
+        nom: sprint.nom,
+        etat: sprint.etat,
+        debut: sprint.debut,
+        fin: sprint.fin,
+        total: prog.total,
+        faites: prog.faites,
+        pourcent: prog.pourcent,
+      };
+    });
+  }
+
+  const VUES_LIEN_DIRECT = [
+    "resume",
+    "liste",
+    "tableau",
+    "backlog",
+    "sprints",
+    "developpement",
+    "formulaire",
+    "chronologie",
+    "document",
+    "rapport",
+    "calendrier",
+    "pieces",
+    "raccourcis",
+    "archives",
+    "versions",
+    "flux",
+    "automatisations",
+  ];
+
+  function vueDepuisHash(hash, vuePage) {
+    if (vuePage && vuePage !== "toutes") return "liste";
+    const brut = String(hash || "").replace(/^#/, "");
+    if (!brut) return "backlog";
+    if (/^tache-/.test(brut)) return "";
+    return VUES_LIEN_DIRECT.indexOf(brut) !== -1 ? brut : "backlog";
+  }
+
+  function roleNormalise(personne) {
+    const role = String((personne && personne.role) || "").toLowerCase();
+    if (role === "fondateur" || role === "pdg") return "fondateur";
+    if (role === "plateforme") return "plateforme";
+    if (role === "contenu") return "contenu";
+    if (role === "administration") return "administration";
+    if (role === "admin" || role === "responsable" || (personne && personne.peut_assigner)) return "admin";
+    if (role === "lecteur" || role === "reader" || role === "lecture") return "lecteur";
+    return "membre";
+  }
+
+  function droitsDuRole(role) {
+    const r = String(role || "");
+    const tous = [
+      "lire",
+      "modifier_tache",
+      "creer_tache",
+      "assigner",
+      "approuver",
+      "commenter",
+      "joindre",
+      "saisir_temps",
+      "voir_rapports",
+      "configurer_flux",
+      "gerer_roles",
+      "gerer_automatisations",
+      "gerer_integrations",
+    ];
+    if (r === "fondateur" || r === "admin") return tous.slice();
+    if (r === "plateforme") {
+      return ["lire", "modifier_tache", "creer_tache", "assigner", "commenter", "joindre", "saisir_temps", "voir_rapports", "configurer_flux", "gerer_automatisations", "gerer_integrations"];
+    }
+    if (r === "administration") {
+      return ["lire", "modifier_tache", "creer_tache", "assigner", "approuver", "commenter", "joindre", "saisir_temps", "voir_rapports", "gerer_roles"];
+    }
+    if (r === "contenu") {
+      return ["lire", "modifier_tache", "creer_tache", "commenter", "joindre", "saisir_temps", "voir_rapports"];
+    }
+    if (r === "membre") {
+      return ["lire", "modifier_tache", "creer_tache", "commenter", "joindre", "saisir_temps", "voir_rapports"];
+    }
+    if (r === "lecteur") return ["lire", "voir_rapports"];
+    return ["lire"];
+  }
+
+  function aDroit(role, droit) {
+    return droitsDuRole(role).indexOf(String(droit || "")) !== -1;
+  }
+
+  function peutLireRole(role) {
+    return aDroit(role, "lire");
+  }
+
+  function peutModifierRole(role) {
+    return aDroit(role, "modifier_tache");
+  }
+
+  function peutAdministrerRole(role) {
+    return aDroit(role, "gerer_roles") || role === "admin" || role === "fondateur";
+  }
+
+  function peutAgirSurTache(role, tache) {
+    return !!(tache && peutModifierRole(role));
+  }
+
+  function fluxParDefaut() {
+    return {
+      id: "flux-defaut",
+      nom: "Flux Allo Réception",
+      statuts: [
+        { id: "a_faire", libelle: "À faire", termine: false },
+        { id: "en_cours", libelle: "En cours", termine: false },
+        { id: "terminee", libelle: "Revue en cours", termine: true },
+        { id: "approuvee", libelle: "Approuvée", termine: true },
+      ],
+      transitions: [
+        { de: "a_faire", vers: "en_cours" },
+        { de: "en_cours", vers: "terminee" },
+        { de: "en_cours", vers: "a_faire" },
+        { de: "terminee", vers: "approuvee" },
+      ],
+    };
+  }
+
+  function estFluxParDefaut(flux) {
+    const defaut = fluxParDefaut();
+    if (!flux || !Array.isArray(flux.statuts) || !Array.isArray(flux.transitions)) return true;
+    if (flux.statuts.length !== defaut.statuts.length || flux.transitions.length !== defaut.transitions.length) return false;
+    return defaut.statuts.every((s, i) => flux.statuts[i] && flux.statuts[i].id === s.id);
+  }
+
+  function identifiantStatutValide(id) {
+    return /^[a-z][a-z0-9_]{1,39}$/.test(String(id || ""));
+  }
+
+  function libelleStatutFlux(flux, statut) {
+    const liste = (flux && flux.statuts) || [];
+    const trouve = liste.find((s) => s && s.id === statut);
+    return trouve ? String(trouve.libelle || "") : "";
+  }
+
+  function transitionAutorisee(flux, de, vers) {
+    const actuel = String(de || "");
+    const cible = String(vers || "");
+    return ((flux && flux.transitions) || []).some((t) => t && t.de === actuel && t.vers === cible);
+  }
+
+  function ajouterStatutFlux(flux, statut) {
+    const courant = flux && Array.isArray(flux.statuts) ? flux : fluxParDefaut();
+    const id = String((statut && statut.id) || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    const libelle = String((statut && statut.libelle) || "").trim();
+    if (!identifiantStatutValide(id) || libelle.length < 2 || libelle.length > 40) return courant;
+    if (courant.statuts.some((s) => s.id === id)) return courant;
+    return {
+      id: courant.id,
+      nom: courant.nom,
+      projet_id: courant.projet_id || "",
+      statuts: courant.statuts.concat([{ id: id, libelle: libelle, termine: !!(statut && statut.termine) }]),
+      transitions: (courant.transitions || []).slice(),
+    };
+  }
+
+  function ajouterTransitionFlux(flux, de, vers) {
+    const courant = flux && Array.isArray(flux.statuts) ? flux : fluxParDefaut();
+    const depuis = String(de || "");
+    const cible = String(vers || "");
+    if (!courant.statuts.some((s) => s.id === depuis) || !courant.statuts.some((s) => s.id === cible) || depuis === cible) {
+      return courant;
+    }
+    if (transitionAutorisee(courant, depuis, cible)) return courant;
+    return {
+      id: courant.id,
+      nom: courant.nom,
+      projet_id: courant.projet_id || "",
+      statuts: courant.statuts.slice(),
+      transitions: (courant.transitions || []).concat([{ de: depuis, vers: cible }]),
+    };
+  }
+
+  function retirerTransitionFlux(flux, de, vers) {
+    const courant = flux && Array.isArray(flux.statuts) ? flux : fluxParDefaut();
+    return {
+      id: courant.id,
+      nom: courant.nom,
+      projet_id: courant.projet_id || "",
+      statuts: courant.statuts.slice(),
+      transitions: (courant.transitions || []).filter((t) => !(t.de === de && t.vers === vers)),
+    };
+  }
+
+  function minutesTempsValides(minutes) {
+    const n = Number(minutes);
+    return Number.isFinite(n) && n >= 1 && n <= 24 * 60;
+  }
+
+  function nouvelleEntreeTemps(champs, maintenant) {
+    const tacheId = String((champs && champs.tache_id) || "");
+    const minutes = Number((champs && champs.minutes) || 0);
+    if (!tacheId || !minutesTempsValides(minutes)) return null;
+    const quand = maintenant || new Date().toISOString();
+    return {
+      id: String((champs && champs.id) || "tp-" + quand),
+      tache_id: tacheId,
+      auteur_id: String((champs && champs.auteur_id) || ""),
+      minutes: Math.round(minutes),
+      note: String((champs && champs.note) || "").trim().slice(0, 240),
+      jour: String((champs && champs.jour) || quand.slice(0, 10)),
+      cree_le: quand,
+    };
+  }
+
+  function tempsDeTache(entrees, tacheId) {
+    return (entrees || [])
+      .filter((e) => e && String(e.tache_id) === String(tacheId || ""))
+      .slice()
+      .sort((a, b) => String(b.cree_le || "").localeCompare(String(a.cree_le || "")));
+  }
+
+  function totalMinutesTache(entrees, tacheId) {
+    return tempsDeTache(entrees, tacheId).reduce((somme, e) => somme + (Number(e.minutes) || 0), 0);
+  }
+
+  function formaterDuree(minutes) {
+    const n = Math.max(0, Math.round(Number(minutes) || 0));
+    const h = Math.floor(n / 60);
+    const m = n % 60;
+    if (!h) return m + " min";
+    if (!m) return h + " h";
+    return h + " h " + m + " min";
+  }
+
+  function rapportsDetailles(taches, personnes, temps) {
+    const liste = taches || [];
+    const parStatut = {};
+    const parPriorite = { haute: 0, normale: 0, basse: 0 };
+    const parSprint = {};
+    const parAssigne = {};
+    liste.forEach((t) => {
+      const statut = statutNormalise(t);
+      parStatut[statut] = (parStatut[statut] || 0) + 1;
+      parPriorite[prioriteNormalisee(t)] += 1;
+      const sprint = sprintDe(t) || "Hors sprint";
+      parSprint[sprint] = (parSprint[sprint] || 0) + 1;
+      const ids = (t.assigne_ids && t.assigne_ids.length ? t.assigne_ids : t.collaborateur_id ? [t.collaborateur_id] : ["sans"]);
+      ids.forEach((id) => {
+        const cle = String(id || "sans");
+        if (!parAssigne[cle]) parAssigne[cle] = { id: cle, n: 0, minutes: 0 };
+        parAssigne[cle].n += 1;
+      });
+    });
+    (temps || []).forEach((e) => {
+      const tache = liste.find((t) => t && t.id === e.tache_id);
+      if (!tache) return;
+      const ids = (tache.assigne_ids && tache.assigne_ids.length ? tache.assigne_ids : tache.collaborateur_id ? [tache.collaborateur_id] : ["sans"]);
+      ids.forEach((id) => {
+        const cle = String(id || "sans");
+        if (!parAssigne[cle]) parAssigne[cle] = { id: cle, n: 0, minutes: 0 };
+        parAssigne[cle].minutes += Number(e.minutes) || 0;
+      });
+    });
+    const noms = personnes || {};
+    return {
+      total: liste.length,
+      minutes: (temps || []).reduce((somme, e) => somme + (Number(e.minutes) || 0), 0),
+      parStatut: Object.keys(parStatut).map((id) => ({ id: id, n: parStatut[id] })),
+      parPriorite: Object.keys(parPriorite).map((id) => ({ id: id, n: parPriorite[id] })),
+      parSprint: Object.keys(parSprint).map((id) => ({ id: id, n: parSprint[id] })),
+      parAssigne: Object.keys(parAssigne).map((id) => ({
+        id: id,
+        nom: id === "sans" ? "Sans assigné" : noms[id] ? nomComplet(noms[id]) : id,
+        n: parAssigne[id].n,
+        minutes: parAssigne[id].minutes,
+      })),
+    };
+  }
+
+  function automatisationsParDefaut() {
+    return [
+      { id: "auto-assigner", type: "auto_assigner", actif: true, personne_id: "" },
+      { id: "auto-notifier-statut", type: "notifier_statut", actif: true },
+    ];
+  }
+
+  function appliquerAutomatisations(evenement, tache, regles, contexte) {
+    const ctx = contexte || {};
+    const resultat = { tache: Object.assign({}, tache || {}), notifications: [], crochets: [] };
+    (regles || []).forEach((regle) => {
+      if (!regle || regle.actif === false) return;
+      if (regle.type === "auto_assigner" && evenement === "creation") {
+        const ids = resultat.tache.assigne_ids || [];
+        const cible = regle.personne_id || ctx.auteurId;
+        if (!ids.length && cible) {
+          resultat.tache.assigne_ids = [String(cible)];
+          resultat.tache.collaborateur_id = String(cible);
+        }
+      }
+      if (regle.type === "notifier_statut" && evenement === "statut") {
+        destinatairesNotification(resultat.tache, ctx.auteurId).forEach((id) => {
+          resultat.notifications.push({ destinataire_id: id, type: "statut" });
+        });
+      }
+    });
+    (ctx.integrations || []).forEach((hook) => {
+      if (!hook || hook.actif === false) return;
+      if (hook.evenement && hook.evenement !== evenement && hook.evenement !== "tous") return;
+      resultat.crochets.push(preparerCrochetIntegration(hook, evenement, resultat.tache));
+    });
+    return resultat;
+  }
+
+  function preparerCrochetIntegration(hook, evenement, tache) {
+    if (!hook || !hook.id) return null;
+    return {
+      integration_id: String(hook.id),
+      evenement: String(evenement || ""),
+      tache_id: String((tache && tache.id) || ""),
+      charge: {
+        titre: String((tache && tache.titre) || ""),
+        statut: statutNormalise(tache),
+        projet_id: projetDe(tache),
+      },
+    };
+  }
+
+  function titreTacheValide(titre) {
+    const texte = String(titre || "").trim();
+    return texte.length >= 1 && texte.length <= 180;
+  }
+
+  function modificationsTache(avant, apres) {
+    const champs = ["titre", "description", "statut", "sprint", "etiquettes", "assigne_ids"];
+    const liste = [];
+    champs.forEach((champ) => {
+      const a = avant ? avant[champ] : "";
+      const b = apres ? apres[champ] : "";
+      const texteA = Array.isArray(a) ? a.join(", ") : String(a || "");
+      const texteB = Array.isArray(b) ? b.join(", ") : String(b || "");
+      if (texteA !== texteB) liste.push({ champ: champ, ancien: texteA, nouveau: texteB });
+    });
+    return liste;
+  }
+
+  function tacheCorrespondFiltres(tache, criteres, personnes, cle, commentaires) {
+    const f = criteres || {};
+    if (!tacheCorrespondRecherche(tache, f.recherche, personnes, cle, commentaires)) return false;
+    if (f.statut && statutNormalise(tache) !== f.statut) return false;
+    if (f.personneId) {
+      const ids = tache && tache.assigne_ids && tache.assigne_ids.length
+        ? tache.assigne_ids
+        : tache && tache.collaborateur_id
+          ? [tache.collaborateur_id]
+          : [];
+      if (ids.indexOf(f.personneId) === -1) return false;
+    }
+    if (f.sprint) {
+      const voulu = String(f.sprint);
+      if (sprintDe(tache) !== voulu && sprintCourt(tache) !== voulu && nomSprintChamp(tache) !== voulu) return false;
+    }
+    if (f.etiquette) {
+      const voulu = String(f.etiquette).toLowerCase();
+      const liste = etiquettesLigne(tache).map((x) => String(x).toLowerCase());
+      if (liste.indexOf(voulu) === -1) return false;
+    }
+    const echeance = dateEcheance(tache);
+    if (f.echeanceDebut && (!echeance || echeance < f.echeanceDebut)) return false;
+    if (f.echeanceFin && (!echeance || echeance > f.echeanceFin)) return false;
+    if (f.echeance === "retard" && !estEnRetard(tache)) return false;
+    if (f.echeance === "sans" && echeance) return false;
+    return true;
+  }
+
+  function courrielNotificationPret(destinataire, sujet, texte) {
+    const nom = String((destinataire && (destinataire.nom || destinataire.nom_affiche || destinataire.id)) || "").trim();
+    const titre = String(sujet || "").trim();
+    const corps = String(texte || "").trim();
+    if (!nom || !titre || !corps) return null;
+    return {
+      destinataire_id: String((destinataire && (destinataire.id || destinataire.user_id)) || ""),
+      destinataire_nom: nom,
+      destinataire_courriel: String((destinataire && destinataire.courriel) || ""),
+      sujet: titre,
+      texte: corps,
+    };
+  }
+
+  function donneesASynchroniser(charge) {
+    const source = charge || {};
+    return {
+      taches: Array.isArray(source.taches) ? source.taches : [],
+      commentaires: Array.isArray(source.commentaires) ? source.commentaires : [],
+      pieces: Array.isArray(source.pieces) ? source.pieces : [],
+      notifications: Array.isArray(source.notifications) ? source.notifications : [],
+      historique: Array.isArray(source.historique) ? source.historique : [],
+    };
   }
 
   function etiquettesLigne(tache) {
@@ -815,10 +1381,14 @@
     return { sprints: sprints, backlog: backlog };
   }
 
-  function tacheCorrespondRecherche(tache, recherche, personnes, cle) {
+  function tacheCorrespondRecherche(tache, recherche, personnes, cle, commentaires) {
     const q = String(recherche || "").trim().toLowerCase();
     if (!q) return true;
     const noms = (personnes || []).map(nomComplet).join(" ");
+    const textesCommentaires = (commentaires || [])
+      .filter((c) => c && String(c.tache_id) === String((tache && tache.id) || ""))
+      .map((c) => c.texte || c.contenu || "")
+      .join(" ");
     const texte = [
       cle || "",
       tache && tache.titre,
@@ -827,6 +1397,8 @@
       libelleStatut(tache),
       sprintDe(tache),
       etiquettesDe(tache).join(" "),
+      etiquettesLigne(tache).join(" "),
+      textesCommentaires,
       noms,
     ]
       .join(" ")
@@ -850,6 +1422,8 @@
       { id: "chronologie", nom: "Chronologie" },
       { id: "document", nom: "Documents" },
       { id: "rapport", nom: "Rapports" },
+      { id: "flux", nom: "Flux" },
+      { id: "automatisations", nom: "Automatisations" },
     ];
   }
 
@@ -919,6 +1493,16 @@
         id: "versions",
         nom: "Versions",
         texte: "Suivez les versions et les livraisons du projet.",
+      },
+      {
+        id: "flux",
+        nom: "Flux",
+        texte: "Définissez les statuts et les passages autorisés.",
+      },
+      {
+        id: "automatisations",
+        nom: "Automatisations",
+        texte: "Activez les règles simples et les crochets d’intégration.",
       },
     ];
   }
@@ -1048,6 +1632,50 @@
     progressionSprint,
     peutDemarrerSprint,
     tachesApresCloture,
+    typeNotificationValide,
+    destinatairesNotification,
+    nouvelleNotification,
+    notificationsPourPersonne,
+    notificationsNonLues,
+    texteNotification,
+    nouvelleEntreeHistorique,
+    historiqueDeTache,
+    texteHistorique,
+    pieceAvecContenu,
+    pieceTelechargeable,
+    documentsDesTaches,
+    tachesArchivees,
+    raccourcisEquipe,
+    versionsDesSprints,
+    vueDepuisHash,
+    roleNormalise,
+    peutLireRole,
+    peutModifierRole,
+    peutAdministrerRole,
+    peutAgirSurTache,
+    droitsDuRole,
+    aDroit,
+    fluxParDefaut,
+    estFluxParDefaut,
+    identifiantStatutValide,
+    transitionAutorisee,
+    ajouterStatutFlux,
+    ajouterTransitionFlux,
+    retirerTransitionFlux,
+    minutesTempsValides,
+    nouvelleEntreeTemps,
+    tempsDeTache,
+    totalMinutesTache,
+    formaterDuree,
+    rapportsDetailles,
+    automatisationsParDefaut,
+    appliquerAutomatisations,
+    preparerCrochetIntegration,
+    titreTacheValide,
+    modificationsTache,
+    tacheCorrespondFiltres,
+    courrielNotificationPret,
+    donneesASynchroniser,
   };
 
   if (typeof module !== "undefined" && module.exports) {
@@ -1097,17 +1725,28 @@
     commentaires: [],
     pieces: [],
     sprints: [],
+    notifications: [],
+    historique: [],
+    temps: [],
+    flux: fluxParDefaut(),
+    automatisations: automatisationsParDefaut(),
+    integrations: [],
+    crochets: [],
+    role: "membre",
+    courriels: [],
   };
 
   let filtres = {
     recherche: "",
     personneId: "",
     projetId: "",
-    vueAffichee: (function () {
-      const hash = String((racine.location && racine.location.hash) || "").replace(/^#/, "");
-      if (vue === "toutes" && /^(resume|liste|tableau|backlog|sprints|developpement|formulaire|chronologie|document|rapport|calendrier|pieces|raccourcis|archives|versions)$/.test(hash)) return hash;
-      return vue === "toutes" ? "backlog" : "liste";
-    })(),
+    statut: "",
+    sprint: "",
+    etiquette: "",
+    echeance: "",
+    echeanceDebut: "",
+    echeanceFin: "",
+    vueAffichee: vueDepuisHash((racine.location && racine.location.hash) || "", vue) || (vue === "toutes" ? "backlog" : "liste"),
   };
 
   let ongletDev = "connexions";
@@ -1254,19 +1893,47 @@
       .from("taches_commentaires")
       .select("id, tache_id, auteur_id, texte, cree_le")
       .order("cree_le", { ascending: true });
-    const piecesLecture = await sb
+    let piecesLecture = await sb
       .from("taches_pieces")
-      .select("id, tache_id, auteur_id, nom, taille, type_mime, cree_le")
+      .select("id, tache_id, auteur_id, nom, taille, type_mime, cree_le, chemin")
       .order("cree_le", { ascending: true });
+    if (piecesLecture.error) {
+      piecesLecture = await sb
+        .from("taches_pieces")
+        .select("id, tache_id, auteur_id, nom, taille, type_mime, cree_le")
+        .order("cree_le", { ascending: true });
+    }
     const sprintsLecture = await sb
       .from("taches_sprints")
       .select("id, nom, debut, fin, etat, projet_id")
       .order("debut", { ascending: true });
+    const notificationsLecture = await sb
+      .from("taches_notifications")
+      .select("id, type, tache_id, destinataire_id, auteur_id, texte, lue, cree_le")
+      .order("cree_le", { ascending: false });
+    let historiqueLecture = await sb
+      .from("taches_journal")
+      .select("id, tache_id, auteur_id, champ, ancien, nouveau, cree_le")
+      .order("cree_le", { ascending: false });
+    if (historiqueLecture.error) {
+      historiqueLecture = await sb
+        .from("taches_historique")
+        .select("id, tache_id, auteur_id, ancien_statut, nouveau_statut, cree_le")
+        .order("cree_le", { ascending: false });
+    }
+    const tempsLecture = await sb
+      .from("taches_temps")
+      .select("id, tache_id, auteur_id, minutes, note, jour, cree_le")
+      .order("cree_le", { ascending: false });
+    const fluxLecture = await sb.from("taches_flux").select("id, nom, projet_id, statuts, transitions");
+    const autoLecture = await sb.from("taches_automatisations").select("id, type, actif, personne_id, projet_id");
+    const integLecture = await sb.from("taches_integrations").select("id, nom, evenement, actif, projet_id");
     const projets = !projetsLecture.error && projetsLecture.data && projetsLecture.data.length
       ? projetsLecture.data
       : [{ id: PROJET_DEFAUT_ID, nom: PROJET_DEFAUT_NOM, actif: true }];
     return {
-      admin: !!(moi && (moi.role === "responsable" || moi.peut_assigner)),
+      admin: !!(moi && (moi.role === "responsable" || moi.role === "admin" || moi.role === "fondateur" || moi.peut_assigner || aDroit(roleNormalise(moi), "approuver"))),
+      role: roleNormalise(moi),
       moiId: uid || "",
       personnes: indexerPersonnes(personnes),
       projets: projets,
@@ -1274,6 +1941,12 @@
       commentaires: commentairesLecture.error ? [] : commentairesLecture.data || [],
       pieces: piecesLecture.error ? [] : piecesLecture.data || [],
       sprints: sprintsLecture.error ? [] : sprintsLecture.data || [],
+      notifications: notificationsLecture.error ? [] : notificationsLecture.data || [],
+      historique: historiqueLecture.error ? [] : historiqueLecture.data || [],
+      temps: tempsLecture.error ? [] : tempsLecture.data || [],
+      flux: !fluxLecture.error && fluxLecture.data && fluxLecture.data[0] ? fluxLecture.data[0] : fluxParDefaut(),
+      automatisations: !autoLecture.error && autoLecture.data && autoLecture.data.length ? autoLecture.data : automatisationsParDefaut(),
+      integrations: integLecture.error ? [] : integLecture.data || [],
       taches: (taches.data || []).map((t) => ({
         id: t.id,
         titre: t.titre,
@@ -1303,6 +1976,7 @@
       const d = await appelerServeur({ action: "admin_lister" });
       return {
         admin: true,
+        role: "admin",
         moiId: "",
         personnes: indexerPersonnes(d.collaborateurs || []),
         taches: (d.taches || []).map(normaliserTacheEquipe),
@@ -1345,6 +2019,7 @@
       } catch (_) {}
       return {
         admin: false,
+        role: roleNormalise(personne),
         moiId: personne.id,
         personnes: indexerPersonnes(personnes),
         taches: toutes,
@@ -1358,12 +2033,15 @@
   function chargerApercuLocal() {
     if (apercuCharge) return apercuCharge;
     const personnes = [
-      { id: "p1", nom: "Camille Martin", nom_affiche: "Camille Martin" },
-      { id: "p2", nom: "Noah Bernard", nom_affiche: "Noah Bernard" },
+      { id: "p1", nom: "Camille Martin", nom_affiche: "Camille Martin", role: "membre" },
+      { id: "p2", nom: "Noah Bernard", nom_affiche: "Noah Bernard", role: "membre" },
+      { id: "p3", nom: "Lecture seule", nom_affiche: "Lecture seule", role: "lecteur" },
     ];
     apercuCharge = {
       admin: false,
       moiId: "p1",
+      role: "membre",
+      courriels: [],
       personnes: indexerPersonnes(personnes),
       projets: [
         { id: "site", nom: "Site", actif: true },
@@ -1424,6 +2102,21 @@
           prerequis_ids: [],
         },
         {
+          id: "t6",
+          titre: "Ancien bandeau d’accueil",
+          description: "Retiré du suivi courant.",
+          assigne_ids: ["p1"],
+          controleur_id: "p1",
+          statut: "a_faire",
+          priorite: "basse",
+          ordre: 6,
+          cree_le: "2026-12-10T10:00:00Z",
+          etiquettes: ["archive"],
+          projet_id: "site",
+          archivee: true,
+          prerequis_ids: [],
+        },
+        {
           id: "t4",
           titre: "Corriger le lien équipe",
           description: "",
@@ -1475,9 +2168,48 @@
           nom: "grille-prix.pdf",
           taille: 24800,
           type_mime: "application/pdf",
+          contenu: "data:text/plain;charset=utf-8,Grille%20de%20prix%20Allo%20Reception",
           cree_le: "2026-12-20T13:00:00Z",
         },
       ],
+      notifications: [
+        {
+          id: "n1",
+          type: "commentaire",
+          tache_id: "t1",
+          destinataire_id: "p1",
+          auteur_id: "p2",
+          texte: "Nouveau commentaire : S1 Préparer la page forfaits",
+          lue: false,
+          cree_le: "2026-12-20T12:00:00Z",
+        },
+      ],
+      historique: [
+        {
+          id: "h1",
+          tache_id: "t1",
+          auteur_id: "p1",
+          champ: "statut",
+          ancien: "a_faire",
+          nouveau: "en_cours",
+          cree_le: "2026-12-20T11:00:00Z",
+        },
+      ],
+      temps: [
+        {
+          id: "tp1",
+          tache_id: "t1",
+          auteur_id: "p1",
+          minutes: 45,
+          note: "Mise à jour des prix",
+          jour: "2026-12-20",
+          cree_le: "2026-12-20T14:00:00Z",
+        },
+      ],
+      flux: fluxParDefaut(),
+      automatisations: automatisationsParDefaut(),
+      integrations: [{ id: "int1", nom: "Journal interne", evenement: "tous", actif: true, projet_id: "site" }],
+      crochets: [],
       sprints: [
         {
           id: "sp1",
@@ -1517,6 +2249,8 @@
           return nouvelles && nouvelles.membres ? nouvelles : await chargerDepuisEspaceEquipe();
         })();
     etat.admin = !!charge.admin;
+    etat.role = charge.role || (charge.admin ? "admin" : "membre");
+    etat.courriels = charge.courriels || [];
     etat.moiId = charge.moiId || "";
     etat.personnes = charge.personnes || {};
     etat.taches = trierPrerequisPuisDependantes(charge.taches || []);
@@ -1533,6 +2267,14 @@
     etat.commentaires = charge.commentaires || [];
     etat.pieces = charge.pieces || [];
     etat.sprints = charge.sprints || [];
+    etat.notifications = charge.notifications || [];
+    etat.historique = charge.historique || [];
+    etat.temps = charge.temps || [];
+    etat.flux = charge.flux && charge.flux.statuts ? charge.flux : fluxParDefaut();
+    etat.automatisations = charge.automatisations && charge.automatisations.length ? charge.automatisations : automatisationsParDefaut();
+    etat.integrations = charge.integrations || [];
+    etat.crochets = charge.crochets || [];
+    etat.courriels = charge.courriels || etat.courriels || [];
     const visibles = projetsPourPersonne(etat.projets, etat.projetLiens, etat.moiId, etat.admin);
     if (filtres.projetId && !visibles.some((p) => String(p.id) === String(filtres.projetId))) {
       filtres.projetId = "";
@@ -1552,6 +2294,7 @@
   }
 
   function peutApprouver(tache) {
+    if (!peutModifierRole(etat.role) && !etat.admin) return false;
     return !!(etat.admin || jeControle(tache));
   }
 
@@ -1565,13 +2308,9 @@
   }
 
   function tachesFiltrees(liste) {
-    return tachesDuProjet(liste || [], filtres.projetId).filter((t) => {
-      if (filtres.personneId) {
-        const ids = t.assigne_ids && t.assigne_ids.length ? t.assigne_ids : t.collaborateur_id ? [t.collaborateur_id] : [];
-        if (ids.indexOf(filtres.personneId) === -1) return false;
-      }
-      return tacheCorrespondRecherche(t, filtres.recherche, assignesDe(t), etat.cles[t.id]);
-    });
+    return tachesDuProjet(liste || [], filtres.projetId).filter((t) =>
+      tacheCorrespondFiltres(t, filtres, assignesDe(t), etat.cles[t.id], etat.commentaires)
+    );
   }
 
   function creerPastilles(tache) {
@@ -1601,6 +2340,13 @@
       bloque.className = "tache-attente";
       bloque.textContent = "Verrouillée";
       actions.appendChild(bloque);
+      return actions;
+    }
+    if (!peutModifierRole(etat.role)) {
+      const lecture = document.createElement("span");
+      lecture.className = "tache-attente";
+      lecture.textContent = "Lecture seule";
+      actions.appendChild(lecture);
       return actions;
     }
 
@@ -1702,6 +2448,7 @@
     const qui = document.createElement("p");
     qui.textContent = "Assignée à : " + libelleAssignes(assignesDe(tache));
     panneau.appendChild(qui);
+    panneau.appendChild(creerEditionTache(tache));
     if (tache.parent_id && etat.tachesParId[tache.parent_id]) {
       const parent = document.createElement("p");
       parent.textContent =
@@ -1719,9 +2466,204 @@
     }
     panneau.appendChild(creerActions(tache));
     panneau.appendChild(creerChoixSprint(tache));
+    panneau.appendChild(creerSuiviTemps(tache));
     panneau.appendChild(creerFilCommentaires(tache));
     panneau.appendChild(creerPiecesJointes(tache));
+    panneau.appendChild(creerHistoriqueTache(tache));
     racine.location.hash = "tache-" + encodeURIComponent(cle);
+  }
+
+  function creerHistoriqueTache(tache) {
+    const zone = document.createElement("section");
+    zone.className = "tache-historique";
+    const titre = document.createElement("h3");
+    titre.textContent = "Historique";
+    zone.appendChild(titre);
+    const liste = historiqueDeTache(etat.historique, tache.id);
+    if (!liste.length) {
+      const vide = document.createElement("p");
+      vide.className = "tache-historique-vide";
+      vide.textContent = "Aucune modification enregistrée.";
+      zone.appendChild(vide);
+      return zone;
+    }
+    liste.forEach((entree) => {
+      const ligne = document.createElement("p");
+      ligne.className = "tache-historique-ligne";
+      ligne.textContent = texteHistorique(entree, etat.personnes);
+      zone.appendChild(ligne);
+    });
+    return zone;
+  }
+
+  function creerEditionTache(tache) {
+    const zone = document.createElement("section");
+    zone.className = "tache-edition";
+    const titreZone = document.createElement("h3");
+    titreZone.textContent = "Modifier la fiche";
+    zone.appendChild(titreZone);
+    if (!peutAgirSurTache(etat.role, tache)) {
+      const note = document.createElement("p");
+      note.className = "tache-edition-lecture";
+      note.textContent = "Lecture seule : vous pouvez consulter cette fiche.";
+      zone.appendChild(note);
+      return zone;
+    }
+    const form = document.createElement("form");
+    form.className = "tache-edition-form";
+    const titre = document.createElement("input");
+    titre.type = "text";
+    titre.maxLength = 180;
+    titre.value = tache.titre || "";
+    titre.setAttribute("aria-label", "Titre de la tâche");
+    const description = document.createElement("textarea");
+    description.rows = 3;
+    description.value = tache.description || "";
+    description.setAttribute("aria-label", "Description de la tâche");
+    const statut = document.createElement("select");
+    statut.setAttribute("aria-label", "Statut de la tâche");
+    colonnesKanban(etat.flux).forEach((colonne) => {
+      const option = document.createElement("option");
+      option.value = colonne.statut;
+      option.textContent = colonne.libelle;
+      statut.appendChild(option);
+    });
+    statut.value = statutNormalise(tache);
+    const assigne = document.createElement("select");
+    assigne.setAttribute("aria-label", "Personne assignée");
+    const videAssigne = document.createElement("option");
+    videAssigne.value = "";
+    videAssigne.textContent = "Sans assigné";
+    assigne.appendChild(videAssigne);
+    Object.keys(etat.personnes).forEach((id) => {
+      const personne = etat.personnes[id];
+      if (!personne) return;
+      const option = document.createElement("option");
+      option.value = personne.id || id;
+      option.textContent = nomComplet(personne);
+      assigne.appendChild(option);
+    });
+    assigne.value = (tache.assigne_ids && tache.assigne_ids[0]) || tache.collaborateur_id || "";
+    const sprint = document.createElement("input");
+    sprint.type = "text";
+    sprint.value = nomSprintChamp(tache) || tache.sprint || "";
+    sprint.setAttribute("aria-label", "Sprint de la tâche");
+    const etiquettes = document.createElement("input");
+    etiquettes.type = "text";
+    etiquettes.value = etiquettesLigne(tache).join(", ");
+    etiquettes.setAttribute("aria-label", "Étiquettes de la tâche");
+    const sauver = document.createElement("button");
+    sauver.type = "submit";
+    sauver.className = "bouton bouton-jaune bouton-petit";
+    sauver.textContent = "Enregistrer";
+    form.appendChild(titre);
+    form.appendChild(description);
+    form.appendChild(statut);
+    form.appendChild(assigne);
+    form.appendChild(sprint);
+    form.appendChild(etiquettes);
+    form.appendChild(sauver);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      enregistrerEditionTache(tache, {
+        titre: titre.value,
+        description: description.value,
+        statut: statut.value,
+        assigne_ids: assigne.value ? [assigne.value] : [],
+        sprint: sprint.value,
+        etiquettes: String(etiquettes.value || "")
+          .split(/[,;]/)
+          .map((x) => x.trim())
+          .filter(Boolean),
+      });
+    });
+    zone.appendChild(form);
+    return zone;
+  }
+
+  async function enregistrerEditionTache(tache, champs) {
+    if (!peutAgirSurTache(etat.role, tache)) {
+      afficherMsg(msgTaches, "Votre rôle ne permet pas de modifier cette fiche.", true);
+      return;
+    }
+    if (!titreTacheValide(champs.titre)) {
+      afficherMsg(msgTaches, "Le titre doit avoir entre 1 et 180 caractères.", true);
+      return;
+    }
+    const apres = {
+      titre: String(champs.titre || "").trim(),
+      description: String(champs.description || ""),
+      statut: statutKanbanCible(champs.statut) || statutNormalise(tache),
+      sprint: String(champs.sprint || "").trim(),
+      etiquettes: champs.etiquettes || [],
+      assigne_ids: normaliserAssignes(champs.assigne_ids || []),
+    };
+    const avant = {
+      titre: tache.titre || "",
+      description: tache.description || "",
+      statut: statutNormalise(tache),
+      sprint: nomSprintChamp(tache) || tache.sprint || "",
+      etiquettes: etiquettesLigne(tache),
+      assigne_ids: tache.assigne_ids || [],
+    };
+    const changements = modificationsTache(avant, apres);
+    if (!changements.length) {
+      afficherMsg(msgTaches, "Aucun changement à enregistrer.", false);
+      return;
+    }
+    Object.keys(apres).forEach((cle) => {
+      tache[cle] = apres[cle];
+    });
+    tache.collaborateur_id = apres.assigne_ids[0] || "";
+    for (let i = 0; i < changements.length; i += 1) {
+      const changement = changements[i];
+      const typeNotif = changement.champ === "assigne_ids" ? "assignation" : changement.champ === "statut" ? "statut" : "modification";
+      await noterEvenement(tache, typeNotif, changement.champ, changement.ancien, changement.nouveau);
+    }
+    if (apercuLocal && apercuCharge) {
+      apercuCharge.taches = (apercuCharge.taches || []).map((item) => (item.id === tache.id ? Object.assign({}, item, apres, { collaborateur_id: tache.collaborateur_id }) : item));
+      afficherMsg(msgTaches, "Fiche enregistrée.", false);
+      await demarrerEspace();
+      ouvrirDetail(etat.tachesParId[tache.id] || tache);
+      return;
+    }
+    try {
+      if (etat.source !== "nouvelles-tables") {
+        throw new Error("La modification de fiche demande les nouvelles tables de tâches.");
+      }
+      const maj = await sb
+        .from("taches")
+        .update({
+          titre: apres.titre,
+          description: apres.description,
+          statut: apres.statut,
+          sprint: apres.sprint,
+          etiquettes: apres.etiquettes,
+        })
+        .eq("id", tache.id);
+      if (maj.error) throw new Error(maj.error.message);
+      await enregistrerAssignesTache(tache.id, apres.assigne_ids);
+      afficherMsg(msgTaches, "Fiche enregistrée.", false);
+      await demarrerEspace();
+      if (etat.tachesParId[tache.id]) ouvrirDetail(etat.tachesParId[tache.id]);
+    } catch (err) {
+      afficherMsg(msgTaches, err.message, true);
+    }
+  }
+
+  async function enregistrerAssignesTache(tacheId, ids) {
+    const liste = normaliserAssignes(ids || []);
+    const suppression = await sb.from("taches_assignes").delete().eq("tache_id", tacheId);
+    if (suppression.error) throw new Error(suppression.error.message);
+    if (!liste.length) return;
+    const insertion = await sb.from("taches_assignes").insert(
+      liste.map((userId, i) => ({
+        tache_id: tacheId,
+        user_id: userId,
+        ordre: i + 1,
+      }))
+    );
+    if (insertion.error) throw new Error(insertion.error.message);
   }
 
   function nomAuteurCommentaire(commentaire) {
@@ -1760,28 +2702,34 @@
       });
     }
 
-    const form = document.createElement("form");
-    form.className = "tache-commentaire-form";
-    const champ = document.createElement("textarea");
-    champ.rows = 3;
-    champ.maxLength = 2000;
-    champ.placeholder = "Ajouter un commentaire";
-    champ.setAttribute("aria-label", "Ajouter un commentaire");
-    const btn = document.createElement("button");
-    btn.type = "submit";
-    btn.className = "bouton bouton-jaune bouton-petit";
-    btn.textContent = "Ajouter";
-    form.appendChild(champ);
-    form.appendChild(btn);
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      ajouterCommentaire(tache, champ.value);
-    });
-    zone.appendChild(form);
+    if (peutModifierRole(etat.role)) {
+      const form = document.createElement("form");
+      form.className = "tache-commentaire-form";
+      const champ = document.createElement("textarea");
+      champ.rows = 3;
+      champ.maxLength = 2000;
+      champ.placeholder = "Ajouter un commentaire";
+      champ.setAttribute("aria-label", "Ajouter un commentaire");
+      const btn = document.createElement("button");
+      btn.type = "submit";
+      btn.className = "bouton bouton-jaune bouton-petit";
+      btn.textContent = "Ajouter";
+      form.appendChild(champ);
+      form.appendChild(btn);
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        ajouterCommentaire(tache, champ.value);
+      });
+      zone.appendChild(form);
+    }
     return zone;
   }
 
   async function ajouterCommentaire(tache, texte) {
+    if (!peutModifierRole(etat.role)) {
+      afficherMsg(msgTaches, "Un lecteur ne peut pas ajouter de commentaire.", true);
+      return;
+    }
     const commentaire = nouveauCommentaire(tache.id, etat.moiId, texte);
     if (!commentaire) {
       afficherMsg(msgTaches, "Écrivez un commentaire avant de l’ajouter.", true);
@@ -1789,6 +2737,7 @@
     }
     if (apercuLocal) {
       apercuCharge.commentaires = (apercuCharge.commentaires || []).concat([commentaire]);
+      await noterEvenement(tache, "commentaire", "commentaire", "", commentaire.texte);
       afficherMsg(msgTaches, "Commentaire ajouté.", false);
       await demarrerEspace();
       return;
@@ -1801,6 +2750,7 @@
           texte: commentaire.texte,
         });
         if (insertion.error) throw new Error(insertion.error.message);
+        await noterEvenement(tache, "commentaire", "commentaire", "", commentaire.texte);
       } else {
         throw new Error("Les commentaires demandent les nouvelles tables de tâches.");
       }
@@ -1839,39 +2789,98 @@
           " · " +
           libelleTaillePiece(piece.taille) +
           (piece.cree_le ? " · " + formaterDateCourte(piece.cree_le) : "");
-        const retirer = document.createElement("button");
-        retirer.type = "button";
-        retirer.className = "bouton bouton-contour-clair bouton-petit";
-        retirer.textContent = "Retirer";
-        retirer.setAttribute("aria-label", "Retirer " + piece.nom);
-        retirer.addEventListener("click", () => retirerPieceJointe(tache, piece));
         item.appendChild(nom);
         item.appendChild(meta);
-        item.appendChild(retirer);
+        if (pieceTelechargeable(piece)) {
+          const telecharger = document.createElement("a");
+          telecharger.className = "tache-piece-telecharger";
+          telecharger.href = piece.contenu || piece.url || "#";
+          telecharger.download = piece.nom;
+          telecharger.textContent = "Télécharger";
+          telecharger.addEventListener("click", (e) => {
+            if (piece.chemin && !piece.contenu) {
+              e.preventDefault();
+              telechargerPieceJointe(piece);
+            }
+          });
+          item.appendChild(telecharger);
+        }
+        if (peutModifierRole(etat.role)) {
+          const retirer = document.createElement("button");
+          retirer.type = "button";
+          retirer.className = "bouton bouton-contour-clair bouton-petit";
+          retirer.textContent = "Retirer";
+          retirer.setAttribute("aria-label", "Retirer " + piece.nom);
+          retirer.addEventListener("click", () => retirerPieceJointe(tache, piece));
+          item.appendChild(retirer);
+        }
         zone.appendChild(item);
       });
     }
 
-    const champ = document.createElement("input");
-    champ.type = "file";
-    champ.className = "tache-piece-fichier";
-    champ.setAttribute("aria-label", "Ajouter une pièce jointe");
-    champ.addEventListener("change", () => {
-      const fichier = champ.files && champ.files[0];
-      if (fichier) ajouterPieceJointe(tache, fichier);
-    });
-    zone.appendChild(champ);
+    if (peutModifierRole(etat.role)) {
+      const champ = document.createElement("input");
+      champ.type = "file";
+      champ.className = "tache-piece-fichier";
+      champ.setAttribute("aria-label", "Ajouter une pièce jointe");
+      champ.addEventListener("change", () => {
+        const fichier = champ.files && champ.files[0];
+        if (fichier) ajouterPieceJointe(tache, fichier);
+      });
+      zone.appendChild(champ);
+    }
     return zone;
   }
 
+  function lireFichierCommeDataUrl(fichier) {
+    return new Promise((resolve, reject) => {
+      if (!fichier || typeof FileReader === "undefined") {
+        resolve("");
+        return;
+      }
+      const lecteur = new FileReader();
+      lecteur.onload = () => resolve(String(lecteur.result || ""));
+      lecteur.onerror = () => reject(new Error("Le fichier n’a pas pu être lu."));
+      lecteur.readAsDataURL(fichier);
+    });
+  }
+
+  async function telechargerPieceJointe(piece) {
+    try {
+      if (!sb || !piece || !piece.chemin) throw new Error("Fichier introuvable.");
+      const lecture = await sb.storage.from("taches-pieces").createSignedUrl(piece.chemin, 60);
+      if (lecture.error) throw new Error(lecture.error.message);
+      racine.open(lecture.data.signedUrl, "_blank");
+    } catch (err) {
+      afficherMsg(msgTaches, err.message, true);
+    }
+  }
+
   async function ajouterPieceJointe(tache, fichier) {
-    const piece = nouvellePiece(tache.id, etat.moiId, fichier);
-    if (!piece) {
+    if (!peutModifierRole(etat.role)) {
+      afficherMsg(msgTaches, "Un lecteur ne peut pas ajouter de pièce jointe.", true);
+      return;
+    }
+    let contenu = "";
+    try {
+      contenu = await lireFichierCommeDataUrl(fichier);
+    } catch (err) {
+      afficherMsg(msgTaches, err.message, true);
+      return;
+    }
+    const piece = nouvellePiece(tache.id, etat.moiId, {
+      name: fichier.name,
+      size: fichier.size,
+      type: fichier.type,
+      contenu: contenu,
+    });
+    if (!piece || !pieceAvecContenu(piece)) {
       afficherMsg(msgTaches, "Choisissez un fichier de 10 Mo au maximum, avec un nom simple.", true);
       return;
     }
     if (apercuLocal) {
       apercuCharge.pieces = (apercuCharge.pieces || []).concat([piece]);
+      await noterEvenement(tache, "piece", "piece", "", piece.nom);
       afficherMsg(msgTaches, "Pièce jointe ajoutée.", false);
       await demarrerEspace();
       return;
@@ -1880,14 +2889,31 @@
       if (etat.source !== "nouvelles-tables") {
         throw new Error("Les pièces jointes demandent les nouvelles tables de tâches.");
       }
-      const insertion = await sb.from("taches_pieces").insert({
+      const chemin = String(tache.id) + "/" + Date.now() + "-" + piece.nom;
+      const envoi = await sb.storage.from("taches-pieces").upload(chemin, fichier, {
+        contentType: piece.type_mime || "application/octet-stream",
+        upsert: false,
+      });
+      if (envoi.error) throw new Error(envoi.error.message);
+      let insertion = await sb.from("taches_pieces").insert({
         tache_id: tache.id,
         auteur_id: etat.moiId || null,
         nom: piece.nom,
         taille: piece.taille,
         type_mime: piece.type_mime,
+        chemin: chemin,
       });
+      if (insertion.error) {
+        insertion = await sb.from("taches_pieces").insert({
+          tache_id: tache.id,
+          auteur_id: etat.moiId || null,
+          nom: piece.nom,
+          taille: piece.taille,
+          type_mime: piece.type_mime,
+        });
+      }
       if (insertion.error) throw new Error(insertion.error.message);
+      await noterEvenement(tache, "piece", "piece", "", piece.nom);
       afficherMsg(msgTaches, "Pièce jointe ajoutée.", false);
       await demarrerEspace();
     } catch (err) {
@@ -1896,6 +2922,10 @@
   }
 
   async function retirerPieceJointe(tache, piece) {
+    if (!peutModifierRole(etat.role)) {
+      afficherMsg(msgTaches, "Un lecteur ne peut pas retirer de pièce jointe.", true);
+      return;
+    }
     if (apercuLocal) {
       apercuCharge.pieces = retirerPiece(apercuCharge.pieces, piece.id);
       afficherMsg(msgTaches, "Pièce jointe retirée.", false);
@@ -1915,18 +2945,151 @@
     }
   }
 
+  async function noterEvenement(tache, typeNotif, champ, ancien, nouveau) {
+    if (!tache || !tache.id) return;
+    const entree = nouvelleEntreeHistorique({
+      tache_id: tache.id,
+      auteur_id: etat.moiId,
+      champ: champ,
+      ancien: ancien,
+      nouveau: nouveau,
+    });
+    const destinataires = destinatairesNotification(tache, etat.moiId);
+    const texte = texteNotification({ type: typeNotif }, tache);
+    const notes = destinataires
+      .map((id) =>
+        nouvelleNotification({
+          type: typeNotif,
+          tache_id: tache.id,
+          destinataire_id: id,
+          auteur_id: etat.moiId,
+          texte: texte,
+        })
+      )
+      .filter(Boolean);
+    if (apercuLocal && apercuCharge) {
+      if (entree) apercuCharge.historique = (apercuCharge.historique || []).concat([entree]);
+      apercuCharge.notifications = (apercuCharge.notifications || []).concat(notes);
+      await envoyerCourrielsNotification(notes, tache, texte);
+      return;
+    }
+    try {
+      if (entree && etat.source === "nouvelles-tables") {
+        const journal = await sb.from("taches_journal").insert({
+          tache_id: tache.id,
+          auteur_id: etat.moiId || null,
+          champ: entree.champ,
+          ancien: entree.ancien,
+          nouveau: entree.nouveau,
+        });
+        if (journal.error && champ === "statut") {
+          await enregistrerHistorique(tache.id, ancien, nouveau);
+        }
+      }
+      if (notes.length && etat.source === "nouvelles-tables") {
+        await sb.from("taches_notifications").insert(
+          notes.map((n) => ({
+            type: n.type,
+            tache_id: n.tache_id,
+            destinataire_id: n.destinataire_id,
+            auteur_id: n.auteur_id || null,
+            texte: n.texte,
+            lue: false,
+          }))
+        );
+      }
+      await envoyerCourrielsNotification(notes, tache, texte);
+    } catch (_) {}
+  }
+
+  async function envoyerCourrielsNotification(notes, tache, texte) {
+    const liste = notes || [];
+    for (let i = 0; i < liste.length; i += 1) {
+      const note = liste[i];
+      const personne = etat.personnes[note.destinataire_id] || { id: note.destinataire_id, nom: "Membre" };
+      const pret = courrielNotificationPret(personne, texte || note.texte, (texte || note.texte || "") + " — " + ((tache && tache.titre) || ""));
+      if (!pret) continue;
+      if (apercuLocal && apercuCharge) {
+        apercuCharge.courriels = (apercuCharge.courriels || []).concat([pret]);
+        etat.courriels = apercuCharge.courriels;
+        continue;
+      }
+      let envoye = false;
+      try {
+        const appel = await sb.functions.invoke("taches-courriel", { body: pret });
+        envoye = !(appel && appel.error);
+      } catch (_) {
+        envoye = false;
+      }
+      if (!envoye) {
+        try {
+          await sb.from("taches_courriels").insert({
+            destinataire_id: pret.destinataire_id || null,
+            destinataire_nom: pret.destinataire_nom,
+            sujet: pret.sujet,
+            texte: pret.texte,
+            tache_id: tache && tache.id,
+          });
+        } catch (_) {}
+      }
+      if (!envoye && cfg.web3formsCle && cfg.web3formsCle !== "A_REMPLACER") {
+        try {
+          await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              access_key: cfg.web3formsCle,
+              subject: pret.sujet,
+              from_name: "Tâches Allo Réception",
+              nom: pret.destinataire_nom,
+              message: pret.texte,
+            }),
+          });
+        } catch (_) {}
+      }
+    }
+  }
+
   async function appliquerChamp(tache, champs) {
+    if (!peutModifierRole(etat.role)) {
+      afficherMsg(msgTaches, "Un lecteur ne peut pas modifier une tâche.", true);
+      return;
+    }
+    const avant = {};
     Object.keys(champs).forEach((k) => {
+      avant[k] = tache[k];
       tache[k] = champs[k];
     });
+    const champ = Object.keys(champs)[0] || "champ";
+    const typeNotif = champ === "assigne_ids" || champ === "collaborateur_id" ? "assignation" : champ === "statut" ? "statut" : "modification";
+    await noterEvenement(
+      tache,
+      typeNotif,
+      champ,
+      Array.isArray(avant[champ]) ? avant[champ].join(", ") : String(avant[champ] || ""),
+      Array.isArray(champs[champ]) ? champs[champ].join(", ") : String(champs[champ] || "")
+    );
     if (apercuLocal) {
       await demarrerEspace();
       return;
     }
     try {
       if (etat.source === "nouvelles-tables") {
-        const maj = await sb.from("taches").update(champs).eq("id", tache.id);
-        if (maj.error) throw new Error(maj.error.message);
+        const majChamps = Object.assign({}, champs);
+        delete majChamps.assigne_ids;
+        delete majChamps.collaborateur_id;
+        delete majChamps.prerequis_ids;
+        delete majChamps.votes;
+        delete majChamps.observateurs;
+        delete majChamps.parent_id;
+        delete majChamps.archivee;
+        delete majChamps.resolution;
+        delete majChamps.indicateur;
+        if (Object.keys(majChamps).length) {
+          const maj = await sb.from("taches").update(majChamps).eq("id", tache.id);
+          if (maj.error) throw new Error(maj.error.message);
+        }
+        if (champs.assigne_ids) await enregistrerAssignesTache(tache.id, champs.assigne_ids);
       }
       await demarrerEspace();
     } catch (err) {
@@ -1972,7 +3135,6 @@
       }],
       ["Journal de travail", () => {
         ouvrirDetail(tache);
-        messageListe("Journal : créée le " + formaterDateListe(tache.cree_le) + ", mise à jour le " + formaterDateListe(dateMajTache(tache)) + ".");
       }],
       ["Connexes", () => {
         const liens = [];
@@ -1993,7 +3155,7 @@
         const max = Math.max.apply(null, etat.taches.map((t) => Number(t.ordre) || 0).concat([0]));
         return appliquerChamp(tache, { ordre: max + 1 });
       }],
-      ["Joindre des fichiers", () => messageListe("L’ajout de fichiers n’est pas encore branché.")],
+      ["Joindre des fichiers", () => ouvrirDetail(tache)],
       ["Ajouter un vote", () => appliquerChamp(tache, { votes: (Number(tache.votes) || 0) + 1 })],
       ["Afficher les votants", () => messageListe((Number(tache.votes) || 0) + " vote(s).")],
       ["Observer le ticket", () => {
@@ -2386,6 +3548,7 @@
   }
 
   async function creerTacheBacklogRapide(titre) {
+    if (!peutModifierRole(etat.role)) throw new Error("Un lecteur ne peut pas créer de tâche.");
     const texte = String(titre || "").trim();
     if (!texte) throw new Error("Écrivez un titre.");
     const assigne = etat.moiId || Object.keys(etat.personnes)[0] || "";
@@ -2406,6 +3569,9 @@
         projet_id: filtres.projetId || PROJET_DEFAUT_ID,
         prerequis_ids: [],
       });
+      const creee = charge.taches[charge.taches.length - 1];
+      await noterEvenement(creee, "creation", "creation", "", creee.titre);
+      if (assigne) await noterEvenement(creee, "assignation", "assignation", "", assigne);
       return;
     }
     if (!formCreer) throw new Error("Le formulaire de création n’est pas disponible.");
@@ -2416,6 +3582,10 @@
   }
 
   function ouvrirCreationInlineBacklog(zone) {
+    if (!peutModifierRole(etat.role)) {
+      afficherMsg(msgTaches, "Un lecteur ne peut pas créer de tâche.", true);
+      return;
+    }
     const existante = zone.querySelector(".taches-backlog-inline");
     if (existante) {
       const champ = existante.querySelector("input");
@@ -2456,13 +3626,14 @@
     creer.type = "button";
     creer.className = "taches-liste-creer";
     creer.textContent = "+ Créer";
+    creer.hidden = !peutModifierRole(etat.role);
     creer.addEventListener("click", () => {
       if (enBas) {
         ouvrirCreationInlineBacklog(zone);
         return;
       }
       const champ = formCreer && formCreer.querySelector("[name=titre]");
-      if (formCreer) formCreer.hidden = false;
+      if (formCreer && peutModifierRole(etat.role)) formCreer.hidden = false;
       if (champ) champ.focus();
     });
     return creer;
@@ -2671,9 +3842,10 @@
     creer.type = "button";
     creer.className = "taches-liste-creer";
     creer.textContent = "+ Créer";
+    creer.hidden = !peutModifierRole(etat.role);
     creer.addEventListener("click", () => {
       const champ = formCreer && formCreer.querySelector("[name=titre]");
-      if (formCreer) formCreer.hidden = false;
+      if (formCreer && peutModifierRole(etat.role)) formCreer.hidden = false;
       if (champ) champ.focus();
     });
     const compte = document.createElement("span");
@@ -2976,14 +4148,16 @@
     return {
       moiId: etat.moiId,
       admin: etat.admin,
+      role: etat.role,
       tachesParId: etat.tachesParId,
+      flux: etat.flux,
     };
   }
 
   function rendreTableauKanban(taches) {
     const zone = document.createElement("div");
     zone.className = "taches-kanban";
-    colonnesKanban().forEach((colonne) => {
+    colonnesKanban(etat.flux).forEach((colonne) => {
       const statut = colonne.statut;
       const col = document.createElement("section");
       col.className = "taches-colonne";
@@ -3003,7 +4177,7 @@
           const carte = document.createElement("article");
           carte.className = "tache-kanban-carte";
           carte.dataset.tacheId = t.id;
-          const deplacable = colonnesKanban().some((c) => peutDeplacerKanban(t, c.statut, contexteDeplacementKanban()).ok);
+          const deplacable = colonnesKanban(etat.flux).some((c) => peutDeplacerKanban(t, c.statut, contexteDeplacementKanban()).ok);
           carte.draggable = deplacable;
           if (deplacable) {
             carte.title = "Glisser vers une autre colonne";
@@ -3250,8 +4424,9 @@
     creer.type = "button";
     creer.className = "taches-liste-creer";
     creer.textContent = "+ Créer";
+    creer.hidden = !peutModifierRole(etat.role);
     creer.addEventListener("click", () => {
-      if (formCreer) formCreer.hidden = false;
+      if (formCreer && peutModifierRole(etat.role)) formCreer.hidden = false;
       const champ = formCreer && formCreer.querySelector("[name=titre]");
       if (champ) champ.focus();
     });
@@ -3420,6 +4595,640 @@
     return zone;
   }
 
+  function rendreDocuments(taches) {
+    const zone = document.createElement("div");
+    zone.className = "taches-vue-simple";
+    const h = document.createElement("h2");
+    h.textContent = "Documents";
+    zone.appendChild(h);
+    const docs = documentsDesTaches(taches);
+    if (!docs.length) {
+      const vide = document.createElement("p");
+      vide.textContent = "Aucun document pour le moment.";
+      zone.appendChild(vide);
+      return zone;
+    }
+    docs.forEach((tache) => {
+      const carte = document.createElement("article");
+      carte.className = "taches-vue-carte";
+      const titre = document.createElement("h3");
+      titre.textContent = (etat.cles[tache.id] || "") + " · " + (tache.titre || "");
+      const texte = document.createElement("p");
+      texte.textContent = tache.description;
+      carte.appendChild(titre);
+      carte.appendChild(texte);
+      carte.addEventListener("click", () => ouvrirDetail(tache));
+      zone.appendChild(carte);
+    });
+    return zone;
+  }
+
+  function rendreRapports(taches) {
+    const zone = document.createElement("div");
+    zone.className = "taches-vue-simple";
+    const h = document.createElement("h2");
+    h.textContent = "Rapports";
+    zone.appendChild(h);
+    if (!aDroit(etat.role, "voir_rapports")) {
+      const refus = document.createElement("p");
+      refus.textContent = "Votre rôle ne permet pas de voir les rapports.";
+      zone.appendChild(refus);
+      return zone;
+    }
+    const stats = statsResume(taches);
+    const details = rapportsDetailles(taches, etat.personnes, etat.temps);
+    [
+      ["Tâches", stats.total],
+      ["À faire", stats.statuts.a_faire],
+      ["En cours", stats.statuts.en_cours],
+      ["Revue en cours", stats.statuts.terminee],
+      ["Approuvées", stats.statuts.approuvee],
+      ["En retard", taches.filter((t) => estEnRetard(t)).length],
+      ["Hors sprint", stats.backlog],
+      ["Temps saisi", formaterDuree(details.minutes)],
+    ].forEach(([lib, n]) => {
+      const ligne = document.createElement("p");
+      ligne.className = "taches-vue-carte";
+      ligne.textContent = lib + " : " + n;
+      zone.appendChild(ligne);
+    });
+    function ajouterGroupe(titre, lignes) {
+      const bloc = document.createElement("section");
+      bloc.className = "taches-rapport-groupe";
+      const h3 = document.createElement("h3");
+      h3.textContent = titre;
+      bloc.appendChild(h3);
+      (lignes || []).forEach((ligne) => {
+        const p = document.createElement("p");
+        p.className = "taches-vue-carte";
+        p.textContent = ligne;
+        bloc.appendChild(p);
+      });
+      zone.appendChild(bloc);
+    }
+    ajouterGroupe(
+      "Par statut",
+      details.parStatut.map((x) => libelleStatut({ statut: x.id }, etat.flux) + " : " + x.n)
+    );
+    ajouterGroupe(
+      "Par priorité",
+      details.parPriorite.map((x) => libellePriorite({ priorite: x.id }) + " : " + x.n)
+    );
+    ajouterGroupe(
+      "Par sprint",
+      details.parSprint.map((x) => x.id + " : " + x.n)
+    );
+    ajouterGroupe(
+      "Par personne",
+      details.parAssigne.map((x) => x.nom + " : " + x.n + " tâche(s) · " + formaterDuree(x.minutes))
+    );
+    return zone;
+  }
+
+  function creerSuiviTemps(tache) {
+    const zone = document.createElement("section");
+    zone.className = "tache-temps";
+    const titre = document.createElement("h3");
+    titre.textContent = "Temps passé";
+    zone.appendChild(titre);
+    const total = document.createElement("p");
+    total.textContent = "Total : " + formaterDuree(totalMinutesTache(etat.temps, tache.id));
+    zone.appendChild(total);
+    const liste = tempsDeTache(etat.temps, tache.id);
+    if (!liste.length) {
+      const vide = document.createElement("p");
+      vide.className = "tache-temps-vide";
+      vide.textContent = "Aucun temps saisi.";
+      zone.appendChild(vide);
+    } else {
+      liste.forEach((entree) => {
+        const ligne = document.createElement("p");
+        ligne.className = "tache-temps-ligne";
+        const personne = etat.personnes[entree.auteur_id];
+        ligne.textContent =
+          formaterDuree(entree.minutes) +
+          " · " +
+          (personne ? nomComplet(personne) : "Membre") +
+          (entree.jour ? " · " + entree.jour : "") +
+          (entree.note ? " · " + entree.note : "");
+        zone.appendChild(ligne);
+      });
+    }
+    if (aDroit(etat.role, "saisir_temps")) {
+      const form = document.createElement("form");
+      form.className = "tache-temps-form";
+      const minutes = document.createElement("input");
+      minutes.type = "number";
+      minutes.min = "1";
+      minutes.max = "1440";
+      minutes.placeholder = "Minutes";
+      minutes.setAttribute("aria-label", "Minutes passées");
+      const note = document.createElement("input");
+      note.type = "text";
+      note.maxLength = 240;
+      note.placeholder = "Note (facultatif)";
+      note.setAttribute("aria-label", "Note de temps");
+      const btn = document.createElement("button");
+      btn.type = "submit";
+      btn.className = "bouton bouton-jaune bouton-petit";
+      btn.textContent = "Enregistrer le temps";
+      form.appendChild(minutes);
+      form.appendChild(note);
+      form.appendChild(btn);
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        enregistrerTempsTache(tache, minutes.value, note.value);
+      });
+      zone.appendChild(form);
+    }
+    return zone;
+  }
+
+  async function enregistrerTempsTache(tache, minutes, note) {
+    if (!aDroit(etat.role, "saisir_temps")) {
+      afficherMsg(msgTaches, "Votre rôle ne permet pas de saisir du temps.", true);
+      return;
+    }
+    const entree = nouvelleEntreeTemps({
+      tache_id: tache.id,
+      auteur_id: etat.moiId,
+      minutes: minutes,
+      note: note,
+    });
+    if (!entree) {
+      afficherMsg(msgTaches, "Indiquez un temps entre 1 minute et 24 heures.", true);
+      return;
+    }
+    if (apercuLocal && apercuCharge) {
+      apercuCharge.temps = (apercuCharge.temps || []).concat([entree]);
+      await noterEvenement(tache, "modification", "temps", "", String(entree.minutes));
+      afficherMsg(msgTaches, "Temps enregistré.", false);
+      await demarrerEspace();
+      ouvrirDetail(etat.tachesParId[tache.id] || tache);
+      return;
+    }
+    try {
+      if (etat.source !== "nouvelles-tables") throw new Error("Le suivi du temps demande les nouvelles tables de tâches.");
+      const insertion = await sb.from("taches_temps").insert({
+        tache_id: tache.id,
+        auteur_id: etat.moiId || null,
+        minutes: entree.minutes,
+        note: entree.note,
+        jour: entree.jour,
+      });
+      if (insertion.error) throw new Error(insertion.error.message);
+      await noterEvenement(tache, "modification", "temps", "", String(entree.minutes));
+      afficherMsg(msgTaches, "Temps enregistré.", false);
+      await demarrerEspace();
+    } catch (err) {
+      afficherMsg(msgTaches, err.message, true);
+    }
+  }
+
+  function rendreFlux() {
+    const zone = document.createElement("div");
+    zone.className = "taches-vue-simple";
+    const h = document.createElement("h2");
+    h.textContent = "Flux de travail";
+    zone.appendChild(h);
+    const flux = etat.flux || fluxParDefaut();
+    const intro = document.createElement("p");
+    intro.textContent = flux.nom + " · " + flux.statuts.length + " statut(s)";
+    zone.appendChild(intro);
+    flux.statuts.forEach((statut) => {
+      const ligne = document.createElement("p");
+      ligne.className = "taches-vue-carte";
+      ligne.textContent = statut.libelle + " (" + statut.id + ")";
+      zone.appendChild(ligne);
+    });
+    const titrePassages = document.createElement("h3");
+    titrePassages.textContent = "Passages autorisés";
+    zone.appendChild(titrePassages);
+    (flux.transitions || []).forEach((passage) => {
+      const ligne = document.createElement("p");
+      ligne.className = "taches-vue-carte";
+      ligne.textContent =
+        (libelleStatutFlux(flux, passage.de) || passage.de) +
+        " → " +
+        (libelleStatutFlux(flux, passage.vers) || passage.vers);
+      if (aDroit(etat.role, "configurer_flux")) {
+        const retirer = document.createElement("button");
+        retirer.type = "button";
+        retirer.className = "bouton bouton-contour-clair bouton-petit";
+        retirer.textContent = "Retirer";
+        retirer.addEventListener("click", () => enregistrerFlux(retirerTransitionFlux(flux, passage.de, passage.vers)));
+        ligne.appendChild(retirer);
+      }
+      zone.appendChild(ligne);
+    });
+    if (!aDroit(etat.role, "configurer_flux")) {
+      const note = document.createElement("p");
+      note.textContent = "Seul un rôle autorisé peut modifier le flux.";
+      zone.appendChild(note);
+      return zone;
+    }
+    const formStatut = document.createElement("form");
+    formStatut.className = "taches-flux-form";
+    const idStatut = document.createElement("input");
+    idStatut.placeholder = "bloque";
+    idStatut.setAttribute("aria-label", "Identifiant du statut");
+    const nomStatut = document.createElement("input");
+    nomStatut.placeholder = "Bloquée";
+    nomStatut.setAttribute("aria-label", "Nom du statut");
+    const ajouterStatut = document.createElement("button");
+    ajouterStatut.type = "submit";
+    ajouterStatut.className = "bouton bouton-bleu bouton-petit";
+    ajouterStatut.textContent = "Ajouter le statut";
+    formStatut.appendChild(idStatut);
+    formStatut.appendChild(nomStatut);
+    formStatut.appendChild(ajouterStatut);
+    formStatut.addEventListener("submit", (e) => {
+      e.preventDefault();
+      enregistrerFlux(ajouterStatutFlux(flux, { id: idStatut.value, libelle: nomStatut.value }));
+    });
+    zone.appendChild(formStatut);
+    const formPassage = document.createElement("form");
+    formPassage.className = "taches-flux-form";
+    const de = document.createElement("select");
+    de.setAttribute("aria-label", "Statut de départ");
+    const vers = document.createElement("select");
+    vers.setAttribute("aria-label", "Statut d’arrivée");
+    flux.statuts.forEach((statut) => {
+      const o1 = document.createElement("option");
+      o1.value = statut.id;
+      o1.textContent = statut.libelle;
+      de.appendChild(o1);
+      vers.appendChild(o1.cloneNode(true));
+    });
+    const ajouterPassage = document.createElement("button");
+    ajouterPassage.type = "submit";
+    ajouterPassage.className = "bouton bouton-jaune bouton-petit";
+    ajouterPassage.textContent = "Ajouter le passage";
+    formPassage.appendChild(de);
+    formPassage.appendChild(vers);
+    formPassage.appendChild(ajouterPassage);
+    formPassage.addEventListener("submit", (e) => {
+      e.preventDefault();
+      enregistrerFlux(ajouterTransitionFlux(flux, de.value, vers.value));
+    });
+    zone.appendChild(formPassage);
+    return zone;
+  }
+
+  async function enregistrerFlux(flux) {
+    if (!aDroit(etat.role, "configurer_flux")) {
+      afficherMsg(msgTaches, "Votre rôle ne permet pas de modifier le flux.", true);
+      return;
+    }
+    etat.flux = flux;
+    if (apercuLocal && apercuCharge) {
+      apercuCharge.flux = flux;
+      afficherMsg(msgTaches, "Flux mis à jour.", false);
+      await demarrerEspace();
+      return;
+    }
+    try {
+      if (etat.source !== "nouvelles-tables") throw new Error("Le flux demande les nouvelles tables de tâches.");
+      const maj = await sb.from("taches_flux").upsert({
+        id: flux.id || "flux-defaut",
+        nom: flux.nom || "Flux Allo Réception",
+        projet_id: filtres.projetId || null,
+        statuts: flux.statuts,
+        transitions: flux.transitions,
+      });
+      if (maj.error) throw new Error(maj.error.message);
+      afficherMsg(msgTaches, "Flux mis à jour.", false);
+      await demarrerEspace();
+    } catch (err) {
+      afficherMsg(msgTaches, err.message, true);
+    }
+  }
+
+  function rendreAutomatisations() {
+    const zone = document.createElement("div");
+    zone.className = "taches-vue-simple";
+    const h = document.createElement("h2");
+    h.textContent = "Automatisations et intégrations";
+    zone.appendChild(h);
+    (etat.automatisations || []).forEach((regle) => {
+      const ligne = document.createElement("p");
+      ligne.className = "taches-vue-carte";
+      const lib =
+        regle.type === "auto_assigner"
+          ? "Assigner automatiquement à la création"
+          : "Prévenir les personnes concernées lors d’un changement de statut";
+      ligne.textContent = lib + " · " + (regle.actif === false ? "inactive" : "active");
+      if (aDroit(etat.role, "gerer_automatisations")) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bouton bouton-contour-clair bouton-petit";
+        btn.textContent = regle.actif === false ? "Activer" : "Désactiver";
+        btn.addEventListener("click", () => basculerAutomatisation(regle));
+        ligne.appendChild(btn);
+      }
+      zone.appendChild(ligne);
+    });
+    const h2 = document.createElement("h3");
+    h2.textContent = "Crochets d’intégration";
+    zone.appendChild(h2);
+    if (!(etat.integrations || []).length) {
+      const vide = document.createElement("p");
+      vide.textContent = "Aucun crochet pour le moment.";
+      zone.appendChild(vide);
+    } else {
+      etat.integrations.forEach((hook) => {
+        const ligne = document.createElement("p");
+        ligne.className = "taches-vue-carte";
+        ligne.textContent = hook.nom + " · " + (hook.evenement || "tous") + " · " + (hook.actif === false ? "inactif" : "actif");
+        zone.appendChild(ligne);
+      });
+    }
+    if ((etat.crochets || []).length) {
+      const h3 = document.createElement("h3");
+      h3.textContent = "Derniers crochets déclenchés";
+      zone.appendChild(h3);
+      etat.crochets.slice(-5).forEach((c) => {
+        const ligne = document.createElement("p");
+        ligne.className = "taches-vue-carte";
+        ligne.textContent = (c.evenement || "") + " · " + (c.tache_id || "");
+        zone.appendChild(ligne);
+      });
+    }
+    if (aDroit(etat.role, "gerer_integrations")) {
+      const form = document.createElement("form");
+      form.className = "taches-flux-form";
+      const nom = document.createElement("input");
+      nom.placeholder = "Nom du crochet";
+      nom.setAttribute("aria-label", "Nom du crochet");
+      const evenement = document.createElement("select");
+      evenement.setAttribute("aria-label", "Événement du crochet");
+      [
+        ["tous", "Tous les événements"],
+        ["creation", "Création"],
+        ["statut", "Changement de statut"],
+        ["assignation", "Assignation"],
+      ].forEach(([v, lib]) => {
+        const o = document.createElement("option");
+        o.value = v;
+        o.textContent = lib;
+        evenement.appendChild(o);
+      });
+      const btn = document.createElement("button");
+      btn.type = "submit";
+      btn.className = "bouton bouton-bleu bouton-petit";
+      btn.textContent = "Ajouter le crochet";
+      form.appendChild(nom);
+      form.appendChild(evenement);
+      form.appendChild(btn);
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        ajouterIntegration(nom.value, evenement.value);
+      });
+      zone.appendChild(form);
+    }
+    return zone;
+  }
+
+  async function basculerAutomatisation(regle) {
+    if (!aDroit(etat.role, "gerer_automatisations")) {
+      afficherMsg(msgTaches, "Votre rôle ne permet pas de modifier les automatisations.", true);
+      return;
+    }
+    const suivant = (etat.automatisations || []).map((r) =>
+      r.id === regle.id ? Object.assign({}, r, { actif: r.actif === false }) : r
+    );
+    etat.automatisations = suivant;
+    if (apercuLocal && apercuCharge) {
+      apercuCharge.automatisations = suivant;
+      await demarrerEspace();
+      return;
+    }
+    try {
+      await sb.from("taches_automatisations").update({ actif: regle.actif === false }).eq("id", regle.id);
+      await demarrerEspace();
+    } catch (err) {
+      afficherMsg(msgTaches, err.message, true);
+    }
+  }
+
+  async function ajouterIntegration(nom, evenement) {
+    if (!aDroit(etat.role, "gerer_integrations")) {
+      afficherMsg(msgTaches, "Votre rôle ne permet pas d’ajouter un crochet.", true);
+      return;
+    }
+    const texte = String(nom || "").trim();
+    if (texte.length < 2) {
+      afficherMsg(msgTaches, "Donnez un nom au crochet.", true);
+      return;
+    }
+    const hook = { id: "int-" + Date.now(), nom: texte, evenement: evenement || "tous", actif: true, projet_id: filtres.projetId || "" };
+    if (apercuLocal && apercuCharge) {
+      apercuCharge.integrations = (apercuCharge.integrations || []).concat([hook]);
+      await demarrerEspace();
+      return;
+    }
+    try {
+      const insertion = await sb.from("taches_integrations").insert(hook);
+      if (insertion.error) throw new Error(insertion.error.message);
+      await demarrerEspace();
+    } catch (err) {
+      afficherMsg(msgTaches, err.message, true);
+    }
+  }
+
+  async function declencherCrochets(evenement, tache) {
+    const resultat = appliquerAutomatisations(evenement, tache, etat.automatisations, {
+      auteurId: etat.moiId,
+      integrations: etat.integrations,
+    });
+    if (resultat.tache && resultat.tache.assigne_ids && !(tache.assigne_ids || []).length && resultat.tache.assigne_ids.length) {
+      tache.assigne_ids = resultat.tache.assigne_ids;
+      tache.collaborateur_id = resultat.tache.collaborateur_id;
+    }
+    const crochets = (resultat.crochets || []).filter(Boolean);
+    if (!crochets.length) return resultat;
+    if (apercuLocal && apercuCharge) {
+      apercuCharge.crochets = (apercuCharge.crochets || []).concat(crochets);
+      etat.crochets = apercuCharge.crochets;
+      return resultat;
+    }
+    try {
+      await sb.from("taches_integrations_journal").insert(
+        crochets.map((c) => ({
+          integration_id: c.integration_id,
+          evenement: c.evenement,
+          tache_id: c.tache_id,
+          charge: c.charge,
+        }))
+      );
+    } catch (_) {}
+    return resultat;
+  }
+
+  function rendrePiecesGlobales(taches) {
+    const zone = document.createElement("div");
+    zone.className = "taches-vue-simple";
+    const h = document.createElement("h2");
+    h.textContent = "Pièces jointes";
+    zone.appendChild(h);
+    const ids = {};
+    (taches || []).forEach((t) => {
+      ids[t.id] = t;
+    });
+    const pieces = (etat.pieces || []).filter((p) => ids[p.tache_id]);
+    if (!pieces.length) {
+      const vide = document.createElement("p");
+      vide.textContent = "Aucune pièce jointe pour le moment.";
+      zone.appendChild(vide);
+      return zone;
+    }
+    pieces.forEach((piece) => {
+      const tache = ids[piece.tache_id];
+      const ligne = document.createElement("p");
+      ligne.className = "taches-vue-carte";
+      ligne.textContent =
+        (etat.cles[piece.tache_id] || "") +
+        " · " +
+        piece.nom +
+        " · " +
+        libelleTaillePiece(piece.taille);
+      ligne.addEventListener("click", () => {
+        if (tache) ouvrirDetail(tache);
+      });
+      zone.appendChild(ligne);
+    });
+    return zone;
+  }
+
+  function rendreRaccourcis() {
+    const zone = document.createElement("div");
+    zone.className = "taches-vue-simple";
+    const h = document.createElement("h2");
+    h.textContent = "Raccourcis";
+    zone.appendChild(h);
+    raccourcisEquipe().forEach((lien) => {
+      const a = document.createElement("a");
+      a.href = lien.href;
+      a.className = "taches-vue-carte";
+      a.textContent = lien.nom;
+      zone.appendChild(a);
+    });
+    return zone;
+  }
+
+  function rendreArchives(taches) {
+    const zone = document.createElement("div");
+    zone.className = "taches-vue-simple";
+    const h = document.createElement("h2");
+    h.textContent = "Tickets archivés";
+    zone.appendChild(h);
+    const archives = tachesArchivees(taches);
+    if (!archives.length) {
+      const vide = document.createElement("p");
+      vide.textContent = "Aucun ticket archivé pour le moment.";
+      zone.appendChild(vide);
+      return zone;
+    }
+    archives.forEach((tache) => {
+      const ligne = document.createElement("p");
+      ligne.className = "taches-vue-carte";
+      ligne.textContent = (etat.cles[tache.id] || "") + " · " + (tache.titre || "");
+      ligne.addEventListener("click", () => ouvrirDetail(tache));
+      zone.appendChild(ligne);
+    });
+    return zone;
+  }
+
+  function rendreVersions(taches) {
+    const zone = document.createElement("div");
+    zone.className = "taches-vue-simple";
+    const h = document.createElement("h2");
+    h.textContent = "Versions";
+    zone.appendChild(h);
+    const versions = versionsDesSprints(etat.sprints, taches, filtres.projetId);
+    if (!versions.length) {
+      const vide = document.createElement("p");
+      vide.textContent = "Aucune version pour le moment.";
+      zone.appendChild(vide);
+      return zone;
+    }
+    versions.forEach((version) => {
+      const ligne = document.createElement("p");
+      ligne.className = "taches-vue-carte";
+      ligne.textContent =
+        version.nom +
+        " · " +
+        version.debut +
+        " → " +
+        version.fin +
+        " · " +
+        version.faites +
+        "/" +
+        version.total +
+        " · " +
+        version.etat;
+      zone.appendChild(ligne);
+    });
+    return zone;
+  }
+
+  function rendreNotifications() {
+    const entete = document.querySelector(".taches-entete");
+    if (!entete) return;
+    let bouton = document.getElementById("btn-notifications");
+    if (!bouton) {
+      bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.id = "btn-notifications";
+      bouton.className = "bouton bouton-contour-clair bouton-petit";
+      entete.appendChild(bouton);
+    }
+    const nonLues = notificationsNonLues(etat.notifications, etat.moiId);
+    bouton.textContent = nonLues.length ? "Notifications (" + nonLues.length + ")" : "Notifications";
+    bouton.onclick = () => {
+      let panneau = document.getElementById("taches-notifications");
+      if (panneau) {
+        panneau.remove();
+        return;
+      }
+      panneau = document.createElement("aside");
+      panneau.id = "taches-notifications";
+      panneau.className = "taches-notifications";
+      const titre = document.createElement("h2");
+      titre.textContent = "Notifications";
+      panneau.appendChild(titre);
+      const liste = notificationsPourPersonne(etat.notifications, etat.moiId);
+      if (!liste.length) {
+        const vide = document.createElement("p");
+        vide.textContent = "Aucune notification.";
+        panneau.appendChild(vide);
+      } else {
+        liste.forEach((notification) => {
+          const tache = etat.tachesParId[notification.tache_id];
+          const ligne = document.createElement("button");
+          ligne.type = "button";
+          ligne.className = "taches-notification" + (notification.lue ? "" : " est-non-lue");
+          ligne.textContent = texteNotification(notification, tache);
+          ligne.addEventListener("click", () => {
+            notification.lue = true;
+            if (apercuLocal && apercuCharge) {
+              apercuCharge.notifications = (apercuCharge.notifications || []).map((n) =>
+                n.id === notification.id ? Object.assign({}, n, { lue: true }) : n
+              );
+            } else if (etat.source === "nouvelles-tables" && notification.id) {
+              sb.from("taches_notifications").update({ lue: true }).eq("id", notification.id);
+            }
+            panneau.remove();
+            if (tache) ouvrirDetail(tache);
+            rendreNotifications();
+          });
+          panneau.appendChild(ligne);
+        });
+      }
+      document.body.appendChild(panneau);
+    };
+  }
+
   function rendreFormulaire() {
     const zone = document.createElement("div");
     zone.className = "taches-formulaire";
@@ -3454,7 +5263,7 @@
     creer.className = "bouton bouton-bleu taches-formulaire-creer";
     creer.textContent = "+ Créer un formulaire";
     creer.addEventListener("click", () => {
-      if (formCreer) {
+      if (formCreer && peutModifierRole(etat.role)) {
         formCreer.hidden = false;
         const champ = formCreer.querySelector("[name=titre]");
         if (champ) champ.focus();
@@ -3712,6 +5521,7 @@
         sel.appendChild(o);
       });
     sel.value = nomSprintChamp(tache);
+    sel.disabled = !peutModifierRole(etat.role);
     sel.addEventListener("change", () => appliquerChamp(tache, { sprint: sel.value }));
     label.appendChild(sel);
     return label;
@@ -3748,6 +5558,7 @@
       cloturer.type = "button";
       cloturer.className = "bouton bouton-jaune bouton-petit";
       cloturer.textContent = "Clôturer le sprint";
+      cloturer.hidden = !peutModifierRole(etat.role);
       cloturer.addEventListener("click", () => cloturerSprintActif(actif));
       carte.appendChild(h);
       carte.appendChild(dates);
@@ -3792,7 +5603,7 @@
       e.preventDefault();
       creerSprintPlanifie({ nom: nom.value, debut: debut.value, fin: fin.value, projet_id: projetId });
     });
-    zone.appendChild(form);
+    if (peutModifierRole(etat.role)) zone.appendChild(form);
 
     liste.forEach((sprint) => {
       const ligne = document.createElement("article");
@@ -3954,6 +5765,128 @@
         zoneFiltres.appendChild(btn);
       });
     });
+  }
+
+  function remplirFiltresAvances() {
+    const outils = document.querySelector(".taches-outils");
+    if (!outils) return;
+    let zone = document.getElementById("taches-filtres-avances");
+    if (!zone) {
+      zone = document.createElement("div");
+      zone.id = "taches-filtres-avances";
+      zone.className = "taches-filtres-avances";
+      zone.setAttribute("aria-label", "Filtres avancés");
+      outils.appendChild(zone);
+    }
+    zone.textContent = "";
+
+    function ajouterSelect(id, libelle, valeur, options, champ) {
+      const label = document.createElement("label");
+      label.className = "taches-recherche-label";
+      label.textContent = libelle;
+      const sel = document.createElement("select");
+      sel.id = id;
+      sel.setAttribute("aria-label", libelle);
+      options.forEach((opt) => {
+        const o = document.createElement("option");
+        o.value = opt.valeur;
+        o.textContent = opt.libelle;
+        sel.appendChild(o);
+      });
+      sel.value = valeur || "";
+      sel.addEventListener("change", () => {
+        filtres[champ] = sel.value || "";
+        rendre();
+      });
+      label.appendChild(sel);
+      zone.appendChild(label);
+    }
+
+    ajouterSelect(
+      "taches-filtre-statut",
+      "Statut",
+      filtres.statut,
+      [{ valeur: "", libelle: "Tous les statuts" }].concat(
+        colonnesKanban(etat.flux).map((c) => ({ valeur: c.statut, libelle: c.libelle }))
+      ),
+      "statut"
+    );
+
+    const sprints = [];
+    const vusSprint = {};
+    etat.taches.forEach((t) => {
+      const nom = nomSprintChamp(t) || sprintDe(t);
+      if (!nom || vusSprint[nom]) return;
+      vusSprint[nom] = true;
+      sprints.push({ valeur: nom, libelle: nom });
+    });
+    ajouterSelect(
+      "taches-filtre-sprint",
+      "Sprint",
+      filtres.sprint,
+      [{ valeur: "", libelle: "Tous les sprints" }].concat(sprints),
+      "sprint"
+    );
+
+    const etiquettes = [];
+    const vusEtiq = {};
+    etat.taches.forEach((t) => {
+      etiquettesLigne(t).forEach((etiq) => {
+        const cle = String(etiq).toLowerCase();
+        if (vusEtiq[cle]) return;
+        vusEtiq[cle] = true;
+        etiquettes.push({ valeur: etiq, libelle: etiq });
+      });
+    });
+    ajouterSelect(
+      "taches-filtre-etiquette",
+      "Étiquette",
+      filtres.etiquette,
+      [{ valeur: "", libelle: "Toutes les étiquettes" }].concat(etiquettes),
+      "etiquette"
+    );
+
+    ajouterSelect(
+      "taches-filtre-echeance",
+      "Échéance",
+      filtres.echeance,
+      [
+        { valeur: "", libelle: "Toutes les échéances" },
+        { valeur: "retard", libelle: "En retard" },
+        { valeur: "sans", libelle: "Sans échéance" },
+      ],
+      "echeance"
+    );
+
+    const debut = document.createElement("label");
+    debut.className = "taches-recherche-label";
+    debut.textContent = "Échéance dès";
+    const champDebut = document.createElement("input");
+    champDebut.type = "date";
+    champDebut.id = "taches-filtre-echeance-debut";
+    champDebut.value = filtres.echeanceDebut || "";
+    champDebut.setAttribute("aria-label", "Échéance dès");
+    champDebut.addEventListener("change", () => {
+      filtres.echeanceDebut = champDebut.value || "";
+      rendre();
+    });
+    debut.appendChild(champDebut);
+    zone.appendChild(debut);
+
+    const fin = document.createElement("label");
+    fin.className = "taches-recherche-label";
+    fin.textContent = "Échéance jusqu’au";
+    const champFin = document.createElement("input");
+    champFin.type = "date";
+    champFin.id = "taches-filtre-echeance-fin";
+    champFin.value = filtres.echeanceFin || "";
+    champFin.setAttribute("aria-label", "Échéance jusqu’au");
+    champFin.addEventListener("change", () => {
+      filtres.echeanceFin = champFin.value || "";
+      rendre();
+    });
+    fin.appendChild(champFin);
+    zone.appendChild(fin);
   }
 
   function fermerMenusOnglets() {
@@ -4244,10 +6177,11 @@
       choixProjet.appendChild(opt);
     });
     choixProjet.value = filtres.projetId || "";
-    if (formProjet) formProjet.hidden = !(etat.admin || apercuLocal);
+    if (formProjet) formProjet.hidden = !(peutAdministrerRole(etat.role) || etat.admin);
   }
 
   async function creerProjetDepuisFormulaire() {
+    if (!peutAdministrerRole(etat.role) && !etat.admin) throw new Error("Seul un administrateur peut créer un projet.");
     const nom = String((champProjetNom && champProjetNom.value) || "").trim();
     if (!nomProjetValide(nom)) throw new Error("Le nom du projet doit avoir entre 2 et 60 caractères.");
     if (apercuLocal) {
@@ -4304,30 +6238,49 @@
       } else if (filtres.vueAffichee === "formulaire") {
         zoneVue.appendChild(rendreFormulaire());
       } else if (filtres.vueAffichee === "document") {
-        zoneVue.appendChild(rendreVueSimple("Document", "Aucun document pour le moment."));
+        zoneVue.appendChild(rendreDocuments(visibles));
       } else if (filtres.vueAffichee === "rapport") {
-        zoneVue.appendChild(rendreVueSimple("Rapport", "Aucun rapport pour le moment."));
+        zoneVue.appendChild(rendreRapports(visibles));
       } else if (filtres.vueAffichee === "calendrier") {
         zoneVue.appendChild(rendreCalendrier(visibles));
       } else if (filtres.vueAffichee === "pieces") {
-        zoneVue.appendChild(rendreVueSimple("Pièces jointes", "Aucune pièce jointe pour le moment."));
+        zoneVue.appendChild(rendrePiecesGlobales(visibles));
       } else if (filtres.vueAffichee === "raccourcis") {
-        zoneVue.appendChild(rendreVueSimple("Raccourcis", "Aucun raccourci pour le moment."));
+        zoneVue.appendChild(rendreRaccourcis());
       } else if (filtres.vueAffichee === "archives") {
-        zoneVue.appendChild(rendreVueSimple("Tickets archivés", "Aucun ticket archivé pour le moment."));
+        zoneVue.appendChild(rendreArchives(tachesFiltrees(base)));
       } else if (filtres.vueAffichee === "versions") {
-        zoneVue.appendChild(rendreVueSimple("Versions", "Aucune version pour le moment."));
+        zoneVue.appendChild(rendreVersions(visibles));
+      } else if (filtres.vueAffichee === "flux") {
+        zoneVue.appendChild(rendreFlux());
+      } else if (filtres.vueAffichee === "automatisations") {
+        zoneVue.appendChild(rendreAutomatisations());
       } else {
         zoneVue.appendChild(rendreBacklog(visibles));
       }
     }
 
     remplirFiltresPersonnes();
+    remplirFiltresAvances();
+    rendreNotifications();
     majOnglets();
     document.body.classList.toggle("est-chrono", vue === "toutes" && filtres.vueAffichee === "chronologie");
 
     if (meta) {
-      const role = etat.admin ? "Administrateur" : "Membre";
+      const role =
+        etat.role === "fondateur"
+          ? "Fondateur"
+          : etat.role === "plateforme"
+            ? "Plateforme"
+            : etat.role === "contenu"
+              ? "Contenu"
+              : etat.role === "administration"
+                ? "Administration"
+                : etat.role === "admin" || etat.admin
+                  ? "Administrateur"
+                  : etat.role === "lecteur"
+                    ? "Lecteur"
+                    : "Membre";
       meta.textContent =
         role +
         " · " +
@@ -4352,7 +6305,8 @@
         vue !== "toutes" ||
         filtres.vueAffichee === "developpement" ||
         filtres.vueAffichee === "formulaire" ||
-        filtres.vueAffichee === "chronologie";
+        filtres.vueAffichee === "chronologie" ||
+        !peutModifierRole(etat.role);
       const sel = document.getElementById("creer-assignee");
       const sel2 = document.getElementById("creer-assignee-2");
       const selPre = document.getElementById("creer-prerequis");
@@ -4423,8 +6377,11 @@
       return;
     }
     if (apercuLocal) {
+      const ancien = tache.statut;
       tache.statut = statut === "termine" ? "terminee" : statut;
       if (tache.statut === "en_cours") tache.sprint = tache.sprint || "Sprint en cours";
+      await noterEvenement(tache, "statut", "statut", ancien, tache.statut);
+      await declencherCrochets("statut", tache);
       await demarrerEspace();
       return;
     }
@@ -4439,7 +6396,8 @@
         if (nouveau === "terminee") patch.terminee_le = new Date().toISOString();
         const maj = await sb.from("taches").update(patch).eq("id", tache.id);
         if (maj.error) throw new Error(maj.error.message);
-        await enregistrerHistorique(tache.id, tache.statut, nouveau);
+        await noterEvenement(tache, "statut", "statut", tache.statut, nouveau);
+        await declencherCrochets("statut", tache);
       } else {
         await appelerServeur({ action: "maj_tache", id: tache.id, statut: statut });
       }
@@ -4460,9 +6418,11 @@
       return;
     }
     if (apercuLocal) {
+      const ancien = tache.statut;
       tache.statut = "approuvee";
       tache.points = points;
       tache.approuvee_le = new Date().toISOString();
+      await noterEvenement(tache, "statut", "statut", ancien, "approuvee");
       await demarrerEspace();
       return;
     }
@@ -4479,7 +6439,7 @@
           })
           .eq("id", tache.id);
         if (maj.error) throw new Error(maj.error.message);
-        await enregistrerHistorique(tache.id, tache.statut, "approuvee");
+        await noterEvenement(tache, "statut", "statut", tache.statut, "approuvee");
       } else {
         await appelerServeur({ action: "admin_approuver_tache", id: tache.id, points: points });
       }
@@ -4551,6 +6511,7 @@
   });
 
   async function creerTacheDepuisFormulaire() {
+    if (!peutModifierRole(etat.role)) throw new Error("Un lecteur ne peut pas créer de tâche.");
     const assignes = normaliserAssignes([
       formCreer.assigne_1 && formCreer.assigne_1.value,
       formCreer.assigne_2 && formCreer.assigne_2.value,
@@ -4610,6 +6571,15 @@
         );
         if (insPre.error) throw new Error(insPre.error.message);
       }
+      const creee = {
+        id: tacheId,
+        titre: formCreer.titre.value,
+        assigne_ids: assignes,
+        controleur_id: uid || "",
+      };
+      await declencherCrochets("creation", creee);
+      await noterEvenement(creee, "creation", "creation", "", creee.titre);
+      await noterEvenement(creee, "assignation", "assignation", "", assignes.join(", "));
       return;
     }
 
@@ -4665,6 +6635,10 @@
         projet_id: filtres.projetId || "site",
         prerequis_ids: prerequis,
       });
+      const creee = charge.taches[charge.taches.length - 1];
+      await declencherCrochets("creation", creee);
+      await noterEvenement(creee, "creation", "creation", "", creee.titre);
+      await noterEvenement(creee, "assignation", "assignation", "", (creee.assigne_ids || assignes).join(", "));
       formCreer.reset();
       await demarrerEspace();
       afficherMsg(msgTaches, "Tâche assignée dans l’aperçu local.", false);
@@ -4712,6 +6686,12 @@
 
   champRecherche?.addEventListener("input", () => {
     filtres.recherche = champRecherche.value || "";
+    rendre();
+  });
+
+  racine.addEventListener("hashchange", () => {
+    const suivante = vueDepuisHash(racine.location.hash, vue);
+    if (suivante) filtres.vueAffichee = suivante;
     rendre();
   });
 
