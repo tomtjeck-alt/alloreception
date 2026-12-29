@@ -11,6 +11,7 @@
   const VIVANT_MS = 45000;
   const SEUIL_MICRO_COUPE = 6;
   const ETATS = { invite: "sonne…", refuse: "a refusé", sans_reponse: "n'a pas répondu", parti: "a quitté l'appel" };
+  const BATTEMENT_INVITE_MS = 4000; // un invité n'a pas le temps réel : il demande plus souvent
 
   let ctx = null; // fourni par messagerie.js
   let appel = null; // l'appel de groupe en cours
@@ -18,6 +19,7 @@
   let presences = new Map(); // user_id -> médias annoncés
   let canalInvit = null;
   let entree = false; // une entrée est en cours
+  let inviteur = false; // peut inviter quelqu'un de l'extérieur (vérifié aussi par le serveur)
 
   // ---------- Petits outils ----------
   function creer(balise, classe, texte) {
@@ -33,7 +35,12 @@
     return b;
   }
   const etudiant = () => !ctx || !ctx.moi || ctx.moi.role === "etudiant";
-  const nom = (id) => (id === ctx.moi.user_id ? "Toi" : ctx.nom(id));
+  // Un invité de l'extérieur n'est pas dans la liste de l'équipe : son nom vient du serveur.
+  const nomDe = (id) => {
+    const p = appel && appel.parts.get(id);
+    return p && p.nom ? p.nom + (p.invite ? " (invité)" : "") : ctx.nom(id);
+  };
+  const nom = (id) => (id === ctx.moi.user_id ? "Toi" : nomDe(id));
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
   async function api(corps) {
@@ -83,6 +90,9 @@
     messages.id = "groupe-message";
     messages.setAttribute("role", "status");
     messages.hidden = true;
+    const attentes = creer("div", "groupe-attentes");
+    attentes.id = "groupe-attentes";
+    attentes.setAttribute("role", "alert");
     const partage = creer("div", "groupe-partage");
     partage.id = "groupe-partage";
     partage.hidden = true;
@@ -108,6 +118,10 @@
       bAjout.id = "groupe-ajouter";
       barre.append(bAjout);
     }
+    const bLien = bouton("bouton bouton-contour-clair bouton-petit", "🔗 Inviter", () => appel && ouvrirInvitation(appel.convId, appel.salonId));
+    bLien.id = "groupe-inviter";
+    bLien.hidden = true;
+    barre.append(bLien);
     const bFin = bouton("bouton bouton-danger bouton-petit groupe-fin", "Raccrocher", () => quitter());
     bMicro.id = "groupe-micro";
     bCam.id = "groupe-camera";
@@ -116,7 +130,7 @@
     bFin.id = "groupe-raccrocher";
     barre.append(bFin);
     const sons = creer("div", "groupe-sons");
-    panneau.append(tete, messages, partage, ecran, grille, absents, barre);
+    panneau.append(tete, messages, attentes, partage, ecran, grille, absents, barre);
 
     // Le son reste dans la page, même quand la bulle est détachée ou déplacée.
     zone.append(bandeau, sons);
@@ -126,7 +140,7 @@
     document.body.append(alerte);
     window.AlloBulle.installer(panneau, "Appel de groupe");
     bEcran.hidden = !window.AlloBulle.partagePossible();
-    ui = { zone, bandeau, invitation, panneau, titre, duree, compteur, messages, partage, ecran, grille, absents, bMicro, bCam, bEcran, bMain, sons, tuiles: new Map() };
+    ui = { zone, bandeau, invitation, panneau, titre, duree, compteur, messages, attentes, bLien, partage, ecran, grille, absents, bMicro, bCam, bEcran, bMain, sons, tuiles: new Map() };
 
     // « ➕ Ajouter » pendant un appel à deux.
     const controles = document.querySelector("#zone-appel .appel-controles");
@@ -136,6 +150,20 @@
       b.hidden = true;
       controles.prepend(b);
       ui.bAjoutDeux = b;
+    }
+
+    // « 🔗 Inviter » dans l'en-tête de la conversation, même sans appel en cours.
+    const tete2 = document.querySelector(".messagerie-tete-droite");
+    if (tete2 && !etudiant()) {
+      const b = bouton("bouton bouton-contour-clair bouton-petit", "🔗 Inviter", () => {
+        const conv = ctx && ctx.conversationActive();
+        if (conv) ouvrirInvitation(conv, appel && appel.convId === conv ? appel.salonId : null);
+      });
+      b.id = "btn-inviter-externe";
+      b.title = "Inviter une personne de l'extérieur à un appel vidéo";
+      b.hidden = true;
+      tete2.append(b);
+      ui.bInviter = b;
     }
   }
 
@@ -149,6 +177,14 @@
   function demarrer(contexte) {
     ctx = contexte;
     construire();
+    if (ctx.invite) return; // page d'un invité : ni temps réel, ni base
+    const c0 = ctx;
+    ctx.sb.from("messagerie_utilisateurs").select("peut_inviter").eq("user_id", ctx.moi.user_id).maybeSingle().then((rep) => {
+      if (ctx !== c0 || !ui) return;
+      inviteur = !etudiant() && !!(rep.data && rep.data.peut_inviter);
+      ui.bLien.hidden = !inviteur;
+      montrerInviter();
+    }, () => {});
     canalInvit = ctx.sb
       .channel("messagerie-invitations")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messagerie_salon_membres", filter: "user_id=eq." + ctx.moi.user_id }, ({ new: l }) => invitationRecue(l))
@@ -172,9 +208,11 @@
     if (ui) {
       ui.zone.remove();
       if (ui.bAjoutDeux) ui.bAjoutDeux.remove();
+      if (ui.bInviter) ui.bInviter.remove();
       const choix = document.getElementById("groupe-choix");
       if (choix) choix.remove();
     }
+    inviteur = false;
     ui = null;
     presences = new Map();
     ctx = null;
@@ -242,7 +280,7 @@
   // ---------- Bandeau « Appel en cours » ----------
   let tourBandeau = 0;
   async function rafraichir() {
-    if (!ctx || !ui) return;
+    if (!ctx || !ui || ctx.invite) return;
     const tour = ++tourBandeau;
     const conv = ctx.conversationActive();
     const cacher = () => (ui.bandeau.hidden = true);
@@ -277,6 +315,7 @@
         if (b) b.hidden = true;
       });
     }
+    montrerInviter();
     rafraichir();
   }
 
@@ -290,7 +329,7 @@
     return n;
   }
 
-  function choisir(titre, exclus, prises, confirmer) {
+  function choisir(titre, exclus, prises, confirmer, exterieur) {
     const ancien = document.getElementById("groupe-choix");
     if (ancien) ancien.remove();
     const places = MAX - prises;
@@ -355,6 +394,14 @@
     tous.hidden = !etudiants.length;
     const pied = creer("div", "groupe-barre");
     pied.append(ok, bouton("bouton bouton-contour-clair bouton-petit", "Annuler", () => fond.remove()));
+    if (inviteur && exterieur && places > 0) {
+      const b = bouton("bouton bouton-contour-clair bouton-petit", "🔗 Une personne de l'extérieur", () => {
+        fond.remove();
+        exterieur();
+      });
+      b.id = "groupe-exterieur";
+      pied.append(b);
+    }
     boite.append(creer("h2", "", titre), tous, reste, alerte, liste, pied);
     fond.append(boite);
     document.body.append(fond);
@@ -367,14 +414,17 @@
     const conv = ctx.conversationActive();
     if (!conv) return;
     if (appel) return dire("Quittez d'abord l'appel en cours.");
-    choisir("Appeler qui ?", new Set(), 1, async (ids) => {
+    const demarrerAvec = async (ids) => {
       try {
         const cree = await api({ action: "creer", conversation_id: conv, video: video });
-        if (await rejoindre(cree.salon_id, conv, video)) await inviter(ids);
+        if (!(await rejoindre(cree.salon_id, conv, video))) return;
+        if (ids) await inviter(ids);
+        else ouvrirInvitation(conv, cree.salon_id);
       } catch (e) {
         ctx.signaler(e);
       }
-    });
+    };
+    choisir("Appeler qui ?", new Set(), 1, demarrerAvec, () => demarrerAvec(null));
   }
 
   async function inviter(ids) {
@@ -397,24 +447,185 @@
     appel.parts.forEach((p, id) => {
       if (p.etat === "present" || p.etat === "invite") exclus.add(id);
     });
-    choisir("Ajouter à l'appel", exclus, occupees(), inviter);
+    choisir("Ajouter à l'appel", exclus, occupees(), inviter, () => appel && ouvrirInvitation(appel.convId, appel.salonId));
   }
 
   function ajouterDepuisDeux() {
     const deux = ctx && ctx.appelDeux();
     if (!deux || etudiant()) return;
-    choisir("Ajouter à l'appel", new Set([deux.pair]), 2, async (ids) => {
+    const passerEnGroupe = async (ids) => {
       try {
         // Le serveur invite automatiquement l'autre personne de la conversation privée.
         const cree = await api({ action: "creer", conversation_id: deux.conv, video: deux.video });
         if (await rejoindre(cree.salon_id, deux.conv, deux.video, { garderDeux: true, camera: deux.camera })) {
-          await inviter(ids);
+          if (ids) await inviter(ids);
           ctx.raccrocherDeux();
+          if (!ids) ouvrirInvitation(deux.conv, cree.salon_id);
         }
       } catch (e) {
         ctx.signaler(e);
       }
+    };
+    choisir("Ajouter à l'appel", new Set([deux.pair]), 2, passerEnGroupe, () => passerEnGroupe(null));
+  }
+
+  // ---------- Inviter une personne de l'extérieur ----------
+  function montrerInviter() {
+    if (ui && ui.bInviter) ui.bInviter.hidden = !inviteur || !ctx.conversationActive();
+  }
+
+  const quand = (iso) => new Date(iso).toLocaleString("fr-CA", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+
+  // Pendant un appel, le lien vaut 5 heures au plus et seulement pour cet appel (règle du serveur).
+  function ouvrirInvitation(convId, salonId) {
+    if (!inviteur) return;
+    const ancien = document.getElementById("groupe-choix");
+    if (ancien) ancien.remove();
+    const fond = creer("div", "groupe-choix");
+    fond.id = "groupe-choix";
+    const boite = creer("div", "groupe-boite");
+    boite.setAttribute("role", "dialog");
+    boite.setAttribute("aria-label", "Inviter quelqu'un de l'extérieur");
+    const fermer = () => fond.remove();
+    fond.addEventListener("keydown", (e) => e.key === "Escape" && fermer());
+    const champ = (texte, el, aide) => {
+      const l = creer("label", "groupe-champ", texte);
+      l.append(el);
+      if (aide) l.append(creer("small", "", aide));
+      return l;
+    };
+    const cNom = creer("input", "");
+    cNom.id = "invite-nom";
+    cNom.maxLength = 60;
+    cNom.autocomplete = "off";
+    const cCourriel = creer("input", "");
+    cCourriel.id = "invite-courriel";
+    cCourriel.type = "email";
+    cCourriel.maxLength = 200;
+    cCourriel.autocomplete = "off";
+    cCourriel.placeholder = "exemple@gmail.com";
+    const cDuree = creer("select", "");
+    cDuree.id = "invite-duree";
+    [[5, "5 heures"], [24, "1 jour"], [168, "7 jours"], [720, "30 jours"]].forEach(([h, t]) => {
+      const o = creer("option", "", t);
+      o.value = h;
+      cDuree.append(o);
     });
+    const etat = creer("p", "groupe-alerte");
+    etat.id = "invite-etat";
+    etat.setAttribute("role", "status");
+    etat.hidden = true;
+    const montrer = (t) => {
+      etat.textContent = t;
+      etat.hidden = !t;
+    };
+    const resultat = creer("div", "groupe-lien");
+    resultat.id = "invite-resultat";
+    resultat.hidden = true;
+    const actives = creer("div", "groupe-invitations");
+    actives.id = "invite-actives";
+
+    const lister = async () => {
+      const r = await api({ action: "lien_liste", conversation_id: convId });
+      actives.textContent = "";
+      if (!r.invitations.length) return;
+      actives.append(creer("h3", "", "Invitations actives"));
+      r.invitations.forEach((i) => {
+        const l = creer("div", "groupe-invitation");
+        l.append(
+          creer("span", "", (i.nom || "Sans nom") + " — " + (i.appel_seulement ? "cet appel seulement, " : "") + "jusqu'au " + quand(i.expire_le) + (i.utilise ? " (lien ouvert)" : "")),
+          bouton("groupe-rappeler", "Annuler", async (e) => {
+            e.target.disabled = true;
+            try {
+              await api({ action: "lien_annuler", id: i.id });
+              await lister();
+            } catch (err) {
+              e.target.disabled = false;
+              montrer(err.message);
+            }
+          })
+        );
+        actives.append(l);
+      });
+    };
+
+    const creerLien = async () => {
+      montrer("");
+      if (cCourriel.value && !cCourriel.checkValidity()) return montrer("Vérifiez l'adresse courriel.");
+      bEnvoyer.disabled = true;
+      try {
+        const r = await api({
+          action: "lien_creer", conversation_id: convId, salon_id: salonId || undefined,
+          duree_h: Number(cDuree.value), nom: cNom.value, courriel: cCourriel.value.trim() || undefined,
+        });
+        resultat.textContent = "";
+        const c = creer("input", "");
+        c.id = "invite-lien";
+        c.readOnly = true;
+        c.value = r.lien;
+        c.setAttribute("aria-label", "Lien de l'invitation");
+        c.addEventListener("focus", () => c.select());
+        const copier = bouton("bouton bouton-jaune bouton-petit", "Copier le lien", async () => {
+          try {
+            await navigator.clipboard.writeText(r.lien);
+            copier.textContent = "✓ Copié";
+          } catch (_) {
+            c.focus();
+            montrer("Copiez le lien affiché.");
+          }
+        });
+        copier.id = "invite-copier";
+        const phrase = r.courriel_envoye ? "✓ Courriel envoyé à " + cCourriel.value.trim() + "." : r.courriel_envoye === false ? "Le courriel n'est pas parti. Copiez le lien et envoyez-le vous-même." : "Lien prêt. Envoyez-le par courriel, texto ou WhatsApp.";
+        resultat.append(creer("p", "", phrase), c, copier, creer("small", "", "Une seule personne, jusqu'au " + quand(r.expire_le) + (salonId ? " ou jusqu'à la fin de l'appel." : ".")));
+        resultat.hidden = false;
+        cNom.value = "";
+        cCourriel.value = "";
+        majBouton();
+        lister().catch(() => {});
+      } catch (e) {
+        montrer(e.message);
+      } finally {
+        bEnvoyer.disabled = false;
+      }
+    };
+    const bEnvoyer = bouton("bouton bouton-jaune bouton-petit", "", creerLien);
+    bEnvoyer.id = "invite-envoyer";
+    const majBouton = () => (bEnvoyer.textContent = cCourriel.value.trim() ? "Envoyer l'invitation" : "Créer un lien à copier");
+    cCourriel.addEventListener("input", majBouton);
+    majBouton();
+    const pied = creer("div", "groupe-barre");
+    pied.append(bEnvoyer, bouton("bouton bouton-contour-clair bouton-petit", "Fermer", fermer));
+    boite.append(
+      creer("h2", "", "Inviter quelqu'un de l'extérieur"),
+      creer("p", "", "La personne entre dans l'appel vidéo avec un lien, sans compte. Vous l'acceptez à l'entrée. Elle ne voit ni les messages ni les fichiers."),
+      champ("Son courriel (facultatif)", cCourriel),
+      champ("Son nom (facultatif)", cNom)
+    );
+    if (salonId) boite.append(creer("p", "groupe-reste", "Le lien dure 5 heures et s'arrête à la fin de cet appel."));
+    else boite.append(champ("Durée du lien", cDuree, "Au moment convenu, lancez l'appel dans cette conversation."));
+    boite.append(etat, pied, resultat, actives);
+    fond.append(boite);
+    document.body.append(fond);
+    cCourriel.focus();
+    lister().catch(() => {});
+  }
+
+  async function gererInvite(action, id, btn) {
+    const a = appel;
+    if (!a) return;
+    if (btn) btn.disabled = true;
+    try {
+      const r = await api({ action: action, salon_id: a.salonId, user_id: id });
+      if (appel !== a) return;
+      const p = personne(id);
+      p.etat = action === "accepter" ? "invite" : "refuse";
+      dire(r.flux_coupes === false ? "La personne est sortie, mais la coupure n'est pas confirmée. En cas de doute, raccrochez et refaites l'appel." : "");
+      abonner();
+      rendre();
+    } catch (e) {
+      if (appel === a) dire(e.message);
+      if (btn) btn.disabled = false;
+    }
   }
 
   // ---------- Entrer dans l'appel ----------
@@ -562,6 +773,15 @@
 
   function depuisBase(p, ligne) {
     p.etat = ligne.etat;
+    if (ligne.nom_invite) p.nom = ligne.nom_invite;
+    if (ligne.nom) p.nom = ligne.nom;
+    if (ligne.invite || ligne.nom_invite) p.invite = true;
+    // Pas de présence en direct pour un invité (ni pour ce qu'un invité voit) : le serveur dit qui montre quoi.
+    if (p.invite || ctx.invite) {
+      if (ligne.medias) p.media = ligne.medias;
+      else if (ligne.etat !== "present") p.media = null;
+      if (p.media) depuisPresence(p);
+    }
     if (!p.media) {
       p.micro = ligne.micro;
       p.main = ligne.main_levee;
@@ -659,6 +879,10 @@
       if (appel !== a || !l || l.user_id === ctx.moi.user_id) return;
       const p = personne(l.user_id);
       depuisBase(p, l);
+      if (p.invite && l.pistes_le !== p.pistesLe) {
+        p.pistesLe = l.pistes_le;
+        battementBientot(a); // sa caméra ou son écran vient de changer
+      }
       abonner();
       rendre();
     };
@@ -675,7 +899,12 @@
     a.battre = setTimeout(async () => {
       await battement(a);
       if (appel === a) programmerBattement(a);
-    }, BATTEMENT_MS);
+    }, ctx.invite ? BATTEMENT_INVITE_MS : BATTEMENT_MS);
+  }
+
+  function battementBientot(a) {
+    clearTimeout(a.bientot);
+    a.bientot = setTimeout(() => battement(a), 400);
   }
 
   async function battement(a) {
@@ -758,6 +987,10 @@
   function annoncer() {
     if (!ctx) return;
     const a = appel;
+    if (ctx.invite) {
+      if (a) battementBientot(a);
+      return;
+    }
     ctx.annoncer(a ? { a: a.flux.audio ? 1 : 0, v: a.flux.video ? a.gen.video : 0, e: a.flux.ecran ? a.gen.ecran : 0, m: a.micro ? 1 : 0, h: a.main ? 1 : 0, j: a.arrivee } : null);
   }
 
@@ -771,6 +1004,7 @@
     presences = suivant;
     if (!appel) return rafraichir();
     appel.parts.forEach((p, id) => {
+      if (p.invite) return;
       p.media = suivant.get(id) || null;
       depuisPresence(p);
     });
@@ -928,8 +1162,12 @@
       brancher(t.video, image);
       t.video.hidden = !image;
       t.initiale.hidden = !!image;
-      t.initiale.textContent = (ctx.nom(id) || "?").trim().charAt(0).toUpperCase();
+      t.initiale.textContent = (nomDe(id) || "?").trim().charAt(0).toUpperCase();
       t.legende.textContent = nom(id) + " " + (p.micro ? "🎙️" : "🔇") + (p.main ? " ✋" : "");
+      if (p.invite && inviteur && !t.sortir) {
+        t.sortir = bouton("groupe-sortir", "Faire sortir", (e) => confirm("Faire sortir " + nomDe(id) + " ?") && gererInvite("expulser", id, e.target));
+        t.bloc.append(t.sortir);
+      }
       t.bloc.classList.toggle("main", !!p.main);
       t.bloc.dataset.id = id;
       const partage = id === moi ? a.flux.ecran : p.media && p.media.e ? a.recus.get(id + ":ecran") || true : null;
@@ -967,7 +1205,7 @@
     ui.partage.hidden = !partageurs.length;
     if (partageurs.length) {
       const jePartage = partageurs.includes(moi);
-      const autres = partageurs.filter((i) => i !== moi).map((i) => ctx.nom(i));
+      const autres = partageurs.filter((i) => i !== moi).map((i) => nomDe(i));
       const phrases = [];
       if (jePartage) phrases.push("Vous partagez votre écran.");
       if (autres.length) phrases.push(autres.join(" et ") + (autres.length > 1 ? " partagent leur écran." : " partage son écran."));
@@ -975,11 +1213,31 @@
       if (jePartage) ui.partage.append(bouton("bouton bouton-danger bouton-petit", "Arrêter le partage", () => basculerImage("ecran")));
     }
 
+    // Refait seulement quand la liste change : sinon le bouton disparaîtrait sous le doigt.
+    const enAttente = [...a.parts].filter(([, p]) => p.etat === "attente");
+    const cleAttente = enAttente.map(([id, p]) => id + p.nom).join();
+    if (ui.attentes.dataset.cle !== cleAttente) {
+      ui.attentes.dataset.cle = cleAttente;
+      ui.attentes.textContent = "";
+      enAttente.forEach(([id, p]) => {
+        const l = creer("div", "groupe-bandeau");
+        l.append(creer("span", "", "👋 " + p.nom + " veut entrer"));
+        if (inviteur) {
+          l.append(
+            bouton("bouton bouton-jaune bouton-petit", "Accepter", (e) => gererInvite("accepter", id, e.target)),
+            bouton("bouton bouton-contour-clair bouton-petit", "Refuser", (e) => gererInvite("expulser", id, e.target))
+          );
+        }
+        ui.attentes.append(l);
+      });
+    }
+
     ui.absents.textContent = "";
     a.parts.forEach((p, id) => {
-      if (p.etat === "present") return;
-      const ligne = creer("span", "groupe-absent", ctx.nom(id) + " " + (ETATS[p.etat] || p.etat));
-      if (!etudiant() && p.etat !== "invite") ligne.append(bouton("groupe-rappeler", "Rappeler", () => inviter([id])));
+      if (p.etat === "present" || p.etat === "attente") return;
+      const etat = p.invite && p.etat === "refuse" ? "n'est plus dans l'appel" : p.invite && p.etat === "invite" ? "arrive…" : p.invite && p.etat === "sans_reponse" ? "n'attend plus" : ETATS[p.etat] || p.etat;
+      const ligne = creer("span", "groupe-absent", nomDe(id) + " " + etat);
+      if (!etudiant() && !p.invite && p.etat !== "invite") ligne.append(bouton("groupe-rappeler", "Rappeler", () => inviter([id])));
       ui.absents.append(ligne);
     });
 
@@ -996,6 +1254,7 @@
   // ---------- Quitter ----------
   function liberer(a) {
     clearTimeout(a.battre);
+    clearTimeout(a.bientot);
     clearInterval(a.horloge);
     clearTimeout(a.coupure);
     ["audio", "video", "ecran"].forEach((type) => {
@@ -1024,6 +1283,7 @@
     }
     annoncer();
     if (info && ctx) ctx.informer(info);
+    if (ctx && ctx.fini) ctx.fini(info);
     try {
       await api({ action: "quitter", salon_id: a.salonId });
     } catch (_) {}
@@ -1045,6 +1305,7 @@
     arreter,
     conversation,
     lancer,
+    rejoindre, // page d'un invité (appel-invite.js)
     presence,
     rafraichir,
     enAppel: () => !!appel || entree,
