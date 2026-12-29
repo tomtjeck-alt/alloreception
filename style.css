@@ -109,8 +109,8 @@ html { scroll-behavior: smooth; background: var(--fond); }
 body {
   margin: 0;
   font-family: var(--police-texte);
-  font-size: 17px;
-  line-height: 1.62;
+  font-size: 15.5px;
+  line-height: 1.6;
   word-spacing: 0.08em;
   color: var(--texte);
   background: var(--fond);
@@ -127,7 +127,7 @@ a { color: var(--bleu); }
 .conteneur-etroit { max-width: 780px; }
 
 h1, h2, h3 { font-family: var(--police-titre); word-spacing: normal; color: var(--titre); line-height: 1.1; margin-top: 0; letter-spacing: -0.025em; }
-h2 { font-size: 2.5rem; margin-bottom: 2rem; font-weight: 700; }
+h2 { font-size: 2.2rem; margin-bottom: 1.8rem; font-weight: 700; }
 .surtitre {
   font-family: var(--police-titre); word-spacing: normal;
   color: var(--bleu);
