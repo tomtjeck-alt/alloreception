@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=74">
+  <link rel="stylesheet" href="style.css?v=75">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
 </head>
@@ -84,7 +84,7 @@
         <ul>
           <li>téléphonie : Twilio (États-Unis) ;</li>
           <li>appels audio et vidéo de la messagerie interne de l'équipe dirigeante : Cloudflare (réseau mondial), qui relaie des paquets chiffrés pour permettre la connexion entre deux appareils, sans en voir le contenu ni l'enregistrer ;</li>
-          <li>réceptionniste vocale : Vapi (États-Unis et Union européenne), qui fait appel à Anthropic pour la compréhension et les réponses (États-Unis), à ElevenLabs et Microsoft Azure pour la voix (États-Unis) ainsi qu'à Soniox et Deepgram pour la transcription de la parole en texte (États-Unis) ;</li>
+          <li>réceptionniste vocale : Vapi (États-Unis et Union européenne), qui fait appel à Anthropic pour la compréhension et les réponses (États-Unis), à ElevenLabs et Microsoft Azure pour la voix (États-Unis) ainsi qu'à Soniox et Deepgram pour la transcription de la parole en texte (États-Unis). Après l'appel, le nom, la demande et le rendez-vous sont relevés dans la transcription par Anthropic ou, en secours si cette étape échoue, par OpenAI (États-Unis) ;</li>
           <li>base de données et serveur : Supabase, avec des données stockées au Canada (Montréal) ;</li>
           <li>paiement : Stripe (États-Unis) ;</li>
           <li>courriels : Resend (États-Unis) ;</li>
@@ -106,7 +106,7 @@
 
         <h2>Conservation</h2>
         <ul>
-          <li>Les appels (numéro de l'appelant, transcription et résumé) sont conservés 12 mois, puis supprimés automatiquement, sauf obligation légale.</li>
+          <li>Les appels (numéro de l'appelant, transcription et résumé) sont conservés 12 mois, puis supprimés automatiquement, sauf obligation légale. Notre fournisseur Vapi en garde aussi une copie pendant une durée limitée (14 jours actuellement).</li>
           <li><strong>Forfait Gratuit :</strong> les messages (numéro de l'appelant, nom, raison de l'appel, transcription et résumé) sont supprimés automatiquement après 30 jours. Le numéro de téléphone d'un compte Gratuit est libéré 15 jours après l'utilisation de ses 3 appels gratuits <span class="promo-campagne-25j"><!-- BONUS-30-DEC -->(et de ses éventuels appels bonus)</span>, s'il n'est pas passé à un forfait payant ; le Client en est averti par courriel 3 jours avant.</li>
           <li><strong>Vérification du numéro (forfait Gratuit) :</strong> pour limiter le forfait Gratuit à un seul compte par entreprise, le numéro de téléphone de l'entreprise est vérifié par un code envoyé par SMS ou par appel. Nous gardons seulement une empreinte cryptographique de ce numéro (impossible à relire) (pas le numéro lui-même), même après la fermeture du compte, afin d'empêcher l'ouverture d'un 2e compte Gratuit avec le même numéro.</li>
           <li>Les données de compte sont conservées pendant l'abonnement et jusqu'à 12 mois après la fin.</li>
