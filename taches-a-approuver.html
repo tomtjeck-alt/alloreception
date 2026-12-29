@@ -14,13 +14,13 @@
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=74">
   <link rel="stylesheet" href="attente.css?v=1">
-  <link rel="stylesheet" href="taches.css?v=3">
+  <link rel="stylesheet" href="taches.css?v=32">
 </head>
 <body class="taches-page" data-page="taches" data-vue="a-approuver">
 
   <header class="entete">
     <div class="conteneur entete-contenu">
-      <a href="/" class="logo"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo<span>reception.ca</span></a>
+      <a href="/" class="logo"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo Réception</a>
       <nav class="menu" id="menu">
         <a href="equipe.html">Espace équipe</a>
         <a href="admin.html">Administration</a>
@@ -61,24 +61,30 @@
           <div class="taches-entete">
             <div>
               <p class="surtitre">Plateforme de tâches</p>
-              <h1>Terminées, non approuvées</h1>
+              <h1>Revue en cours</h1>
               <p class="taches-meta" id="taches-meta"></p>
             </div>
             <button type="button" id="btn-actualiser" class="bouton bouton-contour-clair bouton-petit">Actualiser</button>
           </div>
 
           <nav class="taches-nav" aria-label="Vues des tâches">
-            <a href="taches.html">Vue partagée</a>
-            <a href="taches.html#a-faire">À faire</a>
+            <a href="taches.html">Backlog</a>
             <a href="taches-a-approuver.html" class="actif">À approuver</a>
             <a href="taches-approuvees.html">Approuvées</a>
           </nav>
+
+          <div class="taches-outils">
+            <label class="taches-recherche-label">Rechercher
+              <input type="search" id="taches-recherche" placeholder="Clé, titre, étiquette, personne">
+            </label>
+            <div class="taches-filtres-personnes" id="taches-filtres-personnes" aria-label="Filtrer par personne"></div>
+          </div>
 
           <p id="taches-message" class="message" hidden></p>
 
           <section class="taches-section">
             <h2>En attente d’approbation</h2>
-            <div class="taches-liste" id="liste-a-approuver"></div>
+            <div id="vue-contenu"></div>
           </section>
         </div>
 
@@ -88,6 +94,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="taches.js?v=6"></script>
+  <script src="taches.js?v=34"></script>
 </body>
 </html>

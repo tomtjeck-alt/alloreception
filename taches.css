@@ -1,4 +1,4 @@
-/* Plateforme de tâches Allo Réception — listes simples, sans tableau Jira */
+/* Plateforme de tâches Allo Réception — backlog en lignes, style suivi d'équipe */
 
 body.taches-page {
   background:
@@ -7,13 +7,47 @@ body.taches-page {
     var(--fond, #070b1a);
 }
 
+body.taches-page .entete {
+  background: #ffffff;
+  color: #172b4d;
+  border-bottom: 1px solid #dfe1e6;
+  box-shadow: none;
+}
+
+body.taches-page .entete-contenu {
+  min-height: 48px;
+}
+
+body.taches-page .logo {
+  color: #172b4d;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+body.taches-page .logo span {
+  color: #172b4d;
+}
+
+body.taches-page .logo .logo-icone {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: #0c66e4;
+  color: #ffffff;
+}
+
+body.taches-page .menu a,
+body.taches-page .menu button {
+  color: #172b4d;
+}
+
 .taches-page .section-compte {
   padding-top: 28px;
   padding-bottom: 56px;
 }
 
 .taches-page .conteneur {
-  max-width: 1100px;
+  max-width: 1280px;
 }
 
 .taches-page #bloc-connexion {
@@ -25,13 +59,43 @@ body.taches-page {
   border: 1px solid rgba(148, 163, 184, 0.18);
 }
 
+.taches-onglets,
 .taches-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0 0 22px;
+  margin: 0 0 16px;
 }
 
+.taches-page .taches-nav[hidden] {
+  display: none;
+}
+
+.taches-onglets {
+  gap: 0;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  overflow: visible;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+.taches-onglets-piste {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  overflow-x: auto;
+  width: 100%;
+}
+
+.taches-onglets .taches-onglet-item,
+.taches-onglets a,
+.taches-onglet-more-btn,
+.taches-onglet-ajout-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.taches-onglets a,
 .taches-nav a {
   padding: 8px 12px;
   border-radius: 999px;
@@ -41,9 +105,229 @@ body.taches-page {
   font-size: 0.92rem;
 }
 
+.taches-onglets a {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+
+.taches-onglets a.actif,
 .taches-nav a.actif {
   background: rgba(250, 204, 21, 0.16);
   border-color: rgba(250, 204, 21, 0.55);
+}
+
+.taches-onglets a.actif {
+  background: transparent;
+  color: #0c66e4;
+  border-bottom-color: #0c66e4;
+}
+
+.taches-onglet-item,
+.taches-onglet-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.taches-onglet-plus,
+.taches-onglet-more-btn {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.taches-onglet-more-btn.actif {
+  color: #0c66e4;
+  box-shadow: inset 0 -2px 0 #0c66e4;
+}
+
+.taches-onglet-icone,
+.taches-onglet-svg {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  opacity: 0.85;
+  flex: 0 0 auto;
+}
+
+.taches-onglets a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.taches-onglet-more-ligne > button:last-child {
+  display: flex;
+  align-items: center;
+}
+
+.taches-onglet-menu-plus {
+  left: 0;
+  right: auto;
+}
+
+.taches-onglet-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 220px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: #111827;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.taches-onglet-menu button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.taches-onglet-menu button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.taches-onglet-more-ligne {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.taches-onglet-more-ligne > button:last-child {
+  flex: 1;
+}
+
+body.taches-page.est-chrono .taches-onglet-menu {
+  background: #ffffff;
+  color: #172b4d;
+  border-color: #dfe1e6;
+}
+
+.taches-vue-simple h2 {
+  margin: 0 0 8px;
+}
+
+.taches-onglet-ajout-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+.taches-ajout-nav {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: auto;
+  z-index: 24;
+  display: grid;
+  grid-template-columns: 220px minmax(240px, 320px);
+  width: min(560px, calc(100vw - 24px));
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: #111827;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.taches-ajout-liste {
+  padding: 12px 8px;
+  border-right: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.taches-ajout-titre {
+  margin: 0 8px 8px;
+  font-weight: 700;
+}
+
+.taches-ajout-vue {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.taches-ajout-vue.actif {
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.taches-ajout-apercu {
+  padding: 16px;
+}
+
+.taches-ajout-visuel {
+  height: 110px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #fde68a, #93c5fd);
+}
+
+.taches-ajout-apercu h3 {
+  margin: 0 0 6px;
+}
+
+.taches-ajout-apercu p {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+}
+
+.taches-ajout-bouton {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #0c66e4;
+  color: #fff;
+  cursor: pointer;
+}
+
+.taches-calendrier {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.taches-calendrier-jour {
+  min-height: 72px;
+  padding: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 8px;
+  font-size: 0.78rem;
+}
+
+.taches-calendrier-jour span {
+  display: block;
+  margin-top: 4px;
+}
+
+body.taches-page.est-chrono .taches-ajout-nav {
+  background: #ffffff;
+  color: #172b4d;
+  border-color: #dfe1e6;
 }
 
 .taches-entete {
@@ -61,6 +345,50 @@ body.taches-page {
   font-size: 0.92rem;
 }
 
+.taches-outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin: 0 0 18px;
+}
+
+.taches-recherche-label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.taches-recherche-label input {
+  min-width: 240px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+}
+
+.taches-filtres-personnes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.taches-filtre-personne {
+  min-width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  cursor: pointer;
+}
+
+.taches-filtre-personne.actif {
+  background: rgba(250, 204, 21, 0.18);
+  border-color: rgba(250, 204, 21, 0.55);
+}
+
 .taches-section {
   margin-bottom: 26px;
 }
@@ -70,68 +398,1219 @@ body.taches-page {
   font-size: 1.15rem;
 }
 
-.taches-liste {
-  display: grid;
-  gap: 10px;
+.taches-table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
 }
 
-.tache-carte {
-  padding: 14px 16px;
+.taches-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 980px;
+}
+
+.taches-table th,
+.taches-table td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.92rem;
+}
+
+.taches-table th {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.taches-liste {
+  display: grid;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.tache-ligne {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.03);
 }
 
+.tache-ligne-principale {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 1180px;
+}
+
+.tache-outils-ligne,
+.tache-plus {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  position: relative;
+}
+
+.tache-outil {
+  width: 1.45rem;
+  height: 1.45rem;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.tache-outil.est-case {
+  border-radius: 3px;
+}
+
+.tache-sprint,
+.tache-estimate {
+  flex: none;
+  min-width: 2.2rem;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.tache-estimate {
+  min-width: 1.7rem;
+  height: 1.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.tache-priorite {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.tache-priorite-haute {
+  color: #fca5a5;
+}
+
+.tache-priorite-normale {
+  color: #facc15;
+}
+
+.tache-priorite-basse {
+  color: #93c5fd;
+}
+
+.tache-menu {
+  position: absolute;
+  right: 0;
+  top: 1.7rem;
+  z-index: 20;
+  min-width: 12rem;
+  display: grid;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: #0f172a;
+}
+
+.tache-menu button {
+  text-align: left;
+  padding: 7px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tache-detail {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(420px, 100%);
+  height: 100%;
+  z-index: 40;
+  padding: 20px;
+  overflow: auto;
+  background: #0b1224;
+  border-left: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+.tache-detail[hidden] {
+  display: none;
+}
+
+.tache-ligne.est-indiquee {
+  box-shadow: inset 3px 0 0 #f97316;
+}
+
+.tache-ligne-gauche {
+  flex: 1;
+  min-width: 0;
+}
+
+.tache-ligne-haut {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.tache-ligne-droite {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
+  flex: none;
+}
+
+.tache-ligne-details {
+  min-width: 0;
+}
+
+.tache-ligne.est-bloquee,
+.tache-ligne.est-verrouillee {
+  background: rgba(248, 113, 113, 0.06);
+}
+
+.tache-ligne.est-controlee {
+  border-color: rgba(250, 204, 21, 0.55);
+  background: rgba(250, 204, 21, 0.08);
+}
+
+.tache-controle {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.2);
+  color: #facc15;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.tache-infos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0 0;
+}
+
+.tache-cle {
+  flex: none;
+  width: 4.6rem;
+  font-family: ui-monospace, Consolas, monospace;
+  white-space: nowrap;
+  color: #93c5fd;
+}
+
 .tache-titre {
+  flex: 1 1 12rem;
+  min-width: 8rem;
   margin: 0;
-  font-size: 1.02rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tache-assigne {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-right: 8px;
+  margin-right: 4px;
 }
 
 .tache-initiale {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.6rem;
-  height: 1.6rem;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  padding: 0 4px;
   border-radius: 999px;
   background: rgba(250, 204, 21, 0.18);
   color: #facc15;
   font-weight: 700;
+  font-size: 0.78rem;
 }
 
-.tache-nom {
-  font-weight: 600;
+.tache-labels {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  flex: none;
+  max-width: 16rem;
+  overflow: hidden;
+}
+
+.tache-label {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(167, 139, 250, 0.18);
+  color: #ddd6fe;
+  font-size: 0.78rem;
+}
+
+.tache-statut {
+  display: inline-block;
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.tache-echeance {
+  flex: none;
+  min-width: 6.4rem;
+  white-space: nowrap;
+  font-size: 0.84rem;
+}
+
+.tache-statut-en_cours {
+  background: rgba(59, 130, 246, 0.2);
+}
+
+.tache-statut-terminee {
+  background: rgba(250, 204, 21, 0.18);
+}
+
+.tache-statut-approuvee {
+  background: rgba(34, 197, 94, 0.18);
+}
+
+.tache-echeance.est-retard,
+.tache-retard {
+  color: #fca5a5;
+}
+
+.tache-priorite-haute {
+  color: #fca5a5;
+  font-weight: 700;
+}
+
+.tache-attente,
+.tache-prerequis,
+.tache-desc {
+  margin: 6px 0 0;
+  font-size: 0.84rem;
+  opacity: 0.85;
 }
 
 .tache-attente {
-  margin: 8px 0 0;
-  font-size: 0.9rem;
-}
-
-.tache-desc,
-.tache-infos {
-  margin: 8px 0 0;
-  font-size: 0.9rem;
-  opacity: 0.85;
+  color: #fca5a5;
+  opacity: 1;
 }
 
 .tache-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   gap: 8px;
-  margin-top: 12px;
+  flex: none;
+}
+
+.tache-actions .bouton {
+  white-space: nowrap;
 }
 
 .taches-vide {
   margin: 0;
   opacity: 0.75;
+}
+
+.taches-resume {
+  display: grid;
+  gap: 14px;
+}
+
+.taches-resume-compteurs,
+.taches-resume-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.taches-resume-carte,
+.taches-resume-compteur,
+.taches-stat {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.taches-resume-carte h2 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+
+.taches-resume-aide,
+.taches-resume-compteur-l,
+.taches-stat-l {
+  margin: 4px 0 0;
+  opacity: 0.8;
+}
+
+.taches-resume-compteur-n,
+.taches-stat-n {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.taches-resume-lien {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #93c5fd;
+  cursor: pointer;
+  font: inherit;
+}
+
+.taches-resume-donut-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+}
+
+.taches-resume-donut-boite {
+  position: relative;
+  width: 180px;
+  height: 180px;
+}
+
+.taches-resume-donut {
+  width: 180px;
+  height: 180px;
+  transform: rotate(-90deg);
+}
+
+.taches-resume-donut-centre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.taches-resume-donut-centre strong {
+  font-size: 1.8rem;
+}
+
+.taches-resume-legende {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.taches-resume-pastille {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 8px;
+  border-radius: 2px;
+}
+
+.taches-resume-activite {
+  margin: 8px 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 6px;
+}
+
+.taches-resume-barre {
+  margin-top: 10px;
+}
+
+.taches-resume-barre-haut {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.taches-resume-piste {
+  margin-top: 4px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+}
+
+.taches-resume-piste span {
+  display: block;
+  height: 100%;
+  background: #93c5fd;
+}
+
+.taches-kanban {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.taches-colonne {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.tache-kanban-carte {
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.taches-liste-jira {
+  display: grid;
+  gap: 10px;
+}
+
+.taches-liste-barre,
+.taches-liste-pied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.taches-liste-outil,
+.taches-liste-creer {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  cursor: pointer;
+}
+
+.taches-liste-table {
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+}
+
+.tache-liste-ligne {
+  display: grid;
+  grid-template-columns: 28px minmax(260px, 1.4fr) minmax(160px, 200px) 140px 90px 120px 110px 100px 110px 120px 32px;
+  gap: 8px;
+  align-items: center;
+  min-width: 1280px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tache-liste-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.86rem;
+}
+
+.tache-menu-liste {
+  max-height: 320px;
+  overflow: auto;
+  right: 0;
+}
+
+.tache-liste-entete {
+  min-height: 36px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.tache-liste-ticket,
+.tache-liste-personne,
+.tache-liste-assigne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tache-liste-type {
+  color: #c4b5fd;
+  flex: none;
+}
+
+.tache-liste-cle {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #93c5fd;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tache-liste-titre,
+.tache-liste-nom {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tache-liste-lock {
+  flex: none;
+  font-size: 0.75rem;
+  color: #fca5a5;
+}
+
+.tache-liste-colonnes {
+  letter-spacing: 1px;
+  opacity: 0.7;
+}
+
+.tache-liste-ligne.est-verrouillee {
+  opacity: 0.78;
+}
+
+.taches-backlog {
+  display: grid;
+  gap: 14px;
+}
+
+.taches-backlog-section {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.taches-backlog-tete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.taches-backlog-tete h2 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.taches-backlog-compteurs {
+  margin-left: auto;
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.taches-backlog-liste {
+  overflow-x: hidden;
+}
+
+.tache-backlog-ligne {
+  display: grid;
+  grid-template-columns: 22px 78px minmax(0, 1fr) 36px 120px 88px 28px 22px 56px;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tache-backlog-type {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #22c55e;
+}
+
+.tache-backlog-type svg {
+  display: block;
+}
+
+.tache-backlog-type.est-faite {
+  color: #3b82f6;
+}
+
+.tache-backlog-cle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #93c5fd;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tache-backlog-titre,
+.tache-backlog-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tache-backlog-titre {
+  display: block;
+}
+
+.tache-backlog-labels {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tache-backlog-label {
+  display: inline-block;
+  max-width: 36px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: rgba(167, 139, 250, 0.35);
+  color: #ddd6fe;
+  font-size: 0.68rem;
+  line-height: 1.2;
+}
+
+.tache-backlog-statut {
+  justify-self: start;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.16);
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.tache-backlog-statut.tache-statut-en_cours {
+  background: rgba(59, 130, 246, 0.22);
+}
+
+.tache-backlog-echeance {
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.tache-backlog-echeance.est-retard {
+  color: #fca5a5;
+}
+
+.tache-backlog-estimate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.16);
+  font-size: 0.75rem;
+}
+
+.tache-backlog-priorite {
+  text-align: center;
+  font-weight: 700;
+}
+
+.tache-backlog-personne {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.tache-backlog-ligne.est-verrouillee {
+  opacity: 0.78;
+}
+
+.taches-backlog-inline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.taches-backlog-inline input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+}
+
+.taches-dev {
+  display: grid;
+  gap: 16px;
+}
+
+.taches-dev-titre-ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.taches-dev-titre-ligne h2,
+.taches-dev-principal h2,
+.taches-dev-principal h3,
+.taches-dev-cote h3 {
+  margin: 0;
+}
+
+.taches-dev-beta {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(167, 139, 250, 0.22);
+  color: #ddd6fe;
+  font-size: 0.72rem;
+}
+
+.taches-dev-metriques-haut,
+.taches-dev-metriques-bas {
+  display: grid;
+  gap: 10px;
+}
+
+.taches-dev-metriques-haut {
+  grid-template-columns: 1.4fr 1fr 1fr;
+}
+
+.taches-dev-metriques-bas {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.taches-dev-metrique,
+.taches-dev-connexion,
+.taches-dev-demande,
+.taches-dev-cote {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.taches-dev-metrique {
+  position: relative;
+  padding: 12px;
+}
+
+.taches-dev-metrique h3 {
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+}
+
+.taches-dev-metrique-n {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.taches-dev-metrique-s,
+.taches-dev-aide {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.taches-dev-courbe {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 72px;
+  height: 26px;
+  color: #93c5fd;
+}
+
+.taches-dev-corps {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(240px, 0.8fr);
+  gap: 16px;
+}
+
+.taches-dev-principal,
+.taches-dev-cote {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.taches-dev-cote {
+  padding: 12px;
+}
+
+.taches-dev-connexions-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.taches-dev-sous-onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.taches-dev-sous-onglet {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.taches-dev-sous-onglet.actif {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+
+.taches-dev-connexion,
+.taches-dev-demande {
+  padding: 16px;
+}
+
+.taches-dev-demande {
+  width: 100%;
+  min-height: 88px;
+  border-style: dashed;
+  color: inherit;
+  cursor: pointer;
+}
+
+.taches-dev-connexion-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.taches-dev-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.18);
+  color: #fde68a;
+  font-size: 0.72rem;
+}
+
+.taches-dev-info {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(59, 130, 246, 0.16);
+  font-size: 0.82rem;
+}
+
+.taches-dev-etape {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.82rem;
+}
+
+.taches-dev-etape-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.22);
+}
+
+.taches-dev-etape-etat {
+  opacity: 0.7;
+}
+
+.taches-dev-ressources {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.taches-dev-avis {
+  margin: 8px 0 0;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+}
+
+@media (max-width: 900px) {
+  .taches-dev-metriques-haut,
+  .taches-dev-metriques-bas,
+  .taches-dev-corps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.taches-formulaire {
+  max-width: 760px;
+  margin: 12px auto 0;
+  text-align: center;
+}
+
+.taches-formulaire h2 {
+  margin: 0 0 10px;
+  font-size: 1.7rem;
+  line-height: 1.25;
+}
+
+.taches-formulaire-aide {
+  margin: 0 auto 22px;
+  max-width: 560px;
+  opacity: 0.82;
+}
+
+.taches-formulaire-illustrations {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 0 auto 18px;
+  max-width: 520px;
+}
+
+.taches-formulaire-carte {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.taches-formulaire-dessin {
+  width: 160px;
+  height: 120px;
+}
+
+.taches-formulaire-carte p {
+  margin: 0;
+  max-width: 180px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.taches-formulaire-creer {
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .taches-formulaire-illustrations {
+    grid-template-columns: 1fr;
+  }
+}
+
+body.taches-page.est-chrono {
+  background: #ffffff;
+  color: #172b4d;
+}
+
+body.taches-page.est-chrono .section-compte,
+body.taches-page.est-chrono .taches-chrono-table,
+body.taches-page.est-chrono .tache-chrono-ligne,
+body.taches-page.est-chrono .taches-chrono-tri,
+body.taches-page.est-chrono .taches-chrono-echelles,
+body.taches-page.est-chrono .taches-liste-creer {
+  background: #ffffff;
+  color: #172b4d;
+}
+
+body.taches-page.est-chrono .taches-chrono-table,
+body.taches-page.est-chrono .tache-chrono-ligne,
+body.taches-page.est-chrono .tache-chrono-detail,
+body.taches-page.est-chrono .taches-chrono-tri,
+body.taches-page.est-chrono .taches-chrono-echelles {
+  border-color: #dfe1e6;
+}
+
+body.taches-page.est-chrono .tache-chrono-groupe {
+  background: #f4f5f7;
+}
+
+body.taches-page.est-chrono .tache-backlog-cle {
+  color: #0c66e4;
+}
+
+body.taches-page.est-chrono .tache-chrono-mois-precedente,
+body.taches-page.est-chrono .tache-chrono-mois-suivante {
+  color: #172b4d;
+}
+
+.taches-chrono-outils {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.taches-chrono-tri {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  cursor: pointer;
+}
+
+.taches-chrono-tri.actif {
+  background: rgba(59, 130, 246, 0.22);
+}
+
+.taches-chrono-table {
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+}
+
+.tache-chrono-ligne {
+  display: grid;
+  grid-template-columns: 28px 28px minmax(260px, 1.6fr) 120px minmax(160px, 220px) repeat(36, 88px);
+  gap: 8px;
+  align-items: center;
+  min-width: 3860px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tache-chrono-mois {
+  font-size: 0.72rem;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.tache-chrono-mois-precedente {
+  color: #fde68a;
+}
+
+.tache-chrono-mois-suivante {
+  color: #93c5fd;
+}
+
+.tache-chrono-tete {
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+
+.tache-chrono-groupe {
+  padding: 8px 10px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tache-chrono-ticket {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tache-chrono-ticket .tache-backlog-cle {
+  white-space: nowrap;
+}
+
+.tache-chrono-titre,
+.tache-chrono-noms {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tache-chrono-personnes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tache-chrono-barre {
+  display: block;
+  width: 72px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+}
+
+.tache-chrono-barre-en_cours {
+  background: #3b82f6;
+}
+
+.tache-chrono-barre-terminee,
+.tache-chrono-barre-approuvee {
+  background: #22c55e;
+}
+
+.tache-chrono-ligne.est-verrouillee {
+  opacity: 0.78;
+}
+
+.tache-chrono-fleche {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.tache-chrono-detail {
+  padding: 8px 12px 10px 64px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.84rem;
+  opacity: 0.85;
+}
+
+.taches-chrono-pied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.taches-chrono-compteur {
+  font-size: 0.82rem;
+  opacity: 0.8;
+}
+
+.taches-chrono-echelles {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+
+.taches-chrono-echelle {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.taches-chrono-echelle.actif {
+  background: rgba(59, 130, 246, 0.22);
 }
 
 .taches-form {
@@ -144,4 +1623,14 @@ body.taches-page {
 
 .taches-form select[multiple] {
   min-height: 6.5rem;
+}
+
+@media (max-width: 900px) {
+  .taches-kanban {
+    grid-template-columns: 1fr;
+  }
+
+  .taches-ajout-nav {
+    grid-template-columns: 1fr;
+  }
 }

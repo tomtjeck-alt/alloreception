@@ -8,6 +8,7 @@ Thumbs.db
 *.log
 supabase/.temp/
 supabase/.branches/
+supabase/*.sql
 Presentation/
 
 # Statistiques du skill engagement (privées)

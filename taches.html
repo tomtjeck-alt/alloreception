@@ -14,16 +14,18 @@
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=74">
   <link rel="stylesheet" href="attente.css?v=1">
-  <link rel="stylesheet" href="taches.css?v=3">
+  <link rel="stylesheet" href="taches.css?v=32">
 </head>
 <body class="taches-page" data-page="taches" data-vue="toutes">
 
   <header class="entete">
     <div class="conteneur entete-contenu">
-      <a href="/" class="logo"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo<span>reception.ca</span></a>
+      <a href="/" class="logo"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo Réception</a>
       <nav class="menu" id="menu">
         <a href="equipe.html">Espace équipe</a>
         <a href="admin.html">Administration</a>
+        <a href="taches-a-approuver.html">À approuver</a>
+        <a href="taches-approuvees.html">Approuvées</a>
         <a href="/">Retour au site</a>
         <button type="button" id="btn-deconnexion" class="bouton bouton-contour-clair bouton-petit" hidden>Déconnexion</button>
       </nav>
@@ -61,38 +63,34 @@
           <div class="taches-entete">
             <div>
               <p class="surtitre">Plateforme de tâches</p>
-              <h1>Vue partagée</h1>
+              <h1>Backlog Allo Réception</h1>
               <p class="taches-meta" id="taches-meta"></p>
             </div>
             <button type="button" id="btn-actualiser" class="bouton bouton-contour-clair bouton-petit">Actualiser</button>
           </div>
 
-          <nav class="taches-nav" aria-label="Vues des tâches">
+          <nav class="taches-onglets" id="taches-onglets" aria-label="Vues du suivi"></nav>
+
+          <nav class="taches-nav" aria-label="Vues des tâches" hidden>
             <a href="taches.html" class="actif">Vue partagée</a>
-            <a href="taches.html#a-faire">À faire</a>
             <a href="taches-a-approuver.html">À approuver</a>
             <a href="taches-approuvees.html">Approuvées</a>
           </nav>
 
+          <div class="taches-outils">
+            <label class="taches-recherche-label">Rechercher
+              <input type="search" id="taches-recherche" placeholder="Clé, titre, étiquette, personne">
+            </label>
+            <div class="taches-filtres-personnes" id="taches-filtres-personnes" aria-label="Filtrer par personne"></div>
+          </div>
+
           <p id="taches-message" class="message" hidden></p>
 
-          <section class="taches-section" id="a-faire">
-            <h2>À faire</h2>
-            <div class="taches-liste" id="liste-a-faire"></div>
-          </section>
-
-          <section class="taches-section" id="section-en-cours">
-            <h2>En cours</h2>
-            <div class="taches-liste" id="liste-en-cours"></div>
-          </section>
-
-          <section class="taches-section">
-            <h2>Toutes les tâches, dans l’ordre d’exécution</h2>
-            <div class="taches-liste" id="liste-toutes"></div>
-          </section>
+          <div id="vue-contenu"></div>
 
           <form id="form-creer-tache" class="taches-form formulaire" hidden>
-            <h2 style="margin-top:0">Créer une tâche</h2>
+            <h2 style="margin-top:0">Créer et assigner une tâche</h2>
+            <p class="taches-meta">Choisissez un étudiant ou un travailleur d’Allo Réception.</p>
             <label>Première personne assignée
               <select name="assigne_1" id="creer-assignee" required></select>
             </label>
@@ -106,6 +104,15 @@
             </label>
             <label>Détails
               <textarea name="description" rows="3"></textarea>
+            </label>
+            <label>Sprint
+              <input type="text" name="sprint" placeholder="Sprint 1">
+            </label>
+            <label>Étiquettes
+              <input type="text" name="etiquettes" placeholder="MVP, site">
+            </label>
+            <label>Échéance
+              <input type="date" name="echeance">
             </label>
             <label>Ordre d’exécution
               <input type="number" name="ordre" min="0" step="1" value="0">
@@ -130,6 +137,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="taches.js?v=6"></script>
+  <script src="taches.js?v=34"></script>
 </body>
 </html>
