@@ -2611,6 +2611,11 @@
       afficherMsg(msgTaches, "Aucun changement à enregistrer.", false);
       return;
     }
+    // Vérifié avant tout avis : sinon l'équipe reçoit un avis pour un changement qui n'est pas enregistré.
+    if (!apercuLocal && etat.source !== "nouvelles-tables") {
+      afficherMsg(msgTaches, "La modification de fiche demande les nouvelles tables de tâches.", true);
+      return;
+    }
     Object.keys(apres).forEach((cle) => {
       tache[cle] = apres[cle];
     });
@@ -3029,21 +3034,6 @@
             sujet: pret.sujet,
             texte: pret.texte,
             tache_id: tache && tache.id,
-          });
-        } catch (_) {}
-      }
-      if (!envoye && cfg.web3formsCle && cfg.web3formsCle !== "A_REMPLACER") {
-        try {
-          await fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({
-              access_key: cfg.web3formsCle,
-              subject: pret.sujet,
-              from_name: "Tâches Allo Réception",
-              nom: pret.destinataire_nom,
-              message: pret.texte,
-            }),
           });
         } catch (_) {}
       }
