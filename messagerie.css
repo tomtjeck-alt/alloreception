@@ -873,3 +873,56 @@ body.messagerie-page {
   background: rgba(220, 38, 38, 0.18);
   color: #fecaca;
 }
+
+/* Affichage pleine page sans défilement vertical sur ordinateur (messagerie ouverte) */
+@media (min-width: 901px) {
+  body.messagerie-page:has(.conteneur-compte.ouverte) {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) main {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) .section-compte {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 0 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) .conteneur-compte.ouverte {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) #bloc-messagerie {
+    flex: 1;
+    min-height: 0;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) .messagerie-entete-bloc {
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) .messagerie-cadre {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) .messagerie-colonne,
+  body.messagerie-page:has(.conteneur-compte.ouverte) .messagerie-fil {
+    min-height: 0;
+    height: 100%;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) .pied {
+    display: none;
+  }
+}
