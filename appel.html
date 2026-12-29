@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Appel vidéo — Alloreception.ca</title>
+  <meta name="description" content="Appel vidéo sur invitation d'Allo Réception.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#070B1A">
+  <link rel="stylesheet" href="style.css?v=75">
+  <link rel="stylesheet" href="messagerie.css?v=12">
+  <link rel="stylesheet" href="messagerie-groupe.css?v=2">
+</head>
+<body data-page="appel" class="messagerie-page appel-page">
+
+  <header class="entete">
+    <div class="conteneur entete-contenu">
+      <a href="/" class="logo" target="_blank" rel="noopener"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo<span>reception.ca</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="section section-compte">
+      <div class="conteneur" id="bloc-messagerie">
+        <div class="carte-compte" id="cadre">
+          <p class="surtitre">Appel vidéo</p>
+          <h1 id="appel-titre">Ouverture…</h1>
+          <p id="appel-texte" class="intro-compte" role="status"></p>
+          <form id="appel-form" class="formulaire" hidden>
+            <label>Votre nom
+              <input type="text" id="appel-nom" maxlength="60" autocomplete="name" required>
+            </label>
+            <button type="submit" class="bouton bouton-jaune">Demander à entrer</button>
+          </form>
+          <button type="button" id="appel-revenir" class="bouton bouton-jaune" hidden>Revenir dans l'appel</button>
+          <p class="appel-note">Votre navigateur demandera l'accès à la caméra et au micro. L'appel n'est pas enregistré par Allo Réception. <a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js?v=18"></script>
+  <script src="messagerie-bulle.js?v=2"></script>
+  <script src="messagerie-groupe.js?v=5"></script>
+  <script src="appel-invite.js?v=1"></script>
+</body>
+</html>
