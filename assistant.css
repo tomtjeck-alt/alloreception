@@ -127,6 +127,16 @@
     font-size: 16px;
   }
 }
+/* Accueil sur téléphone : la bulle reste au-dessus de la barre « Gratuit · 3 appels gratuits »
+   (même largeur d'écran que .barre-mobile-cta dans style.css ; la barre fait 65 px de haut) */
+@media (max-width: 760px) {
+  .barre-mobile-cta ~ .assistant {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+  .barre-mobile-cta ~ .assistant .assistant-panneau {
+    max-height: calc(100dvh - 174px - env(safe-area-inset-bottom, 0px));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .assistant-msg, .assistant-ecrit span { animation: none; }
 }
