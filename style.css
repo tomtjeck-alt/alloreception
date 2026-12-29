@@ -2948,6 +2948,12 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
 }
 @media (max-width: 760px) {
   body { padding-bottom: 72px; }
+  /* La bannière des témoins reste au-dessus de la barre : ses boutons doivent toujours être accessibles (Loi 25) */
+  .temoins {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 94px - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+  }
   .barre-mobile-cta {
     position: fixed;
     left: 0;
