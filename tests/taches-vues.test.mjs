@@ -226,16 +226,17 @@ test("propose les echelles de chronologie", () => {
 test("propose le menu trois points des onglets", () => {
   assert.deepEqual(T.actionsMenuOnglet(), ["Renommer", "Déplacer l’onglet vers le haut", "Déplacer l’onglet vers le bas", "Supprimer"]);
   const defaut = T.ongletsNavigationDefaut();
-  assert.equal(defaut[4].nom, "Formulaires");
-  assert.equal(defaut[5].nom, "Développement");
-  assert.equal(defaut[6].nom, "Chronologie");
-  assert.equal(defaut[7].nom, "Documents");
-  assert.equal(defaut[8].nom, "Rapports");
+  assert.equal(defaut[4].nom, "Sprints");
+  assert.equal(defaut[5].nom, "Formulaires");
+  assert.equal(defaut[6].nom, "Développement");
+  assert.equal(defaut[7].nom, "Chronologie");
+  assert.equal(defaut[8].nom, "Documents");
+  assert.equal(defaut[9].nom, "Rapports");
   const monte = T.deplacerOngletVersHaut(defaut, "rapport");
-  assert.equal(monte[7].id, "rapport");
+  assert.equal(monte[8].id, "rapport");
   const descend = T.deplacerOngletVersBas(defaut, "developpement");
-  assert.equal(descend[6].id, "developpement");
-  assert.equal(T.renommerOnglet(defaut, "rapport", "Rapports")[8].nom, "Rapports");
+  assert.equal(descend[7].id, "developpement");
+  assert.equal(T.renommerOnglet(defaut, "rapport", "Rapports")[9].nom, "Rapports");
   assert.equal(T.supprimerOnglet(defaut, "document").some((o) => o.id === "document"), false);
 });
 
@@ -249,6 +250,223 @@ test("propose les vues a ajouter a la navigation", () => {
   const ajout = T.ajouterOngletNavigation(T.ongletsNavigationDefaut(), vues[0]);
   assert.equal(ajout[ajout.length - 1].id, "calendrier");
   assert.equal(T.ajouterOngletNavigation(ajout, vues[0]).length, ajout.length);
+});
+
+test("filtre les taches par projet", () => {
+  const taches = [
+    { id: "t1", projet_id: "site" },
+    { id: "t2", projet_id: "equipe" },
+    { id: "t3" },
+  ];
+  assert.equal(T.projetDe(taches[2]), "allo");
+  assert.deepEqual(
+    T.tachesDuProjet(taches, "site").map((t) => t.id),
+    ["t1"]
+  );
+  assert.deepEqual(
+    T.tachesDuProjet(taches, "allo").map((t) => t.id),
+    ["t3"]
+  );
+  assert.equal(T.tachesDuProjet(taches, "").length, 3);
+});
+
+test("montre seulement les projets de la personne", () => {
+  const projets = [
+    { id: "site", nom: "Site", actif: true },
+    { id: "equipe", nom: "Équipe", actif: true },
+  ];
+  const liens = [
+    { projet_id: "site", user_id: "p1" },
+    { projet_id: "equipe", user_id: "p2" },
+  ];
+  assert.deepEqual(
+    T.projetsPourPersonne(projets, liens, "p1", false).map((p) => p.id),
+    ["site"]
+  );
+  assert.equal(T.projetsPourPersonne(projets, liens, "p1", true).length, 2);
+  assert.equal(T.nomProjetValide("Site"), true);
+  assert.equal(T.nomProjetValide("A"), false);
+});
+
+test("affiche le sprint et les etiquettes dans la liste", () => {
+  assert.equal(T.colonnesListe().includes("Sprint"), true);
+  assert.equal(T.colonnesListe().includes("Étiquettes"), true);
+  assert.equal(
+    T.texteSprintListe({
+      sprint: "Sprint 1",
+      titre: "Préparer la page forfaits",
+    }),
+    "S1"
+  );
+  assert.equal(T.texteSprintListe({ titre: "Sans sprint", statut: "a_faire" }), "—");
+  assert.equal(
+    T.texteEtiquettesListe({
+      sprint: "Sprint 1",
+      priorite: "haute",
+      etiquettes: ["MVP fonctionnel"],
+      description: "Texte #catalogue",
+    }),
+    "MVP fonctionnel, catalogue"
+  );
+  assert.equal(T.texteEtiquettesListe({ titre: "Sans étiquette" }), "—");
+});
+
+test("autorise le glisser d une tache a faire vers en cours", () => {
+  const tache = { id: "t3", titre: "Publier le suivi interne", statut: "a_faire", assigne_ids: ["p1"] };
+  const verdict = T.peutDeplacerKanban(tache, "en_cours", {
+    moiId: "p1",
+    admin: false,
+    tachesParId: { t3: tache },
+  });
+  assert.equal(verdict.ok, true);
+  assert.equal(verdict.statut, "en_cours");
+  assert.deepEqual(
+    T.colonnesKanban().map((c) => c.statut),
+    ["a_faire", "en_cours", "terminee", "approuvee"]
+  );
+});
+
+test("refuse le glisser d une tache bloquee par un prerequis", () => {
+  const prereq = { id: "t1", titre: "Préparer la page forfaits", statut: "en_cours" };
+  const suivante = {
+    id: "t2",
+    titre: "Relire la page forfaits",
+    statut: "a_faire",
+    assigne_ids: ["p1"],
+    prerequis_ids: ["t1"],
+  };
+  const verdict = T.peutDeplacerKanban(suivante, "en_cours", {
+    moiId: "p1",
+    admin: false,
+    tachesParId: { t1: prereq, t2: suivante },
+  });
+  assert.equal(verdict.ok, false);
+  assert.match(verdict.raison, /prérequis/i);
+});
+
+test("refuse l approbation par glisser si la personne n est pas responsable", () => {
+  const tache = {
+    id: "t4",
+    titre: "Corriger le lien équipe",
+    statut: "terminee",
+    assigne_ids: ["p2"],
+    controleur_id: "p1",
+  };
+  const refus = T.peutDeplacerKanban(tache, "approuvee", {
+    moiId: "p2",
+    admin: false,
+    tachesParId: { t4: tache },
+  });
+  assert.equal(refus.ok, false);
+  const accord = T.peutDeplacerKanban(tache, "approuvee", {
+    moiId: "p1",
+    admin: false,
+    tachesParId: { t4: tache },
+  });
+  assert.equal(accord.ok, true);
+  assert.equal(accord.action, "approuver");
+});
+
+test("autorise le retour d une tache en cours vers a faire", () => {
+  const tache = { id: "t1", titre: "Préparer la page forfaits", statut: "en_cours", assigne_ids: ["p1"] };
+  const verdict = T.peutDeplacerKanban(tache, "a_faire", {
+    moiId: "p1",
+    admin: false,
+    tachesParId: { t1: tache },
+  });
+  assert.equal(verdict.ok, true);
+  assert.equal(verdict.statut, "a_faire");
+  assert.equal(T.statutKanbanCible("termine"), "terminee");
+});
+
+test("refuse un commentaire vide", () => {
+  assert.equal(T.texteCommentaireValide("   "), false);
+  assert.equal(T.nouveauCommentaire("t1", "p1", "  "), null);
+  assert.equal(T.texteCommentaireValide("Les prix sont à jour."), true);
+});
+
+test("affiche le fil de commentaires d une tache dans l ordre", () => {
+  const fil = T.commentairesDeTache(
+    [
+      { id: "c2", tache_id: "t1", auteur_id: "p2", texte: "Je relis ensuite.", cree_le: "2026-12-21T09:00:00Z" },
+      { id: "c3", tache_id: "t2", auteur_id: "p1", texte: "Autre tâche.", cree_le: "2026-12-20T08:00:00Z" },
+      { id: "c1", tache_id: "t1", auteur_id: "p1", texte: "Les prix sont à jour.", cree_le: "2026-12-20T12:00:00Z" },
+    ],
+    "t1"
+  );
+  assert.deepEqual(
+    fil.map((c) => c.texte),
+    ["Les prix sont à jour.", "Je relis ensuite."]
+  );
+});
+
+test("refuse une piece jointe sans nom ou trop lourde", () => {
+  assert.equal(T.pieceAcceptable({ nom: "  ", taille: 12 }), false);
+  assert.equal(T.nouvellePiece("t1", "p1", { nom: "trop-gros.pdf", taille: 11 * 1024 * 1024 }), null);
+  assert.equal(T.pieceAcceptable({ nom: "grille-prix.pdf", taille: 24800 }), true);
+  assert.equal(T.libelleTaillePiece(24800), "24 Ko");
+});
+
+test("affiche et retire les pieces jointes d une tache", () => {
+  const pieces = [
+    { id: "pj2", tache_id: "t1", nom: "capture.png", taille: 1200, cree_le: "2026-12-21T09:00:00Z" },
+    { id: "pj3", tache_id: "t2", nom: "autre.txt", taille: 20, cree_le: "2026-12-20T08:00:00Z" },
+    { id: "pj1", tache_id: "t1", nom: "grille-prix.pdf", taille: 24800, cree_le: "2026-12-20T13:00:00Z" },
+  ];
+  assert.deepEqual(
+    T.piecesDeTache(pieces, "t1").map((p) => p.nom),
+    ["grille-prix.pdf", "capture.png"]
+  );
+  const ajout = T.nouvellePiece("t1", "p1", { name: "note.txt", size: 18, type: "text/plain" }, "2026-12-22T10:00:00Z");
+  assert.equal(ajout.nom, "note.txt");
+  assert.deepEqual(
+    T.retirerPiece(pieces.concat([ajout]), "pj2").map((p) => p.id),
+    ["pj3", "pj1", ajout.id]
+  );
+});
+
+test("refuse un sprint sans dates valides", () => {
+  assert.equal(T.datesSprintValides("2026-12-30", "2026-12-15"), false);
+  assert.equal(T.nouveauSprintPlanifie({ nom: "3", debut: "", fin: "2027-01-12" }), null);
+  const sprint = T.nouveauSprintPlanifie({
+    nom: "3",
+    debut: "2026-12-30",
+    fin: "2027-01-12",
+    projet_id: "site",
+  });
+  assert.equal(sprint.nom, "Sprint 3");
+  assert.equal(sprint.etat, "planifie");
+});
+
+test("calcule la progression du sprint actif et refuse un second sprint actif", () => {
+  const sprints = [
+    { id: "sp1", nom: "Sprint 1", debut: "2026-12-15", fin: "2026-12-29", etat: "actif", projet_id: "site" },
+    { id: "sp2", nom: "Sprint 2", debut: "2026-12-30", fin: "2027-01-12", etat: "planifie", projet_id: "site" },
+  ];
+  const taches = [
+    { id: "t1", sprint: "Sprint 1", statut: "en_cours" },
+    { id: "t2", sprint: "Sprint 1", statut: "terminee" },
+    { id: "t3", statut: "a_faire" },
+  ];
+  assert.equal(T.sprintActifDe(sprints, "site").nom, "Sprint 1");
+  assert.deepEqual(T.progressionSprint(T.tachesDuSprintPlanifie(taches, sprints[0])), {
+    total: 2,
+    faites: 1,
+    pourcent: 50,
+  });
+  assert.equal(T.peutDemarrerSprint(sprints, sprints[1], "site").ok, false);
+});
+
+test("renvoie au backlog les taches non terminees a la cloture", () => {
+  const apres = T.tachesApresCloture(
+    [
+      { id: "t1", titre: "S1 Préparer la page forfaits", sprint: "Sprint 1", statut: "en_cours" },
+      { id: "t2", sprint: "Sprint 1", statut: "approuvee" },
+    ],
+    { nom: "Sprint 1" }
+  );
+  assert.equal(apres[0].sprint, "");
+  assert.equal(apres[1].sprint, "Sprint 1");
 });
 
 test("separe les etiquettes du sprint et de la priorite", () => {
