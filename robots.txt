@@ -10,5 +10,8 @@ Disallow: /installation.html
 Disallow: /merci.html
 Disallow: /messagerie.html
 Disallow: /etudiants-messagerie.html
+Disallow: /taches.html
+Disallow: /taches-a-approuver.html
+Disallow: /taches-approuvees.html
 
 Sitemap: https://alloreception.ca/sitemap.xml
