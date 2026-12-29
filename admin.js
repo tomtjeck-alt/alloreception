@@ -93,7 +93,7 @@
         });
       });
     }
-    // Campagne bonus : 6 appels de 2 min, une seule fois par compte, 10 comptes au maximum, jusqu'au 30 décembre 2026
+    // Campagne bonus : 6 appels de 2 min, une seule fois par compte, 10 comptes au maximum, jusqu'au 28 février 2027
     corps.querySelectorAll(".bouton-bonus").forEach(function (b) {
       b.addEventListener("click", async function () {
         if (b.disabled) return;

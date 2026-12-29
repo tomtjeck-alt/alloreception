@@ -12,9 +12,9 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=74">
+  <link rel="stylesheet" href="style.css?v=75">
   <link rel="stylesheet" href="attente.css?v=1">
-  <link rel="stylesheet" href="taches.css?v=32">
+  <link rel="stylesheet" href="taches.css?v=41">
 </head>
 <body class="taches-page" data-page="taches" data-vue="approuvees">
 
@@ -74,10 +74,20 @@
           </nav>
 
           <div class="taches-outils">
+            <div class="taches-projet" id="taches-projet">
+              <label class="taches-recherche-label">Projet
+                <select id="taches-projet-choix" aria-label="Choisir un projet"></select>
+              </label>
+              <form id="taches-projet-creer" class="taches-projet-creer" hidden>
+                <input id="taches-projet-nom" type="text" maxlength="60" placeholder="Nom du projet">
+                <button type="submit" class="bouton bouton-contour-clair bouton-petit">Créer le projet</button>
+              </form>
+            </div>
             <label class="taches-recherche-label">Rechercher
               <input type="search" id="taches-recherche" placeholder="Clé, titre, étiquette, personne">
             </label>
             <div class="taches-filtres-personnes" id="taches-filtres-personnes" aria-label="Filtrer par personne"></div>
+            <div class="taches-filtres-avances" id="taches-filtres-avances" aria-label="Filtres avancés"></div>
           </div>
 
           <p id="taches-message" class="message" hidden></p>
@@ -94,6 +104,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="taches.js?v=34"></script>
+  <script src="taches.js?v=46"></script>
 </body>
 </html>
