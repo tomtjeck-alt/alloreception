@@ -60,7 +60,7 @@
       if (efface) {
         n--;
         rotatif.textContent = mot.slice(0, n);
-        if (n <= 0) { efface = false; i = (i + 1) % mots.length; return setTimeout(taper, 250); }
+        if (n <= 0) { efface = false; mots = rotatif.dataset.mots.split("|"); i = (i + 1) % mots.length; return setTimeout(taper, 250); }   // mots relus : la langue peut avoir changé
         return setTimeout(taper, 35);
       }
       mot = mots[i];
