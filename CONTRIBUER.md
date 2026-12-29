@@ -32,7 +32,18 @@ Sur GitHub, clique sur **Compare & pull request** et écris :
 
 Le propriétaire relit, approuve et fusionne. Le contrôle « signataire » doit être vert. Il reporte ton nom et ton changement dans son journal PASSATION.md.
 
+## Petites pull requests, toujours à jour
+- **Une pull request = un seul sujet**, avec peu de fichiers. Une petite pull request se relit vite et se défait facilement.
+- **Pars toujours de la dernière version de `main`.** Avant de créer ta branche, fais `git switch main` puis `git pull`. Si `main` a changé pendant que tu travaillais, remets ta branche à jour (`git merge main`) avant de demander la relecture.
+- Ne mélange pas du texte, du design et du code dans la même pull request.
+
+## La base de données : tu n'y touches jamais
+- **Ne lance jamais de SQL dans Supabase** (ni dans l'éditeur SQL, ni ailleurs), même pour « tester » ou « réparer ». Un seul SQL lancé directement a déjà bloqué la messagerie.
+- Si ton travail demande un changement de base, **envoie le fichier SQL en privé au propriétaire** (pas dans une pull request, pas dans un message public). Le propriétaire le compare avec l'existant, le teste sans rien enregistrer, puis décide.
+- Dans ta pull request, dis seulement « la base est touchée : oui » et ce qu'il te faut. Rien d'autre.
+
 ## Règles
 - Ne mets **jamais** de clé, de jeton ou de mot de passe dans le code.
 - N'ajoute aucun renseignement sur un client : ce dépôt est public.
 - Ne modifie pas les releases ni les fichiers téléchargeables (APK).
+- Ne lance aucun SQL en production et ne demande jamais d'accès à la base : envoie tes fichiers SQL en privé au propriétaire.
