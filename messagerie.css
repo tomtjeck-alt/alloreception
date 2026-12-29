@@ -759,3 +759,170 @@ body.messagerie-page {
   background: #dc2626;
   color: #fff;
 }
+
+/* Menu à 3 points (⋮) sur chaque bulle de message */
+.messagerie-pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+.messagerie-pied small {
+  margin-top: 0;
+}
+.messagerie-menu-enveloppe {
+  position: relative;
+  flex-shrink: 0;
+}
+.messagerie-menu-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--texte-doux);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.messagerie-menu-btn:hover,
+.messagerie-menu-enveloppe.ouvert .messagerie-menu-btn {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--titre);
+}
+.messagerie-menu {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 25;
+  min-width: 185px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #0f1733;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+.messagerie-bulle.moi .messagerie-menu {
+  left: auto;
+  right: 0;
+}
+.messagerie-menu-enveloppe.vers-le-bas .messagerie-menu {
+  bottom: auto;
+  top: calc(100% + 6px);
+}
+.messagerie-menu-enveloppe.ouvert .messagerie-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.messagerie-menu-emojis {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 2px 2px 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.messagerie-menu-emoji {
+  flex: 1;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+.messagerie-menu-emoji:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: scale(1.1);
+}
+.messagerie-menu-emoji.mienne {
+  background: rgba(250, 204, 21, 0.18);
+  border-color: rgba(250, 204, 21, 0.45);
+}
+.messagerie-menu-item {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--texte);
+  font: inherit;
+  font-size: 0.86rem;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.messagerie-menu-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--titre);
+}
+.messagerie-menu-item.danger {
+  color: #fca5a5;
+}
+.messagerie-menu-item.danger:hover {
+  background: rgba(220, 38, 38, 0.18);
+  color: #fecaca;
+}
+
+/* Affichage pleine page sans défilement vertical sur ordinateur (messagerie ouverte) */
+@media (min-width: 901px) {
+  body.messagerie-page:has(.conteneur-compte.ouverte) {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) main {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) .section-compte {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 0 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) .conteneur-compte.ouverte {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) #bloc-messagerie {
+    flex: 1;
+    min-height: 0;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) .messagerie-entete-bloc {
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) .messagerie-cadre {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) .messagerie-colonne,
+  body.messagerie-page:has(.conteneur-compte.ouverte) .messagerie-fil {
+    min-height: 0;
+    height: 100%;
+  }
+  body.messagerie-page:has(.conteneur-compte.ouverte) .pied {
+    display: none;
+  }
+}
