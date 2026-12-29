@@ -20,6 +20,11 @@
   <link rel="stylesheet" href="style.css?v=77">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
+  <style>
+    /* Avis affiché seulement quand le site est en anglais (langues.js met lang="en-CA") */
+    .version-anglaise { display: none; }
+    html[lang="en-CA"] .version-anglaise { display: block; margin-top: 12px; font-size: .95rem; }
+  </style>
 </head>
 <body>
 
@@ -45,6 +50,7 @@
       <div class="conteneur">
         <h1>Politique de confidentialité</h1>
         <p class="sous-titre">Dernière mise à jour : décembre 2026</p>
+        <p class="sous-titre version-anglaise" lang="en" translate="no">This English version is a translation provided for convenience. If it differs from the French version, the French version prevails.</p>
       </div>
     </section>
 
