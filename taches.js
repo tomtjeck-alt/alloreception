@@ -41,6 +41,14 @@
     return "a_faire";
   }
 
+  function libelleStatut(tache) {
+    const statut = statutNormalise(tache);
+    if (statut === "terminee") return "Revue en cours";
+    if (statut === "approuvee") return "Approuvée";
+    if (statut === "en_cours") return "En cours";
+    return "À faire";
+  }
+
   function estMarqueeTerminee(tache) {
     const statut = statutNormalise(tache);
     return statut === "terminee" || statut === "approuvee";
@@ -77,6 +85,55 @@
     });
   }
 
+  function trierPrerequisPuisDependantes(taches) {
+    const liste = trierParOrdre(taches);
+    const parId = {};
+    liste.forEach((t) => {
+      if (t && t.id) parId[t.id] = t;
+    });
+    const visites = {};
+    const sortie = [];
+    function visiter(tache, pile) {
+      if (!tache || !tache.id || visites[tache.id]) return;
+      if (pile[tache.id]) return;
+      pile[tache.id] = true;
+      (tache.prerequis_ids || []).forEach((id) => visiter(parId[id], pile));
+      visites[tache.id] = true;
+      sortie.push(tache);
+      delete pile[tache.id];
+    }
+    liste.forEach((t) => visiter(t, {}));
+    return sortie;
+  }
+
+  function peutOuvrir(tache, tachesParId) {
+    if (!tache) return false;
+    const ids = tache.prerequis_ids || [];
+    if (!ids.length) return true;
+    return ids.every((id) => {
+      const prereq = (tachesParId || {})[id];
+      return !!(prereq && estMarqueeTerminee(prereq));
+    });
+  }
+
+  function texteOuvertureBloquee(tache, tachesParId) {
+    if (peutOuvrir(tache, tachesParId)) return "";
+    const noms = (tache.prerequis_ids || [])
+      .map((id) => {
+        const p = (tachesParId || {})[id];
+        return (p && p.titre) || "prérequis";
+      });
+    return "Cette tâche ne peut pas être ouverte tant que le prérequis n’est pas marqué terminé : " + noms.join(", ");
+  }
+
+  function initialesADroite(personnes) {
+    const liste = (personnes || []).filter(Boolean).slice(0, 2);
+    if (!liste.length) return "?";
+    return liste
+      .map((p) => String(p.initiale || initialeDepuisNom(nomComplet(p))).slice(0, 2).toUpperCase())
+      .join(" ");
+  }
+
   function normaliserAssignes(ids) {
     const vus = {};
     const liste = [];
@@ -109,6 +166,490 @@
     return liste;
   }
 
+  function extraireSprintDepuisTitre(titre) {
+    const texte = String(titre || "");
+    const crochet = texte.match(/\[sprint\s*([^\]]+)\]/i);
+    if (crochet) return "Sprint " + String(crochet[1]).trim();
+    const prefixe = texte.match(/^(?:sprint\s+)?s?(\d+)\b/i);
+    if (prefixe) return "Sprint " + prefixe[1];
+    return "";
+  }
+
+  function titreAffiche(tache) {
+    const brut = String((tache && tache.titre) || "").trim();
+    const sansCrochet = brut.replace(/^\[sprint\s*[^\]]+\]\s*/i, "").trim();
+    const sansPrefixe = sansCrochet.replace(/^(?:sprint\s+)?s?\d+\b[\s:.\-–—]*/i, "").trim();
+    return sansPrefixe || brut;
+  }
+
+  function sprintDe(tache) {
+    if (!tache) return "";
+    const brut = String(tache.sprint || "").trim();
+    if (brut) return /^sprint\b/i.test(brut) ? brut : "Sprint " + brut;
+    const depuisTitre = extraireSprintDepuisTitre(tache.titre);
+    if (depuisTitre) return depuisTitre;
+    if (statutNormalise(tache) === "en_cours") return "Sprint en cours";
+    return "";
+  }
+
+  function etiquettesDe(tache) {
+    const liste = [];
+    const vus = {};
+    function ajouter(valeur) {
+      const texte = String(valeur || "").trim();
+      if (!texte || vus[texte.toLowerCase()]) return;
+      vus[texte.toLowerCase()] = true;
+      liste.push(texte);
+    }
+    const brut = tache && (tache.etiquettes || tache.labels);
+    if (Array.isArray(brut)) brut.forEach(ajouter);
+    else if (brut) String(brut).split(/[,;]/).forEach(ajouter);
+    const sprint = sprintDe(tache);
+    if (sprint) ajouter(sprint);
+    if (tache && tache.priorite) ajouter(tache.priorite);
+    const tags = String((tache && tache.description) || "").match(/#[\wÀ-ÿ-]+/g) || [];
+    tags.forEach((tag) => ajouter(tag.slice(1)));
+    return liste;
+  }
+
+  function etiquettesLigne(tache) {
+    const liste = [];
+    const vus = {};
+    function ajouter(valeur) {
+      const texte = String(valeur || "").trim();
+      if (!texte || vus[texte.toLowerCase()]) return;
+      if (/^sprint\b/i.test(texte) || /^(haute|normale|basse|medium|high|low)$/i.test(texte)) return;
+      vus[texte.toLowerCase()] = true;
+      liste.push(texte);
+    }
+    const brut = tache && (tache.etiquettes || tache.labels);
+    if (Array.isArray(brut)) brut.forEach(ajouter);
+    else if (brut) String(brut).split(/[,;]/).forEach(ajouter);
+    const tags = String((tache && tache.description) || "").match(/#[\wÀ-ÿ-]+/g) || [];
+    tags.forEach((tag) => ajouter(tag.slice(1)));
+    return liste;
+  }
+
+  function sprintCourt(tache) {
+    const sprint = sprintDe(tache);
+    if (!sprint) return "";
+    const m = String(sprint).match(/(\d+)/);
+    if (m) return "S" + m[1];
+    if (/en cours/i.test(sprint)) return "S…";
+    return sprint;
+  }
+
+  function prioriteNormalisee(tache) {
+    const brut = String((tache && tache.priorite) || "normale").toLowerCase();
+    if (brut === "haute" || brut === "high") return "haute";
+    if (brut === "basse" || brut === "low") return "basse";
+    return "normale";
+  }
+
+  function libellePriorite(tache) {
+    const p = prioriteNormalisee(tache);
+    if (p === "haute") return "High";
+    if (p === "basse") return "Low";
+    return "Medium";
+  }
+
+  function iconePriorite(tache) {
+    const p = prioriteNormalisee(tache);
+    if (p === "haute") return "↑";
+    if (p === "basse") return "↓";
+    return "=";
+  }
+
+  function estimationDe(tache) {
+    if (!tache) return "";
+    const brut = tache.estimation != null ? tache.estimation : tache.points;
+    if (brut == null || brut === "") return "";
+    const n = Number(brut);
+    return Number.isFinite(n) && n > 0 ? String(n) : "";
+  }
+
+  function formaterEcheanceJira(iso) {
+    const texte = String(iso || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(texte)) return "";
+    const jours = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+    const d = new Date(texte + "T12:00:00");
+    const jour = jours[d.getDay()] || "";
+    return (jour ? jour + " " : "") + formaterDateCourte(texte);
+  }
+
+  function dateEcheance(tache) {
+    const brut = tache && (tache.echeance || tache.date_echeance || tache.due_le);
+    if (!brut) return "";
+    return String(brut).slice(0, 10);
+  }
+
+  function estEnRetard(tache, aujourdhui) {
+    const echeance = dateEcheance(tache);
+    if (!echeance || estMarqueeTerminee(tache)) return false;
+    const jour = aujourdhui || new Date().toISOString().slice(0, 10);
+    return echeance < jour;
+  }
+
+  function formaterDateCourte(iso) {
+    const texte = String(iso || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(texte)) return "";
+    const mois = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+    const m = Number(texte.slice(5, 7));
+    const j = Number(texte.slice(8, 10));
+    return j + " " + (mois[m - 1] || texte);
+  }
+
+  function attribuerCles(taches) {
+    const ordreStable = (taches || []).slice().sort((a, b) => {
+      const da = String(a.cree_le || "");
+      const db = String(b.cree_le || "");
+      if (da !== db) return da.localeCompare(db);
+      return String(a.id || "").localeCompare(String(b.id || ""));
+    });
+    const cles = {};
+    ordreStable.forEach((t, i) => {
+      if (!t || !t.id) return;
+      const numero = Number(t.numero || t.ordre || 0);
+      cles[t.id] = "ALLO-" + (numero > 0 ? numero : i + 1);
+    });
+    const vus = {};
+    Object.keys(cles).forEach((id) => {
+      let cle = cles[id];
+      if (!vus[cle]) {
+        vus[cle] = id;
+        return;
+      }
+      let n = 1;
+      while (vus[cle + "-" + n]) n += 1;
+      cle = cle + "-" + n;
+      cles[id] = cle;
+      vus[cle] = id;
+    });
+    return cles;
+  }
+
+  function jourISO(valeur) {
+    const texte = String(valeur || "").slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(texte) ? texte : "";
+  }
+
+  function decalerJour(iso, delta) {
+    const jour = jourISO(iso) || new Date().toISOString().slice(0, 10);
+    const d = new Date(jour + "T12:00:00");
+    d.setDate(d.getDate() + delta);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function creeesDepuis(taches, jours, aujourdhui) {
+    const fin = jourISO(aujourdhui) || new Date().toISOString().slice(0, 10);
+    const debut = decalerJour(fin, -(Number(jours) || 7));
+    return (taches || []).filter((t) => {
+      const jour = jourISO(t && t.cree_le);
+      return jour && jour >= debut && jour <= fin;
+    });
+  }
+
+  function echeanceDansLesJours(taches, jours, aujourdhui) {
+    const debut = jourISO(aujourdhui) || new Date().toISOString().slice(0, 10);
+    const fin = decalerJour(debut, Number(jours) || 7);
+    return (taches || []).filter((t) => {
+      if (estMarqueeTerminee(t)) return false;
+      const jour = dateEcheance(t);
+      return jour && jour >= debut && jour <= fin;
+    });
+  }
+
+  function totalEstimation(taches) {
+    return (taches || []).reduce((somme, t) => somme + (Number(estimationDe(t)) || 0), 0);
+  }
+
+  function libelleEtatListe(tache) {
+    const statut = statutNormalise(tache);
+    if (statut === "en_cours") return "En cours";
+    if (statut === "terminee") return "Revue en cours";
+    if (statut === "approuvee") return "Terminée";
+    return "À faire";
+  }
+
+  function libelleResolution(tache) {
+    const brut = String((tache && tache.resolution) || "").trim();
+    if (brut) return brut;
+    return statutNormalise(tache) === "approuvee" ? "Résolue" : "Non résolue";
+  }
+
+  function dateMajTache(tache) {
+    return (tache && (tache.maj_le || tache.approuvee_le || tache.terminee_le || tache.cree_le)) || "";
+  }
+
+  function statsResume(taches, aujourdhui) {
+    const liste = taches || [];
+    const statuts = { a_faire: 0, en_cours: 0, terminee: 0, approuvee: 0 };
+    const priorites = { haute: 0, normale: 0, basse: 0 };
+    liste.forEach((t) => {
+      statuts[statutNormalise(t)] = (statuts[statutNormalise(t)] || 0) + 1;
+      priorites[prioriteNormalisee(t)] += 1;
+    });
+    const groupes = grouperSprintPuisBacklog(liste);
+    return {
+      total: liste.length,
+      estimation: totalEstimation(liste),
+      creees7j: creeesDepuis(liste, 7, aujourdhui).length,
+      echeance7j: echeanceDansLesJours(liste, 7, aujourdhui).length,
+      bloquees: liste.filter((t) => (t.prerequis_ids || []).length).length,
+      statuts: statuts,
+      priorites: priorites,
+      sprints: groupes.sprints.map((s) => ({ nom: s.nom, n: s.taches.length, estimation: totalEstimation(s.taches) })),
+      backlog: groupes.backlog.length,
+    };
+  }
+
+  function anneeCouranteChronologie(aujourdhui) {
+    if (aujourdhui && /^\d{4}/.test(String(aujourdhui))) return Number(String(aujourdhui).slice(0, 4));
+    return new Date().getFullYear();
+  }
+
+  function colonnesMoisChronologie(anneeCourante) {
+    const mois = [
+      "janvier",
+      "février",
+      "mars",
+      "avril",
+      "mai",
+      "juin",
+      "juillet",
+      "août",
+      "septembre",
+      "octobre",
+      "novembre",
+      "décembre",
+    ];
+    const annee = Number(anneeCourante) || anneeCouranteChronologie();
+    const precedente = annee - 1;
+    const suivante = annee + 1;
+    const suffixePrecedent = String(precedente).slice(-2);
+    const capitaliser = (nom) => nom.charAt(0).toUpperCase() + nom.slice(1);
+    const colonnes = [];
+    mois.forEach((nom, i) => {
+      colonnes.push({
+        annee: precedente,
+        mois: i + 1,
+        groupe: "precedente",
+        libelle: capitaliser(nom) + " " + suffixePrecedent,
+        cle: precedente + "-" + String(i + 1).padStart(2, "0"),
+      });
+    });
+    mois.forEach((nom, i) => {
+      colonnes.push({
+        annee: annee,
+        mois: i + 1,
+        groupe: "actuelle",
+        libelle: capitaliser(nom),
+        cle: annee + "-" + String(i + 1).padStart(2, "0"),
+      });
+    });
+    mois.forEach((nom, i) => {
+      colonnes.push({
+        annee: suivante,
+        mois: i + 1,
+        groupe: "suivante",
+        libelle: suivante + " " + nom,
+        cle: suivante + "-" + String(i + 1).padStart(2, "0"),
+      });
+    });
+    return colonnes;
+  }
+
+  function colonnesEchelleChronologie(echelle, aujourdhui) {
+    const jour = jourISO(aujourdhui) || new Date().toISOString().slice(0, 10);
+    const annee = anneeCouranteChronologie(jour);
+    if (echelle === "semaines") {
+      const colonnes = [];
+      for (let s = 1; s <= 12; s += 1) {
+        colonnes.push({ cle: "S" + s, libelle: "Semaine " + s, groupe: "actuelle" });
+      }
+      return colonnes;
+    }
+    if (echelle === "trimestres") {
+      return [annee - 1, annee, annee + 1].flatMap((a) =>
+        [1, 2, 3, 4].map((t) => ({
+          cle: a + "-T" + t,
+          libelle: a === annee ? "T" + t : a === annee - 1 ? "T" + t + " " + String(a).slice(-2) : a + " T" + t,
+          groupe: a === annee ? "actuelle" : a < annee ? "precedente" : "suivante",
+        }))
+      );
+    }
+    if (echelle === "aujourdhui") {
+      return [{ cle: jour, libelle: "Aujourd’hui", groupe: "actuelle" }];
+    }
+    return colonnesMoisChronologie(annee);
+  }
+
+  function moisChronologieTache(tache) {
+    const jour = dateEcheance(tache) || String((tache && tache.cree_le) || "").slice(0, 10);
+    return /^\d{4}-\d{2}/.test(jour) ? jour.slice(0, 7) : "";
+  }
+
+  function statsDeveloppement(taches, aujourdhui) {
+    const liste = taches || [];
+    const fin = jourISO(aujourdhui) || new Date().toISOString().slice(0, 10);
+    const debut = decalerJour(fin, -6);
+    const termineesSemaine = liste.filter((t) => {
+      if (!estMarqueeTerminee(t)) return false;
+      const jour = jourISO(t.terminee_le || t.approuvee_le || t.maj_le);
+      return jour && jour >= debut && jour <= fin;
+    }).length;
+    const etiquettesDeTache = (t) => {
+      const brut = t && (t.etiquettes || t.labels);
+      if (Array.isArray(brut)) return brut.join(" ");
+      return String(brut || "");
+    };
+    return {
+      termineesSemaine: termineesSemaine,
+      cyclePr: 0,
+      leadTime: 0,
+      enRetard: liste.filter((t) => estEnRetard(t, fin)).length,
+      rouvertes: liste.filter((t) => t && (t.rouverte || t.reopened)).length,
+      bugsOuverts: liste.filter((t) => !estMarqueeTerminee(t) && /\bbugs?\b/i.test(etiquettesDeTache(t) + " " + (t.titre || ""))).length,
+      prOuvertes: 0,
+      vulnsCritiques: 0,
+    };
+  }
+
+  function grouperSprintPuisBacklog(taches) {
+    const sprints = [];
+    const parNom = {};
+    const backlog = [];
+    (taches || []).forEach((t) => {
+      const nom = sprintDe(t);
+      if (!nom) {
+        backlog.push(t);
+        return;
+      }
+      if (!parNom[nom]) {
+        parNom[nom] = { nom: nom, taches: [] };
+        sprints.push(parNom[nom]);
+      }
+      parNom[nom].taches.push(t);
+    });
+    sprints.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    return { sprints: sprints, backlog: backlog };
+  }
+
+  function tacheCorrespondRecherche(tache, recherche, personnes, cle) {
+    const q = String(recherche || "").trim().toLowerCase();
+    if (!q) return true;
+    const noms = (personnes || []).map(nomComplet).join(" ");
+    const texte = [
+      cle || "",
+      tache && tache.titre,
+      tache && tache.description,
+      tache && tache.priorite,
+      libelleStatut(tache),
+      sprintDe(tache),
+      etiquettesDe(tache).join(" "),
+      noms,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return texte.indexOf(q) !== -1;
+  }
+
+  function actionsMenuOnglet() {
+    return ["Renommer", "Déplacer l’onglet vers le haut", "Déplacer l’onglet vers le bas", "Supprimer"];
+  }
+
+  function ongletsNavigationDefaut() {
+    return [
+      { id: "resume", nom: "Résumé" },
+      { id: "liste", nom: "Liste" },
+      { id: "tableau", nom: "Tableau" },
+      { id: "backlog", nom: "Backlog" },
+      { id: "formulaire", nom: "Formulaires" },
+      { id: "developpement", nom: "Développement" },
+      { id: "chronologie", nom: "Chronologie" },
+      { id: "document", nom: "Documents" },
+      { id: "rapport", nom: "Rapports" },
+    ];
+  }
+
+  function deplacerOngletVersHaut(onglets, id) {
+    const liste = (onglets || []).map((o) => ({ id: o.id, nom: o.nom }));
+    const i = liste.findIndex((o) => o.id === id);
+    if (i <= 0) return liste;
+    const tmp = liste[i - 1];
+    liste[i - 1] = liste[i];
+    liste[i] = tmp;
+    return liste;
+  }
+
+  function deplacerOngletVersBas(onglets, id) {
+    const liste = (onglets || []).map((o) => ({ id: o.id, nom: o.nom }));
+    const i = liste.findIndex((o) => o.id === id);
+    if (i < 0 || i >= liste.length - 1) return liste;
+    const tmp = liste[i + 1];
+    liste[i + 1] = liste[i];
+    liste[i] = tmp;
+    return liste;
+  }
+
+  function renommerOnglet(onglets, id, nom) {
+    const texte = String(nom || "").trim();
+    return (onglets || []).map((o) => (o.id === id && texte ? { id: o.id, nom: texte } : { id: o.id, nom: o.nom }));
+  }
+
+  function supprimerOnglet(onglets, id) {
+    const liste = (onglets || []).filter((o) => o.id !== id);
+    return liste.length ? liste : (onglets || []).slice();
+  }
+
+  function vuesAjoutNavigation() {
+    return [
+      {
+        id: "calendrier",
+        nom: "Calendrier",
+        texte: "Découvrez la date d’échéance des tâches et jetez un coup d’œil au mois prochain.",
+      },
+      {
+        id: "chronologie",
+        nom: "Chronologie",
+        texte: "Suivez les tickets sur les mois, les semaines ou les trimestres.",
+      },
+      {
+        id: "liste",
+        nom: "Liste",
+        texte: "Affichez les tickets en tableau, avec les personnes et les dates.",
+      },
+      {
+        id: "pieces",
+        nom: "Pièces jointes",
+        texte: "Retrouvez les fichiers liés aux tickets.",
+      },
+      {
+        id: "raccourcis",
+        nom: "Raccourcis",
+        texte: "Ajoutez des liens utiles pour l’équipe.",
+      },
+      {
+        id: "archives",
+        nom: "Tickets archivés",
+        texte: "Consultez les tickets retirés du suivi courant.",
+      },
+      {
+        id: "versions",
+        nom: "Versions",
+        texte: "Suivez les versions et les livraisons du projet.",
+      },
+    ];
+  }
+
+  function ajouterOngletNavigation(onglets, vue) {
+    const liste = (onglets || []).map((o) => ({ id: o.id, nom: o.nom }));
+    if (!vue || !vue.id) return liste;
+    if (liste.some((o) => o.id === vue.id)) return liste;
+    liste.push({ id: vue.id, nom: vue.nom || vue.id });
+    return liste;
+  }
+
   const api = {
     initialeDepuisNom,
     nomComplet,
@@ -117,15 +658,57 @@
     titreAvecAssignes,
     estApprouvee,
     statutNormalise,
+    libelleStatut,
     estMarqueeTerminee,
     prerequisOuverts,
     estBloquee,
     peutDemarrer,
     texteBlocage,
     trierParOrdre,
+    trierPrerequisPuisDependantes,
+    peutOuvrir,
+    texteOuvertureBloquee,
+    initialesADroite,
     normaliserAssignes,
     normaliserPrerequis,
     statutPourNouvellesTables,
+    extraireSprintDepuisTitre,
+    titreAffiche,
+    sprintDe,
+    etiquettesDe,
+    etiquettesLigne,
+    sprintCourt,
+    prioriteNormalisee,
+    libellePriorite,
+    iconePriorite,
+    estimationDe,
+    dateEcheance,
+    estEnRetard,
+    formaterDateCourte,
+    formaterEcheanceJira,
+    attribuerCles,
+    grouperSprintPuisBacklog,
+    tacheCorrespondRecherche,
+    creeesDepuis,
+    echeanceDansLesJours,
+    totalEstimation,
+    statsResume,
+    statsDeveloppement,
+    anneeCouranteChronologie,
+    colonnesMoisChronologie,
+    colonnesEchelleChronologie,
+    moisChronologieTache,
+    actionsMenuOnglet,
+    ongletsNavigationDefaut,
+    deplacerOngletVersHaut,
+    deplacerOngletVersBas,
+    renommerOnglet,
+    supprimerOnglet,
+    vuesAjoutNavigation,
+    ajouterOngletNavigation,
+    libelleEtatListe,
+    libelleResolution,
+    dateMajTache,
   };
 
   if (typeof module !== "undefined" && module.exports) {
@@ -136,14 +719,18 @@
   if (typeof document === "undefined") return;
 
   const cfg = racine.ALLO_CONFIG || {};
-  if (!cfg.supabaseUrl || !cfg.supabaseCleAnon || !racine.supabase) return;
-
-  const sb = racine.supabase.createClient(cfg.supabaseUrl, cfg.supabaseCleAnon);
-  const URL_FN = cfg.supabaseUrl.replace(/\/+$/, "") + "/functions/v1/collaborateurs";
   const vue = document.body.dataset.vue || "toutes";
+  const apercuLocal =
+    /^(localhost|127\.0\.0\.1)$/i.test(String(racine.location && racine.location.hostname)) &&
+    /(?:\?|&)apercu=1(?:&|$)/.test(String(racine.location && racine.location.search));
+
+  if (!apercuLocal && (!cfg.supabaseUrl || !cfg.supabaseCleAnon || !racine.supabase)) return;
+
+  const sb = !apercuLocal ? racine.supabase.createClient(cfg.supabaseUrl, cfg.supabaseCleAnon) : null;
+  const URL_FN = cfg.supabaseUrl ? cfg.supabaseUrl.replace(/\/+$/, "") + "/functions/v1/collaborateurs" : "";
 
   const blocConnexion = document.getElementById("bloc-connexion");
-  const blocAttente = document.getElementById("bloc-attente"); // affiché tant qu'on ne sait pas si la personne est connectée
+  const blocAttente = document.getElementById("bloc-attente");
   const blocTaches = document.getElementById("bloc-taches");
   const formConnexion = document.getElementById("form-taches-connexion");
   const msgConnexion = document.getElementById("message");
@@ -152,6 +739,9 @@
   const btnDeconnexion = document.getElementById("btn-deconnexion");
   const btnActualiser = document.getElementById("btn-actualiser");
   const formCreer = document.getElementById("form-creer-tache");
+  const champRecherche = document.getElementById("taches-recherche");
+  const zoneFiltres = document.getElementById("taches-filtres-personnes");
+  const zoneVue = document.getElementById("vue-contenu");
 
   let etat = {
     admin: false,
@@ -159,7 +749,29 @@
     personnes: {},
     taches: [],
     tachesParId: {},
+    cles: {},
   };
+
+  let filtres = {
+    recherche: "",
+    personneId: "",
+    vueAffichee: (function () {
+      const hash = String((racine.location && racine.location.hash) || "").replace(/^#/, "");
+      if (vue === "toutes" && /^(resume|liste|tableau|backlog|developpement|formulaire|chronologie|document|rapport|calendrier|pieces|raccourcis|archives|versions)$/.test(hash)) return hash;
+      return vue === "toutes" ? "backlog" : "liste";
+    })(),
+  };
+
+  let ongletDev = "connexions";
+  let chronoOuvertes = {};
+  let chronoEchelle = "mois";
+  let chronoTriPersonne = false;
+  let ongletsNav = ongletsNavigationDefaut();
+  let menuOngletOuvert = "";
+  let menuPlusOuvert = false;
+  let menuAjoutOuvert = false;
+  let vueAjoutChoisie = "calendrier";
+  const ONGLETS_VISIBLES = 5;
 
   function afficherMsg(el, texte, estErreur) {
     if (!el) return;
@@ -210,6 +822,23 @@
     return ids.map((id) => etat.personnes[id]).filter(Boolean);
   }
 
+  function extraireChampsOptionnels(t) {
+    return {
+      sprint: t.sprint || "",
+      etiquettes: t.etiquettes || t.labels || [],
+      echeance: t.echeance || t.date_echeance || t.due_le || "",
+      numero: t.numero || 0,
+      estimation: t.estimation,
+      parent_id: t.parent_id || "",
+      indicateur: !!t.indicateur,
+      rapporteur_id: t.rapporteur_id || t.controleur_id || "",
+      resolution: t.resolution || "",
+      maj_le: t.maj_le || t.updated_at || "",
+      votes: t.votes || 0,
+      observateurs: t.observateurs || [],
+    };
+  }
+
   function normaliserTacheEquipe(t) {
     return {
       id: t.id,
@@ -224,14 +853,21 @@
       cree_le: t.cree_le,
       terminee_le: t.terminee_le,
       approuvee_le: t.approuvee_le,
+      controleur_id: t.controleur_id || "",
       prerequis_ids: t.prerequis_ids || [],
+      ...extraireChampsOptionnels(t),
     };
   }
 
   async function chargerDepuisNouvellesTables() {
     const membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, actif");
     if (membres.error) return null;
-    const taches = await sb.from("taches").select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id");
+    let taches = await sb
+      .from("taches")
+      .select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero");
+    if (taches.error) {
+      taches = await sb.from("taches").select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id");
+    }
     if (taches.error) return null;
     const assignes = await sb.from("taches_assignes").select("tache_id, user_id, ordre");
     const prereqs = await sb.from("taches_prerequis").select("tache_id, prerequis_id");
@@ -276,7 +912,9 @@
         cree_le: t.cree_le,
         terminee_le: t.terminee_le,
         approuvee_le: t.approuvee_le,
+        controleur_id: t.controleur_id || "",
         prerequis_ids: prereqParTache[t.id] || [],
+        ...extraireChampsOptionnels(t),
       })),
       source: "nouvelles-tables",
       membres: personnes.length,
@@ -307,30 +945,150 @@
           collaborateur_id: t.collaborateur_id || personne.id,
         })
       );
+      let personnes = [personne];
+      let toutes = taches;
+      try {
+        const lecture = await sb
+          .from("collaborateur_taches")
+          .select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, collaborateur_id, points");
+        if (!lecture.error && lecture.data && lecture.data.length) {
+          toutes = lecture.data.map((t) => normaliserTacheEquipe(t));
+        }
+      } catch (_) {}
+      try {
+        const equipe = await sb.from("collaborateurs").select("id, nom, role, actif");
+        if (!equipe.error && equipe.data && equipe.data.length) {
+          personnes = equipe.data.map((c) => ({
+            id: c.id,
+            nom: c.nom,
+            nom_affiche: c.nom,
+            role: c.role,
+          }));
+        }
+      } catch (_) {}
       return {
         admin: false,
         moiId: personne.id,
-        personnes: indexerPersonnes([personne]),
-        taches,
-        source: "espace-equipe-membre",
+        personnes: indexerPersonnes(personnes),
+        taches: toutes,
+        source: toutes.length > taches.length ? "espace-equipe-toutes" : "espace-equipe-membre",
       };
     }
   }
 
+  let apercuCharge = null;
+
+  function chargerApercuLocal() {
+    if (apercuCharge) return apercuCharge;
+    const personnes = [
+      { id: "p1", nom: "Camille Martin", nom_affiche: "Camille Martin" },
+      { id: "p2", nom: "Noah Bernard", nom_affiche: "Noah Bernard" },
+    ];
+    apercuCharge = {
+      admin: false,
+      moiId: "p1",
+      personnes: indexerPersonnes(personnes),
+      taches: [
+        {
+          id: "t1",
+          titre: "S1 Préparer la page forfaits",
+          description: "Mettre à jour les prix. #MVP",
+          assigne_ids: ["p1"],
+          controleur_id: "p1",
+          statut: "en_cours",
+          priorite: "haute",
+          ordre: 1,
+          cree_le: "2026-12-20T10:00:00Z",
+          echeance: "2026-12-30",
+          sprint: "Sprint 1",
+          etiquettes: ["MVP fonctionnel"],
+          estimation: 3,
+          prerequis_ids: [],
+        },
+        {
+          id: "t2",
+          titre: "Relire la page forfaits",
+          description: "Relecture finale",
+          assigne_ids: ["p2"],
+          controleur_id: "p1",
+          statut: "a_faire",
+          priorite: "normale",
+          ordre: 2,
+          cree_le: "2026-12-21T10:00:00Z",
+          echeance: "2026-12-22",
+          sprint: "Sprint 1",
+          etiquettes: ["catalogue"],
+          estimation: 2,
+          parent_id: "t1",
+          prerequis_ids: ["t1"],
+        },
+        {
+          id: "t3",
+          titre: "Publier le suivi interne",
+          description: "",
+          assigne_ids: ["p1", "p2"],
+          statut: "a_faire",
+          priorite: "basse",
+          ordre: 3,
+          cree_le: "2026-12-22T10:00:00Z",
+          etiquettes: ["authentification"],
+          estimation: 1,
+          prerequis_ids: [],
+        },
+        {
+          id: "t4",
+          titre: "Corriger le lien équipe",
+          description: "",
+          assigne_ids: ["p2"],
+          controleur_id: "p1",
+          statut: "terminee",
+          priorite: "normale",
+          ordre: 4,
+          cree_le: "2026-12-18T10:00:00Z",
+          terminee_le: "2026-12-27T10:00:00Z",
+          echeance: "2026-12-26",
+          sprint: "Sprint 4",
+          etiquettes: ["suivi interne"],
+          estimation: 2,
+          prerequis_ids: [],
+        },
+        {
+          id: "t5",
+          titre: "Valider les accès équipe",
+          description: "",
+          assigne_ids: ["p1"],
+          statut: "approuvee",
+          priorite: "haute",
+          ordre: 5,
+          cree_le: "2026-12-15T10:00:00Z",
+          approuvee_le: "2026-12-19T10:00:00Z",
+          points: 2,
+          estimation: 2,
+          etiquettes: ["accès"],
+          prerequis_ids: [],
+        },
+      ],
+      source: "apercu-local",
+    };
+    return apercuCharge;
+  }
+
   async function chargerDonnees() {
-    const nouvelles = await chargerDepuisNouvellesTables();
-    const charge =
-      nouvelles && nouvelles.membres
-        ? nouvelles
-        : await chargerDepuisEspaceEquipe();
+    const charge = apercuLocal
+      ? chargerApercuLocal()
+      : await (async () => {
+          const nouvelles = await chargerDepuisNouvellesTables();
+          return nouvelles && nouvelles.membres ? nouvelles : await chargerDepuisEspaceEquipe();
+        })();
     etat.admin = !!charge.admin;
     etat.moiId = charge.moiId || "";
     etat.personnes = charge.personnes || {};
-    etat.taches = trierParOrdre(charge.taches || []);
+    etat.taches = trierPrerequisPuisDependantes(charge.taches || []);
     etat.tachesParId = {};
     etat.taches.forEach((t) => {
       etat.tachesParId[t.id] = t;
     });
+    etat.cles = attribuerCles(etat.taches);
     etat.source = charge.source;
   }
 
@@ -339,78 +1097,59 @@
     return ids.indexOf(etat.moiId) !== -1 || tache.collaborateur_id === etat.moiId;
   }
 
-  function tachesVisibles(liste) {
-    if (etat.admin || vue === "toutes") return liste;
-    return (liste || []).filter(jeSuisAssigne);
+  function jeControle(tache) {
+    if (!tache) return false;
+    if (tache.controleur_id && etat.moiId && tache.controleur_id === etat.moiId) return true;
+    return false;
   }
 
-  function creerCarte(tache) {
-    const carte = document.createElement("article");
-    carte.className = "tache-carte";
-    const personnes = assignesDe(tache);
-    const titre = document.createElement("p");
-    titre.className = "tache-titre";
+  function peutApprouver(tache) {
+    return !!(etat.admin || jeControle(tache));
+  }
 
+  function tachesVisibles(liste) {
+    return liste || [];
+  }
+
+  function tachesFiltrees(liste) {
+    return (liste || []).filter((t) => {
+      if (filtres.personneId) {
+        const ids = t.assigne_ids && t.assigne_ids.length ? t.assigne_ids : t.collaborateur_id ? [t.collaborateur_id] : [];
+        if (ids.indexOf(filtres.personneId) === -1) return false;
+      }
+      return tacheCorrespondRecherche(t, filtres.recherche, assignesDe(t), etat.cles[t.id]);
+    });
+  }
+
+  function creerPastilles(tache) {
+    const zone = document.createElement("span");
+    zone.className = "tache-avatars";
+    const personnes = assignesDe(tache);
     (personnes.length ? personnes : [{ nom: "Sans nom" }]).slice(0, 2).forEach((p) => {
       const pastille = document.createElement("span");
       pastille.className = "tache-assigne";
+      pastille.title = nomComplet(p);
       const ini = document.createElement("span");
       ini.className = "tache-initiale";
-      ini.textContent = initialeDepuisNom(nomComplet(p));
-      const nom = document.createElement("span");
-      nom.className = "tache-nom";
-      nom.textContent = nomComplet(p);
+      ini.textContent = (p.initiale || initialeDepuisNom(nomComplet(p))).slice(0, 2).toUpperCase();
       pastille.appendChild(ini);
-      pastille.appendChild(nom);
-      titre.appendChild(pastille);
+      zone.appendChild(pastille);
     });
+    return zone;
+  }
 
-    const sep = document.createElement("span");
-    sep.className = "tache-sep";
-    sep.textContent = " · ";
-    titre.appendChild(sep);
-    const texte = document.createElement("span");
-    texte.textContent = tache.titre || "";
-    titre.appendChild(texte);
-    carte.appendChild(titre);
-
-    if (tache.description) {
-      const desc = document.createElement("p");
-      desc.className = "tache-desc";
-      desc.textContent = tache.description;
-      carte.appendChild(desc);
-    }
-
-    const infos = document.createElement("p");
-    infos.className = "tache-infos";
-    const statut = statutNormalise(tache);
-    const libStatut = {
-      a_faire: "À faire",
-      en_cours: "En cours",
-      terminee: "Terminée",
-      approuvee: "Approuvée",
-    };
-    const bloque = estBloquee(tache, etat.tachesParId);
-    const dates = [];
-    if (tache.terminee_le) dates.push("Fin : " + String(tache.terminee_le).slice(0, 10));
-    if (tache.approuvee_le) dates.push("Approuvée : " + String(tache.approuvee_le).slice(0, 10));
-    infos.textContent =
-      (tache.ordre ? "Ordre " + tache.ordre + " · " : "") +
-      (libStatut[statut] || statut) +
-      (bloque ? " · Bloquée" : "") +
-      (tache.priorite ? " · " + tache.priorite : "") +
-      (dates.length ? " · " + dates.join(" · ") : "");
-    carte.appendChild(infos);
-
-    if (bloque) {
-      const attente = document.createElement("p");
-      attente.className = "tache-attente";
-      attente.textContent = texteBlocage(tache, etat.tachesParId);
-      carte.appendChild(attente);
-    }
-
+  function creerActions(tache) {
     const actions = document.createElement("div");
     actions.className = "tache-actions";
+    const statut = statutNormalise(tache);
+
+    if (!peutOuvrir(tache, etat.tachesParId)) {
+      const bloque = document.createElement("span");
+      bloque.className = "tache-attente";
+      bloque.textContent = "Verrouillée";
+      actions.appendChild(bloque);
+      return actions;
+    }
 
     if (jeSuisAssigne(tache) && statut === "a_faire") {
       const btn = document.createElement("button");
@@ -435,7 +1174,7 @@
       actions.appendChild(btn);
     }
 
-    if (etat.admin && statut === "terminee") {
+    if (peutApprouver(tache) && statut === "terminee") {
       const sel = document.createElement("select");
       sel.setAttribute("aria-label", "Points de la tâche");
       [["1", "1 point"], ["2", "2 points"], ["3", "3 points"]].forEach(([v, lib]) => {
@@ -453,44 +1192,2122 @@
       actions.appendChild(btn);
     }
 
-    if (actions.childNodes.length) carte.appendChild(actions);
-    return carte;
+    return actions;
   }
 
-  function remplirListe(id, taches, vide) {
-    const zone = document.getElementById(id);
-    if (!zone) return;
-    zone.textContent = "";
+  function lienTache(tache) {
+    const cle = etat.cles[tache.id] || tache.id;
+    return racine.location.origin + racine.location.pathname + racine.location.search + "#tache-" + encodeURIComponent(cle);
+  }
+
+  function fermerMenus() {
+    document.querySelectorAll(".tache-menu").forEach((m) => m.remove());
+  }
+
+  function ouvrirDetail(tache) {
+    if (!peutOuvrir(tache, etat.tachesParId)) {
+      afficherMsg(msgTaches, texteOuvertureBloquee(tache, etat.tachesParId), true);
+      return;
+    }
+    let panneau = document.getElementById("tache-detail");
+    if (!panneau) {
+      panneau = document.createElement("aside");
+      panneau.id = "tache-detail";
+      panneau.className = "tache-detail";
+      document.body.appendChild(panneau);
+    }
+    const cle = etat.cles[tache.id] || "ALLO";
+    panneau.hidden = false;
+    panneau.textContent = "";
+    const fermer = document.createElement("button");
+    fermer.type = "button";
+    fermer.className = "bouton bouton-contour-clair bouton-petit";
+    fermer.textContent = "Fermer";
+    fermer.addEventListener("click", () => {
+      panneau.hidden = true;
+      if (String(racine.location.hash || "").indexOf("#tache-") === 0) {
+        racine.history.replaceState(null, "", racine.location.pathname + racine.location.search);
+      }
+    });
+    const h = document.createElement("h2");
+    h.textContent = cle + " · " + (tache.titre || "");
+    const infos = document.createElement("p");
+    infos.textContent =
+      libelleStatut(tache) +
+      " · " +
+      libellePriorite(tache) +
+      (sprintCourt(tache) ? " · " + sprintCourt(tache) : "") +
+      (estimationDe(tache) ? " · estimation " + estimationDe(tache) : "");
+    panneau.appendChild(fermer);
+    panneau.appendChild(h);
+    panneau.appendChild(infos);
+    if (tache.description) {
+      const d = document.createElement("p");
+      d.textContent = tache.description;
+      panneau.appendChild(d);
+    }
+    const qui = document.createElement("p");
+    qui.textContent = "Assignée à : " + libelleAssignes(assignesDe(tache));
+    panneau.appendChild(qui);
+    if (tache.parent_id && etat.tachesParId[tache.parent_id]) {
+      const parent = document.createElement("p");
+      parent.textContent =
+        "Parent : " + (etat.cles[tache.parent_id] || "") + " " + (etat.tachesParId[tache.parent_id].titre || "");
+      panneau.appendChild(parent);
+    }
+    if ((tache.prerequis_ids || []).length) {
+      const pre = document.createElement("p");
+      pre.textContent =
+        "Prérequis : " +
+        tache.prerequis_ids
+          .map((id) => (etat.cles[id] || "") + " " + ((etat.tachesParId[id] && etat.tachesParId[id].titre) || ""))
+          .join(", ");
+      panneau.appendChild(pre);
+    }
+    panneau.appendChild(creerActions(tache));
+    racine.location.hash = "tache-" + encodeURIComponent(cle);
+  }
+
+  async function appliquerChamp(tache, champs) {
+    Object.keys(champs).forEach((k) => {
+      tache[k] = champs[k];
+    });
+    if (apercuLocal) {
+      await demarrerEspace();
+      return;
+    }
+    try {
+      if (etat.source === "nouvelles-tables") {
+        const maj = await sb.from("taches").update(champs).eq("id", tache.id);
+        if (maj.error) throw new Error(maj.error.message);
+      }
+      await demarrerEspace();
+    } catch (err) {
+      afficherMsg(msgTaches, err.message, true);
+    }
+  }
+
+  function messageListe(texte) {
+    afficherMsg(msgTaches, texte, false);
+  }
+
+  async function clonerTache(tache) {
+    if (!apercuLocal || !apercuCharge) {
+      messageListe("Le clonage est disponible dans l’aperçu local.");
+      return;
+    }
+    const copie = JSON.parse(JSON.stringify(tache));
+    copie.id = "t" + Date.now();
+    copie.titre = (tache.titre || "") + " (copie)";
+    copie.ordre = (Number(tache.ordre) || 0) + 1;
+    apercuCharge.taches.push(copie);
+    await demarrerEspace();
+  }
+
+  async function supprimerTache(tache) {
+    if (!apercuLocal || !apercuCharge) {
+      messageListe("La suppression est disponible dans l’aperçu local.");
+      return;
+    }
+    apercuCharge.taches = apercuCharge.taches.filter((t) => t.id !== tache.id);
+    await demarrerEspace();
+  }
+
+  function ouvrirMenuListe(tache, bouton) {
+    fermerMenus();
+    const menu = document.createElement("div");
+    menu.className = "tache-menu tache-menu-liste";
+    const options = [
+      ["Afficher le ticket", () => ouvrirDetail(tache)],
+      ["Commentaire", () => {
+        const texte = racine.prompt("Commentaire pour " + (etat.cles[tache.id] || "la tâche"));
+        if (texte) return appliquerChamp(tache, { description: ((tache.description || "") + "\n" + texte).trim() });
+      }],
+      ["Journal de travail", () => {
+        ouvrirDetail(tache);
+        messageListe("Journal : créée le " + formaterDateListe(tache.cree_le) + ", mise à jour le " + formaterDateListe(dateMajTache(tache)) + ".");
+      }],
+      ["Connexes", () => {
+        const liens = [];
+        if (tache.parent_id) liens.push("Parent " + (etat.cles[tache.parent_id] || tache.parent_id));
+        (tache.prerequis_ids || []).forEach((id) => liens.push("Prérequis " + (etat.cles[id] || id)));
+        messageListe(liens.length ? liens.join(" · ") : "Aucun ticket connexe.");
+      }],
+      ["Channel", () => messageListe("Aucun channel n’est relié à ce ticket.")],
+      ["Tableau AG", () => {
+        filtres.vueAffichee = "tableau";
+        rendre();
+      }],
+      ["Classé en premier", () => {
+        const min = Math.min.apply(null, etat.taches.map((t) => Number(t.ordre) || 0).concat([0]));
+        return appliquerChamp(tache, { ordre: min - 1 });
+      }],
+      ["Classé en dernier", () => {
+        const max = Math.max.apply(null, etat.taches.map((t) => Number(t.ordre) || 0).concat([0]));
+        return appliquerChamp(tache, { ordre: max + 1 });
+      }],
+      ["Joindre des fichiers", () => messageListe("L’ajout de fichiers n’est pas encore branché.")],
+      ["Ajouter un vote", () => appliquerChamp(tache, { votes: (Number(tache.votes) || 0) + 1 })],
+      ["Afficher les votants", () => messageListe((Number(tache.votes) || 0) + " vote(s).")],
+      ["Observer le ticket", () => {
+        const liste = (tache.observateurs || []).slice();
+        if (etat.moiId && liste.indexOf(etat.moiId) === -1) liste.push(etat.moiId);
+        return appliquerChamp(tache, { observateurs: liste });
+      }],
+      ["Observateur", () => {
+        const noms = (tache.observateurs || []).map((id) => (etat.personnes[id] ? nomComplet(etat.personnes[id]) : id));
+        messageListe(noms.length ? "Observateurs : " + noms.join(", ") : "Aucun observateur.");
+      }],
+      ["Convertir en sous-tâche", () => {
+        const choix = etat.taches.filter((t) => t.id !== tache.id);
+        if (!choix.length) return;
+        return appliquerChamp(tache, { parent_id: tache.parent_id || choix[0].id });
+      }],
+      ["Déplacer", () => {
+        const actuel = sprintDe(tache);
+        const suivant = actuel === "Sprint 1" ? "Sprint 4" : actuel === "Sprint 4" ? "" : "Sprint 1";
+        return appliquerChamp(tache, { sprint: suivant });
+      }],
+      ["Cloner", () => clonerTache(tache)],
+      ["Supprimer", () => supprimerTache(tache)],
+      ["Archiver", () => appliquerChamp(tache, { archivee: true, resolution: "Archivée" })],
+      ["Associer le ticket", () => {
+        const choix = etat.taches.filter((t) => t.id !== tache.id);
+        if (!choix.length) return;
+        const ids = (tache.prerequis_ids || []).slice();
+        if (ids.indexOf(choix[0].id) === -1) ids.push(choix[0].id);
+        return appliquerChamp(tache, { prerequis_ids: ids });
+      }],
+    ];
+    options.forEach(([lib, action]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = lib;
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        fermerMenus();
+        action();
+      });
+      menu.appendChild(b);
+    });
+    bouton.parentElement.appendChild(menu);
+    setTimeout(() => {
+      document.addEventListener("click", fermerMenus, { once: true });
+    }, 0);
+  }
+
+  function ouvrirMenuActions(tache, bouton) {
+    fermerMenus();
+    const menu = document.createElement("div");
+    menu.className = "tache-menu";
+    const options = [
+      ["Copier le lien", async () => {
+        try {
+          await navigator.clipboard.writeText(lienTache(tache));
+          afficherMsg(msgTaches, "Lien copié.", false);
+        } catch (_) {
+          afficherMsg(msgTaches, lienTache(tache), false);
+        }
+      }],
+      [tache.indicateur ? "Retirer l’indicateur" : "Ajouter un indicateur", () => appliquerChamp(tache, { indicateur: !tache.indicateur })],
+      ["Retirer l’assigné", () => appliquerChamp(tache, { assigne_ids: [], collaborateur_id: "" })],
+      ["Changer la priorité", () => {
+        const suite = { basse: "normale", normale: "haute", haute: "basse" };
+        return appliquerChamp(tache, { priorite: suite[prioriteNormalisee(tache)] || "normale" });
+      }],
+      ["Définir un parent", () => {
+        const choix = etat.taches.filter((t) => t.id !== tache.id);
+        if (!choix.length) return;
+        const actuel = choix.findIndex((t) => t.id === tache.parent_id);
+        const suivant = choix[(actuel + 1) % choix.length];
+        return appliquerChamp(tache, { parent_id: suivant.id });
+      }],
+    ];
+    options.forEach(([lib, action]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = lib;
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        fermerMenus();
+        action();
+      });
+      menu.appendChild(b);
+    });
+    bouton.parentElement.appendChild(menu);
+    setTimeout(() => {
+      document.addEventListener("click", fermerMenus, { once: true });
+    }, 0);
+  }
+
+  function creerBoutonDetail(tache, libelle, classe) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tache-outil " + classe;
+    btn.title = "Ouvrir le détail de la tâche";
+    btn.setAttribute("aria-label", libelle);
+    btn.textContent = classe === "est-case" ? "" : libelle;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ouvrirDetail(tache);
+    });
+    return btn;
+  }
+
+  function creerLigne(tache) {
+    const ouverte = peutOuvrir(tache, etat.tachesParId);
+    const ligne = document.createElement("article");
+    ligne.className = "tache-ligne";
+    if (!ouverte || estBloquee(tache, etat.tachesParId)) ligne.classList.add("est-bloquee");
+    if (jeControle(tache)) ligne.classList.add("est-controlee");
+    if (!ouverte) ligne.classList.add("est-verrouillee");
+    if (tache.indicateur) ligne.classList.add("est-indiquee");
+
+    const principale = document.createElement("div");
+    principale.className = "tache-ligne-principale";
+
+    const outils = document.createElement("div");
+    outils.className = "tache-outils-ligne";
+    outils.appendChild(creerBoutonDetail(tache, "Sélectionner et ouvrir le détail", "est-case"));
+    outils.appendChild(creerBoutonDetail(tache, "▣", "est-type"));
+    outils.appendChild(creerBoutonDetail(tache, "↗", "est-ouvrir"));
+    principale.appendChild(outils);
+
+    const cle = document.createElement("span");
+    cle.className = "tache-cle";
+    cle.textContent = etat.cles[tache.id] || "ALLO";
+    const titreTexte = document.createElement("span");
+    titreTexte.className = "tache-titre";
+    titreTexte.textContent = tache.titre || "";
+    principale.appendChild(cle);
+    principale.appendChild(titreTexte);
+
+    const sprint = document.createElement("span");
+    sprint.className = "tache-sprint";
+    sprint.textContent = sprintCourt(tache);
+    principale.appendChild(sprint);
+
+    const labels = document.createElement("span");
+    labels.className = "tache-labels";
+    etiquettesLigne(tache).forEach((lib) => {
+      const chip = document.createElement("span");
+      chip.className = "tache-label";
+      chip.textContent = lib;
+      labels.appendChild(chip);
+    });
+    principale.appendChild(labels);
+
+    const badge = document.createElement("button");
+    badge.type = "button";
+    badge.className = "tache-statut tache-statut-" + statutNormalise(tache);
+    badge.textContent = !ouverte || estBloquee(tache, etat.tachesParId) ? "Bloquée" : libelleStatut(tache);
+    badge.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!ouverte) {
+        afficherMsg(msgTaches, texteOuvertureBloquee(tache, etat.tachesParId), true);
+        return;
+      }
+      ouvrirDetail(tache);
+    });
+    principale.appendChild(badge);
+
+    const date = dateEcheance(tache);
+    const echeance = document.createElement("span");
+    echeance.className = "tache-echeance" + (date && estEnRetard(tache) ? " est-retard" : "");
+    echeance.textContent = date ? formaterEcheanceJira(date) + (estEnRetard(tache) ? " ⚠" : "") : "";
+    principale.appendChild(echeance);
+
+    const estimate = document.createElement("span");
+    estimate.className = "tache-estimate";
+    estimate.title = "Story estimate";
+    estimate.textContent = estimationDe(tache) || "—";
+    principale.appendChild(estimate);
+
+    const priorite = document.createElement("span");
+    priorite.className = "tache-priorite tache-priorite-" + prioriteNormalisee(tache);
+    priorite.title = libellePriorite(tache);
+    priorite.textContent = iconePriorite(tache) + " " + libellePriorite(tache);
+    principale.appendChild(priorite);
+
+    if (jeControle(tache)) {
+      const ctrl = document.createElement("span");
+      ctrl.className = "tache-controle";
+      ctrl.textContent = "À contrôler";
+      principale.appendChild(ctrl);
+    }
+
+    const droite = document.createElement("div");
+    droite.className = "tache-ligne-droite";
+    droite.title = libelleAssignes(assignesDe(tache));
+    droite.appendChild(creerPastilles(tache));
+    principale.appendChild(droite);
+
+    const plus = document.createElement("div");
+    plus.className = "tache-plus";
+    const btnPlus = document.createElement("button");
+    btnPlus.type = "button";
+    btnPlus.className = "tache-outil est-plus";
+    btnPlus.setAttribute("aria-label", "Plus d’actions");
+    btnPlus.textContent = "⋯";
+    btnPlus.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ouvrirMenuActions(tache, btnPlus);
+    });
+    plus.appendChild(btnPlus);
+    principale.appendChild(plus);
+    ligne.appendChild(principale);
+
+    const details = document.createElement("div");
+    details.className = "tache-ligne-details";
+    if (ouverte && tache.description) {
+      const desc = document.createElement("p");
+      desc.className = "tache-desc";
+      desc.textContent = tache.description;
+      details.appendChild(desc);
+    }
+    if ((tache.prerequis_ids || []).length) {
+      const pre = document.createElement("p");
+      pre.className = "tache-prerequis";
+      const noms = (tache.prerequis_ids || [])
+        .map((id) => {
+          const p = etat.tachesParId[id];
+          return (etat.cles[id] || "") + (p && p.titre ? " " + p.titre : "");
+        })
+        .filter(Boolean);
+      pre.textContent = "Prérequis : " + (noms.join(", ") || tache.prerequis_ids.join(", "));
+      details.appendChild(pre);
+    }
+    if (!ouverte) {
+      const attente = document.createElement("p");
+      attente.className = "tache-attente";
+      attente.textContent = texteOuvertureBloquee(tache, etat.tachesParId);
+      details.appendChild(attente);
+    } else if (estBloquee(tache, etat.tachesParId)) {
+      const attente = document.createElement("p");
+      attente.className = "tache-attente";
+      attente.textContent = "Bloquée · " + texteBlocage(tache, etat.tachesParId);
+      details.appendChild(attente);
+    }
+    if (details.childNodes.length) ligne.appendChild(details);
+
+    ligne.addEventListener("click", (e) => {
+      if (e.target.closest("button, select, a, .tache-menu")) return;
+      ouvrirDetail(tache);
+    });
+
+    return ligne;
+  }
+
+  function creerLigneBacklog(tache) {
+    const ouverte = peutOuvrir(tache, etat.tachesParId);
+    const ligne = document.createElement("div");
+    ligne.className = "tache-backlog-ligne";
+    if (!ouverte || estBloquee(tache, etat.tachesParId)) ligne.classList.add("est-bloquee");
+    if (!ouverte) ligne.classList.add("est-verrouillee");
+    if (tache.indicateur) ligne.classList.add("est-indiquee");
+
+    const type = document.createElement("span");
+    type.className = "tache-backlog-type" + (statutNormalise(tache) === "approuvee" ? " est-faite" : "");
+    type.title = "Tâche";
+    type.setAttribute("aria-hidden", "true");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("width", "14");
+    svg.setAttribute("height", "14");
+    svg.setAttribute("focusable", "false");
+    const marque = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    marque.setAttribute("d", "M3.2 1.4h9.6c.4 0 .7.3.7.7v12.1c0 .5-.6.8-1 .5L8 11.6l-4.5 3.1c-.4.3-1 0-1-.5V2.1c0-.4.3-.7.7-.7z");
+    marque.setAttribute("fill", "currentColor");
+    svg.appendChild(marque);
+    type.appendChild(svg);
+
+    const cle = document.createElement("button");
+    cle.type = "button";
+    cle.className = "tache-backlog-cle";
+    cle.textContent = etat.cles[tache.id] || "ALLO";
+    cle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ouvrirDetail(tache);
+    });
+
+    const titre = document.createElement("span");
+    titre.className = "tache-backlog-titre";
+    titre.textContent = titreAffiche(tache);
+    titre.title = titreAffiche(tache);
+
+    const labels = document.createElement("span");
+    labels.className = "tache-backlog-labels";
+    etiquettesLigne(tache).slice(0, 1).forEach((lib) => {
+      const chip = document.createElement("span");
+      chip.className = "tache-backlog-label";
+      chip.textContent = lib;
+      chip.title = lib;
+      labels.appendChild(chip);
+    });
+
+    const statut = document.createElement("button");
+    statut.type = "button";
+    statut.className = "tache-backlog-statut tache-statut-" + statutNormalise(tache);
+    statut.textContent = (!ouverte || estBloquee(tache, etat.tachesParId) ? "Bloquée" : libelleStatut(tache)) + " ▾";
+    statut.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ouvrirDetail(tache);
+    });
+
+    const date = dateEcheance(tache);
+    const echeance = document.createElement("span");
+    echeance.className = "tache-backlog-echeance" + (date && estEnRetard(tache) ? " est-retard" : "");
+    echeance.textContent = date ? formaterDateCourte(date) + (estEnRetard(tache) ? " ⚠" : "") : "";
+
+    const estimate = document.createElement("span");
+    estimate.className = "tache-backlog-estimate";
+    estimate.textContent = estimationDe(tache) || "–";
+
+    const priorite = document.createElement("span");
+    priorite.className = "tache-backlog-priorite tache-priorite-" + prioriteNormalisee(tache);
+    priorite.title = libellePriorite(tache);
+    priorite.textContent = iconePriorite(tache);
+
+    const personne = document.createElement("span");
+    personne.className = "tache-backlog-personne";
+    const gens = assignesDe(tache);
+    if (!gens.length) {
+      personne.textContent = "?";
+    } else {
+      gens.slice(0, 2).forEach((p) => {
+        const pastille = document.createElement("span");
+        pastille.className = "tache-initiale";
+        pastille.title = nomComplet(p);
+        pastille.textContent = (p.initiale || initialeDepuisNom(nomComplet(p))).slice(0, 2).toUpperCase();
+        personne.appendChild(pastille);
+      });
+    }
+
+    ligne.appendChild(type);
+    ligne.appendChild(cle);
+    ligne.appendChild(titre);
+    ligne.appendChild(labels);
+    ligne.appendChild(statut);
+    ligne.appendChild(echeance);
+    ligne.appendChild(estimate);
+    ligne.appendChild(priorite);
+    ligne.appendChild(personne);
+    ligne.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      ouvrirDetail(tache);
+    });
+    return ligne;
+  }
+
+  function creerTableauBacklog(taches, vide) {
     if (!taches.length) {
       const p = document.createElement("p");
       p.className = "taches-vide";
       p.textContent = vide;
-      zone.appendChild(p);
+      return p;
+    }
+    const liste = document.createElement("div");
+    liste.className = "taches-backlog-liste";
+    trierPrerequisPuisDependantes(taches).forEach((t) => liste.appendChild(creerLigneBacklog(t)));
+    return liste;
+  }
+
+  function creerSectionBacklog(titre, taches, vide) {
+    const section = document.createElement("section");
+    section.className = "taches-backlog-section";
+    const tete = document.createElement("div");
+    tete.className = "taches-backlog-tete";
+    const caseSel = document.createElement("input");
+    caseSel.type = "checkbox";
+    caseSel.setAttribute("aria-label", "Sélectionner " + titre);
+    const h = document.createElement("h2");
+    h.textContent = titre + " (" + taches.length + " ticket" + (taches.length > 1 ? "s" : "") + ")";
+    const compteurs = document.createElement("span");
+    compteurs.className = "taches-backlog-compteurs";
+    compteurs.textContent =
+      taches.filter((t) => statutNormalise(t) === "a_faire").length +
+      "  " +
+      taches.filter((t) => statutNormalise(t) === "en_cours").length +
+      "  " +
+      taches.filter((t) => statutNormalise(t) === "terminee" || statutNormalise(t) === "approuvee").length;
+    tete.appendChild(caseSel);
+    tete.appendChild(h);
+    tete.appendChild(compteurs);
+    section.appendChild(tete);
+    section.appendChild(creerTableauBacklog(taches, vide));
+    return section;
+  }
+
+  async function creerTacheBacklogRapide(titre) {
+    const texte = String(titre || "").trim();
+    if (!texte) throw new Error("Écrivez un titre.");
+    const assigne = etat.moiId || Object.keys(etat.personnes)[0] || "";
+    if (apercuLocal) {
+      const charge = chargerApercuLocal();
+      charge.taches.push({
+        id: "t" + Date.now(),
+        titre: texte,
+        description: "",
+        assigne_ids: assigne ? [assigne] : [],
+        controleur_id: etat.moiId || "",
+        statut: "a_faire",
+        priorite: "normale",
+        ordre: charge.taches.length + 1,
+        cree_le: new Date().toISOString(),
+        sprint: "",
+        etiquettes: [],
+        prerequis_ids: [],
+      });
       return;
     }
-    taches.forEach((t) => zone.appendChild(creerCarte(t)));
+    if (!formCreer) throw new Error("Le formulaire de création n’est pas disponible.");
+    formCreer.titre.value = texte;
+    if (formCreer.sprint) formCreer.sprint.value = "";
+    if (formCreer.assigne_1 && assigne) formCreer.assigne_1.value = assigne;
+    await creerTacheDepuisFormulaire();
+  }
+
+  function ouvrirCreationInlineBacklog(zone) {
+    const existante = zone.querySelector(".taches-backlog-inline");
+    if (existante) {
+      const champ = existante.querySelector("input");
+      if (champ) champ.focus();
+      return;
+    }
+    const sections = zone.querySelectorAll(".taches-backlog-section");
+    const cible = sections[sections.length - 1] || zone;
+    const form = document.createElement("form");
+    form.className = "taches-backlog-inline";
+    const champ = document.createElement("input");
+    champ.type = "text";
+    champ.required = true;
+    champ.placeholder = "Que faut-il faire ?";
+    champ.setAttribute("aria-label", "Titre de la nouvelle tâche");
+    const valider = document.createElement("button");
+    valider.type = "submit";
+    valider.className = "taches-liste-creer";
+    valider.textContent = "Créer";
+    form.appendChild(champ);
+    form.appendChild(valider);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await creerTacheBacklogRapide(champ.value);
+        await demarrerEspace();
+        afficherMsg(msgTaches, "Tâche créée dans le backlog.", false);
+      } catch (err) {
+        afficherMsg(msgTaches, err.message, true);
+      }
+    });
+    cible.appendChild(form);
+    champ.focus();
+  }
+
+  function creerBoutonCreerBacklog(zone, enBas) {
+    const creer = document.createElement("button");
+    creer.type = "button";
+    creer.className = "taches-liste-creer";
+    creer.textContent = "+ Créer";
+    creer.addEventListener("click", () => {
+      if (enBas) {
+        ouvrirCreationInlineBacklog(zone);
+        return;
+      }
+      const champ = formCreer && formCreer.querySelector("[name=titre]");
+      if (formCreer) formCreer.hidden = false;
+      if (champ) champ.focus();
+    });
+    return creer;
+  }
+
+  function creerTableau(taches, vide) {
+    if (!taches.length) {
+      const p = document.createElement("p");
+      p.className = "taches-vide";
+      p.textContent = vide;
+      return p;
+    }
+    const liste = document.createElement("div");
+    liste.className = "taches-liste";
+    trierPrerequisPuisDependantes(taches).forEach((t) => liste.appendChild(creerLigne(t)));
+    return liste;
+  }
+
+  function formaterDateListe(valeur) {
+    const jour = String(valeur || "").slice(0, 10);
+    return jour ? formaterDateCourte(jour) || jour : "—";
+  }
+
+  function nomRapporteur(tache) {
+    const id = (tache && (tache.rapporteur_id || tache.controleur_id)) || "";
+    const personne = id && etat.personnes[id];
+    return personne ? nomComplet(personne) : "—";
+  }
+
+  function creerCelluleListe(texte, classe) {
+    const cell = document.createElement("span");
+    cell.className = "tache-liste-cell" + (classe ? " " + classe : "");
+    cell.textContent = texte || "—";
+    return cell;
+  }
+
+  function creerLigneListe(tache) {
+    const ouverte = peutOuvrir(tache, etat.tachesParId);
+    const ligne = document.createElement("div");
+    ligne.className = "tache-liste-ligne";
+    if (!ouverte || estBloquee(tache, etat.tachesParId)) ligne.classList.add("est-bloquee");
+    if (!ouverte) ligne.classList.add("est-verrouillee");
+    if (tache.indicateur) ligne.classList.add("est-indiquee");
+
+    const caseSel = document.createElement("input");
+    caseSel.type = "checkbox";
+    caseSel.className = "tache-liste-case";
+    caseSel.setAttribute("aria-label", "Sélectionner " + (etat.cles[tache.id] || "la tâche"));
+    caseSel.addEventListener("click", (e) => e.stopPropagation());
+
+    const ticket = document.createElement("div");
+    ticket.className = "tache-liste-ticket";
+    const type = document.createElement("span");
+    type.className = "tache-liste-type";
+    type.title = "Tâche";
+    type.textContent = "⚡";
+    const cle = document.createElement("button");
+    cle.type = "button";
+    cle.className = "tache-liste-cle";
+    cle.textContent = etat.cles[tache.id] || "ALLO";
+    cle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ouvrirDetail(tache);
+    });
+    const titre = document.createElement("span");
+    titre.className = "tache-liste-titre";
+    titre.textContent = tache.titre || "";
+    ticket.appendChild(type);
+    ticket.appendChild(cle);
+    ticket.appendChild(titre);
+    if (!ouverte) {
+      const lock = document.createElement("span");
+      lock.className = "tache-liste-lock";
+      lock.textContent = "Bloquée";
+      ticket.appendChild(lock);
+    }
+
+    const personne = document.createElement("div");
+    personne.className = "tache-liste-personne";
+    const gens = assignesDe(tache);
+    if (!gens.length) {
+      personne.textContent = "Non assignée";
+    } else {
+      gens.forEach((p) => {
+        const bloc = document.createElement("span");
+        bloc.className = "tache-liste-assigne";
+        const pastille = document.createElement("span");
+        pastille.className = "tache-initiale";
+        pastille.textContent = (p.initiale || initialeDepuisNom(nomComplet(p))).slice(0, 2).toUpperCase();
+        const nom = document.createElement("span");
+        nom.className = "tache-liste-nom";
+        nom.textContent = nomComplet(p);
+        bloc.appendChild(pastille);
+        bloc.appendChild(nom);
+        personne.appendChild(bloc);
+      });
+    }
+
+    const plus = document.createElement("div");
+    plus.className = "tache-plus";
+    const btnPlus = document.createElement("button");
+    btnPlus.type = "button";
+    btnPlus.className = "tache-outil est-plus";
+    btnPlus.setAttribute("aria-label", "Plus d’actions");
+    btnPlus.textContent = "⋯";
+    btnPlus.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ouvrirMenuListe(tache, btnPlus);
+    });
+    plus.appendChild(btnPlus);
+
+    ligne.appendChild(caseSel);
+    ligne.appendChild(ticket);
+    ligne.appendChild(personne);
+    ligne.appendChild(creerCelluleListe(nomRapporteur(tache)));
+    ligne.appendChild(creerCelluleListe(iconePriorite(tache) + " " + libellePriorite(tache), "tache-priorite tache-priorite-" + prioriteNormalisee(tache)));
+    ligne.appendChild(creerCelluleListe(libelleEtatListe(tache)));
+    ligne.appendChild(creerCelluleListe(libelleResolution(tache)));
+    ligne.appendChild(creerCelluleListe(formaterDateListe(tache.cree_le)));
+    ligne.appendChild(creerCelluleListe(formaterDateListe(dateMajTache(tache))));
+    ligne.appendChild(creerCelluleListe(dateEcheance(tache) ? formaterEcheanceJira(dateEcheance(tache)) : "—"));
+    ligne.appendChild(plus);
+    ligne.addEventListener("click", (e) => {
+      if (e.target.closest("button, input, .tache-menu")) return;
+      ouvrirDetail(tache);
+    });
+    return ligne;
+  }
+
+  function rendreListe(taches) {
+    const zone = document.createElement("div");
+    zone.className = "taches-liste-jira";
+
+    const barre = document.createElement("div");
+    barre.className = "taches-liste-barre";
+    const filtrer = document.createElement("button");
+    filtrer.type = "button";
+    filtrer.className = "taches-liste-outil";
+    filtrer.textContent = filtres.personneId || filtres.recherche ? "Filtrer 1" : "Filtrer";
+    filtrer.addEventListener("click", () => {
+      if (champRecherche) champRecherche.focus();
+    });
+    const regrouper = document.createElement("button");
+    regrouper.type = "button";
+    regrouper.className = "taches-liste-outil";
+    regrouper.textContent = "Regrouper";
+    regrouper.addEventListener("click", () => {
+      filtres.vueAffichee = "backlog";
+      rendre();
+    });
+    barre.appendChild(filtrer);
+    barre.appendChild(regrouper);
+    zone.appendChild(barre);
+
+    const table = document.createElement("div");
+    table.className = "taches-liste-table";
+    const entete = document.createElement("div");
+    entete.className = "tache-liste-ligne tache-liste-entete";
+    const caseTout = document.createElement("input");
+    caseTout.type = "checkbox";
+    caseTout.className = "tache-liste-case";
+    caseTout.setAttribute("aria-label", "Tout sélectionner");
+    const tickets = document.createElement("span");
+    tickets.textContent = "Tickets";
+    const personnes = document.createElement("span");
+    personnes.textContent = "Personne";
+    entete.appendChild(caseTout);
+    entete.appendChild(tickets);
+    entete.appendChild(personnes);
+    ["Rapporteur", "Priorité", "État", "Résolution", "Création", "Mise à jour", "Date d’échéance", ""].forEach((lib) => {
+      const col = document.createElement("span");
+      col.textContent = lib;
+      entete.appendChild(col);
+    });
+    table.appendChild(entete);
+
+    if (!taches.length) {
+      const vide = document.createElement("p");
+      vide.className = "taches-vide";
+      vide.textContent = "Aucune tâche pour le moment.";
+      table.appendChild(vide);
+    } else {
+      trierPrerequisPuisDependantes(taches).forEach((t) => table.appendChild(creerLigneListe(t)));
+    }
+    zone.appendChild(table);
+
+    const pied = document.createElement("div");
+    pied.className = "taches-liste-pied";
+    const creer = document.createElement("button");
+    creer.type = "button";
+    creer.className = "taches-liste-creer";
+    creer.textContent = "+ Créer";
+    creer.addEventListener("click", () => {
+      const champ = formCreer && formCreer.querySelector("[name=titre]");
+      if (formCreer) formCreer.hidden = false;
+      if (champ) champ.focus();
+    });
+    const compte = document.createElement("span");
+    compte.textContent = taches.length + " sur " + etat.taches.length;
+    pied.appendChild(creer);
+    pied.appendChild(compte);
+    zone.appendChild(pied);
+    return zone;
+  }
+
+  function creerSection(titre, taches, vide) {
+    const section = document.createElement("section");
+    section.className = "taches-section";
+    const h = document.createElement("h2");
+    h.textContent = titre + " (" + taches.length + ")";
+    section.appendChild(h);
+    section.appendChild(creerTableau(taches, vide));
+    return section;
+  }
+
+  function creerCarteResume(titre, aide) {
+    const carte = document.createElement("article");
+    carte.className = "taches-resume-carte";
+    const h = document.createElement("h2");
+    h.textContent = titre;
+    carte.appendChild(h);
+    if (aide) {
+      const p = document.createElement("p");
+      p.className = "taches-resume-aide";
+      p.textContent = aide;
+      carte.appendChild(p);
+    }
+    return carte;
+  }
+
+  function creerCompteurResume(n, libelle, aide) {
+    const carte = document.createElement("article");
+    carte.className = "taches-resume-compteur";
+    const chiffre = document.createElement("p");
+    chiffre.className = "taches-resume-compteur-n";
+    chiffre.textContent = String(n);
+    const titre = document.createElement("p");
+    titre.className = "taches-resume-compteur-l";
+    titre.textContent = libelle;
+    carte.appendChild(chiffre);
+    carte.appendChild(titre);
+    if (aide) {
+      const p = document.createElement("p");
+      p.className = "taches-resume-aide";
+      p.textContent = aide;
+      carte.appendChild(p);
+    }
+    return carte;
+  }
+
+  function creerBarrePourcent(libelle, n, total, couleur) {
+    const ligne = document.createElement("div");
+    ligne.className = "taches-resume-barre";
+    const haut = document.createElement("div");
+    haut.className = "taches-resume-barre-haut";
+    const nom = document.createElement("span");
+    nom.textContent = libelle;
+    const val = document.createElement("span");
+    const pct = total ? Math.round((n / total) * 100) : 0;
+    val.textContent = n + " · " + pct + " %";
+    haut.appendChild(nom);
+    haut.appendChild(val);
+    const piste = document.createElement("div");
+    piste.className = "taches-resume-piste";
+    const fill = document.createElement("span");
+    fill.style.width = pct + "%";
+    if (couleur) fill.style.background = couleur;
+    piste.appendChild(fill);
+    ligne.appendChild(haut);
+    ligne.appendChild(piste);
+    return ligne;
+  }
+
+  function creerDonutStatuts(statuts, total) {
+    const couleurs = {
+      a_faire: "#3b82f6",
+      en_cours: "#facc15",
+      terminee: "#a78bfa",
+      approuvee: "#34d399",
+    };
+    const ordre = [
+      ["a_faire", "À faire"],
+      ["en_cours", "En cours"],
+      ["terminee", "Revue en cours"],
+      ["approuvee", "Approuvées"],
+    ];
+    const wrap = document.createElement("div");
+    wrap.className = "taches-resume-donut-wrap";
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 42 42");
+    svg.setAttribute("class", "taches-resume-donut");
+    svg.setAttribute("aria-hidden", "true");
+    const fond = document.createElementNS(svgNS, "circle");
+    fond.setAttribute("cx", "21");
+    fond.setAttribute("cy", "21");
+    fond.setAttribute("r", "15.915");
+    fond.setAttribute("fill", "none");
+    fond.setAttribute("stroke", "rgba(148,163,184,0.2)");
+    fond.setAttribute("stroke-width", "6");
+    svg.appendChild(fond);
+    let offset = 25;
+    ordre.forEach(([cle]) => {
+      const n = statuts[cle] || 0;
+      if (!n || !total) return;
+      const pct = (n / total) * 100;
+      const cercle = document.createElementNS(svgNS, "circle");
+      cercle.setAttribute("cx", "21");
+      cercle.setAttribute("cy", "21");
+      cercle.setAttribute("r", "15.915");
+      cercle.setAttribute("fill", "none");
+      cercle.setAttribute("stroke", couleurs[cle]);
+      cercle.setAttribute("stroke-width", "6");
+      cercle.setAttribute("stroke-dasharray", pct + " " + (100 - pct));
+      cercle.setAttribute("stroke-dashoffset", String(offset));
+      svg.appendChild(cercle);
+      offset -= pct;
+    });
+    const centre = document.createElement("div");
+    centre.className = "taches-resume-donut-centre";
+    const n = document.createElement("strong");
+    n.textContent = String(total);
+    const l = document.createElement("span");
+    l.textContent = "Total des tâches";
+    centre.appendChild(n);
+    centre.appendChild(l);
+    const visuel = document.createElement("div");
+    visuel.className = "taches-resume-donut-boite";
+    visuel.appendChild(svg);
+    visuel.appendChild(centre);
+    const legende = document.createElement("ul");
+    legende.className = "taches-resume-legende";
+    ordre.forEach(([cle, lib]) => {
+      const li = document.createElement("li");
+      const pastille = document.createElement("span");
+      pastille.className = "taches-resume-pastille";
+      pastille.style.background = couleurs[cle];
+      li.appendChild(pastille);
+      li.appendChild(document.createTextNode(lib + " : " + (statuts[cle] || 0)));
+      legende.appendChild(li);
+    });
+    wrap.appendChild(visuel);
+    wrap.appendChild(legende);
+    return wrap;
+  }
+
+  function rendreResume(taches) {
+    const zone = document.createElement("div");
+    zone.className = "taches-resume";
+    const stats = statsResume(taches);
+    const total = stats.total;
+
+    const compteurs = document.createElement("div");
+    compteurs.className = "taches-resume-compteurs";
+    compteurs.appendChild(creerCompteurResume(stats.creees7j, "élément(s) créé(s)", "au cours des 7 derniers jours"));
+    compteurs.appendChild(creerCompteurResume(stats.echeance7j, "à échéance proche", "dans les 7 prochains jours"));
+    compteurs.appendChild(creerCompteurResume(stats.estimation, "estimation totale", "somme des story estimates"));
+    compteurs.appendChild(
+      creerCompteurResume(
+        taches.filter((t) => estBloquee(t, etat.tachesParId)).length,
+        "bloquée(s)",
+        "en attente d’un prérequis"
+      )
+    );
+    zone.appendChild(compteurs);
+
+    const etatCarte = creerCarteResume(
+      "Vue d’ensemble de l’état",
+      "Obtenez un instantané de l’état de vos tâches."
+    );
+    const lienListe = document.createElement("button");
+    lienListe.type = "button";
+    lienListe.className = "taches-resume-lien";
+    lienListe.textContent = "Afficher toutes les tâches";
+    lienListe.addEventListener("click", () => {
+      filtres.vueAffichee = "liste";
+      rendre();
+    });
+    etatCarte.appendChild(lienListe);
+    etatCarte.appendChild(creerDonutStatuts(stats.statuts, total));
+    zone.appendChild(etatCarte);
+
+    const activite = creerCarteResume("Activité récente", "Dernières tâches créées dans l’espace.");
+    const recentes = taches
+      .slice()
+      .sort((a, b) => String(b.cree_le || "").localeCompare(String(a.cree_le || "")))
+      .slice(0, 5);
+    if (!recentes.length) {
+      const vide = document.createElement("p");
+      vide.className = "taches-vide";
+      vide.textContent = "Aucune activité pour le moment. Créez quelques tâches et invitez l’équipe pour suivre l’activité.";
+      activite.appendChild(vide);
+    } else {
+      const liste = document.createElement("ul");
+      liste.className = "taches-resume-activite";
+      recentes.forEach((t) => {
+        const li = document.createElement("li");
+        const cle = etat.cles[t.id] || "";
+        const jour = formaterDateCourte(String(t.cree_le || "").slice(0, 10));
+        li.textContent = (cle ? cle + " · " : "") + (t.titre || "") + (jour ? " · " + jour : "");
+        liste.appendChild(li);
+      });
+      activite.appendChild(liste);
+    }
+    zone.appendChild(activite);
+
+    const grille = document.createElement("div");
+    grille.className = "taches-resume-grille";
+
+    const prio = creerCarteResume("Répartition des priorités", "Vue globale du travail selon la priorité.");
+    [
+      ["haute", "High", "#fca5a5"],
+      ["normale", "Medium", "#facc15"],
+      ["basse", "Low", "#93c5fd"],
+    ].forEach(([cle, lib, couleur]) => {
+      prio.appendChild(creerBarrePourcent(lib, stats.priorites[cle] || 0, total, couleur));
+    });
+    grille.appendChild(prio);
+
+    const sprints = creerCarteResume("Répartition des sprints", "Tâches placées dans un sprint, ou encore hors sprint.");
+    stats.sprints.forEach((s) => {
+      sprints.appendChild(creerBarrePourcent(s.nom, s.n, total, "#93c5fd"));
+    });
+    sprints.appendChild(creerBarrePourcent("Hors sprint", stats.backlog, total, "#94a3b8"));
+    grille.appendChild(sprints);
+
+    const charge = creerCarteResume("Charge de travail de l’équipe", "Répartition des tâches selon la personne assignée.");
+    const parPersonne = {};
+    let totalAssign = 0;
+    taches.forEach((t) => {
+      const gens = assignesDe(t);
+      if (!gens.length) {
+        parPersonne.sans = parPersonne.sans || { nom: "Non assignée", n: 0 };
+        parPersonne.sans.n += 1;
+        totalAssign += 1;
+        return;
+      }
+      gens.forEach((p) => {
+        const id = p.id || p.user_id || nomComplet(p);
+        parPersonne[id] = parPersonne[id] || { nom: nomComplet(p), n: 0 };
+        parPersonne[id].n += 1;
+        totalAssign += 1;
+      });
+    });
+    Object.keys(parPersonne).forEach((id) => {
+      charge.appendChild(creerBarrePourcent(parPersonne[id].nom, parPersonne[id].n, totalAssign, "#facc15"));
+    });
+    if (!totalAssign) {
+      const vide = document.createElement("p");
+      vide.className = "taches-vide";
+      vide.textContent = "Aucune personne assignée pour le moment.";
+      charge.appendChild(vide);
+    }
+    grille.appendChild(charge);
+
+    const parents = taches.filter((t) => taches.some((autre) => autre.parent_id === t.id));
+    const epic = creerCarteResume("Avancement des tâches parentes", "Suivi des tâches qui ont des sous-tâches.");
+    if (!parents.length) {
+      const vide = document.createElement("p");
+      vide.className = "taches-vide";
+      vide.textContent = "Aucune tâche parente pour le moment.";
+      epic.appendChild(vide);
+    } else {
+      parents.forEach((parent) => {
+        const enfants = taches.filter((t) => t.parent_id === parent.id);
+        const faits = enfants.filter((t) => estMarqueeTerminee(t)).length;
+        epic.appendChild(
+          creerBarrePourcent(
+            (etat.cles[parent.id] || "") + " " + (parent.titre || ""),
+            faits,
+            enfants.length,
+            "#34d399"
+          )
+        );
+      });
+    }
+    grille.appendChild(epic);
+
+    zone.appendChild(grille);
+
+    const extras = document.createElement("div");
+    extras.className = "taches-resume-compteurs";
+    extras.appendChild(creerCompteurResume(stats.statuts.a_faire, "À faire"));
+    extras.appendChild(creerCompteurResume(stats.statuts.en_cours, "En cours"));
+    extras.appendChild(creerCompteurResume(stats.statuts.terminee, "Revue en cours"));
+    extras.appendChild(creerCompteurResume(stats.statuts.approuvee, "Approuvées"));
+    extras.appendChild(creerCompteurResume(taches.filter((t) => estEnRetard(t)).length, "En retard"));
+    extras.appendChild(creerCompteurResume(stats.backlog, "Hors sprint"));
+    zone.appendChild(extras);
+
+    return zone;
+  }
+
+  function rendreTableauKanban(taches) {
+    const zone = document.createElement("div");
+    zone.className = "taches-kanban";
+    [
+      ["a_faire", "À faire"],
+      ["en_cours", "En cours"],
+      ["terminee", "Revue en cours"],
+      ["approuvee", "Approuvées"],
+    ].forEach(([statut, lib]) => {
+      const col = document.createElement("section");
+      col.className = "taches-colonne";
+      const h = document.createElement("h2");
+      const liste = taches.filter((t) => statutNormalise(t) === statut);
+      h.textContent = lib + " (" + liste.length + ")";
+      col.appendChild(h);
+      if (!liste.length) {
+        const vide = document.createElement("p");
+        vide.className = "taches-vide";
+        vide.textContent = "Aucune tâche.";
+        col.appendChild(vide);
+      } else {
+        liste.forEach((t) => {
+          const carte = document.createElement("article");
+          carte.className = "tache-kanban-carte";
+          const cle = document.createElement("p");
+          cle.className = "tache-cle";
+          cle.textContent = etat.cles[t.id] || "";
+          const titre = document.createElement("p");
+          titre.className = "tache-titre";
+          titre.textContent = t.titre || "";
+          carte.appendChild(cle);
+          carte.appendChild(titre);
+          if (estBloquee(t, etat.tachesParId)) {
+            const b = document.createElement("p");
+            b.className = "tache-attente";
+            b.textContent = "Bloquée · " + texteBlocage(t, etat.tachesParId);
+            carte.appendChild(b);
+          }
+          carte.appendChild(creerPastilles(t));
+          carte.appendChild(creerActions(t));
+          col.appendChild(carte);
+        });
+      }
+      zone.appendChild(col);
+    });
+    return zone;
+  }
+
+  function rendreChronologie(taches) {
+    const zone = document.createElement("div");
+    zone.className = "taches-chrono";
+    const outils = document.createElement("div");
+    outils.className = "taches-chrono-outils";
+    const tri = document.createElement("button");
+    tri.type = "button";
+    tri.className = "taches-chrono-tri" + (chronoTriPersonne ? " actif" : "");
+    tri.textContent = "Trier : Personne assignée";
+    tri.addEventListener("click", () => {
+      chronoTriPersonne = !chronoTriPersonne;
+      rendre();
+    });
+    outils.appendChild(tri);
+    zone.appendChild(outils);
+    const table = document.createElement("div");
+    table.className = "taches-chrono-table";
+
+    const tete = document.createElement("div");
+    tete.className = "tache-chrono-ligne tache-chrono-tete";
+    const caseTout = document.createElement("input");
+    caseTout.type = "checkbox";
+    caseTout.setAttribute("aria-label", "Sélectionner toutes les tâches");
+    tete.appendChild(caseTout);
+    ["", "Tickets", "État", "Personnes assignées"].forEach((lib) => {
+      const cell = document.createElement("div");
+      cell.className = "tache-chrono-cell";
+      cell.textContent = lib;
+      tete.appendChild(cell);
+    });
+    const moisCols = colonnesEchelleChronologie(chronoEchelle);
+    moisCols.forEach((col) => {
+      const cell = document.createElement("div");
+      cell.className = "tache-chrono-cell tache-chrono-mois tache-chrono-mois-" + col.groupe;
+      cell.textContent = col.libelle;
+      tete.appendChild(cell);
+    });
+    table.appendChild(tete);
+
+    const groupe = document.createElement("div");
+    groupe.className = "tache-chrono-groupe";
+    groupe.textContent = "Sprints";
+    table.appendChild(groupe);
+
+    const lignes = chronoTriPersonne
+      ? taches.slice().sort((a, b) => {
+          const na = nomComplet(assignesDe(a)[0] || {});
+          const nb = nomComplet(assignesDe(b)[0] || {});
+          return na.localeCompare(nb, "fr");
+        })
+      : trierPrerequisPuisDependantes(taches);
+    lignes.forEach((tache) => {
+      const ligne = document.createElement("div");
+      ligne.className = "tache-chrono-ligne";
+      if (!peutOuvrir(tache, etat.tachesParId)) ligne.classList.add("est-verrouillee");
+
+      const caseSel = document.createElement("input");
+      caseSel.type = "checkbox";
+      caseSel.setAttribute("aria-label", "Sélectionner " + (etat.cles[tache.id] || "la tâche"));
+      caseSel.addEventListener("click", (e) => e.stopPropagation());
+      ligne.appendChild(caseSel);
+
+      const fleche = document.createElement("button");
+      fleche.type = "button";
+      fleche.className = "tache-chrono-fleche";
+      fleche.setAttribute("aria-label", chronoOuvertes[tache.id] ? "Fermer la ligne" : "Ouvrir la ligne");
+      fleche.textContent = chronoOuvertes[tache.id] ? "⌄" : "›";
+      fleche.addEventListener("click", (e) => {
+        e.stopPropagation();
+        chronoOuvertes[tache.id] = !chronoOuvertes[tache.id];
+        rendre();
+      });
+      ligne.appendChild(fleche);
+
+      const ticket = document.createElement("div");
+      ticket.className = "tache-chrono-cell tache-chrono-ticket";
+      const type = document.createElement("span");
+      type.className = "tache-backlog-type" + (statutNormalise(tache) === "approuvee" ? " est-faite" : "");
+      type.title = "Tâche";
+      type.setAttribute("aria-hidden", "true");
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 16 16");
+      svg.setAttribute("width", "14");
+      svg.setAttribute("height", "14");
+      const marque = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      marque.setAttribute("d", "M3.2 1.4h9.6c.4 0 .7.3.7.7v12.1c0 .5-.6.8-1 .5L8 11.6l-4.5 3.1c-.4.3-1 0-1-.5V2.1c0-.4.3-.7.7-.7z");
+      marque.setAttribute("fill", "currentColor");
+      svg.appendChild(marque);
+      type.appendChild(svg);
+      const cle = document.createElement("button");
+      cle.type = "button";
+      cle.className = "tache-backlog-cle";
+      cle.textContent = etat.cles[tache.id] || "ALLO";
+      cle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        ouvrirDetail(tache);
+      });
+      const titre = document.createElement("span");
+      titre.className = "tache-chrono-titre";
+      titre.textContent = titreAffiche(tache);
+      titre.title = titreAffiche(tache);
+      ticket.appendChild(type);
+      ticket.appendChild(cle);
+      ticket.appendChild(titre);
+
+      const etatCell = document.createElement("div");
+      etatCell.className = "tache-chrono-cell";
+      const barre = document.createElement("span");
+      barre.className = "tache-chrono-barre tache-chrono-barre-" + statutNormalise(tache);
+      barre.title = libelleStatut(tache);
+      etatCell.appendChild(barre);
+
+      const pers = document.createElement("div");
+      pers.className = "tache-chrono-cell tache-chrono-personnes";
+      const gens = assignesDe(tache);
+      if (!gens.length) {
+        pers.textContent = "—";
+      } else {
+        gens.slice(0, 2).forEach((p) => {
+          const pastille = document.createElement("span");
+          pastille.className = "tache-initiale";
+          pastille.title = nomComplet(p);
+          pastille.textContent = (p.initiale || initialeDepuisNom(nomComplet(p))).slice(0, 2).toUpperCase();
+          pers.appendChild(pastille);
+        });
+        const noms = document.createElement("span");
+        noms.className = "tache-chrono-noms";
+        noms.textContent = gens.map((p) => nomComplet(p)).join(", ");
+        pers.appendChild(noms);
+      }
+
+      ligne.appendChild(ticket);
+      ligne.appendChild(etatCell);
+      ligne.appendChild(pers);
+      const moisTache = moisChronologieTache(tache);
+      const jourTache = dateEcheance(tache) || String(tache.cree_le || "").slice(0, 10);
+      moisCols.forEach((col) => {
+        const cell = document.createElement("div");
+        cell.className = "tache-chrono-cell tache-chrono-mois";
+        const correspond =
+          chronoEchelle === "mois"
+            ? moisTache === col.cle
+            : chronoEchelle === "aujourdhui"
+              ? jourTache === col.cle
+              : chronoEchelle === "trimestres"
+                ? moisTache && col.cle === moisTache.slice(0, 4) + "-T" + Math.ceil(Number(moisTache.slice(5, 7)) / 3)
+                : moisTache === jourTache.slice(0, 7) && col.cle === "S" + Math.min(12, Math.ceil(Number((jourTache || "01").slice(8, 10)) / 7) || 1);
+        if (correspond) {
+          const marque = document.createElement("span");
+          marque.className = "tache-chrono-barre tache-chrono-barre-" + statutNormalise(tache);
+          marque.title = col.libelle;
+          cell.appendChild(marque);
+        }
+        ligne.appendChild(cell);
+      });
+      ligne.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        ouvrirDetail(tache);
+      });
+      table.appendChild(ligne);
+    });
+
+    if (!taches.length) {
+      const vide = document.createElement("p");
+      vide.className = "taches-vide";
+      vide.textContent = "Aucune tâche pour le moment.";
+      table.appendChild(vide);
+    }
+
+    zone.appendChild(table);
+
+    const pied = document.createElement("div");
+    pied.className = "taches-chrono-pied";
+    const creer = document.createElement("button");
+    creer.type = "button";
+    creer.className = "taches-liste-creer";
+    creer.textContent = "+ Créer";
+    creer.addEventListener("click", () => {
+      if (formCreer) formCreer.hidden = false;
+      const champ = formCreer && formCreer.querySelector("[name=titre]");
+      if (champ) champ.focus();
+    });
+    pied.appendChild(creer);
+    const compteur = document.createElement("span");
+    compteur.className = "taches-chrono-compteur";
+    compteur.textContent = taches.length + " sur " + taches.length;
+    pied.appendChild(compteur);
+    const echelles = document.createElement("div");
+    echelles.className = "taches-chrono-echelles";
+    [
+      ["aujourdhui", "Aujourd’hui"],
+      ["semaines", "Semaines"],
+      ["mois", "Mois"],
+      ["trimestres", "Trimestres"],
+    ].forEach(([id, lib]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "taches-chrono-echelle" + (chronoEchelle === id ? " actif" : "");
+      b.textContent = lib;
+      b.addEventListener("click", () => {
+        chronoEchelle = id;
+        rendre();
+      });
+      echelles.appendChild(b);
+    });
+    pied.appendChild(echelles);
+    zone.appendChild(pied);
+    return zone;
+  }
+
+  function creerCarteMetriqueDev(titre, valeur, sousTitre, avecCourbe) {
+    const carte = document.createElement("article");
+    carte.className = "taches-dev-metrique" + (avecCourbe ? " est-large" : "");
+    const h = document.createElement("h3");
+    h.textContent = titre;
+    const n = document.createElement("p");
+    n.className = "taches-dev-metrique-n";
+    n.textContent = String(valeur);
+    const s = document.createElement("p");
+    s.className = "taches-dev-metrique-s";
+    s.textContent = sousTitre;
+    carte.appendChild(h);
+    carte.appendChild(n);
+    carte.appendChild(s);
+    if (avecCourbe) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 80 28");
+      svg.setAttribute("class", "taches-dev-courbe");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M2 22 C 18 22, 22 8, 36 10 S 52 24, 78 18");
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", "currentColor");
+      path.setAttribute("stroke-width", "2");
+      svg.appendChild(path);
+      carte.appendChild(svg);
+    }
+    return carte;
+  }
+
+  function creerCarteConnexionDev(titre, detail, action) {
+    const carte = document.createElement("article");
+    carte.className = "taches-dev-connexion";
+    const tete = document.createElement("div");
+    tete.className = "taches-dev-connexion-tete";
+    const nom = document.createElement("strong");
+    nom.textContent = titre;
+    tete.appendChild(nom);
+    if (detail) {
+      const badge = document.createElement("span");
+      badge.className = "taches-dev-badge";
+      badge.textContent = detail;
+      tete.appendChild(badge);
+    }
+    carte.appendChild(tete);
+    if (action) {
+      const info = document.createElement("p");
+      info.className = "taches-dev-info";
+      info.textContent = action;
+      carte.appendChild(info);
+    }
+    return carte;
+  }
+
+  function creerDemandeDev(libelle) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "taches-dev-demande";
+    btn.textContent = libelle;
+    btn.addEventListener("click", () => {
+      afficherMsg(msgTaches, libelle + " : outil non configuré pour Allo Réception.", false);
+    });
+    return btn;
+  }
+
+  function creerIllustrationFormulaire(variante) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 160 120");
+    svg.setAttribute("class", "taches-formulaire-dessin");
+    svg.setAttribute("aria-hidden", "true");
+    const fond = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    fond.setAttribute("x", "28");
+    fond.setAttribute("y", "16");
+    fond.setAttribute("width", "104");
+    fond.setAttribute("height", "88");
+    fond.setAttribute("rx", "8");
+    fond.setAttribute("fill", variante === "suivi" ? "rgba(34,197,94,0.16)" : "rgba(250,204,21,0.16)");
+    fond.setAttribute("stroke", variante === "suivi" ? "#86efac" : "#facc15");
+    svg.appendChild(fond);
+    [36, 52, 68].forEach((y, i) => {
+      const ligne = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      ligne.setAttribute("x", "44");
+      ligne.setAttribute("y", String(y));
+      ligne.setAttribute("width", String(i === 2 ? 48 : 72));
+      ligne.setAttribute("height", "8");
+      ligne.setAttribute("rx", "3");
+      ligne.setAttribute("fill", "rgba(255,255,255,0.28)");
+      svg.appendChild(ligne);
+    });
+    return svg;
+  }
+
+  function rendreCalendrier(taches) {
+    const zone = document.createElement("div");
+    zone.className = "taches-vue-simple";
+    const h = document.createElement("h2");
+    const maintenant = new Date();
+    h.textContent =
+      "Calendrier · " +
+      maintenant.toLocaleDateString("fr-CA", { month: "long", year: "numeric" });
+    zone.appendChild(h);
+    const grille = document.createElement("div");
+    grille.className = "taches-calendrier";
+    const annee = maintenant.getFullYear();
+    const mois = maintenant.getMonth();
+    const dernier = new Date(annee, mois + 1, 0).getDate();
+    for (let jour = 1; jour <= dernier; jour += 1) {
+      const cell = document.createElement("div");
+      cell.className = "taches-calendrier-jour";
+      const num = document.createElement("strong");
+      num.textContent = String(jour);
+      cell.appendChild(num);
+      const iso = annee + "-" + String(mois + 1).padStart(2, "0") + "-" + String(jour).padStart(2, "0");
+      (taches || [])
+        .filter((t) => dateEcheance(t) === iso)
+        .forEach((t) => {
+          const item = document.createElement("span");
+          item.textContent = (etat.cles[t.id] || "") + " " + titreAffiche(t);
+          cell.appendChild(item);
+        });
+      grille.appendChild(cell);
+    }
+    zone.appendChild(grille);
+    return zone;
+  }
+
+  function rendreVueSimple(titre, texte) {
+    const zone = document.createElement("div");
+    zone.className = "taches-vue-simple";
+    const h = document.createElement("h2");
+    h.textContent = titre;
+    const p = document.createElement("p");
+    p.textContent = texte;
+    zone.appendChild(h);
+    zone.appendChild(p);
+    return zone;
+  }
+
+  function rendreFormulaire() {
+    const zone = document.createElement("div");
+    zone.className = "taches-formulaire";
+    const titre = document.createElement("h2");
+    titre.textContent = "Le moyen le plus simple de collecter et de suivre les demandes de travail";
+    const aide = document.createElement("p");
+    aide.className = "taches-formulaire-aide";
+    aide.textContent = "Utilisez des formulaires pour créer facilement du travail à partir des demandes des parties prenantes.";
+    zone.appendChild(titre);
+    zone.appendChild(aide);
+
+    const illustrations = document.createElement("div");
+    illustrations.className = "taches-formulaire-illustrations";
+    const gauche = document.createElement("div");
+    gauche.className = "taches-formulaire-carte";
+    gauche.appendChild(creerIllustrationFormulaire("saisie"));
+    const texteGauche = document.createElement("p");
+    texteGauche.textContent = "Capturez les informations clés et créez des demandes";
+    gauche.appendChild(texteGauche);
+    const droite = document.createElement("div");
+    droite.className = "taches-formulaire-carte";
+    droite.appendChild(creerIllustrationFormulaire("suivi"));
+    const texteDroite = document.createElement("p");
+    texteDroite.textContent = "Priorisez le travail sur votre tableau ou votre liste";
+    droite.appendChild(texteDroite);
+    illustrations.appendChild(gauche);
+    illustrations.appendChild(droite);
+    zone.appendChild(illustrations);
+
+    const creer = document.createElement("button");
+    creer.type = "button";
+    creer.className = "bouton bouton-bleu taches-formulaire-creer";
+    creer.textContent = "+ Créer un formulaire";
+    creer.addEventListener("click", () => {
+      if (formCreer) {
+        formCreer.hidden = false;
+        const champ = formCreer.querySelector("[name=titre]");
+        if (champ) champ.focus();
+      }
+      afficherMsg(msgTaches, "Formulaire prêt : décrivez la demande, puis assignez la tâche.", false);
+    });
+    zone.appendChild(creer);
+    return zone;
+  }
+
+  function rendreDeveloppement(taches) {
+    const zone = document.createElement("div");
+    zone.className = "taches-dev";
+    const stats = statsDeveloppement(taches);
+
+    const titreMetriques = document.createElement("div");
+    titreMetriques.className = "taches-dev-titre-ligne";
+    const hMetriques = document.createElement("h2");
+    hMetriques.textContent = "Key metrics";
+    const beta = document.createElement("span");
+    beta.className = "taches-dev-beta";
+    beta.textContent = "Beta";
+    titreMetriques.appendChild(hMetriques);
+    titreMetriques.appendChild(beta);
+    zone.appendChild(titreMetriques);
+
+    const haut = document.createElement("div");
+    haut.className = "taches-dev-metriques-haut";
+    haut.appendChild(creerCarteMetriqueDev("Work items", stats.termineesSemaine, "Completed this week", true));
+    haut.appendChild(creerCarteMetriqueDev("Durée du cycle des pull requests", stats.cyclePr, "Rolling 7-day median", false));
+    haut.appendChild(creerCarteMetriqueDev("Lead time for changes", stats.leadTime, "Rolling 12-week average", false));
+    zone.appendChild(haut);
+
+    const bas = document.createElement("div");
+    bas.className = "taches-dev-metriques-bas";
+    bas.appendChild(creerCarteMetriqueDev("Work items", stats.enRetard, "Overdue", false));
+    bas.appendChild(creerCarteMetriqueDev("Work items", stats.rouvertes, "Reopened", false));
+    bas.appendChild(creerCarteMetriqueDev("Bugs", stats.bugsOuverts, "Open", false));
+    bas.appendChild(creerCarteMetriqueDev("Pull requests", stats.prOuvertes, "Open", false));
+    bas.appendChild(creerCarteMetriqueDev("Vulnerabilities", stats.vulnsCritiques, "Critical", false));
+    zone.appendChild(bas);
+
+    const corps = document.createElement("div");
+    corps.className = "taches-dev-corps";
+    const principal = document.createElement("div");
+    principal.className = "taches-dev-principal";
+
+    const teteConnexions = document.createElement("div");
+    teteConnexions.className = "taches-dev-connexions-tete";
+    const hConn = document.createElement("h2");
+    hConn.textContent = "Connexions";
+    teteConnexions.appendChild(hConn);
+    const onglets = document.createElement("div");
+    onglets.className = "taches-dev-sous-onglets";
+    [
+      ["connexions", "Connexions"],
+      ["pull", "Pull requests"],
+      ["depots", "Dépôts"],
+      ["vulns", "Vulnérabilités"],
+      ["deplois", "Déploiements"],
+    ].forEach(([id, lib]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "taches-dev-sous-onglet" + (ongletDev === id ? " actif" : "");
+      b.textContent = lib;
+      b.addEventListener("click", () => {
+        ongletDev = id;
+        rendre();
+      });
+      onglets.appendChild(b);
+    });
+    teteConnexions.appendChild(onglets);
+    principal.appendChild(teteConnexions);
+
+    if (ongletDev !== "connexions") {
+      const vide = document.createElement("p");
+      vide.className = "taches-vide";
+      const libs = {
+        pull: "Aucune pull request pour le moment.",
+        depots: "Aucun dépôt connecté pour le moment.",
+        vulns: "Aucune vulnérabilité signalée pour le moment.",
+        deplois: "Aucun déploiement pour le moment.",
+      };
+      vide.textContent = libs[ongletDev] || "Aucun élément.";
+      principal.appendChild(vide);
+    } else {
+      const hCode = document.createElement("h3");
+      hCode.textContent = "Gestion du code source";
+      const aideCode = document.createElement("p");
+      aideCode.className = "taches-dev-aide";
+      aideCode.textContent = "Associez vos outils pour mapper automatiquement les commits et les pull requests à vos tickets.";
+      principal.appendChild(hCode);
+      principal.appendChild(aideCode);
+      principal.appendChild(
+        creerCarteConnexionDev("GitHub for Atlassian", "En attente de la configuration", "Votre administrateur la configure pour vous.")
+      );
+      principal.appendChild(creerDemandeDev("Demander Bitbucket"));
+      principal.appendChild(creerDemandeDev("Demander GitLab for Jira Cloud"));
+
+      const hAgents = document.createElement("h3");
+      hAgents.textContent = "Agents de codage";
+      const aideAgents = document.createElement("p");
+      aideAgents.className = "taches-dev-aide";
+      aideAgents.textContent = "Ajoutez des agents IA qui analysent vos dépôts, génèrent du code et vous aident à gérer les branches, les commits et les pull requests.";
+      principal.appendChild(hAgents);
+      principal.appendChild(aideAgents);
+      principal.appendChild(creerDemandeDev("Demander GitHub Copilot for Jira"));
+      principal.appendChild(creerDemandeDev("Demander Cursor"));
+      principal.appendChild(creerDemandeDev("Demander Claude Agent for Jira"));
+
+      const hSecu = document.createElement("h3");
+      hSecu.textContent = "Outils de sécurité";
+      const aideSecu = document.createElement("p");
+      aideSecu.className = "taches-dev-aide";
+      aideSecu.textContent = "Connectez des outils de sécurité pour surveiller les vulnérabilités dans votre base de code.";
+      principal.appendChild(hSecu);
+      principal.appendChild(aideSecu);
+      principal.appendChild(
+        creerCarteConnexionDev("GitHub Security", "En attente de la configuration", "Votre administrateur la configure pour vous.")
+      );
+      principal.appendChild(creerDemandeDev("Demander Snyk Security in Jira Cloud"));
+    }
+
+    const avis = document.createElement("p");
+    avis.className = "taches-dev-avis";
+    avis.textContent = "Comment s’est déroulée votre expérience avec la page de développement ? ";
+    const lienAvis = document.createElement("button");
+    lienAvis.type = "button";
+    lienAvis.className = "taches-resume-lien";
+    lienAvis.textContent = "Donnez votre avis";
+    lienAvis.addEventListener("click", () => {
+      afficherMsg(msgTaches, "Merci. Votre avis sur la page Développement a été noté dans cet aperçu.", false);
+    });
+    avis.appendChild(lienAvis);
+    principal.appendChild(avis);
+    corps.appendChild(principal);
+
+    const cote = document.createElement("aside");
+    cote.className = "taches-dev-cote";
+    [
+      ["1", "Gestion du code source", "Non configuré"],
+      ["2", "Agents de codage", "Non configuré"],
+      ["3", "Outils de sécurité", "Non configuré"],
+    ].forEach(([num, nom, etatLib]) => {
+      const ligne = document.createElement("div");
+      ligne.className = "taches-dev-etape";
+      const n = document.createElement("span");
+      n.className = "taches-dev-etape-n";
+      n.textContent = num;
+      const t = document.createElement("span");
+      t.textContent = nom;
+      const e = document.createElement("span");
+      e.className = "taches-dev-etape-etat";
+      e.textContent = etatLib;
+      ligne.appendChild(n);
+      ligne.appendChild(t);
+      ligne.appendChild(e);
+      cote.appendChild(ligne);
+    });
+    const noteAgents = document.createElement("p");
+    noteAgents.className = "taches-dev-aide";
+    noteAgents.textContent = "Les agents de codage ne peuvent ni générer de code ni accéder à vos dépôts sans un outil de gestion du code source. Connectez-en un dès maintenant.";
+    cote.appendChild(noteAgents);
+
+    const hLocal = document.createElement("h3");
+    hLocal.textContent = "Configuration du développeur local";
+    const aideLocal = document.createElement("p");
+    aideLocal.className = "taches-dev-aide";
+    aideLocal.textContent = "Utilisez ces canaux de données sécurisés pour connecter le terminal de votre machine ou vos IDE personnels directement à cet espace.";
+    const lienIde = document.createElement("p");
+    lienIde.className = "taches-dev-aide";
+    lienIde.textContent = "Intégrez le contexte de vos tickets dans votre IDE et vos outils de développement.";
+    cote.appendChild(hLocal);
+    cote.appendChild(aideLocal);
+    cote.appendChild(lienIde);
+
+    const hRes = document.createElement("h3");
+    hRes.textContent = "Ressources";
+    cote.appendChild(hRes);
+    const listeRes = document.createElement("ul");
+    listeRes.className = "taches-dev-ressources";
+    [
+      "CLI Teamwork Graph",
+      "MCP Atlassian Rovo",
+      "Atlassian for VS Code",
+      "Agents Rovo",
+      "Lier des workflows GitHub à Jira",
+      "Intégrer Jira aux outils de développement",
+      "Code Reviewer",
+      "Fonctionnalité de sécurité Jira",
+    ].forEach((lib) => {
+      const li = document.createElement("li");
+      li.textContent = lib;
+      listeRes.appendChild(li);
+    });
+    cote.appendChild(listeRes);
+    corps.appendChild(cote);
+    zone.appendChild(corps);
+    return zone;
+  }
+
+  function rendreBacklog(taches) {
+    const zone = document.createElement("div");
+    zone.className = "taches-backlog";
+    zone.appendChild(creerBoutonCreerBacklog(zone, false));
+    const groupes = grouperSprintPuisBacklog(taches);
+    if (!groupes.sprints.length) {
+      zone.appendChild(creerSectionBacklog("Sprint en cours", [], "Aucune tâche dans le sprint. Les tâches en cours apparaîtront ici."));
+    } else {
+      groupes.sprints.forEach((s) => {
+        zone.appendChild(creerSectionBacklog(s.nom, s.taches, "Aucune tâche dans ce sprint."));
+      });
+    }
+    zone.appendChild(creerSectionBacklog("Backlog", groupes.backlog, "Aucune tâche dans le backlog."));
+    zone.appendChild(creerBoutonCreerBacklog(zone, true));
+    return zone;
+  }
+
+  function remplirFiltresPersonnes() {
+    if (!zoneFiltres) return;
+    zoneFiltres.textContent = "";
+    const tous = document.createElement("button");
+    tous.type = "button";
+    tous.className = "taches-filtre-personne" + (!filtres.personneId ? " actif" : "");
+    tous.textContent = "Tous";
+    tous.addEventListener("click", () => {
+      filtres.personneId = "";
+      rendre();
+    });
+    zoneFiltres.appendChild(tous);
+    const vus = {};
+    etat.taches.forEach((t) => {
+      assignesDe(t).forEach((p) => {
+        const id = p.id || p.user_id;
+        if (!id || vus[id]) return;
+        vus[id] = true;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "taches-filtre-personne" + (filtres.personneId === id ? " actif" : "");
+        btn.title = nomComplet(p);
+        btn.textContent = (p.initiale || initialeDepuisNom(nomComplet(p))).slice(0, 2).toUpperCase();
+        btn.addEventListener("click", () => {
+          filtres.personneId = id;
+          rendre();
+        });
+        zoneFiltres.appendChild(btn);
+      });
+    });
+  }
+
+  function fermerMenusOnglets() {
+    menuOngletOuvert = "";
+    menuPlusOuvert = false;
+    menuAjoutOuvert = false;
+  }
+
+  function ouvrirVueOnglet(id) {
+    filtres.vueAffichee = id || "backlog";
+    if (racine.history && racine.history.replaceState) {
+      racine.history.replaceState(null, "", racine.location.pathname + racine.location.search + "#" + filtres.vueAffichee);
+    }
+    fermerMenusOnglets();
+    rendre();
+  }
+
+  function creerIconeVue(id) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("width", "16");
+    svg.setAttribute("height", "16");
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("taches-onglet-svg");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const d = {
+      resume: "M2 3h12v2H2zm0 4h8v2H2zm0 4h10v2H2z",
+      liste: "M2 3h2v2H2zm4 0h8v2H6zM2 7h2v2H2zm4 0h8v2H6zM2 11h2v2H2zm4 0h8v2H6z",
+      tableau: "M2 2h3v12H2zm4.5 0h3v12h-3zM11 2h3v12h-3z",
+      backlog: "M2 3h12v2H2zm0 4h12v2H2zm0 4h8v2H2z",
+      chronologie: "M2 4h5v2H2zm7 0h5v2H9zM2 8h8v2H2zm0 4h6v2H2z",
+      developpement: "M5.2 3.2 1.8 8l3.4 4.8 1.2-.9L3.8 8l2.6-3.9zm5.6 0-1.2.9L12.2 8l-2.6 3.9 1.2.9L14.2 8z",
+      formulaire: "M3 2h10v12H3zm2 3h6v1.2H5zm0 2.6h6V9H5zm0 2.6h4v1.2H5z",
+      document: "M4 1.5h5.2L13 5.3V14.5H4zm5 1.2V6h3.2z",
+      rapport: "M2 13h2V7H2zm4 0h2V3H6zm4 0h2V9h-2zm4 0h2V5h-2z",
+      calendrier: "M3 3h10v11H3zm1 3h8v7H4zM5 1.5h1.2V4H5zm4.8 0H11V4H9.8z",
+      pieces: "M6.2 3.2a2.4 2.4 0 0 1 3.4 3.4L6.4 9.8a1.4 1.4 0 0 1-2-2L7.6 4.6",
+      raccourcis: "M6.2 9.8 9.8 6.2M5 11a2.5 2.5 0 0 1 0-3.5l1.2-1.2a2.5 2.5 0 0 1 3.5 0M11 5a2.5 2.5 0 0 1 0 3.5L9.8 9.7a2.5 2.5 0 0 1-3.5 0",
+      archives: "M2 3h12v2.2H2zm1 2.2h10V14H3zm3 2.2h4v1.2H6z",
+      versions: "M2 4.5 8 2l6 2.5v7L8 14 2 11.5z",
+    };
+    path.setAttribute("d", d[id] || d.liste);
+    path.setAttribute("fill", id === "pieces" || id === "raccourcis" ? "none" : "currentColor");
+    if (id === "pieces" || id === "raccourcis") {
+      path.setAttribute("stroke", "currentColor");
+      path.setAttribute("stroke-width", "1.3");
+      path.setAttribute("fill", "none");
+    }
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function creerBoutonMenuOnglet(onglet) {
+    const wrap = document.createElement("span");
+    wrap.className = "taches-onglet-menu-wrap";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "taches-onglet-plus";
+    btn.setAttribute("aria-label", "Actions de l’onglet " + onglet.nom);
+    btn.textContent = "⋮";
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      menuAjoutOuvert = false;
+      if (ongletsNav.slice(0, ONGLETS_VISIBLES).some((o) => o.id === onglet.id)) menuPlusOuvert = false;
+      menuOngletOuvert = menuOngletOuvert === onglet.id ? "" : onglet.id;
+      construireBarreOnglets();
+    });
+    wrap.appendChild(btn);
+    if (menuOngletOuvert === onglet.id) {
+      const menu = document.createElement("div");
+      menu.className = "taches-onglet-menu";
+      actionsMenuOnglet().forEach((lib) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.textContent = lib;
+        item.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (lib === "Renommer") {
+            const nouveau = racine.prompt ? racine.prompt("Nouveau nom de l’onglet", onglet.nom) : onglet.nom;
+            if (nouveau) ongletsNav = renommerOnglet(ongletsNav, onglet.id, nouveau);
+          } else if (lib === "Déplacer l’onglet vers le haut") {
+            ongletsNav = deplacerOngletVersHaut(ongletsNav, onglet.id);
+          } else if (lib === "Déplacer l’onglet vers le bas") {
+            ongletsNav = deplacerOngletVersBas(ongletsNav, onglet.id);
+          } else if (lib === "Supprimer") {
+            ongletsNav = supprimerOnglet(ongletsNav, onglet.id);
+            if (!ongletsNav.some((o) => o.id === filtres.vueAffichee)) {
+              filtres.vueAffichee = ongletsNav[0].id;
+            }
+          }
+          menuOngletOuvert = "";
+          rendre();
+        });
+        menu.appendChild(item);
+      });
+      wrap.appendChild(menu);
+    }
+    return wrap;
+  }
+
+  function creerOngletNav(onglet) {
+    const item = document.createElement("span");
+    item.className = "taches-onglet-item" + (filtres.vueAffichee === onglet.id ? " actif" : "");
+    const lien = document.createElement("a");
+    lien.href = "#" + onglet.id;
+    lien.setAttribute("data-vue-onglet", onglet.id);
+    lien.textContent = "";
+    lien.appendChild(creerIconeVue(onglet.id));
+    lien.appendChild(document.createTextNode(onglet.nom));
+    if (filtres.vueAffichee === onglet.id) lien.classList.add("actif");
+    lien.addEventListener("click", (e) => {
+      e.preventDefault();
+      ouvrirVueOnglet(onglet.id);
+    });
+    item.appendChild(lien);
+    return item;
+  }
+
+  function placerMenuFlottant(menu, ancre) {
+    const r = ancre.getBoundingClientRect();
+    menu.style.position = "fixed";
+    menu.style.right = "auto";
+    menu.style.zIndex = "40";
+    document.body.appendChild(menu);
+    const largeur = menu.offsetWidth || 220;
+    const gauche = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - largeur - 8));
+    menu.style.top = Math.round(r.bottom + 4) + "px";
+    menu.style.left = Math.round(gauche) + "px";
+  }
+
+  function construireBarreOnglets() {
+    const nav = document.getElementById("taches-onglets");
+    if (!nav) return;
+    document.querySelectorAll(".taches-onglet-menu, .taches-ajout-nav").forEach((el) => el.remove());
+    nav.textContent = "";
+    const piste = document.createElement("div");
+    piste.className = "taches-onglets-piste";
+    nav.appendChild(piste);
+    const visibles = ongletsNav.slice(0, ONGLETS_VISIBLES);
+    const extras = ongletsNav.slice(ONGLETS_VISIBLES);
+    visibles.forEach((onglet) => piste.appendChild(creerOngletNav(onglet)));
+    if (extras.length) {
+      const plusWrap = document.createElement("span");
+      plusWrap.className = "taches-onglet-item taches-onglet-more";
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "taches-onglet-more-btn" + (extras.some((o) => o.id === filtres.vueAffichee) ? " actif" : "");
+      more.textContent = "More " + extras.length;
+      more.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        menuOngletOuvert = "";
+        menuAjoutOuvert = false;
+        menuPlusOuvert = !menuPlusOuvert;
+        construireBarreOnglets();
+      });
+      plusWrap.appendChild(more);
+      piste.appendChild(plusWrap);
+      if (menuPlusOuvert) {
+        const menu = document.createElement("div");
+        menu.className = "taches-onglet-menu taches-onglet-menu-plus";
+        extras.forEach((onglet) => {
+          const ligne = document.createElement("div");
+          ligne.className = "taches-onglet-more-ligne" + (filtres.vueAffichee === onglet.id ? " actif" : "");
+          const lien = document.createElement("button");
+          lien.type = "button";
+          lien.textContent = "";
+          lien.appendChild(creerIconeVue(onglet.id));
+          lien.appendChild(document.createTextNode(onglet.nom));
+          lien.addEventListener("click", (e) => {
+            e.preventDefault();
+            ouvrirVueOnglet(onglet.id);
+          });
+          ligne.appendChild(creerBoutonMenuOnglet(onglet));
+          ligne.appendChild(lien);
+          menu.appendChild(ligne);
+        });
+        placerMenuFlottant(menu, more);
+        const sous = menu.querySelector(".taches-onglet-menu");
+        const ancreSous = menu.querySelector(".taches-onglet-plus");
+        if (sous && menuOngletOuvert) {
+          const ligneActive = [...menu.querySelectorAll(".taches-onglet-menu-wrap")].find((w) =>
+            w.querySelector("[aria-label]") && w.querySelector(".taches-onglet-menu")
+          );
+          const btnSous = ligneActive && ligneActive.querySelector(".taches-onglet-plus");
+          if (btnSous) placerMenuFlottant(sous, btnSous);
+        }
+      }
+    }
+    const ajoutWrap = document.createElement("span");
+    ajoutWrap.className = "taches-onglet-item taches-onglet-ajout";
+    const plus = document.createElement("button");
+    plus.type = "button";
+    plus.className = "taches-onglet-ajout-btn";
+    plus.setAttribute("aria-label", "Ajouter à la navigation");
+    plus.textContent = "+";
+    plus.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      menuOngletOuvert = "";
+      menuPlusOuvert = false;
+      menuAjoutOuvert = !menuAjoutOuvert;
+      construireBarreOnglets();
+    });
+    ajoutWrap.appendChild(plus);
+    if (menuAjoutOuvert) {
+      const panneau = document.createElement("div");
+      panneau.className = "taches-ajout-nav";
+      panneau.addEventListener("click", (e) => e.stopPropagation());
+      const gauche = document.createElement("div");
+      gauche.className = "taches-ajout-liste";
+      const titre = document.createElement("p");
+      titre.className = "taches-ajout-titre";
+      titre.textContent = "Vues";
+      gauche.appendChild(titre);
+      const vues = vuesAjoutNavigation();
+      if (!vues.some((v) => v.id === vueAjoutChoisie)) vueAjoutChoisie = vues[0].id;
+      vues.forEach((vueItem) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "taches-ajout-vue" + (vueAjoutChoisie === vueItem.id ? " actif" : "");
+        b.appendChild(creerIconeVue(vueItem.id));
+        b.appendChild(document.createTextNode(vueItem.nom));
+        b.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          vueAjoutChoisie = vueItem.id;
+          construireBarreOnglets();
+        });
+        gauche.appendChild(b);
+      });
+      const choisie = vues.find((v) => v.id === vueAjoutChoisie) || vues[0];
+      const droite = document.createElement("div");
+      droite.className = "taches-ajout-apercu";
+      const visuel = document.createElement("div");
+      visuel.className = "taches-ajout-visuel";
+      visuel.setAttribute("aria-hidden", "true");
+      const h = document.createElement("h3");
+      h.textContent = choisie.nom;
+      const p = document.createElement("p");
+      p.textContent = choisie.texte;
+      const ajouter = document.createElement("button");
+      ajouter.type = "button";
+      ajouter.className = "taches-ajout-bouton";
+      ajouter.textContent = "Ajouter à la navigation";
+      ajouter.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        ongletsNav = ajouterOngletNavigation(ongletsNav, choisie);
+        menuAjoutOuvert = false;
+        ouvrirVueOnglet(choisie.id);
+      });
+      droite.appendChild(visuel);
+      droite.appendChild(h);
+      droite.appendChild(p);
+      droite.appendChild(ajouter);
+      panneau.appendChild(gauche);
+      panneau.appendChild(droite);
+      placerMenuFlottant(panneau, plus);
+    }
+    piste.appendChild(ajoutWrap);
+  }
+
+  function majOnglets() {
+    construireBarreOnglets();
+    document.querySelectorAll("[data-vue-onglet]").forEach((el) => {
+      el.classList.toggle("actif", el.getAttribute("data-vue-onglet") === filtres.vueAffichee);
+    });
   }
 
   function rendre() {
     const toutes = etat.taches;
-    const visibles = tachesVisibles(toutes);
-    if (vue === "toutes") {
-      remplirListe("liste-a-faire", toutes.filter((t) => statutNormalise(t) === "a_faire"), "Aucune tâche à faire.");
-      remplirListe("liste-en-cours", toutes.filter((t) => statutNormalise(t) === "en_cours"), "Aucune tâche en cours.");
-      remplirListe("liste-toutes", toutes, "Aucune tâche pour le moment.");
-    } else if (vue === "a-approuver") {
-      remplirListe(
-        "liste-a-approuver",
-        visibles.filter((t) => statutNormalise(t) === "terminee"),
-        "Aucune tâche en attente d’approbation."
-      );
-    } else {
-      remplirListe(
-        "liste-approuvees",
-        visibles.filter((t) => statutNormalise(t) === "approuvee"),
-        "Aucune tâche approuvée."
-      );
+    let base = toutes;
+    if (vue === "a-approuver") base = tachesVisibles(toutes).filter((t) => statutNormalise(t) === "terminee");
+    else if (vue === "approuvees") base = tachesVisibles(toutes).filter((t) => statutNormalise(t) === "approuvee");
+    const visibles = trierPrerequisPuisDependantes(tachesFiltrees(base).filter((t) => !t.archivee));
+
+    if (zoneVue) {
+      zoneVue.textContent = "";
+      if (vue !== "toutes") {
+        zoneVue.appendChild(
+          creerTableau(
+            visibles,
+            vue === "a-approuver" ? "Aucune tâche en attente d’approbation." : "Aucune tâche approuvée."
+          )
+        );
+      } else if (filtres.vueAffichee === "resume") {
+        zoneVue.appendChild(rendreResume(visibles));
+      } else if (filtres.vueAffichee === "tableau") {
+        zoneVue.appendChild(rendreTableauKanban(visibles));
+      } else if (filtres.vueAffichee === "chronologie") {
+        zoneVue.appendChild(rendreChronologie(visibles));
+      } else if (filtres.vueAffichee === "liste") {
+        zoneVue.appendChild(rendreListe(visibles));
+      } else if (filtres.vueAffichee === "developpement") {
+        zoneVue.appendChild(rendreDeveloppement(visibles));
+      } else if (filtres.vueAffichee === "formulaire") {
+        zoneVue.appendChild(rendreFormulaire());
+      } else if (filtres.vueAffichee === "document") {
+        zoneVue.appendChild(rendreVueSimple("Document", "Aucun document pour le moment."));
+      } else if (filtres.vueAffichee === "rapport") {
+        zoneVue.appendChild(rendreVueSimple("Rapport", "Aucun rapport pour le moment."));
+      } else if (filtres.vueAffichee === "calendrier") {
+        zoneVue.appendChild(rendreCalendrier(visibles));
+      } else if (filtres.vueAffichee === "pieces") {
+        zoneVue.appendChild(rendreVueSimple("Pièces jointes", "Aucune pièce jointe pour le moment."));
+      } else if (filtres.vueAffichee === "raccourcis") {
+        zoneVue.appendChild(rendreVueSimple("Raccourcis", "Aucun raccourci pour le moment."));
+      } else if (filtres.vueAffichee === "archives") {
+        zoneVue.appendChild(rendreVueSimple("Tickets archivés", "Aucun ticket archivé pour le moment."));
+      } else if (filtres.vueAffichee === "versions") {
+        zoneVue.appendChild(rendreVueSimple("Versions", "Aucune version pour le moment."));
+      } else {
+        zoneVue.appendChild(rendreBacklog(visibles));
+      }
     }
+
+    remplirFiltresPersonnes();
+    majOnglets();
+    document.body.classList.toggle("est-chrono", vue === "toutes" && filtres.vueAffichee === "chronologie");
 
     if (meta) {
       const role = etat.admin ? "Administrateur" : "Membre";
@@ -498,18 +3315,31 @@
         role +
         " · " +
         toutes.length +
-        " tâche(s) · vue partagée" +
+        " tâche(s)" +
         (etat.source === "espace-equipe-membre"
-          ? " · le serveur n’a renvoyé que vos tâches pour ce compte"
-          : "");
+          ? " · toutes les tâches renvoyées par le serveur"
+          : "") +
+        (etat.source === "apercu-local" ? " · aperçu local" : "");
+    }
+
+    const hash = String(racine.location.hash || "");
+    const mHash = hash.match(/^#tache-(.+)$/);
+    if (mHash) {
+      const cle = decodeURIComponent(mHash[1]);
+      const trouvee = etat.taches.find((t) => (etat.cles[t.id] || "") === cle);
+      if (trouvee) ouvrirDetail(trouvee);
     }
 
     if (formCreer) {
-      formCreer.hidden = !etat.admin || vue !== "toutes";
+      formCreer.hidden =
+        vue !== "toutes" ||
+        filtres.vueAffichee === "developpement" ||
+        filtres.vueAffichee === "formulaire" ||
+        filtres.vueAffichee === "chronologie";
       const sel = document.getElementById("creer-assignee");
       const sel2 = document.getElementById("creer-assignee-2");
       const selPre = document.getElementById("creer-prerequis");
-      if (sel && etat.admin) {
+      if (sel && vue === "toutes") {
         sel.textContent = "";
         if (sel2) {
           sel2.textContent = "";
@@ -532,12 +3362,12 @@
           if (sel2) sel2.appendChild(o.cloneNode(true));
         });
       }
-      if (selPre && etat.admin) {
+      if (selPre && vue === "toutes") {
         selPre.textContent = "";
         etat.taches.forEach((t) => {
           const o = document.createElement("option");
           o.value = t.id;
-          o.textContent = (t.ordre ? t.ordre + ". " : "") + (t.titre || "Tâche");
+          o.textContent = (etat.cles[t.id] ? etat.cles[t.id] + " · " : "") + (t.titre || "Tâche");
           selPre.appendChild(o);
         });
       }
@@ -556,6 +3386,16 @@
   }
 
   async function changerStatut(tache, statut) {
+    if (!peutOuvrir(tache, etat.tachesParId)) {
+      afficherMsg(msgTaches, texteOuvertureBloquee(tache, etat.tachesParId), true);
+      return;
+    }
+    if (apercuLocal) {
+      tache.statut = statut === "termine" ? "terminee" : statut;
+      if (tache.statut === "en_cours") tache.sprint = tache.sprint || "Sprint en cours";
+      await demarrerEspace();
+      return;
+    }
     if (statut === "en_cours" && !peutDemarrer(tache, etat.tachesParId)) {
       afficherMsg(msgTaches, "La tâche dépendante ne peut pas passer à En cours tant que le prérequis n’est pas marqué Terminée.", true);
       return;
@@ -579,6 +3419,21 @@
   }
 
   async function approuver(tache, points) {
+    if (!peutOuvrir(tache, etat.tachesParId)) {
+      afficherMsg(msgTaches, texteOuvertureBloquee(tache, etat.tachesParId), true);
+      return;
+    }
+    if (!peutApprouver(tache)) {
+      afficherMsg(msgTaches, "Seul le responsable de cette tâche peut l’approuver.", true);
+      return;
+    }
+    if (apercuLocal) {
+      tache.statut = "approuvee";
+      tache.points = points;
+      tache.approuvee_le = new Date().toISOString();
+      await demarrerEspace();
+      return;
+    }
     try {
       if (etat.source === "nouvelles-tables") {
         const { data: sess } = await sb.auth.getSession();
@@ -618,6 +3473,12 @@
   }
 
   async function demarrerEspace() {
+    if (apercuLocal) {
+      await chargerDonnees();
+      montrerEspace();
+      rendre();
+      return;
+    }
     const { data: sess } = await sb.auth.getSession();
     const user = sess && sess.session && sess.session.user;
     if (!user || !user.email) {
@@ -669,22 +3530,34 @@
         : []
     );
     const ordre = Number(formCreer.ordre && formCreer.ordre.value) || 0;
+    const extra = {};
+    const sprint = formCreer.sprint ? String(formCreer.sprint.value || "").trim() : "";
+    const etiquettes = formCreer.etiquettes
+      ? String(formCreer.etiquettes.value || "")
+          .split(/[,;]/)
+          .map((x) => x.trim())
+          .filter(Boolean)
+      : [];
+    const echeance = formCreer.echeance ? String(formCreer.echeance.value || "") : "";
+    if (sprint) extra.sprint = sprint;
+    if (etiquettes.length) extra.etiquettes = etiquettes;
+    if (echeance) extra.echeance = echeance;
 
     if (etat.source === "nouvelles-tables") {
       const { data: sess } = await sb.auth.getSession();
       const uid = sess && sess.session && sess.session.user && sess.session.user.id;
-      const insertion = await sb
-        .from("taches")
-        .insert({
-          titre: formCreer.titre.value,
-          description: formCreer.description.value || "",
-          priorite: formCreer.priorite.value,
-          ordre: ordre,
-          statut: "a_faire",
-          cree_par: uid || null,
-        })
-        .select("id")
-        .single();
+      const base = {
+        titre: formCreer.titre.value,
+        description: formCreer.description.value || "",
+        priorite: formCreer.priorite.value,
+        ordre: ordre,
+        statut: "a_faire",
+        cree_par: uid || null,
+      };
+      let insertion = await sb.from("taches").insert({ ...base, ...extra }).select("id").single();
+      if (insertion.error) {
+        insertion = await sb.from("taches").insert(base).select("id").single();
+      }
       if (insertion.error) throw new Error(insertion.error.message);
       const tacheId = insertion.data.id;
       const lignesAssignes = assignes.map((userId, i) => ({
@@ -722,6 +3595,46 @@
 
   formCreer?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (apercuLocal) {
+      const charge = chargerApercuLocal();
+      const assignes = normaliserAssignes([
+        formCreer.assigne_1 && formCreer.assigne_1.value,
+        formCreer.assigne_2 && formCreer.assigne_2.value,
+      ]);
+      if (!assignes.length) {
+        afficherMsg(msgTaches, "Choisissez au moins une personne.", true);
+        return;
+      }
+      const prerequis = normaliserPrerequis(
+        formCreer.prerequis
+          ? Array.prototype.map.call(formCreer.prerequis.selectedOptions, (o) => o.value)
+          : []
+      );
+      charge.taches.push({
+        id: "t" + Date.now(),
+        titre: formCreer.titre.value,
+        description: formCreer.description.value || "",
+        assigne_ids: assignes,
+        controleur_id: etat.moiId,
+        statut: "a_faire",
+        priorite: formCreer.priorite.value,
+        ordre: Number(formCreer.ordre && formCreer.ordre.value) || 0,
+        cree_le: new Date().toISOString(),
+        sprint: formCreer.sprint ? String(formCreer.sprint.value || "").trim() : "",
+        etiquettes: formCreer.etiquettes
+          ? String(formCreer.etiquettes.value || "")
+              .split(/[,;]/)
+              .map((x) => x.trim())
+              .filter(Boolean)
+          : [],
+        echeance: formCreer.echeance ? String(formCreer.echeance.value || "") : "",
+        prerequis_ids: prerequis,
+      });
+      formCreer.reset();
+      await demarrerEspace();
+      afficherMsg(msgTaches, "Tâche assignée dans l’aperçu local.", false);
+      return;
+    }
     try {
       await creerTacheDepuisFormulaire();
       formCreer.reset();
@@ -734,12 +3647,28 @@
   });
 
   btnDeconnexion?.addEventListener("click", async () => {
+    if (apercuLocal) {
+      montrerConnexion();
+      return;
+    }
     await sb.auth.signOut();
     montrerConnexion();
     afficherMsg(msgConnexion, "Vous êtes déconnecté.", false);
   });
 
   btnActualiser?.addEventListener("click", () => demarrerEspace());
+
+  champRecherche?.addEventListener("input", () => {
+    filtres.recherche = champRecherche.value || "";
+    rendre();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest && (e.target.closest("#taches-onglets") || e.target.closest(".taches-onglet-menu") || e.target.closest(".taches-ajout-nav"))) return;
+    if (!menuOngletOuvert && !menuPlusOuvert && !menuAjoutOuvert) return;
+    fermerMenusOnglets();
+    construireBarreOnglets();
+  });
 
   demarrerEspace().catch(montrerConnexion);
 })(typeof window !== "undefined" ? window : globalThis);
