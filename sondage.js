@@ -29,6 +29,13 @@
     msg.hidden = false;
   }
 
+  // Texte en anglais seulement si la visiteuse ou le visiteur a choisi « English » (langues.js)
+  function enAnglais() { return /^en/.test(document.documentElement.lang); }
+  var EN_CHOIX = {
+    "Garage / mécanique": "Garage / auto repair", "Clinique / santé": "Clinic / health", "Salon / esthétique": "Salon / beauty",
+    "Artisan / chantier": "Trades / job site", "Immobilier / bureau": "Real estate / office", "Autre PME / OSBL": "Other small business / non-profit"
+  };
+
   function valeurRadio(nom) {
     var el = form.querySelector('input[name="' + nom + '"]:checked');
     return el ? el.value : "";
@@ -51,6 +58,15 @@
         "Je ne sais pas": "souvent plusieurs clients perdus chaque semaine"
       }[appels] || "plusieurs clients potentiels par mois";
       apercu.innerHTML = "<strong>Aperçu pour votre secteur (" + esc(secteur) + ") :</strong> " + esc(appels.toLowerCase()) + " manqués par semaine représentent " + estimation + " qui risquent d'aller chez un concurrent.";
+      if (enAnglais()) {
+        var perte = {
+          "1 à 5 appels": "1 to 5 missed calls per week represent about $1,000 to $2,000 per month",
+          "6 à 15 appels": "6 to 15 missed calls per week represent about $2,500 to $6,000 per month",
+          "Plus de 15 appels": "more than 15 missed calls per week often represent over $6,000 per month",
+          "Je ne sais pas": "missed calls often represent several customers lost every week"
+        }[appels] || "missed calls represent several potential customers per month";
+        apercu.innerHTML = "<strong>Preview for your industry (" + esc(EN_CHOIX[secteur] || secteur) + "):</strong> " + perte + " that could go to a competitor.";
+      }
       apercu.hidden = false;
     }
   }
@@ -85,6 +101,7 @@
       var data = await r.json();
       if (!data || !Number(data.total)) return;
       if (resTotal) resTotal.textContent = data.total + (data.total > 1 ? " votes enregistrés" : " vote enregistré");
+      if (resTotal && enAnglais()) resTotal.textContent = data.total + (data.total > 1 ? " votes recorded" : " vote recorded");
       afficherBarres(resBudgets, data.budgets, data.total);
       afficherBarres(resSecteurs, data.secteurs, data.total);
       if (blocRes) blocRes.hidden = false;
