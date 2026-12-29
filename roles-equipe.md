@@ -2,23 +2,16 @@
 
 Date : 29 décembre 2026
 
-Ce document sert à confirmer les titres et les rôles de l’équipe. Rien n’a été publié.
+Titres définitifs, confirmés par Thomas Noel Tjeck Tjeck. Ce sont les mêmes que sur la page d’accueil du site.
 
-## Titres
+1. **Thomas Noel Tjeck Tjeck**  
+   Fondateur et PDG
 
-1. **Mikael Kanjiep Kepgnou**  
-   Fondateur et PDG, président-directeur général  
-   Directeur des outils internes et de la qualité
+2. **Christelle Feutio Damano**  
+   Cofondatrice et responsable du marketing, des finances et de l’administration
 
-2. **Thomas Tchek**  
-   Directeur de la plateforme et des opérations numériques
+3. **Michael Dabady**  
+   Cofondateur et directeur de produit
 
-3. **Michael**  
-   Directeur du contenu et de l’expérience client
-
-4. **Tabadi**  
-   Directeur de l’administration et de la coordination
-
-## À confirmer
-
-Chaque personne peut confirmer son titre et son domaine de travail à partir de cette liste.
+4. **Mikael Kanjiep Kepgnou**  
+   Cofondateur et directeur des outils internes et de la qualité
