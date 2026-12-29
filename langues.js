@@ -292,6 +292,7 @@
     "Écrivez-nous": "Write to us",
     ": on prépare une offre sur mesure.": ": we'll put together a custom quote.",
     "Comparer les forfaits en détail": "Compare plans in detail",
+    "Glissez le tableau pour voir toutes les colonnes": "Swipe the table to see every column",
     "Fonction": "Feature",
     "Minutes d'appel incluses par mois": "Call minutes included per month",
     "Informations sur votre entreprise (heures, prix, adresse)": "Your business info (hours, pricing, address)",
