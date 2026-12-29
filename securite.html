@@ -20,6 +20,11 @@
   <link rel="stylesheet" href="style.css?v=77">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
+  <style>
+    /* Avis affiché seulement quand le site est en anglais (langues.js met lang="en-CA") */
+    .version-anglaise { display: none; }
+    html[lang="en-CA"] .version-anglaise { display: block; margin-top: 12px; font-size: .95rem; }
+  </style>
 </head>
 <body>
   <header class="entete">
@@ -44,6 +49,7 @@
         <p class="surtitre">Fiche d'audit technique · PME, cliniques &amp; agences</p>
         <h1>Sécurité, Loi 25 &amp; Disponibilité 24/7</h1>
         <p class="sous-titre">Synthèse transparente de l'architecture d'Alloreception.ca : souveraineté canadienne, intégrité des données et continuité de service.</p>
+        <p class="sous-titre version-anglaise" lang="en" translate="no">This English version is a translation provided for convenience. If it differs from the French version, the French version prevails.</p>
         <div class="boutons-centre" style="margin-top:16px">
           <button type="button" class="bouton bouton-jaune" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
           <a href="contact.html" class="bouton bouton-contour-clair">Poser une question technique</a>
