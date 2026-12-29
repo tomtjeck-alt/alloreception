@@ -20,6 +20,18 @@
       court: "Appels par jour",
       choix: ["Moins de 10", "10 à 25", "Plus de 25"] }
   ];
+  // Anglais : les textes fixes sont dans langues.js. Ici, seulement les phrases composées par la page
+  // et les messages envoyés à l'assistante. Les réponses gardées en mémoire (reponses) restent en français.
+  function enAnglais() { return /^en/.test(document.documentElement.lang); }
+  function selonLangue(fr, en) { return enAnglais() ? en : fr; }
+  var EN_COURT = { type: "Type of business", appels: "Missed calls per week", rdv: "Appointment requests", langue: "English-speaking customers", numeros: "Locations or numbers", extra: "Calls per day" };
+  var EN_CHOIX = {
+    "Garage / mécanique": "Garage / auto repair", "Clinique / santé": "Clinic / health", "Salon / esthétique": "Salon / beauty", "Autre PME": "Other small business",
+    "Moins de 5": "Fewer than 5", "5 à 15": "5 to 15", "Plus de 15": "More than 15", "Je ne sais pas": "I don't know",
+    "Oui": "Yes", "Non, juste répondre": "No, just answer", "Non, surtout francophones": "No, mostly French-speaking",
+    "Un seul": "Just one", "3 ou plus": "3 or more", "Moins de 10": "Fewer than 10", "10 à 25": "10 to 25", "Plus de 25": "More than 25"
+  };
+  var EN_FORFAITS = { demarrage: "Solo", essentiel: "Essential", pro: "Pro", premium: "Premium" };
   var FORFAITS = {
     demarrage: { nom: "Solo", prix: 33, min: "75" },
     essentiel: { nom: "Essentiel", prix: 89, min: "300" },
@@ -34,12 +46,12 @@
     var cle = "essentiel", raisons = [];
     if (r.appels === "Moins de 5" && r.extra === "Moins de 10" && r.rdv !== "Oui") {
       cle = "demarrage";
-      raisons.push("un volume léger à petit prix");
+      raisons.push(selonLangue("un volume léger à petit prix", "a light volume at a low price"));
     }
-    if (r.rdv === "Oui") { cle = "pro"; raisons.push("les demandes de rendez-vous dans Google Agenda et par SMS"); }
-    if (r.langue === "Oui") { raisons.push("le service bilingue français-anglais"); }
-    if (r.appels === "Plus de 15") { if (cle === "essentiel" || cle === "demarrage") cle = "pro"; raisons.push("votre volume d'appels"); }
-    if (r.extra === "Plus de 25") { cle = "premium"; raisons.push("votre grand volume d'appels (1 500 minutes par mois, au meilleur prix)"); }
+    if (r.rdv === "Oui") { cle = "pro"; raisons.push(selonLangue("les demandes de rendez-vous dans Google Agenda et par SMS", "appointment requests in Google Calendar and by SMS")); }
+    if (r.langue === "Oui") { raisons.push(selonLangue("le service bilingue français-anglais", "bilingual French-English service")); }
+    if (r.appels === "Plus de 15") { if (cle === "essentiel" || cle === "demarrage") cle = "pro"; raisons.push(selonLangue("votre volume d'appels", "your call volume")); }
+    if (r.extra === "Plus de 25") { cle = "premium"; raisons.push(selonLangue("votre grand volume d'appels (1 500 minutes par mois, au meilleur prix)", "your high call volume (1,500 minutes per month, at the best price)")); }
     return { cle: cle, raisons: raisons, succursales: r.numeros !== "Un seul" };
   }
 
@@ -118,6 +130,7 @@
 
   function reponseLocaleSecours(texte) {
     var t = texte.toLowerCase();
+    if (enAnglais()) return reponseLocaleSecoursEN(t);
     if (/prix|tarif|forfait|co[uû]t|essai|combien/.test(t)) {
       var promo = Date.now() <= Date.parse("2027-02-28T23:59:59-05:00") ? " (6 appels bonus de 2 min pour les 10 premiers clients, jusqu'au 28 février 2027)" /* BONUS-28-FEV */ : "";
       return "Prix de lancement : Gratuit (3 appels gratuits de 3 min 20 s, sans carte" + promo + "), Solo 33 $/mois (75 min), Essentiel 89 $/mois (300 min), Pro 199 $/mois (700 min, Google Agenda + SMS) et Premium 399 $/mois (1 500 min). Français et anglais sur tous les forfaits payants. En annuel, 2 mois offerts.";
@@ -126,6 +139,17 @@
       return "Écoutez nos extraits audio sur la page d'accueil, ou essayez vous-même avec le forfait Gratuit (3 appels, sans carte).";
     }
     return "Pour toute demande précise ou offre partenaire sur mesure, écrivez-nous à contact@alloreception.ca ou cliquez sur « Choisir mon forfait » ci-dessous.";
+  }
+
+  function reponseLocaleSecoursEN(t) {
+    if (/price|pricing|plan|cost|trial|how much|prix|tarif|forfait|combien/.test(t)) {
+      var promo = Date.now() <= Date.parse("2027-02-28T23:59:59-05:00") ? " (6 bonus calls of 2 min for the first 10 customers, until February 28, 2027)" /* BONUS-28-FEV */ : "";
+      return "Launch prices: Free (3 free calls of 3 min 20 s, no card" + promo + "), Solo $33/month (75 min), Essential $89/month (300 min), Pro $199/month (700 min, Google Calendar + SMS) and Premium $399/month (1,500 min). French and English on all paid plans. With annual billing, 2 months free.";
+    }
+    if (/demo|test|try|call|number/.test(t)) {
+      return "Listen to our audio samples on the home page, or try it yourself with the Free plan (3 calls, no card).";
+    }
+    return "For any specific request or a custom partner offer, write to us at contact@alloreception.ca or click “Choose my plan” below.";
   }
 
   async function envoyerIA(texte) {
@@ -187,7 +211,7 @@
               if (form[k]) form[k].value = "";
             });
           }
-          envoyerIA("Je veux recommencer ma fiche d'installation à zéro : pose-moi les questions étape par étape.");
+          envoyerIA(selonLangue("Je veux recommencer ma fiche d'installation à zéro : pose-moi les questions étape par étape.", "I want to start my setup form over from scratch: ask me the questions step by step."));
         } }
       ]);
     } else if (!estInstallation) {
@@ -217,7 +241,7 @@
     zoneChoix.innerHTML = "";
     var r = recommander(reponses), f = FORFAITS[r.cle];
     var total = f.prix;
-    var liste = r.raisons.length > 1 ? r.raisons.slice(0, -1).join(", ") + " et " + r.raisons[r.raisons.length - 1] : r.raisons[0];
+    var liste = r.raisons.length > 1 ? r.raisons.slice(0, -1).join(", ") + selonLangue(" et ", " and ") + r.raisons[r.raisons.length - 1] : r.raisons[0];
     var pourquoi = r.raisons.length ? ", pour " + liste : "";
     var texte = "Merci ! Je vous recommande le forfait <strong>" + f.nom + "</strong>" + pourquoi + ".<br><br>" +
       "• " + f.min + " minutes d'appel incluses par mois<br>" +
@@ -229,6 +253,19 @@
       "\n\nForfait recommandé : " + f.nom + " (" + total + " $/mois)" +
       (r.succursales ? "\nPlusieurs succursales : j'aimerais une offre sur mesure." : "") +
       "\n\nMerci de me recontacter.";
+    if (enAnglais()) {
+      var nomEN = EN_FORFAITS[r.cle];
+      texte = "Thank you! I recommend the <strong>" + nomEN + "</strong> plan" + (r.raisons.length ? ", for " + liste : "") + ".<br><br>" +
+        "• " + f.min.replace(" ", ",") + " call minutes included per month<br>" +
+        "• <strong>$" + total + "/month</strong>, or 2 months free when you pay annually<br>" +
+        (r.succursales ? "• Several locations? <a href=\"contact.html\">Write to us</a>: we will prepare a custom offer.<br>" : "") +
+        "• No commitment on monthly plans, cancel in one click. Or start with the Free plan (3 calls of 3 min 20 s, no card)";
+      resume = "Hello,\n\nHere are my answers to the site assistant:\n" +
+        QUESTIONS.map(function (q) { return "- " + EN_COURT[q.id] + ": " + (EN_CHOIX[reponses[q.id]] || reponses[q.id]); }).join("\n") +
+        "\n\nRecommended plan: " + nomEN + " ($" + total + "/month)" +
+        (r.succursales ? "\nSeveral locations: I would like a custom offer." : "") +
+        "\n\nPlease contact me.";
+    }
     try { sessionStorage.setItem("allo_resume", resume); } catch (_) {}
     ecrire(texte, function () {
       boutons([
@@ -244,7 +281,7 @@
       ecrire("Bonjour ! Je vous aide à configurer votre réceptionniste virtuelle sur mesure. Décrivez-moi votre entreprise (secteur, heures d'ouverture, services, consignes) ou cliquez ci-dessous pour que je vous guide question par question.", function () {
         boutons([
           { texte: "Me guider pas à pas", principal: true, action: function () {
-            envoyerIA("Aide-moi à configurer ma réceptionniste virtuelle étape par étape.");
+            envoyerIA(selonLangue("Aide-moi à configurer ma réceptionniste virtuelle étape par étape.", "Help me set up my virtual receptionist step by step."));
           } }
         ]);
       });
@@ -253,7 +290,7 @@
         boutons([
           { texte: "Choisir mon forfait (6 questions)", principal: true, action: function () { etape = 0; reponses = {}; poser(); } },
           { texte: "Devis partenaire / multi-sites", action: function () {
-            envoyerIA("Nous sommes un partenaire / avons plusieurs besoins sur mesure. Comment fonctionne votre offre ?");
+            envoyerIA(selonLangue("Nous sommes un partenaire / avons plusieurs besoins sur mesure. Comment fonctionne votre offre ?", "We are a partner / have several custom needs. How does your offer work?"));
           } },
           { texte: "Voir les forfaits", href: "forfaits.html" }
         ]);
