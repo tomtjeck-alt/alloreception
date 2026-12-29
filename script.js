@@ -815,7 +815,13 @@ if (!document.getElementById("allo-langues-script")) {
   if (new URLSearchParams(location.search).get("sujet") !== "retour-experience") return;
   var champ = document.querySelector('main form textarea[name="message"]');
   if (!champ || champ.value) return;
-  champ.value =
+  var anglais = false;
+  try { anglais = localStorage.getItem("allo-langue") === "en"; } catch (e) {}
+  champ.value = anglais ?
+    "My feedback after my first 3 calls\n\n" +
+    "1. What was difficult, from sign-up to setup?\n\n\n" +
+    "2. Were the messages you received clear and useful?\n\n\n" +
+    "3. What would make you move to a paid plan?\n\n" :
     "Mon retour après mes 3 premiers appels\n\n" +
     "1. Qu'est-ce qui a été difficile, de l'inscription jusqu'à l'installation ?\n\n\n" +
     "2. Les messages reçus étaient-ils clairs et utiles ?\n\n\n" +
