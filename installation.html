@@ -16,6 +16,16 @@
   <link rel="stylesheet" href="style.css?v=77">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
+  <style>
+    /* Téléphone : le formulaire reste dans sa carte au lieu de dépasser à droite */
+    @media (max-width: 760px) {
+      #form-installation { grid-template-columns: minmax(0, 1fr); }
+      #form-installation .grille-2 > * { min-width: 0; }
+      #form-installation summary { white-space: normal !important; }
+      #guide-installation ol { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      #guide-installation li { overflow-wrap: anywhere; }
+    }
+  </style>
 </head>
 <body data-page="installation">
 
