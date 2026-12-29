@@ -492,6 +492,88 @@
         }
       }
       if (form.transfert_actif) form.transfert_actif.checked = !!e.transfert_actif;
+      var blocDept = document.getElementById("bloc-departements");
+      var listeDept = document.getElementById("liste-departements");
+      var btnAjouterDept = document.getElementById("btn-ajouter-dept");
+      function majBoutonDept() {
+        if (!btnAjouterDept || !listeDept) return;
+        btnAjouterDept.disabled = listeDept.children.length >= 10;
+      }
+      function ajouterLigneDept(d) {
+        if (!listeDept || listeDept.children.length >= 10) return;
+        var item = d || {};
+        var ligne = document.createElement("div");
+        ligne.className = "ligne-dept";
+        ligne.style.cssText = "padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(7,11,26,.45);display:grid;gap:8px";
+        var haut = document.createElement("div");
+        haut.className = "grille-2";
+        haut.style.margin = "0";
+        function champ(labelTxt, nameAttr, val, maxLen, placeholderTxt, typeAttr) {
+          var l = document.createElement("label");
+          l.style.margin = "0";
+          l.textContent = labelTxt;
+          var inp = document.createElement("input");
+          inp.type = typeAttr || "text";
+          inp.setAttribute("data-dept", nameAttr);
+          inp.maxLength = maxLen;
+          inp.placeholder = placeholderTxt;
+          inp.value = val || "";
+          l.appendChild(inp);
+          return l;
+        }
+        haut.appendChild(champ("Département", "nom", item.nom, 60, "Ex. : Atelier, Facturation"));
+        haut.appendChild(champ("Quand transférer", "description", item.description, 160, "Ex. : Mécanique, réparations, soumissions"));
+        var bas = document.createElement("div");
+        bas.className = "grille-2";
+        bas.style.margin = "0";
+        bas.appendChild(champ("Numéro (facultatif)", "numero", item.numero, 20, "819 555-0101", "tel"));
+        bas.appendChild(champ("Poste (facultatif)", "poste", item.poste, 10, "Ex. : 102"));
+        var pied = document.createElement("div");
+        pied.style.cssText = "display:flex;justify-content:flex-end";
+        var btnRet = document.createElement("button");
+        btnRet.type = "button";
+        btnRet.className = "bouton bouton-contour-clair bouton-petit";
+        btnRet.textContent = "Retirer";
+        btnRet.addEventListener("click", function () { ligne.remove(); majBoutonDept(); });
+        pied.appendChild(btnRet);
+        ligne.appendChild(haut);
+        ligne.appendChild(bas);
+        ligne.appendChild(pied);
+        listeDept.appendChild(ligne);
+        majBoutonDept();
+      }
+      function lireDepartements() {
+        if (!listeDept) return [];
+        var out = [];
+        var lignes = listeDept.querySelectorAll(".ligne-dept");
+        for (var i = 0; i < lignes.length && out.length < 10; i++) {
+          var nom = (lignes[i].querySelector('[data-dept="nom"]').value || "").trim();
+          var desc = (lignes[i].querySelector('[data-dept="description"]').value || "").trim();
+          var num = (lignes[i].querySelector('[data-dept="numero"]').value || "").trim();
+          var poste = (lignes[i].querySelector('[data-dept="poste"]').value || "").trim();
+          if (!nom && !desc && !num && !poste) continue;
+          var obj = { nom: nom || "Département " + (out.length + 1) };
+          if (desc) obj.description = desc;
+          if (num) obj.numero = num;
+          if (poste) obj.poste = poste;
+          out.push(obj);
+        }
+        return out;
+      }
+      if (blocDept) {
+        var estPremium = e.forfait === "premium";
+        blocDept.hidden = !estPremium;
+        if (estPremium && listeDept) {
+          listeDept.textContent = "";
+          if (Array.isArray(e.departements_transfert)) {
+            e.departements_transfert.slice(0, 10).forEach(ajouterLigneDept);
+          }
+          if (btnAjouterDept) {
+            btnAjouterDept.onclick = function () { ajouterLigneDept({}); };
+          }
+          majBoutonDept();
+        }
+      }
       var blocEnr = document.getElementById("bloc-enregistrement");
       if (blocEnr) blocEnr.hidden = e.forfait !== "premium";
       if (form.enregistrement_actif) form.enregistrement_actif.checked = !!e.enregistrement_actif;
@@ -862,6 +944,7 @@
           }
           if (form.webhook_url) maj.webhook_url = form.webhook_url.value.trim() || null;
           if (form.transfert_actif) maj.transfert_actif = form.transfert_actif.checked;
+          if (e.forfait === "premium" && blocDept) maj.departements_transfert = lireDepartements();
           if (e.forfait === "premium" && form.enregistrement_actif) maj.enregistrement_actif = form.enregistrement_actif.checked;
           if (e.rendez_vous && form.agenda_duree_minutes) maj.agenda_duree_minutes = Number(form.agenda_duree_minutes.value) || 30;
           if (e.rendez_vous && form.sms_confirmation_actif) maj.sms_confirmation_actif = form.sms_confirmation_actif.checked;
