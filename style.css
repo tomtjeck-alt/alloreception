@@ -109,8 +109,8 @@ html { scroll-behavior: smooth; background: var(--fond); }
 body {
   margin: 0;
   font-family: var(--police-texte);
-  font-size: 17px;
-  line-height: 1.62;
+  font-size: 15.5px;
+  line-height: 1.6;
   word-spacing: 0.08em;
   color: var(--texte);
   background: var(--fond);
@@ -127,7 +127,7 @@ a { color: var(--bleu); }
 .conteneur-etroit { max-width: 780px; }
 
 h1, h2, h3 { font-family: var(--police-titre); word-spacing: normal; color: var(--titre); line-height: 1.1; margin-top: 0; letter-spacing: -0.025em; }
-h2 { font-size: 2.5rem; margin-bottom: 2rem; font-weight: 700; }
+h2 { font-size: 2.2rem; margin-bottom: 1.8rem; font-weight: 700; }
 .surtitre {
   font-family: var(--police-titre); word-spacing: normal;
   color: var(--bleu);
@@ -555,6 +555,24 @@ details p { margin: 12px 0 0; color: var(--texte-doux); }
 details.detail-tableau { padding: 18px 20px; }
 details.detail-tableau summary { font-size: 1.2rem; }
 details.detail-tableau[open] summary { margin-bottom: 14px; }
+/* Sur téléphone, le tableau est plus large que l'écran : une phrase et une lueur au bord montrent qu'on peut le glisser.
+   La lueur disparaît du côté où il n'y a plus rien à voir. */
+.glisser-tableau { display: none; }
+@media (max-width: 645px) {
+  .detail-tableau .glisser-tableau {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 0 0 10px; color: var(--jaune); font-size: 0.9rem; font-weight: 600;
+  }
+  .glisser-tableau::after { content: "↔"; font-size: 1.3rem; line-height: 1; }
+  .detail-tableau .tableau-conteneur {
+    background:
+      linear-gradient(to right, var(--carte) 40%, transparent) left / 56px 100% no-repeat local,
+      linear-gradient(to left, var(--carte) 40%, transparent) right / 56px 100% no-repeat local,
+      linear-gradient(to right, rgba(250, 204, 21, 0.38), transparent) left / 26px 100% no-repeat scroll,
+      linear-gradient(to left, rgba(250, 204, 21, 0.38), transparent) right / 26px 100% no-repeat scroll,
+      var(--carte);
+  }
+}
 
 /* ===== Vidéos (verticales 9:16) ===== */
 .grille-videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 18px; }
@@ -2948,6 +2966,12 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
 }
 @media (max-width: 760px) {
   body { padding-bottom: 72px; }
+  /* La bannière des témoins reste au-dessus de la barre : ses boutons doivent toujours être accessibles (Loi 25) */
+  .temoins {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 94px - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+  }
   .barre-mobile-cta {
     position: fixed;
     left: 0;

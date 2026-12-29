@@ -561,10 +561,10 @@ if ("serviceWorker" in navigator) {
   });
 })();
 
-// ===== Extinction automatique de la campagne 25 jours après le 30 décembre 2026 =====
+// ===== Extinction automatique de l'offre « 6 appels bonus » après le 28 février 2027 =====
 (function () {
-  var FIN_CAMPAGNE_25J = Date.parse("2026-12-30T23:59:59-05:00");
-  if (Date.now() > FIN_CAMPAGNE_25J) {
+  var FIN_OFFRE_BONUS = Date.parse("2027-02-28T23:59:59-05:00");
+  if (Date.now() > FIN_OFFRE_BONUS) {
     document.querySelectorAll(".promo-campagne-25j").forEach(function (el) {
       el.hidden = true;
       el.style.display = "none";
@@ -589,7 +589,7 @@ if ("serviceWorker" in navigator) {
 if (!document.getElementById("allo-langues-script")) {
   var sLang = document.createElement("script");
   sLang.id = "allo-langues-script";
-  sLang.src = "langues.js?v=13";
+  sLang.src = "langues.js?v=14";
   document.body.appendChild(sLang);
 }
 
@@ -808,4 +808,17 @@ if (!document.getElementById("allo-langues-script")) {
       sections[3] && sections[3].querySelectorAll("details.detail-tableau").forEach(function (d) { d.open = true; });
     }
   }
+})();
+
+// ===== Retour d'expérience : trois questions déjà écrites dans le message (contact.html?sujet=retour-experience) =====
+(function () {
+  if (new URLSearchParams(location.search).get("sujet") !== "retour-experience") return;
+  var champ = document.querySelector('main form textarea[name="message"]');
+  if (!champ || champ.value) return;
+  champ.value =
+    "Mon retour après mes 3 premiers appels\n\n" +
+    "1. Qu'est-ce qui a été difficile, de l'inscription jusqu'à l'installation ?\n\n\n" +
+    "2. Les messages reçus étaient-ils clairs et utiles ?\n\n\n" +
+    "3. Qu'est-ce qui vous ferait passer à un forfait payant ?\n\n";
+  champ.rows = 12;
 })();

@@ -119,7 +119,7 @@
   function reponseLocaleSecours(texte) {
     var t = texte.toLowerCase();
     if (/prix|tarif|forfait|co[uû]t|essai|combien/.test(t)) {
-      var promo = Date.now() <= Date.parse("2026-12-30T23:59:59-05:00") ? " (6 appels bonus de 2 min pour les 10 premiers clients, jusqu'au 30 décembre 2026)" /* BONUS-30-DEC */ : "";
+      var promo = Date.now() <= Date.parse("2027-02-28T23:59:59-05:00") ? " (6 appels bonus de 2 min pour les 10 premiers clients, jusqu'au 28 février 2027)" /* BONUS-28-FEV */ : "";
       return "Prix de lancement : Gratuit (3 appels gratuits de 3 min 20 s, sans carte" + promo + "), Solo 33 $/mois (75 min), Essentiel 89 $/mois (300 min), Pro 199 $/mois (700 min, Google Agenda + SMS) et Premium 399 $/mois (1 500 min). Français et anglais sur tous les forfaits payants. En annuel, 2 mois offerts.";
     }
     if (/d[eé]mo|tester|appeler|num[eé]ro/.test(t)) {
