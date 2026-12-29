@@ -1177,6 +1177,7 @@
     var sel = document.createElement("select");
     sel.id = "allo-sel-lang";
     sel.className = "langue-select";
+    sel.autocomplete = "off"; // le navigateur ne remet pas l'ancien choix au retour en arrière
     sel.setAttribute("aria-label", "Choisir la langue");
 
     [["fr", "Français"], ["en", "English"]].forEach(function (pair) {
@@ -1206,8 +1207,9 @@
     injecterSelecteur();
     var lang = lireLangue();
     majBoutons(lang);
-    if (lang === "en") {
-      appliquerAnglais();
+    if (lang === "en" || lang === "fr") {
+      if (lang === "en") appliquerAnglais();
+      // Surveillé aussi en français : si l'anglais est choisi ensuite, les textes ajoutés après coup sont traduits
       var obs = new MutationObserver(function () {
         if (enCours || lireLangue() !== "en") return;
         clearTimeout(minuterie);
@@ -1222,6 +1224,20 @@
       chargerGoogleTranslate();
     }
   }
+
+  // La page peut être restée dans l'ancienne langue : bouton Précédent (page gardée en mémoire par le navigateur)
+  // ou langue changée dans un autre onglet. On la remet dans la langue choisie, sans recharger (formulaires gardés).
+  function suivreLangueGardee() {
+    var lang = lireLangue();
+    var affichee = document.documentElement.lang;
+    // Seulement entre le français et l'anglais (les autres langues passent par Google Traduction)
+    if ((lang !== "fr" && lang !== "en") || (affichee !== "fr-CA" && affichee !== "en-CA")) return;
+    if (lang === "en" && affichee === "fr-CA") appliquerAnglais();
+    if (lang === "fr" && affichee === "en-CA") restaurerFrancais();
+    majBoutons(lang);
+  }
+  window.addEventListener("pageshow", suivreLangueGardee);
+  window.addEventListener("storage", function (ev) { if (ev.key === CLE_LANGUE) suivreLangueGardee(); });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", demarrer);
