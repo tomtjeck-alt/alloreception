@@ -44,6 +44,19 @@ body.courriel-page .entete {
   border-right: none;
 }
 
+.boite-app.liste-masquee {
+  grid-template-columns: 210px 0 1fr;
+}
+
+.boite-app.dossiers-masques.liste-masquee {
+  grid-template-columns: 0 0 1fr;
+}
+
+.boite-app.liste-masquee .boite-liste-col {
+  overflow: hidden;
+  border-right: none;
+}
+
 .boite-gauche {
   display: flex;
   flex-direction: column;
