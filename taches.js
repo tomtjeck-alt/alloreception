@@ -1276,7 +1276,8 @@
   }
 
   function csvChamp(valeur) {
-    const texte = String(valeur == null ? "" : valeur);
+    let texte = String(valeur == null ? "" : valeur);
+    if (/^[=+\-@]/.test(texte)) texte = "'" + texte;
     if (/[",\n\r]/.test(texte)) return '"' + texte.replace(/"/g, '""') + '"';
     return texte;
   }

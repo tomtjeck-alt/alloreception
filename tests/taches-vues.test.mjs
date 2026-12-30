@@ -978,3 +978,22 @@ test("exporte les taches filtrees en CSV et valide une URL de crochet", () => {
   assert.equal(crochet.url, "https://exemple.com/hook");
   assert.equal(crochet.evenement, "commentaire");
 });
+
+test("prefixe d'une apostrophe les champs CSV qui commencent par une formule", () => {
+  const csv = T.tachesVersCsv(
+    [
+      { id: "t1", titre: "=CMD()", description: "+1+1", statut: "a_faire" },
+      { id: "t2", titre: "-2+3", description: "@SUM(A1)", statut: "a_faire" },
+    ],
+    { t1: "ALLO-1", t2: "ALLO-2" },
+    {}
+  );
+  assert.match(csv, /'=CMD\(\)/);
+  assert.match(csv, /'\+1\+1/);
+  assert.match(csv, /'-2\+3/);
+  assert.match(csv, /'@SUM\(A1\)/);
+  assert.equal(csv.includes(",=CMD()"), false);
+  assert.equal(csv.includes(",+1+1"), false);
+  assert.equal(csv.includes(",-2+3"), false);
+  assert.equal(csv.includes(",@SUM(A1)"), false);
+});
