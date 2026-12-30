@@ -9,8 +9,43 @@ body.messagerie-page {
   max-width: 480px;
 }
 .messagerie-page .conteneur-compte.ouverte {
-  max-width: min(1680px, calc(100vw - 24px));
+  max-width: none;
   width: 100%;
+  padding-inline: 0;
+}
+/* Banderole du haut (Alloreception.ca) affinée sur la page messagerie */
+body.messagerie-page .entete {
+  min-height: 44px;
+}
+body.messagerie-page .entete-contenu {
+  max-width: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 16px;
+}
+body.messagerie-page .logo {
+  font-size: 1rem;
+  gap: 8px;
+}
+body.messagerie-page .logo-icone {
+  width: 26px;
+  height: 26px;
+}
+body.messagerie-page .logo-icone svg {
+  width: 15px;
+  height: 15px;
+}
+body.messagerie-page .nav {
+  gap: 14px;
+}
+body.messagerie-page .nav a {
+  font-size: 0.84rem;
+  padding: 4px 6px;
+}
+body.messagerie-page .nav .bouton {
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  min-height: 30px;
 }
 .messagerie-page #bloc-messagerie {
   padding: 26px 28px;
@@ -20,50 +55,54 @@ body.messagerie-page {
   backdrop-filter: blur(12px);
 }
 
-/* Barre supérieure : titre à gauche, cloche de notifications bien alignée à droite */
+/* Barre supérieure ultra-compacte : titre + infos sur une seule ligne fine */
 .messagerie-entete-bloc {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 12px 20px;
-  margin-bottom: 18px;
+  gap: 6px 14px;
+  margin-bottom: 8px;
 }
 .messagerie-entete-infos {
   min-width: 0;
   flex: 1 1 260px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
 .messagerie-entete-infos .surtitre {
-  margin-bottom: 4px;
+  display: none;
 }
 .messagerie-entete-infos h1 {
-  margin: 0 0 4px;
+  margin: 0;
   font-family: var(--police-titre); word-spacing: normal;
-  font-size: 1.72rem;
+  font-size: 1.04rem;
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.18;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .messagerie-entete-infos .intro-compte {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.78rem;
   color: var(--texte-doux);
 }
 .messagerie-entete-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
-  padding-top: 4px;
+  padding-top: 0;
 }
 .bouton-notif {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   white-space: nowrap;
   border-radius: 999px;
-  padding: 9px 17px;
-  font-size: 0.85rem;
+  padding: 5px 12px;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(250, 204, 21, 0.05));
@@ -891,32 +930,41 @@ body.messagerie-page {
   body.messagerie-page:has(.conteneur-compte.ouverte) .section-compte {
     flex: 1;
     min-height: 0;
-    padding: 12px 0 14px;
+    padding: 0;
     display: flex;
     flex-direction: column;
   }
   body.messagerie-page:has(.conteneur-compte.ouverte) .conteneur-compte.ouverte {
     flex: 1;
     min-height: 0;
+    max-width: none;
     width: 100%;
+    padding: 0;
+    margin: 0;
     display: flex;
     flex-direction: column;
   }
   body.messagerie-page:has(.conteneur-compte.ouverte) #bloc-messagerie {
     flex: 1;
     min-height: 0;
-    padding: 16px 20px;
+    padding: 6px 10px 8px;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
     display: flex;
     flex-direction: column;
   }
   body.messagerie-page:has(.conteneur-compte.ouverte) .messagerie-entete-bloc {
-    margin-bottom: 10px;
+    margin-bottom: 6px;
     flex-shrink: 0;
   }
   body.messagerie-page:has(.conteneur-compte.ouverte) .messagerie-cadre {
     flex: 1;
     height: auto;
     min-height: 0;
+    gap: 10px;
+    grid-template-columns: minmax(236px, 276px) minmax(0, 1fr);
   }
   body.messagerie-page:has(.conteneur-compte.ouverte) .messagerie-colonne,
   body.messagerie-page:has(.conteneur-compte.ouverte) .messagerie-fil {
