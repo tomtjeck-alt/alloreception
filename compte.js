@@ -979,6 +979,20 @@
 
   // ---------------- Page Espace client ----------------
   if (page === "espace") {
+    var btnDeco = nom("bouton-deconnexion");
+    if (btnDeco) {
+      btnDeco.addEventListener("click", async function () {
+        occupe(this, true, "Déconnexion…");
+        try {
+          var resDeco = await sb.auth.signOut();
+          if (resDeco && resDeco.error) await sb.auth.signOut({ scope: "local" });
+        } catch (_) {
+          try { await sb.auth.signOut({ scope: "local" }); } catch (__) {}
+        } finally {
+          location.replace("connexion.html");
+        }
+      });
+    }
     (async function () {
       var s = await sessionOuConnexion();
       if (!s) return;
@@ -1771,9 +1785,6 @@
         occupe(this, true, "Ouverture…");
         try { location.href = (await fonction("portail-stripe")).url; }
         catch (err) { occupe(this, false); message(enFrancais(err), "erreur"); }
-      });
-      nom("bouton-deconnexion").addEventListener("click", async function () {
-        await sb.auth.signOut(); location.replace("connexion.html");
       });
       nom("bouton-suppression").addEventListener("click", function () { nom("zone-suppression").hidden = false; this.hidden = true; });
       // Double authentification (2FA)
