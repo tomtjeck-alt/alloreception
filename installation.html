@@ -13,9 +13,19 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=74">
+  <link rel="stylesheet" href="style.css?v=77">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
+  <style>
+    /* Téléphone : le formulaire reste dans sa carte au lieu de dépasser à droite */
+    @media (max-width: 760px) {
+      #form-installation { grid-template-columns: minmax(0, 1fr); }
+      #form-installation .grille-2 > * { min-width: 0; }
+      #form-installation summary { white-space: normal !important; }
+      #guide-installation ol { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      #guide-installation li { overflow-wrap: anywhere; }
+    }
+  </style>
 </head>
 <body data-page="installation">
 
@@ -117,6 +127,14 @@
             <div class="grille-2">
               <label class="case-condition"><input type="checkbox" name="transfert_actif"> Permettre le transfert d'appel vers un humain</label>
               <label>Numéro de transfert (si activé)<input name="telephone_transfert" type="tel" maxlength="20" placeholder="819 555-1234"></label>
+            </div>
+            <div id="bloc-departements" hidden style="margin:0 0 16px;padding:14px 16px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.025)">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+                <strong style="font-size:.95rem">Transfert par département ou poste (option Premium)</strong>
+                <button type="button" id="btn-ajouter-dept" class="bouton bouton-contour-clair bouton-petit">+ Ajouter un département</button>
+              </div>
+              <p class="note-formulaire" style="margin:0 0 10px">Si vous ajoutez des départements, la réceptionniste comprend d'abord le besoin de l'appelant puis transfère au bon endroit. Laissez le numéro vide pour utiliser votre numéro de transfert principal avec un poste (ex. poste 102).</p>
+              <div id="liste-departements" style="display:flex;flex-direction:column;gap:10px"></div>
             </div>
             <div id="bloc-agenda" class="grille-2" hidden>
               <div>
@@ -231,10 +249,10 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=38"></script>
-  <script src="assistant.js?v=26"></script>
+  <script src="script.js?v=39"></script>
+  <script src="assistant.js?v=27"></script>
   <script src="anim.js?v=28"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=59"></script>
+  <script src="compte.js?v=61"></script>
 </body>
 </html>

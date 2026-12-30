@@ -403,20 +403,34 @@
     const id = conversationActive;
     const moment = jeton;
     if (!id) return;
-    const [rep, reac] = await Promise.all([
+    const [rep, reac, caches] = await Promise.all([
       sb
         .from("messagerie_messages")
-        .select("id, auteur_id, contenu, cree_le, modifie_le, repond_a, fichier_chemin, fichier_nom, lu")
+        .select("id, auteur_id, contenu, cree_le, modifie_le, repond_a, fichier_chemin, fichier_nom, lu, supprime_le")
         .eq("conversation_id", id)
         .order("cree_le", { ascending: false })
         .limit(200),
       sb.from("messagerie_reactions").select("message_id, user_id, emoji").eq("conversation_id", id),
+      // Messages supprimés « pour moi » : les autres les voient encore.
+      sb.from("messagerie_masques").select("message_id").eq("conversation_id", id).order("masque_le", { ascending: false }).limit(1000),
     ]);
     // La personne a changé de conversation pendant l'attente : on jette la réponse.
     if (moment !== jeton || id !== conversationActive) return;
-    if (rep.error || reac.error) throw new Error("Les messages n'ont pas pu être chargés.");
-    messages = (rep.data || []).reverse();
+    if (rep.error || reac.error || caches.error) throw new Error("Les messages n'ont pas pu être chargés.");
+    const masques = new Set((caches.data || []).map((l) => l.message_id));
+    messages = (rep.data || []).reverse().filter((m) => !masques.has(m.id));
     reactions = reac.data || [];
+    // Le message en cours de modification ou de réponse vient d'être supprimé.
+    const disparu = (m) => m && (masques.has(m.id) || messages.some((x) => x.id === m.id && x.supprime_le));
+    if (disparu(editionDe)) {
+      editionDe = null;
+      champMessage.value = "";
+      rendreBarres();
+    }
+    if (disparu(reponseA)) {
+      reponseA = null;
+      rendreBarres();
+    }
     rendreMessages();
     await marquerLu();
   }
@@ -483,6 +497,12 @@
 
   function bulleDe(m, suivreBas) {
     const bulle = creer("div", "messagerie-bulle" + (m.auteur_id === moi.user_id ? " moi" : ""));
+    if (m.supprime_le) {
+      bulle.classList.add("supprime");
+      bulle.appendChild(creer("p", "", "🚫 Message supprimé"));
+      bulle.appendChild(creer("small", "", nomDe(m.auteur_id) + " · " + heure(m.cree_le)));
+      return bulle;
+    }
     if (m.repond_a) {
       const cite = messages.find((x) => x.id === m.repond_a);
       bulle.appendChild(
@@ -530,54 +550,177 @@
     const conv = conversations.find((c) => c.id === conversationActive);
     const aDeux = conv && conv.type !== "canal";
     const etatLecture = aDeux && m.auteur_id === moi.user_id ? (m.lu ? " · Lu" : " · Non lu") : "";
-    bulle.appendChild(creer("small", "", nomDe(m.auteur_id) + " · " + heure(m.cree_le) + (m.modifie_le ? " · modifié" : "") + etatLecture));
 
-    const actions = creer("div", "actions");
+    const pied = creer("div", "messagerie-pied");
+    pied.appendChild(creer("small", "", nomDe(m.auteur_id) + " · " + heure(m.cree_le) + (m.modifie_le ? " · modifié" : "") + etatLecture));
+
+    // Menu à 3 points (⋮) : regroupe réactions, répondre, copier, modifier et supprimer.
+    const enveloppeMenu = creer("div", "messagerie-menu-enveloppe");
+    const btnMenu = bouton("messagerie-menu-btn", "⋮", (ev) => {
+      ev.stopPropagation();
+      const dejaOuvert = enveloppeMenu.classList.contains("ouvert");
+      fermerMenusMessage();
+      if (!dejaOuvert) {
+        const rect = btnMenu.getBoundingClientRect();
+        const zone = listeMessages.getBoundingClientRect();
+        enveloppeMenu.classList.toggle("vers-le-bas", rect.top - zone.top < 210);
+        enveloppeMenu.classList.add("ouvert");
+        btnMenu.setAttribute("aria-expanded", "true");
+      }
+    });
+    btnMenu.title = "Actions du message";
+    btnMenu.setAttribute("aria-label", "Actions du message");
+    btnMenu.setAttribute("aria-haspopup", "menu");
+    btnMenu.setAttribute("aria-expanded", "false");
+
+    const menu = creer("div", "messagerie-menu");
+    menu.setAttribute("role", "menu");
+    menu.addEventListener("click", (ev) => ev.stopPropagation());
+
+    const ligneEmojis = creer("div", "messagerie-menu-emojis");
     EMOJIS.forEach((emoji) => {
       const qui = reactions.filter((r) => r.message_id === m.id && r.emoji === emoji);
       const mienne = qui.some((r) => r.user_id === moi.user_id);
-      const b = bouton("reaction" + (qui.length ? " utilisee" : "") + (mienne ? " mienne" : ""), emoji + (qui.length ? " " + qui.length : ""), () =>
+      const b = bouton("messagerie-menu-emoji" + (mienne ? " mienne" : ""), emoji, () => {
+        fermerMenusMessage();
+        basculerReaction(m, emoji, mienne).catch(signaler);
+      });
+      b.title = "Réagir avec " + emoji;
+      b.setAttribute("aria-pressed", String(mienne));
+      ligneEmojis.appendChild(b);
+    });
+    menu.appendChild(ligneEmojis);
+
+    const ajoutItem = (classe, libelle, action) => {
+      const item = bouton("messagerie-menu-item" + (classe ? " " + classe : ""), libelle, action);
+      item.setAttribute("role", "menuitem");
+      menu.appendChild(item);
+      return item;
+    };
+
+    ajoutItem("repondre", "↩️ Répondre", () => {
+      fermerMenusMessage();
+      editionDe = null;
+      reponseA = m;
+      rendreBarres();
+      champMessage.focus();
+    });
+    if (m.contenu) {
+      ajoutItem("copier", "📋 Copier", async (ev) => {
+        const btnCop = ev.currentTarget;
+        try {
+          await navigator.clipboard.writeText(m.contenu);
+          btnCop.textContent = "✓ Copié";
+          setTimeout(() => {
+            btnCop.textContent = "📋 Copier";
+            fermerMenusMessage();
+          }, 700);
+        } catch (_) {
+          fermerMenusMessage();
+          signaler(new Error("Copie impossible sur ce navigateur."));
+        }
+      });
+      if (m.auteur_id === moi.user_id) {
+        ajoutItem("modifier", "✏️ Modifier", () => {
+          fermerMenusMessage();
+          reponseA = null;
+          editionDe = m;
+          champMessage.value = m.contenu;
+          rendreBarres();
+          champMessage.focus();
+        });
+      }
+    }
+    if (m.auteur_id === moi.user_id) {
+      ajoutItem("supprimer danger", "🗑️ Supprimer", () => {
+        fermerMenusMessage();
+        demanderSuppression(m);
+      });
+    }
+
+    enveloppeMenu.appendChild(btnMenu);
+    enveloppeMenu.appendChild(menu);
+    pied.appendChild(enveloppeMenu);
+    bulle.appendChild(pied);
+
+    // N'afficher sous la bulle que les réactions déjà utilisées (pour garder l'interface légère).
+    const actions = creer("div", "actions");
+    EMOJIS.forEach((emoji) => {
+      const qui = reactions.filter((r) => r.message_id === m.id && r.emoji === emoji);
+      if (!qui.length) return;
+      const mienne = qui.some((r) => r.user_id === moi.user_id);
+      const b = bouton("reaction utilisee" + (mienne ? " mienne" : ""), emoji + " " + qui.length, () =>
         basculerReaction(m, emoji, mienne).catch(signaler)
       );
-      b.title = qui.length ? qui.map((r) => nomDe(r.user_id)).join(", ") : "Réagir";
+      b.title = qui.map((r) => nomDe(r.user_id)).join(", ");
       b.setAttribute("aria-pressed", String(mienne));
       actions.appendChild(b);
     });
-    actions.appendChild(
-      bouton("reaction repondre", "Répondre", () => {
-        editionDe = null;
-        reponseA = m;
-        rendreBarres();
-        champMessage.focus();
-      })
-    );
-    if (m.contenu) {
-      actions.appendChild(
-        bouton("reaction", "📋 Copier", async (ev) => {
-          const btnCop = ev.currentTarget;
-          try {
-            await navigator.clipboard.writeText(m.contenu);
-            btnCop.textContent = "✓ Copié";
-            setTimeout(() => (btnCop.textContent = "📋 Copier"), 1600);
-          } catch (_) {
-            signaler(new Error("Copie impossible sur ce navigateur."));
-          }
-        })
-      );
-      if (m.auteur_id === moi.user_id) {
-        actions.appendChild(
-          bouton("reaction", "✏️ Modifier", () => {
-            reponseA = null;
-            editionDe = m;
-            champMessage.value = m.contenu;
-            rendreBarres();
-            champMessage.focus();
-          })
-        );
-      }
-    }
-    bulle.appendChild(actions);
+    if (actions.childNodes.length) bulle.appendChild(actions);
     return bulle;
+  }
+
+  function fermerMenusMessage() {
+    document.querySelectorAll(".messagerie-menu-enveloppe.ouvert").forEach((el) => {
+      el.classList.remove("ouvert");
+      const btn = el.querySelector(".messagerie-menu-btn");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+  }
+  document.addEventListener("click", fermerMenusMessage);
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") fermerMenusMessage();
+  });
+
+  // ---------- Supprimer un message ----------
+  function demanderSuppression(m) {
+    const conv = conversationActive;
+    const boite = creer("dialog", "messagerie-suppression");
+    boite.setAttribute("aria-label", "Supprimer ce message");
+    boite.appendChild(creer("h3", "", "Supprimer ce message ?"));
+    boite.appendChild(creer("p", "citation", extrait(m)));
+    boite.appendChild(creer("p", "", "Pour tous : il est effacé pour tout le monde, sans retour possible. Pour moi : les autres le voient encore."));
+    const choix = creer("div", "choix");
+    const lancer = (action) => async () => {
+      choix.querySelectorAll("button").forEach((b) => (b.disabled = true));
+      try {
+        await action(m, conv);
+      } catch (err) {
+        signaler(err);
+      } finally {
+        boite.close();
+      }
+    };
+    choix.appendChild(bouton("bouton bouton-petit pour-tous", "Supprimer pour tous", lancer(supprimerPourTous)));
+    choix.appendChild(bouton("bouton bouton-petit pour-moi", "Supprimer pour moi", lancer(supprimerPourMoi)));
+    choix.appendChild(bouton("bouton bouton-petit annuler", "Annuler", () => boite.close()));
+    boite.appendChild(choix);
+    boite.addEventListener("close", () => boite.remove());
+    document.body.appendChild(boite);
+    boite.showModal();
+  }
+
+  async function supprimerPourTous(m, conv) {
+    const rep = await sb.rpc("messagerie_supprimer_pour_tous", { p_message: m.id });
+    if (rep.error) throw new Error("Le message n'a pas pu être supprimé.");
+    if (conv === conversationActive) {
+      diffuser("edition"); // les autres écrans relisent la conversation
+      await chargerMessages();
+    }
+    if (rep.data) {
+      const f = await sb.storage.from("messagerie").remove([rep.data]);
+      [cacheImages, cacheAudio].forEach((cache) => {
+        if (cache.has(rep.data)) URL.revokeObjectURL(cache.get(rep.data));
+        cache.delete(rep.data);
+      });
+      if (f.error || !(f.data || []).length) throw new Error("Le message est supprimé, mais sa pièce jointe n'a pas pu être effacée du serveur.");
+    }
+  }
+
+  async function supprimerPourMoi(m, conv) {
+    const rep = await sb.from("messagerie_masques").insert({ user_id: moi.user_id, message_id: m.id, conversation_id: conv });
+    if (rep.error && rep.error.code !== "23505") throw new Error("Le message n'a pas pu être supprimé.");
+    if (conv === conversationActive) await chargerMessages();
   }
 
   async function basculerReaction(m, emoji, mienne) {
