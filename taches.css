@@ -15,12 +15,15 @@ body.taches-page .entete {
 }
 
 body.taches-page .entete-contenu {
-  min-height: 48px;
+  min-height: 42px;
+  max-width: none;
+  width: 100%;
+  padding: 2px 16px;
 }
 
 body.taches-page .logo {
   color: #172b4d;
-  font-size: 1rem;
+  font-size: 0.94rem;
   font-weight: 700;
 }
 
@@ -42,12 +45,14 @@ body.taches-page .menu button {
 }
 
 .taches-page .section-compte {
-  padding-top: 28px;
-  padding-bottom: 56px;
+  padding-top: 10px;
+  padding-bottom: 28px;
 }
 
 .taches-page .conteneur {
-  max-width: 1280px;
+  max-width: none;
+  width: 100%;
+  padding-inline: 16px;
 }
 
 .taches-page #bloc-connexion {

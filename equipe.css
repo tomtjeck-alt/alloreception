@@ -11,12 +11,17 @@ body.equipe-page {
 }
 
 .equipe-page .section-compte {
-  padding-top: 28px;
-  padding-bottom: 56px;
+  padding-top: 12px;
+  padding-bottom: 32px;
 }
 
 .equipe-page .conteneur {
-  max-width: 1200px;
+  max-width: min(1600px, calc(100vw - 24px));
+}
+
+.equipe-page .entete-espace h1 {
+  font-size: 1.35rem;
+  margin-bottom: 4px;
 }
 
 /* Éviter le doublon du bouton Déconnexion quand le tableau de bord est ouvert */
