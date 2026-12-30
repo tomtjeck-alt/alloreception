@@ -1127,10 +1127,20 @@
           } catch (err) { affRel(enFrancais(err)); } finally { occupe(bLaCo, false); }
         });
       }
+      // Minutes en plus facturées ce mois-ci (mensuel) : au-delà du forfait, moins celles déjà payées par un pack.
+      // Même calcul et même mois (heure universelle) que le serveur.
+      var facturees = 0;
+      if (e.statut === "actif" && e.minutes_a_l_usage && utilise > limite) {
+        var jour = new Date();
+        var prepayees = await sb.from("appels").select("minutes_pack_utilisees").gt("minutes_pack_utilisees", 0)
+          .gte("debut", new Date(Date.UTC(jour.getUTCFullYear(), jour.getUTCMonth(), 1)).toISOString());
+        facturees = Math.max(0, Math.ceil(utilise - limite) - (prepayees.data || []).reduce(function (n, a) { return n + (a.minutes_pack_utilisees || 0); }, 0));
+      }
       nom("e-minutes").textContent = utilise.toLocaleString("fr-CA") + " / " + limite.toLocaleString("fr-CA") + " min";
       nom("e-minutes-detail").textContent = e.statut === "essai"
         ? "Minutes d'essai gratuit" + (e.essai_fin ? " · jusqu'au " + new Date(e.essai_fin).toLocaleDateString("fr-CA", { day: "numeric", month: "long" }) : "")
-        : "Ce mois-ci" + (utilise > limite && e.minutes_a_l_usage ? " · " + Math.ceil(utilise - limite) + " min supplémentaires à 0,35 $" : "");
+        : pct + " % utilisés · " + (100 - pct) + " % restants ce mois-ci" +
+          (facturees > 0 ? " · " + facturees + " min en plus à 0,35 $ (" + (facturees * 0.35).toFixed(2).replace(".", ",") + " $ avant taxes)" : "");
       nom("e-jauge").style.width = pct + "%";
       if (pct >= 80) nom("e-jauge").classList.add("jauge-alerte");
       if (e.minutes_pack > 0) nom("e-minutes-detail").textContent += " · Pack : " + e.minutes_pack.toLocaleString("fr-CA") + " min en réserve";
@@ -1156,28 +1166,34 @@
         if (nom("titre-appels")) nom("titre-appels").textContent = "Derniers messages";
       }
 
-      // Forfaits sans facturation à la minute (annuels) : packs de minutes et forfait supérieur
-      if (e.statut === "actif" && !e.minutes_a_l_usage) {
-        var epuise = utilise >= limite && e.minutes_pack < 1;
-        var texte = epuise
-          ? "Vos minutes du mois sont épuisées. Votre réceptionniste répond toujours, mais prend seulement les messages (nom, numéro, raison de l'appel). Ajoutez des minutes pour retrouver le service complet."
-          : pct >= 80
-            ? "Vous avez utilisé " + pct + " % de vos minutes ce mois-ci. Ajoutez un pack pour ne manquer aucun appel."
-            : "Besoin de plus de minutes ? Ajoutez un pack de 100 minutes pour 35 $ (sans expiration) ou passez au forfait supérieur.";
-        nom("alerte-texte").textContent = texte;
-        nom("alerte-minutes").hidden = false;
-        if (epuise || pct >= 80) nom("alerte-minutes").classList.add("alerte-forte");
-        nom("bouton-pack").hidden = false;
-        if (e.forfait !== "premium") nom("bouton-superieur").hidden = false;
-      } else if (e.statut === "actif" && e.minutes_a_l_usage && utilise >= limite + 240 && e.minutes_pack < 1) {
-        var plafondAtteint = utilise >= limite + 300;
-        nom("alerte-texte").textContent = plafondAtteint
-          ? "Vous avez atteint le plafond de sécurité de 300 minutes supplémentaires ce mois-ci. La réception des appels est mise en pause : ajoutez un pack prépayé de 100 minutes (35 $) ou passez au forfait supérieur pour reprendre immédiatement."
-          : "Vous approchez du plafond de sécurité de 300 minutes supplémentaires ce mois-ci. Ajoutez un pack de 100 minutes (35 $) ou passez au forfait supérieur pour éviter toute pause.";
-        nom("alerte-minutes").hidden = false;
-        nom("alerte-minutes").classList.add("alerte-forte");
-        nom("bouton-pack").hidden = false;
-        if (e.forfait !== "premium") nom("bouton-superieur").hidden = false;
+      // Forfaits payants : même information que les avis envoyés à 30, 20, 10 et 0 % de minutes incluses restantes
+      if (e.statut === "actif") {
+        var incluses = Math.max(0, limite - utilise), recharge = e.minutes_pack || 0;
+        var presque = incluses <= limite * 0.3, reste = incluses > 0
+          ? "Il vous reste " + Math.max(1, Math.floor(incluses)) + " min incluses ce mois-ci" + (recharge > 0 ? ", plus " + recharge + " min de recharge en réserve." : ".")
+          : "Vos minutes incluses sont épuisées. Il vous reste " + recharge + " min de recharge : votre réceptionniste continue de répondre.";
+        var vide = incluses <= 0 && recharge < 1, texte;
+        if (!e.minutes_a_l_usage) {
+          texte = vide
+            ? "Vos minutes du mois sont épuisées : votre réceptionniste ne répond plus" + (e.transfert_actif && e.telephone_transfert ? ", vos appels sont transférés à votre numéro" : "") + ". Rechargez 100 minutes (35 $) pour qu'elle réponde de nouveau tout de suite, ou attendez le 1er du mois prochain."
+            : presque
+              ? reste + " Ajoutez un pack de 100 minutes pour 35 $ (sans expiration) pour ne manquer aucun appel."
+              : "Besoin de plus de minutes ? Ajoutez un pack de 100 minutes pour 35 $ (sans expiration) ou passez au forfait supérieur.";
+        } else if (vide) {
+          texte = facturees >= 300
+            ? "Votre réceptionniste ne répond plus : la limite de 300 minutes en plus est atteinte. Rechargez 100 minutes (35 $) ou passez au forfait supérieur pour qu'elle réponde de nouveau tout de suite."
+            : "Vos minutes incluses sont épuisées. Votre réceptionniste continue de répondre et chaque minute en plus est facturée 0,35 $. Le service s'arrête dans " + (300 - facturees) + " min : rechargez 100 minutes (35 $) pour qu'il continue.";
+        } else {
+          texte = reste + (facturees >= 300 ? " Ensuite, votre réceptionniste ne répondra plus." : " Ensuite, chaque minute en plus sera facturée 0,35 $, jusqu'à " + (300 - facturees) + " minutes de plus.") +
+            " Vous pouvez aussi recharger 100 minutes pour 35 $ (sans expiration).";
+        }
+        if (presque || !e.minutes_a_l_usage) {
+          nom("alerte-texte").textContent = texte;
+          nom("alerte-minutes").hidden = false;
+          if (incluses <= limite * 0.2) nom("alerte-minutes").classList.add("alerte-forte");
+          nom("bouton-pack").hidden = false;
+          if (e.forfait !== "premium") nom("bouton-superieur").hidden = false;
+        }
       }
       if (new URLSearchParams(location.search).get("pack") === "merci") {
         message("Merci ! Vos minutes seront ajoutées dans quelques secondes. Actualisez la page pour les voir.", "succes");
