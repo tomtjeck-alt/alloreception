@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="attente.css?v=1">
-  <link rel="stylesheet" href="courriel.css?v=1">
+  <link rel="stylesheet" href="courriel.css?v=2">
 </head>
 <body data-page="courriel" class="courriel-page">
 
@@ -23,7 +23,6 @@
       <a href="/" class="logo"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo<span>reception.ca</span></a>
       <nav class="menu" id="menu">
         <a href="messagerie.html">Messagerie</a>
-        <a href="courriel.html" aria-current="page">Courriel</a>
         <a href="taches.html">Tâches</a>
         <a href="equipe.html">Équipe</a>
         <button type="button" id="btn-deconnexion" class="bouton bouton-contour-clair bouton-petit" hidden>Déconnexion</button>
@@ -83,6 +82,7 @@
         <div id="boite-fil-conteneur" class="boite-fil-conteneur" hidden>
           <div class="boite-lecture-outils">
             <button type="button" id="btn-retour-liste" class="boite-btn-action boite-mobile-seul">← Retour</button>
+            <button type="button" id="btn-toggle-liste" class="boite-btn-action" title="Masquer ou afficher la liste des courriels">◧ Pleine largeur</button>
             <button type="button" id="btn-repondre" class="boite-btn-action">Répondre</button>
             <button type="button" id="btn-repondre-tous" class="boite-btn-action">Répondre à tous</button>
             <button type="button" id="btn-transferer" class="boite-btn-action">Transférer</button>
@@ -111,6 +111,9 @@
       <label class="boite-champ"><span>Cc</span>
         <input type="text" id="comp-cc" placeholder="Copie (facultatif)">
       </label>
+      <label class="boite-champ"><span>Cci</span>
+        <input type="text" id="comp-cci" placeholder="Copie cachée (facultatif)">
+      </label>
       <label class="boite-champ"><span>Objet</span>
         <input type="text" id="comp-sujet" maxlength="200" placeholder="Objet du courriel" required>
       </label>
@@ -125,6 +128,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="courriel.js?v=1"></script>
+  <script src="courriel.js?v=2"></script>
 </body>
 </html>

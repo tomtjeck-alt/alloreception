@@ -325,6 +325,7 @@
     composerTitre.textContent = o.titre || "Nouveau message";
     $("comp-a").value = o.a || "";
     $("comp-cc").value = o.cc || "";
+    $("comp-cci").value = o.cci || "";
     $("comp-sujet").value = o.sujet || "";
     $("comp-texte").value = o.texte || "";
     composerStatut.hidden = true;
@@ -394,7 +395,19 @@
   $("btn-actualiser").addEventListener("click", chargerCourriels);
   $("btn-toggle-dossiers").addEventListener("click", () => {
     if (window.innerWidth <= 900) blocBoite.classList.toggle("dossiers-mobiles");
-    else blocBoite.classList.toggle("dossiers-masques");
+    else {
+      const masque = blocBoite.classList.toggle("dossiers-masques");
+      try { localStorage.setItem("allo_courriel_dossiers_masques", masque ? "1" : "0"); } catch (_) {}
+    }
+  });
+  try {
+    if (localStorage.getItem("allo_courriel_dossiers_masques") === "1") {
+      blocBoite.classList.add("dossiers-masques");
+    }
+  } catch (_) {}
+  $("btn-toggle-liste").addEventListener("click", () => {
+    const masque = blocBoite.classList.toggle("liste-masquee");
+    $("btn-toggle-liste").textContent = masque ? "◧ Afficher la liste" : "◧ Pleine largeur";
   });
   $("btn-retour-liste").addEventListener("click", () => blocBoite.classList.remove("lecture-mobile"));
   $("btn-nouveau").addEventListener("click", () => ouvrirComposeur());
@@ -485,6 +498,7 @@
         fil_id: etat.filReponseId,
         a: $("comp-a").value,
         cc: $("comp-cc").value,
+        cci: $("comp-cci").value,
         sujet: $("comp-sujet").value,
         texte: $("comp-texte").value,
       });
@@ -509,6 +523,7 @@
         fil_id: etat.filReponseId,
         a: $("comp-a").value,
         cc: $("comp-cc").value,
+        cci: $("comp-cci").value,
         sujet: $("comp-sujet").value,
         texte: $("comp-texte").value,
       });
