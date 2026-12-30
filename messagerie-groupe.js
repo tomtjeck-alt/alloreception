@@ -504,6 +504,12 @@
     cCourriel.maxLength = 200;
     cCourriel.autocomplete = "off";
     cCourriel.placeholder = "exemple@gmail.com";
+    const cTelephone = creer("input", "");
+    cTelephone.id = "invite-telephone";
+    cTelephone.type = "tel";
+    cTelephone.maxLength = 20;
+    cTelephone.autocomplete = "off";
+    cTelephone.placeholder = "819 555-1234";
     const cDuree = creer("select", "");
     cDuree.id = "invite-duree";
     [[5, "5 heures"], [24, "1 jour"], [168, "7 jours"], [720, "30 jours"]].forEach(([h, t]) => {
@@ -556,7 +562,9 @@
       try {
         const r = await api({
           action: "lien_creer", conversation_id: convId, salon_id: salonId || undefined,
-          duree_h: Number(cDuree.value), nom: cNom.value, courriel: cCourriel.value.trim() || undefined,
+          duree_h: Number(cDuree.value), nom: cNom.value,
+          courriel: cCourriel.value.trim() || undefined,
+          telephone: cTelephone.value.trim() || undefined,
         });
         resultat.textContent = "";
         const c = creer("input", "");
@@ -575,11 +583,22 @@
           }
         });
         copier.id = "invite-copier";
-        const phrase = r.courriel_envoye ? "✓ Courriel envoyé à " + cCourriel.value.trim() + "." : r.courriel_envoye === false ? "Le courriel n'est pas parti. Copiez le lien et envoyez-le vous-même." : "Lien prêt. Envoyez-le par courriel, texto ou WhatsApp.";
+        const envois = [];
+        if (r.courriel_envoye) envois.push("courriel envoyé à " + cCourriel.value.trim());
+        if (r.sms_envoye) envois.push("texto envoyé au " + cTelephone.value.trim());
+        const echecs = [];
+        if (r.courriel_envoye === false) echecs.push("le courriel");
+        if (r.sms_envoye === false) echecs.push("le texto");
+        const phrase = envois.length && !echecs.length
+          ? "✓ " + envois.join(" et ") + "."
+          : echecs.length
+            ? (envois.length ? "✓ " + envois.join(" et ") + ", mais " : "") + echecs.join(" et ") + " n'a pas pu partir. Copiez le lien ci-dessous."
+            : "Lien prêt. Envoyez-le par courriel, texto ou WhatsApp.";
         resultat.append(creer("p", "", phrase), c, copier, creer("small", "", "Une seule personne, jusqu'au " + quand(r.expire_le) + (salonId ? " ou jusqu'à la fin de l'appel." : ".")));
         resultat.hidden = false;
         cNom.value = "";
         cCourriel.value = "";
+        cTelephone.value = "";
         majBouton();
         lister().catch(() => {});
       } catch (e) {
@@ -590,8 +609,9 @@
     };
     const bEnvoyer = bouton("bouton bouton-jaune bouton-petit", "", creerLien);
     bEnvoyer.id = "invite-envoyer";
-    const majBouton = () => (bEnvoyer.textContent = cCourriel.value.trim() ? "Envoyer l'invitation" : "Créer un lien à copier");
+    const majBouton = () => (bEnvoyer.textContent = (cCourriel.value.trim() || cTelephone.value.trim()) ? "Envoyer l'invitation" : "Créer un lien à copier");
     cCourriel.addEventListener("input", majBouton);
+    cTelephone.addEventListener("input", majBouton);
     majBouton();
     const pied = creer("div", "groupe-barre");
     pied.append(bEnvoyer, bouton("bouton bouton-contour-clair bouton-petit", "Fermer", fermer));
@@ -599,6 +619,7 @@
       creer("h2", "", "Inviter quelqu'un de l'extérieur"),
       creer("p", "", "La personne entre dans l'appel vidéo avec un lien, sans compte. Vous l'acceptez à l'entrée. Elle ne voit ni les messages ni les fichiers."),
       champ("Son courriel (facultatif)", cCourriel),
+      champ("Son numéro de téléphone — texto SMS (facultatif)", cTelephone, "Canada / États-Unis (10 chiffres). Jamais enregistré."),
       champ("Son nom (facultatif)", cNom)
     );
     if (salonId) boite.append(creer("p", "groupe-reste", "Le lien dure 5 heures et s'arrête à la fin de cet appel."));
