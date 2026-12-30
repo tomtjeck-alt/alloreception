@@ -149,41 +149,41 @@ h2 { font-size: 2.2rem; margin-bottom: 1.8rem; font-weight: 700; }
   top: 0;
   z-index: 20;
 }
-.entete-contenu { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 70px; }
+.entete-contenu { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 50px; padding-block: 4px; }
 .logo {
   font-family: var(--police-titre); word-spacing: normal;
   color: var(--titre);
   font-weight: 800;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
 }
 .logo span { color: var(--jaune); }
 .logo .logo-icone {
-  width: 34px; height: 34px;
-  border-radius: 10px;
+  width: 28px; height: 28px;
+  border-radius: 8px;
   background: var(--jaune);
   color: var(--bleu-fonce);
   display: inline-grid;
   place-items: center;
-  font-size: 1.05rem;
+  font-size: 0.92rem;
   box-shadow: var(--lueur-jaune);
 }
 .menu { display: flex; align-items: center; gap: 2px; }
 .menu a {
   color: var(--texte);
   text-decoration: none;
-  font-size: 0.93rem;
+  font-size: 0.86rem;
   font-weight: 500;
-  padding: 8px 13px;
+  padding: 6px 10px;
   border-radius: 999px;
 }
 .menu a:hover { color: var(--titre); background: rgba(255,255,255,0.06); }
 .menu a.actif { color: var(--titre); font-weight: 700; background: rgba(255,255,255,0.08); }
-.menu a.bouton { margin-left: 10px; }
+.menu a.bouton { margin-left: 8px; padding: 6px 14px; font-size: 0.84rem; }
 .menu-bouton {
   display: none;
   background: none;
