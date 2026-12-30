@@ -52,6 +52,35 @@
     }
     bTaille.addEventListener("click", () => agrandir(!boite.classList.contains("grande")));
 
+    // Clic (ou double-clic) sur une vidéo : la personne cliquée passe en grand, les autres en petit.
+    boite.addEventListener("click", (e) => {
+      if (e.target.closest && e.target.closest("button")) return;
+      const tuile = e.target.closest && e.target.closest(".groupe-tuile");
+      if (tuile && tuile.parentElement && boite.classList.contains("grande")) {
+        const grille = tuile.parentElement;
+        const deja = tuile.classList.contains("epinglee");
+        grille.querySelectorAll(".groupe-tuile.epinglee").forEach((t) => t.classList.remove("epinglee"));
+        if (!deja) {
+          tuile.classList.add("epinglee");
+          grille.classList.add("avec-epingle");
+        } else {
+          grille.classList.remove("avec-epingle");
+        }
+        return;
+      }
+      if (e.target && (e.target.id === "video-locale" || e.target.id === "video-distante") && e.target.parentElement) {
+        const box = e.target.parentElement;
+        if (e.target.id === "video-locale" && !box.classList.contains("local-grand")) box.classList.add("local-grand");
+        else if (e.target.id === "video-distante" && box.classList.contains("local-grand")) box.classList.remove("local-grand");
+      }
+    });
+    boite.addEventListener("dblclick", (e) => {
+      if (e.target && (e.target.id === "groupe-ecran" || e.target.id === "video-distante" || e.target.id === "video-locale")) {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else if (e.target.requestFullscreen) e.target.requestFullscreen().catch(() => {});
+      }
+    });
+
     // ---------- Déplacement ----------
     let prise = null;
     const libre = () => !b.fenetre && !boite.classList.contains("grande");
