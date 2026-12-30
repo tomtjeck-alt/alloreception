@@ -9,6 +9,7 @@ Disallow: /etudiants.html
 Disallow: /installation.html
 Disallow: /merci.html
 Disallow: /messagerie.html
+Disallow: /courriel.html
 Disallow: /etudiants-messagerie.html
 Disallow: /taches.html
 Disallow: /taches-a-approuver.html
