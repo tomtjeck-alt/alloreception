@@ -55,21 +55,50 @@
   flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 10px 16px 14px;
 }
 .bulle.grande .appel-videos {
-  flex: 1; width: 100%; max-height: calc(100dvh - 130px); margin-inline: auto;
+  flex: 1; width: 100%; height: 100%; min-height: 0; max-height: none; aspect-ratio: auto; margin-top: 6px;
 }
 .bulle.grande .appel-videos #video-distante { width: 100%; height: 100%; object-fit: contain; }
 .bulle.grande .groupe-ecran {
-  flex: 1; width: 100%; height: 100%; min-height: 55dvh; max-height: calc(100dvh - 165px);
-  object-fit: contain;
+  flex: 1; width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: contain;
 }
-/* Tout le monde tient dans la fenêtre plein écran, sans couper l'image. */
+/* Tout le monde remplit tout l'écran, sans jamais rester coincé à 420px. */
 .bulle.grande .groupe-grille[data-n] {
-  flex: 1; width: 100%; max-width: none; margin-inline: auto; align-content: center;
+  flex: 1; min-height: 0; width: 100%; height: 100%; max-width: none; margin-inline: auto; align-content: stretch;
+}
+.bulle.grande .groupe-grille[data-n="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.bulle.grande .groupe-tuile {
+  height: 100%; min-height: 0; aspect-ratio: auto;
 }
 .bulle.grande .groupe-appel.avec-ecran .groupe-grille[data-n] {
-  flex: 0 0 auto; max-height: 112px; align-content: start;
+  flex: 0 0 auto; height: auto; max-height: 112px; align-content: start;
 }
-.bulle.grande .groupe-appel > .groupe-barre { margin-top: auto; }
+.bulle.grande .groupe-appel.avec-ecran .groupe-tuile {
+  height: 96px; aspect-ratio: 16 / 9;
+}
+.bulle.grande .groupe-appel > .groupe-barre { margin-top: 8px; flex-shrink: 0; }
+/* Clic sur une vidéo : elle passe en grand, les autres restent visibles en petit. */
+.groupe-tuile, #video-locale, #video-distante { cursor: pointer; }
+.groupe-grille.avec-epingle {
+  display: flex !important; flex-wrap: wrap; gap: 8px; align-content: flex-start;
+}
+.groupe-grille.avec-epingle .groupe-tuile.epinglee {
+  order: -1; flex: 1 0 100%; height: calc(100dvh - 235px); min-height: 260px; aspect-ratio: auto;
+  border-color: #facc15;
+}
+.groupe-grille.avec-epingle .groupe-tuile:not(.epinglee) {
+  flex: 0 0 160px; height: 92px; aspect-ratio: 16 / 9;
+}
+.appel-videos.local-grand #video-locale {
+  position: absolute; inset: 0; right: 0; bottom: 0; width: 100%; height: 100%; max-width: none;
+  border-radius: 0; border: 0; object-fit: contain; z-index: 1; background: #040713;
+}
+.appel-videos.local-grand #video-distante {
+  position: absolute; right: 12px; bottom: 12px; width: 22%; max-width: 210px; height: auto;
+  aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; border: 2px solid #facc15;
+  z-index: 3; background: #040713; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
 
 /* Fenêtre détachée : elle reste visible au-dessus des autres logiciels. */
 .bulle.detachee { inset: 0 !important; width: auto; max-width: none; border: 0; border-radius: 0; box-shadow: none; }

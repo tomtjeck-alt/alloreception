@@ -124,6 +124,8 @@
   let minuteur = null;
   let dernierEnvoiFrappe = 0;
   let finFrappe = null;
+  let timerRappelNonLus = null;
+  let totalNonLusActuel = 0;
   let audio = null;
   // v3 : vocal & appels WebRTC
   let enregistreur = null;
@@ -288,6 +290,7 @@
     cadre.classList.remove("fil-ouvert");
     rendreBarres();
     document.title = titrePage;
+    majRappelNonLus(0);
   }
 
   async function verifierAcces(user) {
@@ -384,6 +387,7 @@
     let total = 0;
     nonLus.forEach((n) => (total += n));
     document.title = (total ? "(" + total + ") " : "") + titrePage;
+    majRappelNonLus(total);
     rendreStatut();
   }
 
@@ -991,9 +995,34 @@
     osc.stop(audio.currentTime + 0.25);
   }
 
+  function majRappelNonLus(total) {
+    totalNonLusActuel = total;
+    if (!total) {
+      if (timerRappelNonLus) { clearInterval(timerRappelNonLus); timerRappelNonLus = null; }
+      return;
+    }
+    if (timerRappelNonLus) return;
+    // Rappel sonore doux toutes les 90 s tant qu'il reste au moins un message non lu (jamais pendant un appel).
+    timerRappelNonLus = setInterval(() => {
+      if (!totalNonLusActuel) return majRappelNonLus(0);
+      const enAppel = !!(appelConv || appelEtabli || (window.AlloGroupe && window.AlloGroupe.enAppel && window.AlloGroupe.enAppel()));
+      if (enAppel) return;
+      son();
+      if ("Notification" in window && Notification.permission === "granted" && !ongletActif()) {
+        try {
+          const n = new Notification("Allo Réception — Messagerie", {
+            body: totalNonLusActuel + (totalNonLusActuel > 1 ? " messages non lus" : " message non lu"),
+            tag: "allo-rappel-non-lu",
+          });
+          n.onclick = () => { window.focus(); n.close(); };
+        } catch (_) {}
+      }
+    }, 90000);
+  }
+
   function notifier(m) {
-    if (!("Notification" in window) || Notification.permission !== "granted") return;
     son();
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
     try {
       const conv = conversations.find((c) => c.id === m.conversation_id);
       // Le contenu du message n'est pas affiché : un écran verrouillé peut être vu par d'autres.

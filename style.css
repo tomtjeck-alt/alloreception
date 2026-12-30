@@ -104,13 +104,13 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; background: var(--fond); }
+html { scroll-behavior: smooth; background: var(--fond); font-size: 14.5px; }
 
 body {
   margin: 0;
   font-family: var(--police-texte);
-  font-size: 15.5px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.55;
   word-spacing: 0.08em;
   color: var(--texte);
   background: var(--fond);
@@ -126,18 +126,18 @@ a { color: var(--bleu); }
 .conteneur { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
 .conteneur-etroit { max-width: 780px; }
 
-h1, h2, h3 { font-family: var(--police-titre); word-spacing: normal; color: var(--titre); line-height: 1.1; margin-top: 0; letter-spacing: -0.025em; }
-h2 { font-size: 2.2rem; margin-bottom: 1.8rem; font-weight: 700; }
+h1, h2, h3 { font-family: var(--police-titre); word-spacing: normal; color: var(--titre); line-height: 1.12; margin-top: 0; letter-spacing: -0.025em; }
+h2 { font-size: 1.85rem; margin-bottom: 1.4rem; font-weight: 700; }
 .surtitre {
   font-family: var(--police-titre); word-spacing: normal;
   color: var(--bleu);
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.6rem;
 }
-.mono { font-family: var(--mono); word-spacing: normal; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; font-variant-numeric: tabular-nums; color: var(--texte-doux); }
+.mono { font-family: var(--mono); word-spacing: normal; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; font-variant-numeric: tabular-nums; color: var(--texte-doux); }
 
 /* ===== En-tête ===== */
 .entete {
@@ -149,41 +149,42 @@ h2 { font-size: 2.2rem; margin-bottom: 1.8rem; font-weight: 700; }
   top: 0;
   z-index: 20;
 }
-.entete-contenu { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 70px; }
+.entete-contenu { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding-block: 2px; }
 .logo {
   font-family: var(--police-titre); word-spacing: normal;
   color: var(--titre);
   font-weight: 800;
-  font-size: 1.2rem;
+  font-size: 0.94rem;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   margin: 0;
 }
 .logo span { color: var(--jaune); }
 .logo .logo-icone {
-  width: 34px; height: 34px;
-  border-radius: 10px;
+  width: 24px; height: 24px;
+  border-radius: 7px;
   background: var(--jaune);
   color: var(--bleu-fonce);
   display: inline-grid;
   place-items: center;
-  font-size: 1.05rem;
+  font-size: 0.85rem;
   box-shadow: var(--lueur-jaune);
 }
+.logo .logo-icone svg { width: 14px; height: 14px; }
 .menu { display: flex; align-items: center; gap: 2px; }
 .menu a {
   color: var(--texte);
   text-decoration: none;
-  font-size: 0.93rem;
+  font-size: 0.8rem;
   font-weight: 500;
-  padding: 8px 13px;
+  padding: 4px 9px;
   border-radius: 999px;
 }
 .menu a:hover { color: var(--titre); background: rgba(255,255,255,0.06); }
 .menu a.actif { color: var(--titre); font-weight: 700; background: rgba(255,255,255,0.08); }
-.menu a.bouton { margin-left: 10px; }
+.menu a.bouton, .menu button.bouton { margin-left: 6px; padding: 4px 11px; font-size: 0.78rem; min-height: 28px; }
 .menu-bouton {
   display: none;
   background: none;
