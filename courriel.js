@@ -98,6 +98,30 @@
     try {
       const res = await appelerServeur({ action: "equipe" });
       etat.equipe = Array.isArray(res.membres) ? res.membres : [];
+      const sigBox = $("composer-signature-apercu");
+      if (sigBox && res.signature) {
+        sigBox.textContent = "";
+        const img = document.createElement("img");
+        img.src = "images/logo-signature.png";
+        img.alt = "Alloreception.ca";
+        const infos = document.createElement("div");
+        infos.className = "boite-sig-infos";
+        const st = document.createElement("strong");
+        st.textContent = res.signature.nom || "";
+        infos.appendChild(st);
+        [
+          (res.signature.titre || "") + " | Allo Réception",
+          res.signature.slogan || "",
+          (res.signature.telephone || "") + " | alloreception.ca · " + (res.signature.courriel || ""),
+        ].forEach((ligne) => {
+          const d = document.createElement("div");
+          d.textContent = ligne;
+          infos.appendChild(d);
+        });
+        sigBox.appendChild(img);
+        sigBox.appendChild(infos);
+        sigBox.hidden = false;
+      }
       raccourcisEquipe.textContent = "";
       etat.equipe.forEach((m) => {
         if (!m.courriel || m.courriel.toLowerCase() === etat.courriel) return;
