@@ -1964,6 +1964,20 @@
   });
 
   btnRetour.addEventListener("click", () => cadre.classList.remove("fil-ouvert"));
+  const btnSidebar = document.getElementById("btn-sidebar-toggle");
+  if (btnSidebar) {
+    const majSidebar = (cachee) => {
+      cadre.classList.toggle("sidebar-cachee", cachee);
+      btnSidebar.setAttribute("aria-expanded", String(!cachee));
+      btnSidebar.title = cachee ? "Afficher la liste des conversations" : "Masquer la liste des conversations";
+    };
+    try { if (localStorage.getItem("allo-msg-sidebar") === "0") majSidebar(true); } catch (_) {}
+    btnSidebar.addEventListener("click", () => {
+      const cachee = !cadre.classList.contains("sidebar-cachee");
+      majSidebar(cachee);
+      try { localStorage.setItem("allo-msg-sidebar", cachee ? "0" : "1"); } catch (_) {}
+    });
+  }
   document.addEventListener("pointerdown", preparerSon);
   window.addEventListener("focus", () => marquerLu().catch(() => {}));
   document.addEventListener("visibilitychange", () => marquerLu().catch(() => {}));
