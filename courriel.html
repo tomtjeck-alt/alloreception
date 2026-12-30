@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="attente.css?v=1">
-  <link rel="stylesheet" href="courriel.css?v=2">
+  <link rel="stylesheet" href="courriel.css?v=3">
 </head>
 <body data-page="courriel" class="courriel-page">
 
@@ -117,7 +117,8 @@
       <label class="boite-champ"><span>Objet</span>
         <input type="text" id="comp-sujet" maxlength="200" placeholder="Objet du courriel" required>
       </label>
-      <textarea id="comp-texte" rows="10" maxlength="25000" placeholder="Écrivez votre message ici…" required></textarea>
+      <textarea id="comp-texte" rows="9" maxlength="25000" placeholder="Écrivez votre message ici…" required></textarea>
+      <div id="composer-signature-apercu" class="boite-sig-apercu" hidden></div>
       <p id="composer-statut" class="boite-statut" hidden></p>
       <div class="boite-composer-pied">
         <button type="submit" id="btn-envoyer" class="bouton bouton-jaune bouton-petit">Envoyer</button>
@@ -128,6 +129,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="courriel.js?v=2"></script>
+  <script src="courriel.js?v=3"></script>
 </body>
 </html>

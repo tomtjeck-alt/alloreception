@@ -423,6 +423,36 @@ body.courriel-page .entete {
   color: #FDE68A;
 }
 
+.boite-sig-apercu {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: #CBD5E1;
+}
+
+.boite-sig-apercu img {
+  width: 105px;
+  height: auto;
+  display: block;
+  flex: 0 0 auto;
+}
+
+.boite-sig-infos {
+  border-left: 3px solid #FACC15;
+  padding-left: 10px;
+}
+
+.boite-sig-infos strong {
+  color: #FFFFFF;
+  font-size: 0.8rem;
+}
+
 .boite-composer-pied {
   display: flex;
   gap: 8px;
