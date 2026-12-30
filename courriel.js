@@ -1,0 +1,553 @@
+/* Boîte courriel interne façon Gmail — Allo Réception (@alloreception.ca) */
+(function () {
+  "use strict";
+
+  const cfg = window.ALLO_CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+
+  const blocAttente = $("bloc-attente");
+  const blocConnexion = $("bloc-connexion");
+  const blocBoite = $("bloc-boite");
+  const btnDeconnexion = $("btn-deconnexion");
+  const msgConnexion = $("message-connexion");
+  const formConnexion = $("form-connexion");
+  const boiteAdresse = $("boite-adresse");
+  const boiteListe = $("boite-liste");
+  const boiteAlerte = $("boite-alerte");
+  const champRecherche = $("champ-recherche");
+  const boiteVide = $("boite-vide");
+  const boiteFilConteneur = $("boite-fil-conteneur");
+  const lectureSujet = $("lecture-sujet");
+  const lectureMessages = $("lecture-messages");
+  const dialogueComposer = $("dialogue-composer");
+  const formComposer = $("form-composer");
+  const composerTitre = $("composer-titre");
+  const composerStatut = $("composer-statut");
+  const raccourcisEquipe = $("composer-equipe-raccourcis");
+
+  if (!cfg.supabaseUrl || !cfg.supabaseCleAnon || !window.supabase) {
+    if (blocAttente) blocAttente.textContent = "Configuration indisponible.";
+    return;
+  }
+
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseCleAnon);
+  const URL_FN = cfg.supabaseUrl.replace(/\/+$/, "") + "/functions/v1/boite-courriel?forceFunctionRegion=ca-central-1";
+
+  const etat = {
+    session: null,
+    courriel: "",
+    dossier: "reception",
+    recherche: "",
+    tous: [],
+    selectionId: null,
+    selectionFilId: null,
+    brouillonId: null,
+    filReponseId: null,
+    equipe: [],
+    canal: null,
+  };
+
+  function afficherAlerte(texte) {
+    if (!texte) {
+      boiteAlerte.hidden = true;
+      boiteAlerte.textContent = "";
+      return;
+    }
+    boiteAlerte.textContent = texte;
+    boiteAlerte.hidden = false;
+  }
+
+  function formatDateCourte(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const auj = new Date();
+    const memeJour = d.toDateString() === auj.toDateString();
+    return memeJour
+      ? d.toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit" })
+      : d.toLocaleDateString("fr-CA", { day: "numeric", month: "short" });
+  }
+
+  function formatDateLongue(iso) {
+    if (!iso) return "";
+    return new Date(iso).toLocaleString("fr-CA", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  async function appelerServeur(corps) {
+    const jeton = etat.session && etat.session.access_token;
+    const rep = await fetch(URL_FN, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: cfg.supabaseCleAnon,
+        Authorization: "Bearer " + jeton,
+      },
+      body: JSON.stringify(corps),
+    });
+    const donnees = await rep.json().catch(() => ({}));
+    if (!rep.ok) throw new Error(donnees.erreur || "Erreur serveur (" + rep.status + ").");
+    return donnees;
+  }
+
+  async function chargerEquipe() {
+    try {
+      const res = await appelerServeur({ action: "equipe" });
+      etat.equipe = Array.isArray(res.membres) ? res.membres : [];
+      raccourcisEquipe.textContent = "";
+      etat.equipe.forEach((m) => {
+        if (!m.courriel || m.courriel.toLowerCase() === etat.courriel) return;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "boite-puce-equipe";
+        b.textContent = "+ " + (m.nom_affiche || m.courriel);
+        b.addEventListener("click", () => {
+          const champ = $("comp-a");
+          const cur = champ.value.trim();
+          if (!cur.toLowerCase().includes(m.courriel.toLowerCase())) {
+            champ.value = cur ? cur + ", " + m.courriel : m.courriel;
+          }
+        });
+        raccourcisEquipe.appendChild(b);
+      });
+    } catch (_) {
+      /* facultatif */
+    }
+  }
+
+  function filtrerCourriels() {
+    const q = etat.recherche.trim().toLowerCase();
+    return etat.tous.filter((m) => {
+      if (etat.dossier === "favoris") {
+        if (!m.favori || m.dossier === "corbeille") return false;
+      } else if (m.dossier !== etat.dossier) {
+        return false;
+      }
+      if (!q) return true;
+      const cible = [
+        m.de_nom,
+        m.de_adresse,
+        (m.a_adresses || []).join(" "),
+        m.sujet,
+        m.texte,
+      ].join(" ").toLowerCase();
+      return cible.includes(q);
+    });
+  }
+
+  function majCompteurs() {
+    const nonLus = etat.tous.filter((m) => m.dossier === "reception" && !m.lu).length;
+    const favoris = etat.tous.filter((m) => m.favori && m.dossier !== "corbeille").length;
+    const brouillons = etat.tous.filter((m) => m.dossier === "brouillons").length;
+    const map = {
+      reception: nonLus || "",
+      favoris: favoris || "",
+      envoyes: "",
+      brouillons: brouillons || "",
+      archives: "",
+      corbeille: "",
+    };
+    document.querySelectorAll("[data-compteur]").forEach((el) => {
+      el.textContent = map[el.getAttribute("data-compteur")] || "";
+    });
+  }
+
+  function dessinerListe() {
+    majCompteurs();
+    const liste = filtrerCourriels();
+    boiteListe.textContent = "";
+    if (!liste.length) {
+      const vide = document.createElement("p");
+      vide.className = "boite-vide";
+      vide.textContent = etat.recherche ? "Aucun courriel trouvé." : "Aucun message dans ce dossier.";
+      boiteListe.appendChild(vide);
+      return;
+    }
+    liste.forEach((m) => {
+      const ligne = document.createElement("div");
+      ligne.className = "boite-item" + (m.lu ? "" : " non-lu") + (m.id === etat.selectionId ? " selectionne" : "");
+      ligne.setAttribute("role", "listitem");
+
+      const etoile = document.createElement("button");
+      etoile.type = "button";
+      etoile.className = "boite-item-etoile" + (m.favori ? " actif" : "");
+      etoile.textContent = m.favori ? "★" : "☆";
+      etoile.setAttribute("aria-label", "Favori");
+      etoile.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        basculerFavori(m);
+      });
+
+      const corps = document.createElement("div");
+      corps.className = "boite-item-corps";
+
+      const exp = document.createElement("div");
+      exp.className = "boite-item-expediteur";
+      exp.textContent = m.direction === "sortant" || m.direction === "brouillon"
+        ? "À : " + ((m.a_adresses || []).join(", ") || "(aucun)")
+        : (m.de_nom || m.de_adresse);
+
+      const suj = document.createElement("div");
+      suj.className = "boite-item-sujet";
+      suj.textContent = m.sujet || "(Sans objet)";
+
+      const apercu = document.createElement("div");
+      apercu.className = "boite-item-apercu";
+      apercu.textContent = (m.texte || "").slice(0, 90);
+
+      corps.appendChild(exp);
+      corps.appendChild(suj);
+      corps.appendChild(apercu);
+
+      const date = document.createElement("div");
+      date.className = "boite-item-date";
+      date.textContent = formatDateCourte(m.cree_le);
+
+      ligne.appendChild(etoile);
+      ligne.appendChild(corps);
+      ligne.appendChild(date);
+      ligne.addEventListener("click", () => ouvrirCourriel(m));
+      boiteListe.appendChild(ligne);
+    });
+  }
+
+  async function ouvrirCourriel(m) {
+    if (m.dossier === "brouillons") {
+      ouvrirComposeur({
+        titre: "Modifier le brouillon",
+        brouillonId: m.id,
+        filId: m.fil_id,
+        a: (m.a_adresses || []).join(", "),
+        cc: (m.cc_adresses || []).join(", "),
+        sujet: m.sujet || "",
+        texte: m.texte || "",
+      });
+      return;
+    }
+
+    etat.selectionId = m.id;
+    etat.selectionFilId = m.fil_id;
+    blocBoite.classList.add("lecture-mobile");
+
+    if (!m.lu) {
+      m.lu = true;
+      await sb.from("boite_courriels").update({ lu: true }).eq("id", m.id);
+    }
+    dessinerListe();
+    dessinerLecture();
+  }
+
+  function courrielSelectionne() {
+    return etat.tous.find((x) => x.id === etat.selectionId) || null;
+  }
+
+  function dessinerLecture() {
+    const sel = courrielSelectionne();
+    if (!sel) {
+      boiteVide.hidden = false;
+      boiteFilConteneur.hidden = true;
+      return;
+    }
+    boiteVide.hidden = true;
+    boiteFilConteneur.hidden = false;
+    lectureSujet.textContent = sel.sujet || "(Sans objet)";
+    $("btn-favori").textContent = sel.favori ? "★ Retirer des favoris" : "☆ Favori";
+    $("btn-supprimer").textContent = sel.dossier === "corbeille" ? "Supprimer définitivement" : "Corbeille";
+
+    const fil = etat.tous
+      .filter((x) => x.fil_id === sel.fil_id && x.dossier !== "brouillons")
+      .sort((a, b) => new Date(a.cree_le) - new Date(b.cree_le));
+
+    lectureMessages.textContent = "";
+    fil.forEach((msg) => {
+      const carte = document.createElement("article");
+      carte.className = "boite-carte-msg";
+
+      const meta = document.createElement("div");
+      meta.className = "boite-carte-meta";
+
+      const qui = document.createElement("div");
+      const fort = document.createElement("strong");
+      fort.textContent = msg.de_nom ? msg.de_nom + " <" + msg.de_adresse + ">" : msg.de_adresse;
+      qui.appendChild(fort);
+      const dest = document.createElement("div");
+      dest.textContent = "À : " + (msg.a_adresses || []).join(", ") +
+        (msg.cc_adresses && msg.cc_adresses.length ? " · Cc : " + msg.cc_adresses.join(", ") : "");
+      qui.appendChild(dest);
+
+      const quand = document.createElement("span");
+      quand.textContent = formatDateLongue(msg.cree_le);
+
+      meta.appendChild(qui);
+      meta.appendChild(quand);
+
+      const p = document.createElement("p");
+      p.className = "boite-carte-texte";
+      p.textContent = msg.texte || "";
+
+      carte.appendChild(meta);
+      carte.appendChild(p);
+      lectureMessages.appendChild(carte);
+    });
+  }
+
+  async function basculerFavori(m) {
+    m.favori = !m.favori;
+    dessinerListe();
+    if (m.id === etat.selectionId) dessinerLecture();
+    await sb.from("boite_courriels").update({ favori: m.favori }).eq("id", m.id);
+  }
+
+  async function chargerCourriels() {
+    afficherAlerte("");
+    const { data, error } = await sb
+      .from("boite_courriels")
+      .select("id, fil_id, dossier, direction, de_adresse, de_nom, a_adresses, cc_adresses, sujet, texte, lu, favori, cree_le")
+      .order("cree_le", { ascending: false })
+      .limit(300);
+    if (error) {
+      afficherAlerte("Impossible de charger la boîte courriel pour l'instant.");
+      return;
+    }
+    etat.tous = data || [];
+    dessinerListe();
+    if (etat.selectionId) dessinerLecture();
+  }
+
+  function ouvrirComposeur(opts) {
+    const o = opts || {};
+    etat.brouillonId = o.brouillonId || null;
+    etat.filReponseId = o.filId || null;
+    composerTitre.textContent = o.titre || "Nouveau message";
+    $("comp-a").value = o.a || "";
+    $("comp-cc").value = o.cc || "";
+    $("comp-sujet").value = o.sujet || "";
+    $("comp-texte").value = o.texte || "";
+    composerStatut.hidden = true;
+    composerStatut.textContent = "";
+    dialogueComposer.showModal();
+  }
+
+  function abonnerTempsReel() {
+    if (etat.canal) sb.removeChannel(etat.canal);
+    etat.canal = sb
+      .channel("boite-courriels-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "boite_courriels" }, () => {
+        chargerCourriels();
+      })
+      .subscribe();
+  }
+
+  async function demarrerSession(session) {
+    etat.session = session;
+    const mail = String((session && session.user && session.user.email) || "").trim().toLowerCase();
+    if (!mail.endsWith("@alloreception.ca")) {
+      await sb.auth.signOut();
+      afficherConnexion("Accès réservé aux adresses @alloreception.ca.");
+      return;
+    }
+    etat.courriel = mail;
+    boiteAdresse.textContent = mail;
+    blocAttente.hidden = true;
+    blocConnexion.hidden = true;
+    blocBoite.hidden = false;
+    btnDeconnexion.hidden = false;
+    await Promise.all([chargerCourriels(), chargerEquipe()]);
+    abonnerTempsReel();
+  }
+
+  function afficherConnexion(err) {
+    blocAttente.hidden = true;
+    blocBoite.hidden = true;
+    blocConnexion.hidden = false;
+    btnDeconnexion.hidden = true;
+    if (err) {
+      msgConnexion.textContent = err;
+      msgConnexion.hidden = false;
+    } else {
+      msgConnexion.hidden = true;
+    }
+  }
+
+  // Événements dossiers
+  document.querySelectorAll(".boite-dossier").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".boite-dossier").forEach((b) => b.classList.remove("actif"));
+      btn.classList.add("actif");
+      etat.dossier = btn.getAttribute("data-dossier") || "reception";
+      etat.selectionId = null;
+      blocBoite.classList.remove("lecture-mobile", "dossiers-mobiles");
+      dessinerListe();
+      dessinerLecture();
+    });
+  });
+
+  champRecherche.addEventListener("input", () => {
+    etat.recherche = champRecherche.value;
+    dessinerListe();
+  });
+
+  $("btn-actualiser").addEventListener("click", chargerCourriels);
+  $("btn-toggle-dossiers").addEventListener("click", () => {
+    if (window.innerWidth <= 900) blocBoite.classList.toggle("dossiers-mobiles");
+    else blocBoite.classList.toggle("dossiers-masques");
+  });
+  $("btn-retour-liste").addEventListener("click", () => blocBoite.classList.remove("lecture-mobile"));
+  $("btn-nouveau").addEventListener("click", () => ouvrirComposeur());
+  $("btn-fermer-composer").addEventListener("click", () => dialogueComposer.close());
+
+  $("btn-repondre").addEventListener("click", () => {
+    const sel = courrielSelectionne();
+    if (!sel) return;
+    const cible = sel.de_adresse === etat.courriel ? (sel.a_adresses || []).join(", ") : sel.de_adresse;
+    ouvrirComposeur({
+      titre: "Répondre",
+      filId: sel.fil_id,
+      a: cible,
+      sujet: /^re\s*:/i.test(sel.sujet || "") ? sel.sujet : "Re : " + (sel.sujet || ""),
+      texte: "\n\n—\nLe " + formatDateLongue(sel.cree_le) + ", " + (sel.de_nom || sel.de_adresse) + " a écrit :\n" + (sel.texte || ""),
+    });
+  });
+
+  $("btn-repondre-tous").addEventListener("click", () => {
+    const sel = courrielSelectionne();
+    if (!sel) return;
+    const tous = [sel.de_adresse, ...(sel.a_adresses || []), ...(sel.cc_adresses || [])]
+      .filter((x, i, arr) => x && x !== etat.courriel && arr.indexOf(x) === i);
+    ouvrirComposeur({
+      titre: "Répondre à tous",
+      filId: sel.fil_id,
+      a: tous.join(", "),
+      sujet: /^re\s*:/i.test(sel.sujet || "") ? sel.sujet : "Re : " + (sel.sujet || ""),
+      texte: "\n\n—\nLe " + formatDateLongue(sel.cree_le) + ", " + (sel.de_nom || sel.de_adresse) + " a écrit :\n" + (sel.texte || ""),
+    });
+  });
+
+  $("btn-transferer").addEventListener("click", () => {
+    const sel = courrielSelectionne();
+    if (!sel) return;
+    ouvrirComposeur({
+      titre: "Transférer",
+      sujet: /^tr\s*:/i.test(sel.sujet || "") ? sel.sujet : "Tr : " + (sel.sujet || ""),
+      texte: "\n\n— Message transféré —\nDe : " + (sel.de_nom || sel.de_adresse) + "\nDate : " + formatDateLongue(sel.cree_le) + "\n\n" + (sel.texte || ""),
+    });
+  });
+
+  $("btn-favori").addEventListener("click", () => {
+    const sel = courrielSelectionne();
+    if (sel) basculerFavori(sel);
+  });
+
+  $("btn-non-lu").addEventListener("click", async () => {
+    const sel = courrielSelectionne();
+    if (!sel) return;
+    sel.lu = false;
+    await sb.from("boite_courriels").update({ lu: false }).eq("id", sel.id);
+    dessinerListe();
+  });
+
+  $("btn-archiver").addEventListener("click", async () => {
+    const sel = courrielSelectionne();
+    if (!sel) return;
+    sel.dossier = "archives";
+    await sb.from("boite_courriels").update({ dossier: "archives" }).eq("id", sel.id);
+    etat.selectionId = null;
+    dessinerListe();
+    dessinerLecture();
+  });
+
+  $("btn-supprimer").addEventListener("click", async () => {
+    const sel = courrielSelectionne();
+    if (!sel) return;
+    if (sel.dossier === "corbeille") {
+      await sb.from("boite_courriels").delete().eq("id", sel.id);
+      etat.tous = etat.tous.filter((x) => x.id !== sel.id);
+    } else {
+      sel.dossier = "corbeille";
+      await sb.from("boite_courriels").update({ dossier: "corbeille" }).eq("id", sel.id);
+    }
+    etat.selectionId = null;
+    dessinerListe();
+    dessinerLecture();
+  });
+
+  $("btn-brouillon").addEventListener("click", async () => {
+    composerStatut.hidden = false;
+    composerStatut.textContent = "Enregistrement du brouillon…";
+    try {
+      const res = await appelerServeur({
+        action: "sauver_brouillon",
+        id: etat.brouillonId,
+        fil_id: etat.filReponseId,
+        a: $("comp-a").value,
+        cc: $("comp-cc").value,
+        sujet: $("comp-sujet").value,
+        texte: $("comp-texte").value,
+      });
+      etat.brouillonId = res.id || etat.brouillonId;
+      composerStatut.textContent = "Brouillon enregistré.";
+      chargerCourriels();
+    } catch (err) {
+      composerStatut.textContent = err.message;
+    }
+  });
+
+  formComposer.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const btn = $("btn-envoyer");
+    btn.disabled = true;
+    composerStatut.hidden = false;
+    composerStatut.textContent = "Envoi en cours…";
+    try {
+      await appelerServeur({
+        action: "envoyer",
+        brouillon_id: etat.brouillonId,
+        fil_id: etat.filReponseId,
+        a: $("comp-a").value,
+        cc: $("comp-cc").value,
+        sujet: $("comp-sujet").value,
+        texte: $("comp-texte").value,
+      });
+      dialogueComposer.close();
+      await chargerCourriels();
+    } catch (err) {
+      composerStatut.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  formConnexion.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    msgConnexion.hidden = true;
+    const f = new FormData(formConnexion);
+    const email = String(f.get("courriel") || "").trim().toLowerCase();
+    const password = String(f.get("motdepasse") || "");
+    if (!email.endsWith("@alloreception.ca")) {
+      afficherConnexion("Utilisez votre identifiant @alloreception.ca.");
+      return;
+    }
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error || !data.session) {
+      afficherConnexion("Identifiant ou mot de passe incorrect.");
+      return;
+    }
+    demarrerSession(data.session);
+  });
+
+  btnDeconnexion.addEventListener("click", async () => {
+    await sb.auth.signOut();
+    etat.session = null;
+    etat.tous = [];
+    afficherConnexion();
+  });
+
+  sb.auth.getSession().then(({ data }) => {
+    if (data && data.session) demarrerSession(data.session);
+    else afficherConnexion();
+  });
+})();

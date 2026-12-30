@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co wss://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Boîte courriel — Alloreception.ca</title>
+  <meta name="description" content="Boîte courriel professionnelle réservée à l'équipe d'Allo Réception.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#070B1A">
+  <link rel="stylesheet" href="style.css?v=79">
+  <link rel="stylesheet" href="attente.css?v=1">
+  <link rel="stylesheet" href="courriel.css?v=1">
+</head>
+<body data-page="courriel" class="courriel-page">
+
+  <header class="entete">
+    <div class="conteneur entete-contenu">
+      <a href="/" class="logo"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo<span>reception.ca</span></a>
+      <nav class="menu" id="menu">
+        <a href="messagerie.html">Messagerie</a>
+        <a href="courriel.html" aria-current="page">Courriel</a>
+        <a href="taches.html">Tâches</a>
+        <a href="equipe.html">Équipe</a>
+        <button type="button" id="btn-deconnexion" class="bouton bouton-contour-clair bouton-petit" hidden>Déconnexion</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="courriel-main">
+    <div id="bloc-attente" class="carte-compte bloc-attente" role="status">
+      <p>Ouverture de votre boîte courriel…</p>
+    </div>
+
+    <div id="bloc-connexion" class="carte-compte courriel-connexion" hidden>
+      <p class="surtitre">Équipe seulement</p>
+      <h1>Boîte courriel Allo Réception</h1>
+      <p class="intro-compte">Connectez-vous avec votre adresse <strong>@alloreception.ca</strong>.</p>
+      <p id="message-connexion" class="message" hidden></p>
+      <form id="form-connexion" class="formulaire">
+        <label>Identifiant (@alloreception.ca)
+          <input type="email" name="courriel" placeholder="prenom@alloreception.ca" autocomplete="username" required>
+        </label>
+        <label>Mot de passe
+          <input type="password" name="motdepasse" autocomplete="current-password" required>
+        </label>
+        <button type="submit" class="bouton bouton-jaune">Se connecter</button>
+      </form>
+    </div>
+
+    <section id="bloc-boite" class="boite-app" hidden>
+      <aside class="boite-gauche" id="boite-gauche" aria-label="Dossiers">
+        <button type="button" id="btn-nouveau" class="bouton bouton-jaune boite-btn-nouveau">+ Nouveau message</button>
+        <p id="boite-adresse" class="boite-adresse"></p>
+        <nav class="boite-dossiers" id="boite-dossiers">
+          <button type="button" class="boite-dossier actif" data-dossier="reception"><span>Boîte de réception</span><span class="boite-compteur" data-compteur="reception"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="favoris"><span>Favoris</span><span class="boite-compteur" data-compteur="favoris"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="envoyes"><span>Envoyés</span><span class="boite-compteur" data-compteur="envoyes"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="brouillons"><span>Brouillons</span><span class="boite-compteur" data-compteur="brouillons"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="archives"><span>Archives</span><span class="boite-compteur" data-compteur="archives"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="corbeille"><span>Corbeille</span><span class="boite-compteur" data-compteur="corbeille"></span></button>
+        </nav>
+      </aside>
+
+      <section class="boite-liste-col" aria-label="Liste des courriels">
+        <div class="boite-barre-recherche">
+          <button type="button" id="btn-toggle-dossiers" class="boite-btn-icone" title="Afficher ou masquer les dossiers" aria-label="Dossiers">☰</button>
+          <input type="search" id="champ-recherche" placeholder="Rechercher un courriel, expéditeur, objet…" autocomplete="off">
+          <button type="button" id="btn-actualiser" class="boite-btn-icone" title="Actualiser" aria-label="Actualiser">↻</button>
+        </div>
+        <p id="boite-alerte" class="boite-alerte" hidden></p>
+        <div id="boite-liste" class="boite-liste" role="list"></div>
+      </section>
+
+      <section class="boite-lecture-col" id="boite-lecture" aria-label="Lecture du courriel">
+        <div class="boite-vide" id="boite-vide">
+          <p>Sélectionnez un courriel pour le lire, ou cliquez sur <strong>Nouveau message</strong>.</p>
+        </div>
+        <div id="boite-fil-conteneur" class="boite-fil-conteneur" hidden>
+          <div class="boite-lecture-outils">
+            <button type="button" id="btn-retour-liste" class="boite-btn-action boite-mobile-seul">← Retour</button>
+            <button type="button" id="btn-repondre" class="boite-btn-action">Répondre</button>
+            <button type="button" id="btn-repondre-tous" class="boite-btn-action">Répondre à tous</button>
+            <button type="button" id="btn-transferer" class="boite-btn-action">Transférer</button>
+            <button type="button" id="btn-favori" class="boite-btn-action">★ Favori</button>
+            <button type="button" id="btn-non-lu" class="boite-btn-action">Marquer non lu</button>
+            <button type="button" id="btn-archiver" class="boite-btn-action">Archiver</button>
+            <button type="button" id="btn-supprimer" class="boite-btn-action boite-btn-danger">Supprimer</button>
+          </div>
+          <h1 id="lecture-sujet" class="boite-lecture-sujet"></h1>
+          <div id="lecture-messages" class="boite-lecture-messages"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="dialogue-composer" class="boite-dialogue">
+    <form id="form-composer" class="boite-composer">
+      <div class="boite-composer-entete">
+        <h2 id="composer-titre">Nouveau message</h2>
+        <button type="button" id="btn-fermer-composer" class="boite-btn-icone" aria-label="Fermer">✕</button>
+      </div>
+      <div id="composer-equipe-raccourcis" class="boite-raccourcis"></div>
+      <label class="boite-champ"><span>À</span>
+        <input type="text" id="comp-a" placeholder="prenom@alloreception.ca, client@exemple.ca" required>
+      </label>
+      <label class="boite-champ"><span>Cc</span>
+        <input type="text" id="comp-cc" placeholder="Copie (facultatif)">
+      </label>
+      <label class="boite-champ"><span>Objet</span>
+        <input type="text" id="comp-sujet" maxlength="200" placeholder="Objet du courriel" required>
+      </label>
+      <textarea id="comp-texte" rows="10" maxlength="25000" placeholder="Écrivez votre message ici…" required></textarea>
+      <p id="composer-statut" class="boite-statut" hidden></p>
+      <div class="boite-composer-pied">
+        <button type="submit" id="btn-envoyer" class="bouton bouton-jaune bouton-petit">Envoyer</button>
+        <button type="button" id="btn-brouillon" class="bouton bouton-contour-clair bouton-petit">Enregistrer le brouillon</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="config.js?v=18"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
+  <script src="courriel.js?v=1"></script>
+</body>
+</html>
