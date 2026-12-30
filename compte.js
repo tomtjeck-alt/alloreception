@@ -979,7 +979,7 @@
 
   // ---------------- Page Espace client ----------------
   if (page === "espace") {
-    var btnDeco = nom("bouton-deconnexion");
+    var btnDeco = document.getElementById("bouton-deconnexion");
     if (btnDeco) {
       btnDeco.addEventListener("click", async function () {
         occupe(this, true, "Déconnexion…");
