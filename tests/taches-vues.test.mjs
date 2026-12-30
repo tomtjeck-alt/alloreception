@@ -227,16 +227,17 @@ test("propose le menu trois points des onglets", () => {
   assert.deepEqual(T.actionsMenuOnglet(), ["Renommer", "Déplacer l’onglet vers le haut", "Déplacer l’onglet vers le bas", "Supprimer"]);
   const defaut = T.ongletsNavigationDefaut();
   assert.equal(defaut[4].nom, "Sprints");
-  assert.equal(defaut[5].nom, "Formulaires");
-  assert.equal(defaut[6].nom, "Développement");
-  assert.equal(defaut[7].nom, "Chronologie");
-  assert.equal(defaut[8].nom, "Documents");
-  assert.equal(defaut[9].nom, "Rapports");
+  assert.equal(defaut[5].nom, "Épiques");
+  assert.equal(defaut[6].nom, "Formulaires");
+  assert.equal(defaut[7].nom, "Développement");
+  assert.equal(defaut[8].nom, "Chronologie");
+  assert.equal(defaut[9].nom, "Documents");
+  assert.equal(defaut[10].nom, "Rapports");
   const monte = T.deplacerOngletVersHaut(defaut, "rapport");
-  assert.equal(monte[8].id, "rapport");
+  assert.equal(monte[9].id, "rapport");
   const descend = T.deplacerOngletVersBas(defaut, "developpement");
-  assert.equal(descend[7].id, "developpement");
-  assert.equal(T.renommerOnglet(defaut, "rapport", "Rapports")[9].nom, "Rapports");
+  assert.equal(descend[8].id, "developpement");
+  assert.equal(T.renommerOnglet(defaut, "rapport", "Rapports")[10].nom, "Rapports");
   assert.equal(T.supprimerOnglet(defaut, "document").some((o) => o.id === "document"), false);
 });
 
@@ -552,6 +553,8 @@ test("cherche un mot-cle dans le titre, la description, les commentaires et les 
   assert.equal(T.tacheCorrespondRecherche(tache, "catalogue", [], "ALLO-1", commentaires), true);
   assert.equal(T.tacheCorrespondRecherche(tache, "mvp", [], "ALLO-1", commentaires), true);
   assert.equal(T.tacheCorrespondRecherche(tache, "introuvable", [], "ALLO-1", commentaires), false);
+  assert.equal(T.tacheCorrespondRecherche(tache, "forfaits prix", [], "ALLO-1", commentaires), true);
+  assert.equal(T.tacheCorrespondRecherche(tache, "forfaits introuvable", [], "ALLO-1", commentaires), false);
 });
 
 test("remplit les vues documents, archives, raccourcis et versions", () => {
@@ -577,6 +580,7 @@ test("choisit la vue a partir du hash de l adresse", () => {
   assert.equal(T.vueDepuisHash("#archives", "toutes"), "archives");
   assert.equal(T.vueDepuisHash("#liste", "toutes"), "liste");
   assert.equal(T.vueDepuisHash("#sprints", "toutes"), "sprints");
+  assert.equal(T.vueDepuisHash("#epiques", "toutes"), "epiques");
   assert.equal(T.vueDepuisHash("#calendrier", "toutes"), "calendrier");
   assert.equal(T.vueDepuisHash("#pieces", "toutes"), "pieces");
   assert.equal(T.vueDepuisHash("#raccourcis", "toutes"), "raccourcis");
@@ -768,4 +772,209 @@ test("applique l assignation automatique et prepare un crochet d integration", (
   assert.equal(crochet.integration_id, "int1");
   assert.equal(T.vueDepuisHash("#flux", "toutes"), "flux");
   assert.equal(T.vueDepuisHash("#automatisations", "toutes"), "automatisations");
+});
+
+test("autorise la creation de membres selon le role ou la colonne peut_creer_membres", () => {
+  assert.equal(T.peutGererMembres("fondateur"), true);
+  assert.equal(T.peutGererMembres("admin"), true);
+  assert.equal(T.peutGererMembres("plateforme"), true);
+  assert.equal(T.peutGererMembres("administration"), true);
+  assert.equal(T.peutGererMembres("membre"), false);
+  assert.equal(T.peutGererMembres("lecteur"), false);
+  assert.equal(T.peutGererMembres("contenu"), false);
+  assert.equal(T.peutGererMembres("membre", { peut_creer_membres: true }), true);
+  assert.equal(T.peutAccorderDroitCreation("fondateur"), true);
+  assert.equal(T.peutAccorderDroitCreation("membre"), false);
+});
+
+test("prepare un etudiant, un travailleur et un collaborateur avec le droit de creation au choix", () => {
+  assert.equal(T.rolePourNouveauMembre("etudiant", "lecteur"), "lecteur");
+  assert.equal(T.rolePourNouveauMembre("etudiant", "membre"), "membre");
+  assert.equal(T.rolePourNouveauMembre("travailleur", "lecteur"), "membre");
+  const etudiant = T.preparerNouveauMembre({
+    type: "etudiant",
+    courriel: "etudiant@alloreception.ca",
+    nom: "Etudiant Test",
+    role: "lecteur",
+    peut_creer_membres: false,
+  }, { role: "fondateur" });
+  assert.equal(etudiant.ok, true);
+  assert.equal(etudiant.membre.role, "lecteur");
+  assert.equal(etudiant.membre.peut_creer_membres, false);
+  const travailleur = T.preparerNouveauMembre({
+    type: "travailleur",
+    courriel: "travailleur@alloreception.ca",
+    nom: "Travailleur Test",
+    peut_assigner: true,
+    peut_creer_membres: false,
+  }, { role: "plateforme" });
+  assert.equal(travailleur.membre.role, "membre");
+  assert.equal(travailleur.membre.peut_assigner, true);
+  const collab = T.preparerNouveauMembre({
+    type: "collaborateur",
+    courriel: "collab@alloreception.ca",
+    nom: "Collab Test",
+    role: "plateforme",
+    peut_creer_membres: true,
+  }, { role: "fondateur" });
+  assert.equal(collab.membre.role, "plateforme");
+  assert.equal(collab.membre.peut_creer_membres, true);
+  const refus = T.preparerNouveauMembre({
+    type: "etudiant",
+    courriel: "etudiant@alloreception.ca",
+    nom: "Etudiant Test",
+    role: "lecteur",
+    peut_creer_membres: true,
+  }, { role: "membre", peut_creer_membres: true });
+  assert.equal(refus.ok, false);
+});
+
+test("cree une epique, y lie des taches et calcule l avancement", () => {
+  const taches = [
+    { id: "e1", titre: "Site public", type_ticket: "epique" },
+    { id: "t1", titre: "Page forfaits", type_ticket: "tache", epique_id: "e1", statut: "approuvee" },
+    { id: "t2", titre: "Relire", type_ticket: "sous_tache", parent_id: "t1", epique_id: "e1", statut: "a_faire" },
+  ];
+  assert.equal(T.estEpique(taches[0]), true);
+  assert.equal(T.typeTicketNormalise(taches[2]), "sous_tache");
+  assert.equal(T.tachesDeLEpique(taches, "e1").length, 2);
+  assert.equal(T.progressionEpique(taches, "e1").faites, 1);
+  assert.equal(T.progressionEpique(taches, "e1").pourcent, 50);
+  assert.equal(T.vueDepuisHash("#epiques", "toutes"), "epiques");
+});
+
+test("refuse une hierarchie parent qui boucle", () => {
+  const parId = {
+    t1: { id: "t1", parent_id: "" },
+    t2: { id: "t2", parent_id: "t1" },
+    t3: { id: "t3", parent_id: "t2" },
+  };
+  assert.equal(T.parentTacheValide("t1", "t1", parId), false);
+  assert.equal(T.parentTacheValide("t1", "t3", parId), false);
+  assert.equal(T.parentTacheValide("t3", "t1", parId), true);
+  assert.equal(T.parentTacheValide("t2", "", parId), true);
+});
+
+test("combine la recherche plein texte avec le filtre d epique et de type", () => {
+  const tache = {
+    id: "t2",
+    titre: "Relire la page forfaits",
+    description: "Relecture finale",
+    statut: "a_faire",
+    type_ticket: "sous_tache",
+    parent_id: "t1",
+    epique_id: "e1",
+    etiquettes: ["catalogue"],
+  };
+  assert.equal(
+    T.tacheCorrespondFiltres(tache, { recherche: "relire catalogue", epiqueId: "e1", typeTicket: "sous_tache" }, [], "ALLO-2", []),
+    true
+  );
+  assert.equal(T.tacheCorrespondFiltres(tache, { epiqueId: "e2" }, [], "ALLO-2", []), false);
+  assert.equal(T.tacheCorrespondFiltres(tache, { typeTicket: "epique" }, [], "ALLO-2", []), false);
+});
+
+test("normalise les widgets du tableau de bord personnel", () => {
+  assert.deepEqual(T.normaliserWidgetsTableau(["epiques", "inconnu", "epiques", "charge"]), ["epiques", "charge"]);
+  assert.deepEqual(T.normaliserWidgetsTableau([]), T.widgetsTableauDefaut());
+  assert.equal(T.widgetsTableauDefaut().indexOf("epiques") !== -1, true);
+});
+
+test("cherche dans les titres et descriptions seulement", () => {
+  const tache = { titre: "Relire la page forfaits", description: "Catalogue interne" };
+  assert.equal(T.tacheCorrespondPleinTexte(tache, "relire catalogue"), true);
+  assert.equal(T.tacheCorrespondPleinTexte(tache, "commentaire"), false);
+  assert.equal(
+    T.tacheCorrespondFiltres(
+      { id: "t1", titre: "Relire", description: "Prix", statut: "a_faire" },
+      { recherche: "prix", pleinTexte: true },
+      [],
+      "ALLO-1",
+      [{ tache_id: "t1", texte: "prix dans un commentaire" }]
+    ),
+    true
+  );
+  assert.equal(
+    T.tacheCorrespondFiltres(
+      { id: "t1", titre: "Relire", description: "Catalogue", statut: "a_faire" },
+      { recherche: "prix", pleinTexte: true },
+      [],
+      "ALLO-1",
+      [{ tache_id: "t1", texte: "prix dans un commentaire" }]
+    ),
+    false
+  );
+});
+
+test("enregistre et reapplique une recherche favorite", () => {
+  const favorite = T.nouvelleRechercheFavorite("Forfaits en cours", {
+    recherche: "forfaits",
+    statut: "en_cours",
+    personneId: "p1",
+    epiqueId: "e1",
+    etiquette: "MVP",
+    echeance: "retard",
+  }, "2026-12-30T16:00:00Z");
+  assert.equal(favorite.nom, "Forfaits en cours");
+  assert.equal(T.nomRechercheFavoriteValide("A"), false);
+  const liste = T.normaliserRecherchesFavorites([favorite, { id: "x", nom: "A" }]);
+  assert.equal(liste.length, 1);
+  const filtres = { recherche: "", statut: "", personneId: "" };
+  T.appliquerRechercheFavorite(filtres, favorite);
+  assert.equal(filtres.recherche, "forfaits");
+  assert.equal(filtres.statut, "en_cours");
+  assert.equal(filtres.personneId, "p1");
+  assert.equal(filtres.epiqueId, "e1");
+});
+
+test("calcule la velocite, le burndown et le temps par personne", () => {
+  const taches = [
+    { id: "t1", sprint: "Sprint 1", statut: "approuvee", estimation: 3, approuvee_le: "2026-12-16T10:00:00Z" },
+    { id: "t2", sprint: "Sprint 1", statut: "en_cours", estimation: 2 },
+    { id: "t3", sprint: "Sprint 2", statut: "a_faire", estimation: 1 },
+  ];
+  const sprints = [
+    { id: "sp1", nom: "Sprint 1", debut: "2026-12-15", fin: "2026-12-17" },
+    { id: "sp2", nom: "Sprint 2", debut: "2026-12-30", fin: "2027-01-02" },
+  ];
+  const velocite = T.velociteParSprint(taches, sprints);
+  assert.equal(velocite.some((x) => x.nom === "Sprint 1" && x.points === 3 && x.livrees === 1), true);
+  const burn = T.burndownSprint(taches, sprints[0], "2026-12-30");
+  assert.equal(burn.length, 3);
+  assert.equal(burn[0].total, 5);
+  assert.equal(burn[0].restant, 5);
+  assert.equal(burn[2].restant, 2);
+  const temps = T.tempsParPersonne(
+    [
+      { tache_id: "t1", auteur_id: "p1", minutes: 45 },
+      { tache_id: "t2", auteur_id: "p1", minutes: 15 },
+      { tache_id: "t3", auteur_id: "p2", minutes: 20 },
+    ],
+    { p1: { nom: "Camille Martin" }, p2: { nom: "Noah Bernard" } },
+    taches
+  );
+  assert.equal(temps[0].nom, "Camille Martin");
+  assert.equal(temps[0].minutes, 60);
+});
+
+test("exporte les taches filtrees en CSV et valide une URL de crochet", () => {
+  const csv = T.tachesVersCsv(
+    [{ id: "t1", titre: "Relire, page", description: "Dit \"ok\"", statut: "en_cours", sprint: "Sprint 1", assigne_ids: ["p1"] }],
+    { t1: "ALLO-1" },
+    { p1: { nom: "Camille Martin" } }
+  );
+  assert.match(csv, /^cle,titre,description/);
+  assert.match(csv, /"Relire, page"/);
+  assert.match(csv, /Camille Martin/);
+  assert.equal(T.urlWebhookValide("https://exemple.com/hook"), true);
+  assert.equal(T.urlWebhookValide("http://exemple.com/hook"), false);
+  assert.equal(T.urlWebhookValide("https://127.0.0.1/hook"), false);
+  assert.equal(T.evenementIntegrationValide("commentaire"), true);
+  const crochet = T.preparerCrochetIntegration({ id: "int1", url: "https://exemple.com/hook" }, "commentaire", {
+    id: "t1",
+    titre: "Relire",
+    statut: "en_cours",
+  });
+  assert.equal(crochet.url, "https://exemple.com/hook");
+  assert.equal(crochet.evenement, "commentaire");
 });

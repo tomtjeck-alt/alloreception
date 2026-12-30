@@ -2006,6 +2006,95 @@ body.taches-page.est-chrono .tache-chrono-mois-suivante {
   min-height: 6.5rem;
 }
 
+.taches-case {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.taches-case input {
+  width: auto;
+}
+
+.taches-epiques,
+.taches-epique,
+.taches-tableau-perso {
+  display: grid;
+  gap: 12px;
+}
+
+.taches-epique,
+.taches-tableau-perso {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.taches-epique-form,
+.taches-tableau-perso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.taches-epique-tache {
+  margin: 0;
+  opacity: 0.9;
+}
+
+.taches-recherches-favorites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  align-items: center;
+}
+
+.taches-recherches-favorites input {
+  min-width: 180px;
+}
+
+.taches-plein-texte {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.taches-velocite-ligne {
+  margin: 0 0 10px;
+}
+
+.taches-velocite-ligne p {
+  margin: 0 0 6px;
+}
+
+.taches-velocite-barre {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+}
+
+.taches-velocite-barre span {
+  display: block;
+  height: 100%;
+  background: #f5c542;
+}
+
+.taches-burndown-zone {
+  margin-top: 10px;
+}
+
+.taches-burndown {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+}
+
 @media (max-width: 900px) {
   .taches-kanban {
     grid-template-columns: 1fr;
