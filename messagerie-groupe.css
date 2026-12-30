@@ -20,7 +20,7 @@
   padding: 8px 12px; margin-bottom: 8px; border-radius: 10px; font-weight: 700;
   border: 2px solid #facc15; background: rgba(250, 204, 21, 0.14);
 }
-.groupe-ecran { width: 100%; max-height: 38vh; margin-bottom: 8px; background: #040713; border-radius: 12px; object-fit: contain; }
+.groupe-ecran { width: 100%; max-height: 76dvh; margin-bottom: 8px; background: #040713; border-radius: 12px; object-fit: contain; }
 /* Pendant un partage, les personnes passent en petites vignettes. */
 .groupe-appel.avec-ecran .groupe-grille[data-n] { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 .groupe { scroll-margin-top: 96px; }

@@ -9,7 +9,8 @@ body.messagerie-page {
   max-width: 480px;
 }
 .messagerie-page .conteneur-compte.ouverte {
-  max-width: 1200px;
+  max-width: min(1680px, calc(100vw - 24px));
+  width: 100%;
 }
 .messagerie-page #bloc-messagerie {
   padding: 26px 28px;

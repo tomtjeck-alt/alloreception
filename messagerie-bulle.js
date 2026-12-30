@@ -151,6 +151,8 @@
       if (panneau.hidden) {
         rattacher();
         agrandir(false);
+      } else {
+        agrandir(true);
       }
       suivreOnglets();
       placer(b);
