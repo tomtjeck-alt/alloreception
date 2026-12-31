@@ -444,6 +444,12 @@
           heures: "Lundi au vendredi 7 h à 18 h · Urgences 24/7",
           services_prix: "Déplacement & diagnostic : dès 95 $\nSoumission travaux / rénovation : gratuite sur place",
           consignes: "Qualification chantier : demander l'adresse complète (secteur/ville), la nature du problème (fuite, panne, installation, soumission) et si c'est une urgence immédiate. Fuite majeure ou panne de courant = alerte SMS prioritaire."
+        },
+        autre: {
+          secteur: "Autre métier / PME",
+          heures: "Lundi au vendredi 8 h 30 à 17 h 30",
+          services_prix: "Soumission / évaluation selon vos besoins\nRendez-vous et suivi client sur mesure",
+          consignes: "Accueillir chaleureusement le client, noter son nom complet, son numéro de rappel et la raison précise de son appel. Transmettre un résumé clair par courriel après chaque appel."
         }
       };
       document.querySelectorAll(".modele-secteur").forEach(function (b) {

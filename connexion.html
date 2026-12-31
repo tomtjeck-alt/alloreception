@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://gc.zgo.at https://connect.facebook.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co wss://gippffybbnhbnrxqwlla.supabase.co https://*.goatcounter.com https://www.facebook.com https://connect.facebook.net https://www.google-analytics.com https://www.googletagmanager.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>Connexion — Alloreception.ca</title>
-  <meta name="description" content="Alloreception.ca, la réceptionniste virtuelle qui répond à vos clients 24 h sur 24, 7 jours sur 7. Bilingue français-anglais sur tous les forfaits payants. Pour les garages et les PME partout au Canada. Forfait Gratuit : 3 appels gratuits de 3 min 20 s (10 min), sans carte.">
+  <title>Connexion â€” Alloreception.ca</title>
+  <meta name="description" content="Alloreception.ca, la rÃ©ceptionniste virtuelle qui rÃ©pond Ã  vos clients 24 h sur 24, 7 jours sur 7. Bilingue franÃ§ais-anglais sur tous les forfaits payants. Pour les garages et les PME partout au Canada. Forfait Gratuit : 3 appels gratuits de 3 min 20 s (10 min), sans carte.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -41,8 +41,8 @@
     <section class="section section-compte">
       <div class="conteneur conteneur-compte">
         <div id="bloc-attente" class="carte-compte bloc-attente" role="status">
-          <p>Ouverture en cours…</p>
-          <p class="bloc-attente-aide">C'est plus long que prévu. Vérifiez votre connexion Internet, puis rechargez la page.</p>
+          <p>Ouverture en coursâ€¦</p>
+          <p class="bloc-attente-aide">C'est plus long que prÃ©vu. VÃ©rifiez votre connexion Internet, puis rechargez la page.</p>
         </div>
 
         <div id="bloc-connexion" class="carte-compte" hidden>
@@ -55,29 +55,29 @@
             <button type="submit" class="bouton bouton-jaune">Se connecter</button>
             <div class="liens-compte">
               <button type="button" id="lien-magique" class="lien">Recevoir un lien de connexion par courriel</button>
-              <button type="button" id="oubli" class="lien">Mot de passe oublié ?</button>
+              <button type="button" id="oubli" class="lien">Mot de passe oubliÃ© ?</button>
             </div>
           </form>
           <form id="form-nouveau" class="formulaire" hidden>
-            <label>Nouveau mot de passe (8 caractères minimum)<input type="password" name="motdepasse" autocomplete="new-password" minlength="8" required></label>
+            <label>Nouveau mot de passe (8 caractÃ¨res minimum)<input type="password" name="motdepasse" autocomplete="new-password" minlength="8" required></label>
             <button type="submit" class="bouton bouton-jaune">Enregistrer</button>
           </form>
           <form id="form-2fa" class="formulaire" hidden>
-            <label>Code de vérification à 6 chiffres<input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
-            <button type="submit" class="bouton bouton-jaune">Vérifier</button>
+            <label>Code de vÃ©rification Ã  6 chiffres<input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+            <button type="submit" class="bouton bouton-jaune">VÃ©rifier</button>
           </form>
           <form id="form-2fa-config" class="formulaire" hidden>
-            <p>La double authentification (2FA) est obligatoire. Scannez ce code QR avec votre application d'authentification (Google Authenticator, Apple Mots de passe, 1Password…), puis entrez le code à 6 chiffres :</p>
+            <p>La double authentification (2FA) est obligatoire. Scannez ce code QR avec votre application d'authentification (Google Authenticator, Apple Mots de passe, 1Passwordâ€¦), puis entrez le code Ã  6 chiffres :</p>
             <img id="c-qr-2fa" alt="Code QR 2FA" style="width:180px;height:180px;background:#fff;padding:8px;border-radius:8px">
             <p class="mono" style="font-size:.85rem">Code manuel : <span id="c-secret-2fa"></span></p>
-            <label>Code à 6 chiffres<input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+            <label>Code Ã  6 chiffres<input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
             <button type="submit" class="bouton bouton-jaune">Activer et continuer</button>
           </form>
           <div style="margin-top:20px;padding:14px 16px;border-radius:10px;border:1px solid rgba(96,165,250,.3);background:rgba(59,130,246,.08);text-align:left">
-            <p class="mono" style="margin:0 0 6px;color:#93C5FD;font-size:.82rem">Application mobile · Android &amp; iPhone</p>
-            <p style="margin:0 0 10px;font-size:.88rem;opacity:.9">Accédez à vos appels, votre agenda et vos clients directement sur votre téléphone :</p>
-            <a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" class="bouton bouton-contour-clair bouton-petit" download>📲 Télécharger l'app Android (APK)</a>
-            <p style="margin:8px 0 0;font-size:.8rem;opacity:.8">Sur <strong>iPhone (Apple)</strong> : Safari → <strong>Partager</strong> → <strong>Sur l'écran d'accueil</strong>.</p>
+            <p class="mono" style="margin:0 0 6px;color:#93C5FD;font-size:.82rem">Application mobile Â· Android &amp; iPhone</p>
+            <p style="margin:0 0 10px;font-size:.88rem;opacity:.9">AccÃ©dez Ã  vos appels, votre agenda et vos clients directement sur votre tÃ©lÃ©phone :</p>
+            <a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" class="bouton bouton-contour-clair bouton-petit" download>ðŸ“² TÃ©lÃ©charger l'app Android (APK)</a>
+            <p style="margin:8px 0 0;font-size:.8rem;opacity:.8">Sur <strong>iPhone (Apple)</strong> : Safari â†’ <strong>Partager</strong> â†’ <strong>Sur l'Ã©cran d'accueil</strong>.</p>
           </div>
           <p class="note-compte">Pas encore client ? <a href="forfaits.html">Voir les forfaits</a></p>
         </div>
@@ -90,30 +90,30 @@
     <div class="conteneur pied-grille">
       <div>
         <p class="logo">Allo<span>reception.ca</span></p>
-        <p>La réceptionniste virtuelle des garages et PME de partout au Canada. Bilingue français-anglais sur tous les forfaits payants.</p>
+        <p>La rÃ©ceptionniste virtuelle des garages et PME de partout au Canada. Bilingue franÃ§ais-anglais sur tous les forfaits payants.</p>
       </div>
       <div>
         <p class="pied-titre">Produit</p>
         <a href="solution.html">Solution</a><a href="forfaits.html">Forfaits</a><a href="garage.html">Garages</a><a href="clinique.html">Cliniques</a><a href="plombier.html">Plombiers</a><a href="agence.html">Agences</a><a href="videos.html">En images</a>      </div>
       <div>
         <p class="pied-titre">Aide</p>
-        <a href="faq.html">FAQ</a><a href="securite.html">Sécurité &amp; Loi 25</a><a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" download>App Android (APK)</a><a href="contact.html">Contact</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a><a href="#" class="gerer-temoins">Gérer les témoins</a>
+        <a href="faq.html">FAQ</a><a href="securite.html">SÃ©curitÃ© &amp; Loi 25</a><a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" download>App Android (APK)</a><a href="contact.html">Contact</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">ConfidentialitÃ©</a><a href="#" class="gerer-temoins">GÃ©rer les tÃ©moins</a>
       </div>
       <div>
-        <p class="pied-titre">Réseaux</p>
+        <p class="pied-titre">RÃ©seaux</p>
         <a href="https://www.youtube.com/@alloreception" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@alloreception.ca" target="_blank" rel="noopener">TikTok</a><a href="https://www.linkedin.com/company/alloreception/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.facebook.com/profile.php?id=61596422613652" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/alloreception613/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/17822233839" target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </div>
-    <p class="pied-bas">© 2026 Alloreception.ca — Canada · <a href="mailto:contact@alloreception.ca">contact@alloreception.ca</a></p>
-    <p class="pied-legal">ALLO RÉCEPTION, entreprise individuelle enregistrée en Ontario, BIN 1001814814, Ottawa (Ontario)</p>
+    <p class="pied-bas">Â© 2026 Alloreception.ca â€” Canada Â· <a href="mailto:contact@alloreception.ca">contact@alloreception.ca</a></p>
+    <p class="pied-legal">ALLO RÃ‰CEPTION, entreprise individuelle enregistrÃ©e en Ontario, BIN 1001814814, Ottawa (Ontario)</p>
   </footer>
 
   <div class="temoins" id="temoins" role="dialog" aria-labelledby="temoins-titre" hidden>
-    <p class="temoins-titre" id="temoins-titre">Témoins (cookies)</p>
-    <p>Le site fonctionne sans témoins. Vous choisissez si on peut compter les visites et mesurer nos annonces. <a href="confidentialite.html#temoins-politique">En savoir plus</a></p>
+    <p class="temoins-titre" id="temoins-titre">TÃ©moins (cookies)</p>
+    <p>Le site fonctionne sans tÃ©moins. Vous choisissez si on peut compter les visites et mesurer nos annonces. <a href="confidentialite.html#temoins-politique">En savoir plus</a></p>
     <div class="temoins-details" id="temoins-details" hidden>
-    <label class="temoins-choix"><input type="checkbox" data-temoin="stats"><span><strong>Statistiques (GoatCounter)</strong>Compter les visites pour améliorer le site. Aucune publicité.</span></label>
-    <label class="temoins-choix"><input type="checkbox" data-temoin="pub"><span><strong>Publicité (Meta)</strong>Le pixel Meta mesure nos annonces Facebook et Instagram et peut vous les montrer à nouveau.</span></label>
+    <label class="temoins-choix"><input type="checkbox" data-temoin="stats"><span><strong>Statistiques (GoatCounter)</strong>Compter les visites pour amÃ©liorer le site. Aucune publicitÃ©.</span></label>
+    <label class="temoins-choix"><input type="checkbox" data-temoin="pub"><span><strong>PublicitÃ© (Meta)</strong>Le pixel Meta mesure nos annonces Facebook et Instagram et peut vous les montrer Ã  nouveau.</span></label>
     </div>
     <div class="temoins-boutons">
       <button type="button" class="bouton bouton-contour" data-choix="refuse">Tout refuser</button>
@@ -124,10 +124,10 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=39"></script>
+  <script src="script.js?v=40"></script>
   <script src="assistant.js?v=27"></script>
   <script src="anim.js?v=28"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=63"></script>
+  <script src="compte.js?v=64"></script>
 </body>
 </html>

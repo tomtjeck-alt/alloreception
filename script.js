@@ -447,6 +447,7 @@ if (bandeau) {
     clinique: "pour prendre rendez-vous ou joindre notre équipe rapidement",
     plomberie: "pour une soumission ou une intervention rapide",
     pme: "pour répondre à vos questions ou planifier un rendez-vous",
+    autre: "pour répondre à vos questions, noter votre demande ou planifier un rendez-vous",
   };
   var DETAILS_EN = {
     garage: "whether it is for tires, maintenance, or an urgent repair",
@@ -454,6 +455,7 @@ if (bandeau) {
     clinique: "to book an appointment or reach our care team",
     plomberie: "for a quote or fast emergency dispatch",
     pme: "to answer your questions or schedule an appointment",
+    autre: "to answer your questions, take your request, or schedule an appointment",
   };
   function lancer(langue) {
     var nomInp = document.getElementById("sim-nom");
@@ -496,6 +498,11 @@ if (bandeau) {
       sous: "Sur le chantier ou la nuit : chaque urgence de fuite vous alerte immédiatement par SMS prioritaire.",
       nom: "Accueil téléphonique · Plomberie",
       detail: "Urgences SMS, soumissions, agenda · FR & EN",
+    },
+    autre: {
+      sous: "Quel que soit votre métier, vos appels sont accueillis 24/7 avec prise de rendez-vous et résumé clair après chaque appel.",
+      nom: "Accueil téléphonique · Votre entreprise",
+      detail: "Accueil sur mesure, rendez-vous, résumés · FR & EN",
     },
   };
   puces.forEach(function (b) {
@@ -634,6 +641,7 @@ if (!document.getElementById("allo-langues-script")) {
         { titre: "Cliniques & santé", sous: "Accueil patients et rappels anti-absence", href: "clinique.html" },
         { titre: "Plombiers & chantiers", sous: "Triage d'urgences et prise de messages", href: "plombier.html" },
         { titre: "Portail Agences", sous: "Partenaires & marque blanche dès 0 $", href: "agence.html" },
+        { titre: "Autre métier", sous: "Tout secteur : commerces, bureaux, services, OSBL", href: "solution.html" },
       ],
     },
     {

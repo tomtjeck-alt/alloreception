@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://gc.zgo.at https://connect.facebook.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co wss://gippffybbnhbnrxqwlla.supabase.co https://*.goatcounter.com https://www.facebook.com https://connect.facebook.net https://www.google-analytics.com https://www.googletagmanager.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>Installation — Alloreception.ca</title>
-  <meta name="description" content="Alloreception.ca, la réceptionniste virtuelle qui répond à vos clients 24 h sur 24, 7 jours sur 7. Bilingue français-anglais sur tous les forfaits payants. Pour les garages et les PME partout au Canada. Forfait Gratuit : 3 appels gratuits de 3 min 20 s (10 min), sans carte.">
+  <title>Installation â€” Alloreception.ca</title>
+  <meta name="description" content="Alloreception.ca, la rÃ©ceptionniste virtuelle qui rÃ©pond Ã  vos clients 24 h sur 24, 7 jours sur 7. Bilingue franÃ§ais-anglais sur tous les forfaits payants. Pour les garages et les PME partout au Canada. Forfait Gratuit : 3 appels gratuits de 3 min 20 s (10 min), sans carte.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
   <style>
-    /* Téléphone : le formulaire reste dans sa carte au lieu de dépasser à droite */
+    /* TÃ©lÃ©phone : le formulaire reste dans sa carte au lieu de dÃ©passer Ã  droite */
     @media (max-width: 760px) {
       #form-installation { grid-template-columns: minmax(0, 1fr); }
       #form-installation .grille-2 > * { min-width: 0; }
@@ -50,101 +50,102 @@
       <div class="conteneur conteneur-compte large">
         <div class="carte-compte">
           <p class="surtitre">Forfait <span id="forfait-actuel"></span></p>
-          <h1 id="titre-installation">Installons votre réceptionniste</h1>
-          <p class="intro-compte">Ces informations servent à votre réceptionniste pour répondre à vos clients. Vous pourrez les modifier à tout moment.</p>
-          <div id="guide-installation" aria-label="Étapes de l'installation" style="margin:14px 0 18px;padding:14px 16px;border-radius:12px;background:rgba(59,130,246,.08);border:1px solid rgba(96,165,250,.28)">
-            <p class="mono" style="margin:0 0 10px;color:#93C5FD;font-size:.82rem">Guide étape par étape jusqu'à votre numéro de téléphone</p>
+          <h1 id="titre-installation">Installons votre rÃ©ceptionniste</h1>
+          <p class="intro-compte">Ces informations servent Ã  votre rÃ©ceptionniste pour rÃ©pondre Ã  vos clients. Vous pourrez les modifier Ã  tout moment.</p>
+          <div id="guide-installation" aria-label="Ã‰tapes de l'installation" style="margin:14px 0 18px;padding:14px 16px;border-radius:12px;background:rgba(59,130,246,.08);border:1px solid rgba(96,165,250,.28)">
+            <p class="mono" style="margin:0 0 10px;color:#93C5FD;font-size:.82rem">Guide Ã©tape par Ã©tape jusqu'Ã  votre numÃ©ro de tÃ©lÃ©phone</p>
             <ol style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:.81rem;align-items:stretch">
               <li id="etape-g-1" style="padding:10px 12px;border-radius:8px;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4)">
-                <strong style="display:block;color:#7ee2a8">✓ 1. Compte créé</strong>
-                <span style="opacity:.88">Votre accès est ouvert.</span>
+                <strong style="display:block;color:#7ee2a8">âœ“ 1. Compte crÃ©Ã©</strong>
+                <span style="opacity:.88">Votre accÃ¨s est ouvert.</span>
               </li>
               <li id="etape-g-2" style="padding:10px 12px;border-radius:8px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.45)">
-                <strong style="display:block;color:#FACC15">→ 2. Vos informations</strong>
+                <strong style="display:block;color:#FACC15">â†’ 2. Vos informations</strong>
                 <span style="opacity:.88">Nom, horaires et mot de passe.</span>
               </li>
               <li id="etape-g-3" style="padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
-                <strong id="etape-g-3-titre" style="display:block">3. Vérification / Options</strong>
+                <strong id="etape-g-3-titre" style="display:block">3. VÃ©rification / Options</strong>
                 <span id="etape-g-3-desc" style="opacity:.82">Code SMS (Gratuit) ou Agenda.</span>
               </li>
               <li id="etape-g-4" style="padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)">
-                <strong style="display:block">4. Votre numéro activé</strong>
-                <span style="opacity:.82">Créé en ~10 s + guide renvoi d'appel.</span>
+                <strong style="display:block">4. Votre numÃ©ro activÃ©</strong>
+                <span style="opacity:.82">CrÃ©Ã© en ~10 s + guide renvoi d'appel.</span>
               </li>
             </ol>
-            <p id="guide-prochaine-action" style="margin:10px 0 0;font-size:.88rem;color:#E2E8F0"><strong>À faire maintenant :</strong> remplissez vos informations ci-dessous (ou cliquez sur un modèle rapide), puis descendez jusqu'au bouton jaune en bas de page.</p>
+            <p id="guide-prochaine-action" style="margin:10px 0 0;font-size:.88rem;color:#E2E8F0"><strong>Ã€ faire maintenant :</strong> remplissez vos informations ci-dessous (ou cliquez sur un modÃ¨le rapide), puis descendez jusqu'au bouton jaune en bas de page.</p>
           </div>
           <p id="message" class="message" hidden></p>
           <form id="form-installation" class="formulaire" hidden novalidate>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">
-              <span style="font-size:.85rem;opacity:.85">Modèle rapide (script pré-rempli) :</span>
+              <span style="font-size:.85rem;opacity:.85">ModÃ¨le rapide (script prÃ©-rempli) :</span>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="garage">Garage</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="clinique">Clinique</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="dentiste">Dentiste / MedSpa</button>
-              <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="salon">Salon / Beauté</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="salon">Salon / BeautÃ©</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="couture">Couture / Atelier</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="chantier">Plomberie / Chantier</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="avocat">Avocat / Notaire</button>
-              <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="service">Services à domicile</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="service">Services Ã  domicile</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="restaurant">Restaurant</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="assurance">Assurance</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="immobilier">Immobilier</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="finance">Conseil financier</button>
-              <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="logiciel">Éditeur logiciel</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="logiciel">Ã‰diteur logiciel</button>
+              <button type="button" class="bouton bouton-contour-clair bouton-petit modele-secteur" data-modele="autre">Autre</button>
             </div>
             <details id="bloc-import-doc" style="margin:12px 0 18px;padding:12px 16px;border:1px solid rgba(255,255,255,.14);border-radius:10px">
-              <summary style="cursor:pointer;font-weight:600;white-space:nowrap;font-size:.92rem;align-items:center">Optionnel : pré-remplir automatiquement depuis un PDF ou votre site web</summary>
+              <summary style="cursor:pointer;font-weight:600;white-space:nowrap;font-size:.92rem;align-items:center">Optionnel : prÃ©-remplir automatiquement depuis un PDF ou votre site web</summary>
               <p style="margin:8px 0 10px;font-size:.9rem;opacity:.88">Vous n'avez ni PDF ni site web ? Ignorez simplement cette section et remplissez les champs ci-dessous en 2 minutes.</p>
               <div class="grille-2" style="align-items:end">
-                <label style="margin:0">Fichier (PDF, PNG/JPG, TXT — max 4 Mo)<input type="file" id="doc-fichier" accept=".pdf,.txt,.md,.csv,image/png,image/jpeg,image/webp"></label>
+                <label style="margin:0">Fichier (PDF, PNG/JPG, TXT â€” max 4 Mo)<input type="file" id="doc-fichier" accept=".pdf,.txt,.md,.csv,image/png,image/jpeg,image/webp"></label>
                 <label style="margin:0">Ou adresse de votre site web (https://)<input type="url" id="doc-url" maxlength="300" placeholder="https://votreentreprise.ca" pattern="https://.*"></label>
               </div>
               <div style="margin:10px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <button type="button" id="btn-analyser-doc" class="bouton bouton-contour-clair bouton-petit">Analyser et pré-remplir</button>
+                <button type="button" id="btn-analyser-doc" class="bouton bouton-contour-clair bouton-petit">Analyser et prÃ©-remplir</button>
               </div>
-              <label style="margin:10px 0 0">Ou collez votre texte / tarifs (facultatif)<textarea id="doc-texte" rows="2" maxlength="20000" placeholder="Collez ici vos tarifs, horaires ou FAQ…"></textarea></label>
+              <label style="margin:10px 0 0">Ou collez votre texte / tarifs (facultatif)<textarea id="doc-texte" rows="2" maxlength="20000" placeholder="Collez ici vos tarifs, horaires ou FAQâ€¦"></textarea></label>
             </details>
             <div class="grille-2">
-              <label>Nom de l'entreprise *<input name="nom" required maxlength="80" placeholder="Ex. : Atelier Marie Couture, Salon Éclat ou Garage Tremblay"></label>
+              <label>Nom de l'entreprise *<input name="nom" required maxlength="80" placeholder="Ex. : Atelier Marie Couture, Salon Ã‰clat ou Garage Tremblay"></label>
               <label>Secteur<input name="secteur" maxlength="80" placeholder="Ex. : Couture, salon de coiffure, clinique, garage"></label>
             </div>
             <div class="grille-2">
               <label>Adresse<input name="adresse" maxlength="200" placeholder="123 rue Principale, Ottawa ou Gatineau"></label>
-              <label>Votre numéro de téléphone actuel<input name="telephone_entreprise" type="tel" maxlength="20" placeholder="819 555-1234" aria-describedby="aide-alerte"></label>
+              <label>Votre numÃ©ro de tÃ©lÃ©phone actuel<input name="telephone_entreprise" type="tel" maxlength="20" placeholder="819 555-1234" aria-describedby="aide-alerte"></label>
             </div>
-            <p id="aide-alerte" class="note-formulaire" style="margin:-6px 0 14px">Les textos d'alerte en cas d'urgence (forfaits payants) arrivent à ce numéro, ou au numéro de transfert si vous en indiquez un. Sans numéro, vous ne recevrez aucune alerte.</p>
-            <label>Heures d'ouverture *<textarea name="heures" rows="2" required maxlength="500" placeholder="Lundi au vendredi 8 h à 17 h, samedi 9 h à 13 h, fermé le dimanche"></textarea></label>
-            <label>Services et prix<textarea name="services_prix" rows="4" maxlength="3000" placeholder="Ex. : Retouche ourlet : 20 $ · Coupe femme : 65 $ · Changement d'huile : 79 $"></textarea></label>
-            <label>Consignes pour la réceptionniste<textarea name="consignes" rows="3" maxlength="2000" placeholder="Ex. : on ne fait pas de carrosserie. Pour une urgence, dire de laisser son numéro."></textarea></label>
+            <p id="aide-alerte" class="note-formulaire" style="margin:-6px 0 14px">Les textos d'alerte en cas d'urgence (forfaits payants) arrivent Ã  ce numÃ©ro, ou au numÃ©ro de transfert si vous en indiquez un. Sans numÃ©ro, vous ne recevrez aucune alerte.</p>
+            <label>Heures d'ouverture *<textarea name="heures" rows="2" required maxlength="500" placeholder="Lundi au vendredi 8 h Ã  17 h, samedi 9 h Ã  13 h, fermÃ© le dimanche"></textarea></label>
+            <label>Services et prix<textarea name="services_prix" rows="4" maxlength="3000" placeholder="Ex. : Retouche ourlet : 20 $ Â· Coupe femme : 65 $ Â· Changement d'huile : 79 $"></textarea></label>
+            <label>Consignes pour la rÃ©ceptionniste<textarea name="consignes" rows="3" maxlength="2000" placeholder="Ex. : on ne fait pas de carrosserie. Pour une urgence, dire de laisser son numÃ©ro."></textarea></label>
             <details style="margin:-6px 0 14px;padding:10px 14px;border:1px solid rgba(255,255,255,.12);border-radius:10px;font-size:.9rem">
-              <summary style="cursor:pointer;font-weight:600;white-space:nowrap;font-size:.92rem;align-items:center">Façonner votre réceptionniste en langage naturel (ajouter une règle en 1 phrase)</summary>
-              <p style="margin:8px 0 8px;opacity:.85">Écrivez simplement ce que vous souhaitez (ex. : « Dis toujours qu'on offre un stationnement gratuit et qu'on demande un acompte de 50 $ pour les colorations ») :</p>
+              <summary style="cursor:pointer;font-weight:600;white-space:nowrap;font-size:.92rem;align-items:center">FaÃ§onner votre rÃ©ceptionniste en langage naturel (ajouter une rÃ¨gle en 1 phrase)</summary>
+              <p style="margin:8px 0 8px;opacity:.85">Ã‰crivez simplement ce que vous souhaitez (ex. : Â« Dis toujours qu'on offre un stationnement gratuit et qu'on demande un acompte de 50 $ pour les colorations Â») :</p>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                <input type="text" id="regle-naturelle" maxlength="300" placeholder="Votre règle en une phrase simple…" style="flex:1;min-width:220px;margin:0">
+                <input type="text" id="regle-naturelle" maxlength="300" placeholder="Votre rÃ¨gle en une phrase simpleâ€¦" style="flex:1;min-width:220px;margin:0">
                 <button type="button" id="btn-ajouter-regle" class="bouton bouton-contour-clair bouton-petit">Ajouter aux consignes</button>
               </div>
             </details>
             <div class="grille-2">
               <label class="case-condition"><input type="checkbox" name="transfert_actif"> Permettre le transfert d'appel vers un humain</label>
-              <label>Numéro de transfert (si activé)<input name="telephone_transfert" type="tel" maxlength="20" placeholder="819 555-1234"></label>
+              <label>NumÃ©ro de transfert (si activÃ©)<input name="telephone_transfert" type="tel" maxlength="20" placeholder="819 555-1234"></label>
             </div>
             <div id="bloc-departements" hidden style="margin:0 0 16px;padding:14px 16px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.025)">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-                <strong style="font-size:.95rem">Transfert par département ou poste (option Premium)</strong>
-                <button type="button" id="btn-ajouter-dept" class="bouton bouton-contour-clair bouton-petit">+ Ajouter un département</button>
+                <strong style="font-size:.95rem">Transfert par dÃ©partement ou poste (option Premium)</strong>
+                <button type="button" id="btn-ajouter-dept" class="bouton bouton-contour-clair bouton-petit">+ Ajouter un dÃ©partement</button>
               </div>
-              <p class="note-formulaire" style="margin:0 0 10px">Si vous ajoutez des départements, la réceptionniste comprend d'abord le besoin de l'appelant puis transfère au bon endroit. Laissez le numéro vide pour utiliser votre numéro de transfert principal avec un poste (ex. poste 102).</p>
+              <p class="note-formulaire" style="margin:0 0 10px">Si vous ajoutez des dÃ©partements, la rÃ©ceptionniste comprend d'abord le besoin de l'appelant puis transfÃ¨re au bon endroit. Laissez le numÃ©ro vide pour utiliser votre numÃ©ro de transfert principal avec un poste (ex. poste 102).</p>
               <div id="liste-departements" style="display:flex;flex-direction:column;gap:10px"></div>
             </div>
             <div id="bloc-agenda" class="grille-2" hidden>
               <div>
                 <label>Google Agenda (prise de rendez-vous)
-                  <span id="etat-agenda" style="display:block;margin:6px 0;font-weight:400;opacity:.85">Non connecté</span>
+                  <span id="etat-agenda" style="display:block;margin:6px 0;font-weight:400;opacity:.85">Non connectÃ©</span>
                 </label>
-                <p style="font-size:.82rem;opacity:.8;margin:0 0 8px">Connexion vérifiée par Google (OAuth approuvé).</p>
+                <p style="font-size:.82rem;opacity:.8;margin:0 0 8px">Connexion vÃ©rifiÃ©e par Google (OAuth approuvÃ©).</p>
                 <button type="button" id="btn-agenda" class="bouton bouton-contour">Connecter mon Google Agenda</button>
               </div>
-              <label>Durée d'un rendez-vous
+              <label>DurÃ©e d'un rendez-vous
                 <select name="agenda_duree_minutes">
                   <option value="15">15 minutes</option>
                   <option value="30" selected>30 minutes</option>
@@ -156,19 +157,19 @@
               </label>
               <label style="grid-column:1/-1;display:flex;align-items:center;gap:10px;cursor:pointer">
                 <input type="checkbox" name="sms_confirmation_actif" style="width:auto;margin:0">
-                <span>Envoyer les SMS de confirmation et rappels anti-no-show (24 h et 2 h avant · répondre 1 pour confirmer / 2 pour déplacer)</span>
+                <span>Envoyer les SMS de confirmation et rappels anti-no-show (24 h et 2 h avant Â· rÃ©pondre 1 pour confirmer / 2 pour dÃ©placer)</span>
               </label>
-              <label style="grid-column:1/-1">Agendas multi-employés (facultatif — 1 par ligne : Prénom = ID ou courriel Google Agenda)
+              <label style="grid-column:1/-1">Agendas multi-employÃ©s (facultatif â€” 1 par ligne : PrÃ©nom = ID ou courriel Google Agenda)
                 <textarea name="agendas_employes" rows="2" maxlength="600" placeholder="Julie = julie@salon.ca&#10;Marc = marc@garage.ca"></textarea>
               </label>
             </div>
-            <label>Courriel pour recevoir les résumés d'appels<input name="courriel_resumes" type="email" maxlength="200"></label>
+            <label>Courriel pour recevoir les rÃ©sumÃ©s d'appels<input name="courriel_resumes" type="email" maxlength="200"></label>
             <details style="margin:10px 0 16px;padding:12px 16px;border:1px solid rgba(255,255,255,.14);border-radius:10px">
-              <summary style="cursor:pointer;font-weight:600">Options avancées (facultatif : Outlook/Calendly, CRM terrain, signature, acompte Stripe)</summary>
+              <summary style="cursor:pointer;font-weight:600">Options avancÃ©es (facultatif : Outlook/Calendly, CRM terrain, signature, acompte Stripe)</summary>
               <div style="margin-top:12px">
-                <label>Lien d'agenda externe envoyé par SMS (Outlook / Microsoft Bookings, Calendly, Cal.com, Jane App — URL https://)<input name="lien_agenda" type="url" maxlength="300" placeholder="https://calendly.com/... ou https://outlook.office365.com/book/..." pattern="https://.*"></label>
-                <p style="margin:-4px 0 12px;font-size:.84rem;opacity:.85">Pratique si vous utilisez Outlook ou Calendly au lieu de Google Agenda : votre réceptionniste envoie automatiquement votre lien de réservation par SMS après l'appel.</p>
-                <label>Webhook CRM &amp; logiciels métiers (Plannit, Jobber, ProgressionLive, ServiceTitan, Square, Jane App, HubSpot, QuickBooks, Zapier, Make — URL https://)<input name="webhook_url" type="url" maxlength="400" placeholder="https://hooks.zapier.com/... ou https://hook.us1.make.com/..." pattern="https://.*"></label>
+                <label>Lien d'agenda externe envoyÃ© par SMS (Outlook / Microsoft Bookings, Calendly, Cal.com, Jane App â€” URL https://)<input name="lien_agenda" type="url" maxlength="300" placeholder="https://calendly.com/... ou https://outlook.office365.com/book/..." pattern="https://.*"></label>
+                <p style="margin:-4px 0 12px;font-size:.84rem;opacity:.85">Pratique si vous utilisez Outlook ou Calendly au lieu de Google Agenda : votre rÃ©ceptionniste envoie automatiquement votre lien de rÃ©servation par SMS aprÃ¨s l'appel.</p>
+                <label>Webhook CRM &amp; logiciels mÃ©tiers (Plannit, Jobber, ProgressionLive, ServiceTitan, Square, Jane App, HubSpot, QuickBooks, Zapier, Make â€” URL https://)<input name="webhook_url" type="url" maxlength="400" placeholder="https://hooks.zapier.com/... ou https://hook.us1.make.com/..." pattern="https://.*"></label>
                 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 10px">
                   <span style="font-size:.82rem;opacity:.8">Guide rapide 1 clic :</span>
                   <button type="button" class="bouton bouton-contour-clair bouton-petit guide-crm-btn" data-crm="plannit">Plannit</button>
@@ -178,32 +179,32 @@
                   <button type="button" class="bouton bouton-contour-clair bouton-petit guide-crm-btn" data-crm="square">Square</button>
                 </div>
                 <p id="guide-crm-texte" hidden style="margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(59,130,246,.1);border:1px solid rgba(96,165,250,.3);font-size:.85rem;line-height:1.5"></p>
-                <label>Lien de signature électronique / devis envoyé par SMS après appel (facultatif, Pro/Premium, URL https://)<input name="lien_signature" type="url" maxlength="300" placeholder="https://na4.docusign.net/... ou lien de formulaire / devis" pattern="https://.*"></label>
-                <label>Lien d'acompte / paiement Stripe envoyé par SMS après rendez-vous (facultatif, URL https://)<input name="lien_paiement" type="url" maxlength="300" placeholder="https://buy.stripe.com/... (dépôt ou acompte de réservation)" pattern="https://.*"></label>
-                <label>Lien d'avis Google envoyé automatiquement après chaque rendez-vous terminé (facultatif, URL https://)<input name="lien_avis_google" type="url" maxlength="300" placeholder="https://g.page/r/.../review" pattern="https://.*"></label>
+                <label>Lien de signature Ã©lectronique / devis envoyÃ© par SMS aprÃ¨s appel (facultatif, Pro/Premium, URL https://)<input name="lien_signature" type="url" maxlength="300" placeholder="https://na4.docusign.net/... ou lien de formulaire / devis" pattern="https://.*"></label>
+                <label>Lien d'acompte / paiement Stripe envoyÃ© par SMS aprÃ¨s rendez-vous (facultatif, URL https://)<input name="lien_paiement" type="url" maxlength="300" placeholder="https://buy.stripe.com/... (dÃ©pÃ´t ou acompte de rÃ©servation)" pattern="https://.*"></label>
+                <label>Lien d'avis Google envoyÃ© automatiquement aprÃ¨s chaque rendez-vous terminÃ© (facultatif, URL https://)<input name="lien_avis_google" type="url" maxlength="300" placeholder="https://g.page/r/.../review" pattern="https://.*"></label>
               </div>
             </details>
-            <label id="bloc-enregistrement" class="case-condition" hidden><input type="checkbox" name="enregistrement_actif"> Enregistrer l'audio des appels (option Premium — une annonce prévient automatiquement l'appelant)</label>
+            <label id="bloc-enregistrement" class="case-condition" hidden><input type="checkbox" name="enregistrement_actif"> Enregistrer l'audio des appels (option Premium â€” une annonce prÃ©vient automatiquement l'appelant)</label>
             <label>Choisir un mot de passe (pour vous reconnecter plus tard)<input name="motdepasse" type="password" autocomplete="new-password" minlength="8" placeholder="Laisser vide pour ne pas le changer"></label>
             <div id="bloc-verif" class="alerte-minutes" hidden>
-              <p class="mono" style="margin:0 0 6px">Étape 3 · Forfait Gratuit · vérification du numéro de votre entreprise</p>
-              <p style="margin:0 0 10px">Un seul compte Gratuit par entreprise : entrez votre numéro actuel et cliquez sur SMS ou appel. <strong>Étape suivante :</strong> un champ « Code à 6 chiffres » apparaîtra juste en dessous.</p>
+              <p class="mono" style="margin:0 0 6px">Ã‰tape 3 Â· Forfait Gratuit Â· vÃ©rification du numÃ©ro de votre entreprise</p>
+              <p style="margin:0 0 10px">Un seul compte Gratuit par entreprise : entrez votre numÃ©ro actuel et cliquez sur SMS ou appel. <strong>Ã‰tape suivante :</strong> un champ Â« Code Ã  6 chiffres Â» apparaÃ®tra juste en dessous.</p>
               <div class="grille-2">
-                <label>Numéro de l'entreprise<input id="verif-tel" type="tel" maxlength="20" placeholder="819 555-1234"></label>
+                <label>NumÃ©ro de l'entreprise<input id="verif-tel" type="tel" maxlength="20" placeholder="819 555-1234"></label>
                 <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
                   <button type="button" id="verif-sms" class="bouton bouton-contour-clair bouton-petit">Recevoir le code par SMS</button>
                   <button type="button" id="verif-appel" class="bouton bouton-contour-clair bouton-petit">Recevoir le code par appel</button>
                 </div>
               </div>
               <div class="grille-2" id="verif-zone-code" hidden>
-                <label>Code à 6 chiffres<input id="verif-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+                <label>Code Ã  6 chiffres<input id="verif-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
                 <div style="display:flex;align-items:flex-end"><button type="button" id="verif-confirmer" class="bouton bouton-jaune bouton-petit">Confirmer le code</button></div>
               </div>
               <p id="verif-etat" style="margin:10px 0 0;font-weight:600" hidden></p>
             </div>
-            <button type="submit" class="bouton bouton-jaune">Enregistrer et activer ma réceptionniste</button>
+            <button type="submit" class="bouton bouton-jaune">Enregistrer et activer ma rÃ©ceptionniste</button>
             <p id="message-bas" class="message" role="alert" hidden style="margin:12px 0 0"></p>
-            <p style="margin:8px 0 0;font-size:.85rem;opacity:.85"><strong>Ce qui suit après ce clic :</strong> nous enregistrons votre configuration, créons votre numéro canadien Allo Réception (environ 10 secondes) et ouvrons votre <strong>Espace client</strong> avec votre numéro prêt à appeler et le guide de renvoi d'appel.</p>
+            <p style="margin:8px 0 0;font-size:.85rem;opacity:.85"><strong>Ce qui suit aprÃ¨s ce clic :</strong> nous enregistrons votre configuration, crÃ©ons votre numÃ©ro canadien Allo RÃ©ception (environ 10 secondes) et ouvrons votre <strong>Espace client</strong> avec votre numÃ©ro prÃªt Ã  appeler et le guide de renvoi d'appel.</p>
           </form>
         </div>
       </div>
@@ -215,30 +216,30 @@
     <div class="conteneur pied-grille">
       <div>
         <p class="logo">Allo<span>reception.ca</span></p>
-        <p>La réceptionniste virtuelle des garages et PME de partout au Canada. Bilingue français-anglais sur tous les forfaits payants.</p>
+        <p>La rÃ©ceptionniste virtuelle des garages et PME de partout au Canada. Bilingue franÃ§ais-anglais sur tous les forfaits payants.</p>
       </div>
       <div>
         <p class="pied-titre">Produit</p>
         <a href="solution.html">Solution</a><a href="forfaits.html">Forfaits</a><a href="garage.html">Garages</a><a href="clinique.html">Cliniques</a><a href="plombier.html">Plombiers</a><a href="agence.html">Agences</a><a href="videos.html">En images</a>      </div>
       <div>
         <p class="pied-titre">Aide</p>
-        <a href="faq.html">FAQ</a><a href="securite.html">Sécurité &amp; Loi 25</a><a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" download>App Android (APK)</a><a href="contact.html">Contact</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a><a href="#" class="gerer-temoins">Gérer les témoins</a>
+        <a href="faq.html">FAQ</a><a href="securite.html">SÃ©curitÃ© &amp; Loi 25</a><a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" download>App Android (APK)</a><a href="contact.html">Contact</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">ConfidentialitÃ©</a><a href="#" class="gerer-temoins">GÃ©rer les tÃ©moins</a>
       </div>
       <div>
-        <p class="pied-titre">Réseaux</p>
+        <p class="pied-titre">RÃ©seaux</p>
         <a href="https://www.youtube.com/@alloreception" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@alloreception.ca" target="_blank" rel="noopener">TikTok</a><a href="https://www.linkedin.com/company/alloreception/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.facebook.com/profile.php?id=61596422613652" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/alloreception613/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/17822233839" target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </div>
-    <p class="pied-bas">© 2026 Alloreception.ca — Canada · <a href="mailto:contact@alloreception.ca">contact@alloreception.ca</a></p>
-    <p class="pied-legal">ALLO RÉCEPTION, entreprise individuelle enregistrée en Ontario, BIN 1001814814, Ottawa (Ontario)</p>
+    <p class="pied-bas">Â© 2026 Alloreception.ca â€” Canada Â· <a href="mailto:contact@alloreception.ca">contact@alloreception.ca</a></p>
+    <p class="pied-legal">ALLO RÃ‰CEPTION, entreprise individuelle enregistrÃ©e en Ontario, BIN 1001814814, Ottawa (Ontario)</p>
   </footer>
 
   <div class="temoins" id="temoins" role="dialog" aria-labelledby="temoins-titre" hidden>
-    <p class="temoins-titre" id="temoins-titre">Témoins (cookies)</p>
-    <p>Le site fonctionne sans témoins. Vous choisissez si on peut compter les visites et mesurer nos annonces. <a href="confidentialite.html#temoins-politique">En savoir plus</a></p>
+    <p class="temoins-titre" id="temoins-titre">TÃ©moins (cookies)</p>
+    <p>Le site fonctionne sans tÃ©moins. Vous choisissez si on peut compter les visites et mesurer nos annonces. <a href="confidentialite.html#temoins-politique">En savoir plus</a></p>
     <div class="temoins-details" id="temoins-details" hidden>
-    <label class="temoins-choix"><input type="checkbox" data-temoin="stats"><span><strong>Statistiques (GoatCounter)</strong>Compter les visites pour améliorer le site. Aucune publicité.</span></label>
-    <label class="temoins-choix"><input type="checkbox" data-temoin="pub"><span><strong>Publicité (Meta)</strong>Le pixel Meta mesure nos annonces Facebook et Instagram et peut vous les montrer à nouveau.</span></label>
+    <label class="temoins-choix"><input type="checkbox" data-temoin="stats"><span><strong>Statistiques (GoatCounter)</strong>Compter les visites pour amÃ©liorer le site. Aucune publicitÃ©.</span></label>
+    <label class="temoins-choix"><input type="checkbox" data-temoin="pub"><span><strong>PublicitÃ© (Meta)</strong>Le pixel Meta mesure nos annonces Facebook et Instagram et peut vous les montrer Ã  nouveau.</span></label>
     </div>
     <div class="temoins-boutons">
       <button type="button" class="bouton bouton-contour" data-choix="refuse">Tout refuser</button>
@@ -249,10 +250,10 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=39"></script>
+  <script src="script.js?v=40"></script>
   <script src="assistant.js?v=27"></script>
   <script src="anim.js?v=28"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="compte.js?v=63"></script>
+  <script src="compte.js?v=64"></script>
 </body>
 </html>
