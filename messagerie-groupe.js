@@ -1270,6 +1270,12 @@
       if (jePartage) phrases.push("Vous partagez votre écran.");
       if (autres.length) phrases.push(autres.join(" et ") + (autres.length > 1 ? " partagent leur écran." : " partage son écran."));
       ui.partage.append(creer("span", "", "🖥️ " + phrases.join(" ")));
+      if (ecran && ui.ecran.requestFullscreen) {
+        ui.partage.append(bouton("bouton bouton-contour-clair bouton-petit", "⛶ Plein écran", () => {
+          if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+          else ui.ecran.requestFullscreen().catch(() => {});
+        }));
+      }
       if (jePartage) ui.partage.append(bouton("bouton bouton-danger bouton-petit", "Arrêter le partage", () => basculerImage("ecran")));
     }
 

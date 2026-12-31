@@ -1447,6 +1447,7 @@
   function majPartage(actif) {
     appelVideos.hidden = !(actif && (modeVideoAppel || ecranDistant));
     appelVideos.classList.toggle("ecran-distant", ecranDistant);
+    if (ecranDistant) appelVideos.classList.remove("local-grand");
     appelVideos.classList.toggle("sans-camera", !modeVideoAppel);
     if (appelPartage) {
       appelPartage.textContent = [pisteEcran && "🖥️ Vous partagez votre écran.", ecranDistant && "🖥️ Écran partagé avec vous."].filter(Boolean).join(" ");
@@ -1487,7 +1488,10 @@
     if (!envoi) return;
     let piste;
     try {
-      piste = (await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false })).getVideoTracks()[0];
+      piste = (await navigator.mediaDevices.getDisplayMedia({
+        video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
+        audio: false,
+      })).getVideoTracks()[0];
     } catch (_) {
       return; // annulé dans la fenêtre du navigateur
     }
