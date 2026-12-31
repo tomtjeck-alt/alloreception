@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="attente.css?v=1">
-  <link rel="stylesheet" href="taches.css?v=42">
+  <link rel="stylesheet" href="taches.css?v=44">
 </head>
 <body class="taches-page" data-page="taches" data-vue="toutes">
 
@@ -90,7 +90,7 @@
               </form>
             </div>
             <label class="taches-recherche-label">Rechercher
-              <input type="search" id="taches-recherche" placeholder="Clé, titre, étiquette, personne">
+              <input type="search" id="taches-recherche" placeholder="Titre, détails, clé, commentaire, étiquette, personne">
             </label>
             <div class="taches-filtres-personnes" id="taches-filtres-personnes" aria-label="Filtrer par personne"></div>
             <div class="taches-filtres-avances" id="taches-filtres-avances" aria-label="Filtres avancés"></div>
@@ -139,7 +139,64 @@
                 <option value="basse">Basse</option>
               </select>
             </label>
+            <label>Type
+              <select name="type_ticket" id="creer-type-ticket">
+                <option value="tache" selected>Tâche</option>
+                <option value="epique">Épique</option>
+                <option value="sous_tache">Sous-tâche</option>
+              </select>
+            </label>
+            <label>Tâche parente
+              <select name="parent_id" id="creer-parent">
+                <option value="">Sans parent</option>
+              </select>
+            </label>
+            <label>Épique
+              <select name="epique_id" id="creer-epique">
+                <option value="">Sans épique</option>
+              </select>
+            </label>
             <button type="submit" class="bouton bouton-bleu bouton-petit">Assigner la tâche</button>
+          </form>
+
+          <form id="form-creer-membre" class="taches-form formulaire" hidden>
+            <h2 style="margin-top:0">Ajouter un membre</h2>
+            <p class="taches-meta" id="membre-aide-ordre">
+              Ordre prévu : le fondateur crée d’abord chaque collaborateur autorisé et lui donne le droit de créer des comptes.
+              Ensuite seulement, ces collaborateurs utilisent cet écran pour ajouter les étudiants et les travailleurs.
+            </p>
+            <p class="taches-meta">
+              Le rôle de base reste distinct du droit de création. Un étudiant garde le rôle lecteur ou membre.
+              Un travailleur garde le rôle membre. La case ci-dessous ajoute seulement le droit de créer des sous-comptes.
+            </p>
+            <label>Type de compte
+              <select name="type" id="membre-type">
+                <option value="collaborateur">Collaborateur autorisé</option>
+                <option value="etudiant">Étudiant</option>
+                <option value="travailleur">Travailleur</option>
+              </select>
+            </label>
+            <label>Courriel professionnel (@alloreception.ca)
+              <input type="email" name="courriel" placeholder="prenom@alloreception.ca" required>
+            </label>
+            <label>Nom affiché
+              <input type="text" name="nom" maxlength="80" required>
+            </label>
+            <label>Initiale
+              <input type="text" name="initiale" maxlength="3" placeholder="A">
+            </label>
+            <label id="membre-role-bloc">Rôle de base
+              <select name="role" id="membre-role"></select>
+            </label>
+            <label class="taches-case">
+              <input type="checkbox" name="peut_assigner" id="membre-peut-assigner">
+              Peut attribuer des tâches
+            </label>
+            <label class="taches-case" id="membre-creation-bloc">
+              <input type="checkbox" name="peut_creer_membres" id="membre-peut-creer">
+              Peut créer des comptes étudiant et travailleur
+            </label>
+            <button type="submit" class="bouton bouton-bleu bouton-petit">Créer le compte</button>
           </form>
         </div>
 
@@ -149,6 +206,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="taches.js?v=46"></script>
+  <script src="taches.js?v=50"></script>
 </body>
 </html>
