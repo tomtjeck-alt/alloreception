@@ -13,8 +13,8 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=79">
-  <link rel="stylesheet" href="attente.css?v=1">
-  <link rel="stylesheet" href="courriel.css?v=5">
+  <link rel="stylesheet" href="attente.css?v=2">
+  <link rel="stylesheet" href="courriel.css?v=6">
 </head>
 <body data-page="courriel" class="courriel-page">
 
@@ -57,12 +57,12 @@
         <button type="button" id="btn-nouveau" class="bouton bouton-jaune boite-btn-nouveau">+ Nouveau message</button>
         <p id="boite-adresse" class="boite-adresse"></p>
         <nav class="boite-dossiers" id="boite-dossiers">
-          <button type="button" class="boite-dossier actif" data-dossier="reception"><span>Boîte de réception</span><span class="boite-compteur" data-compteur="reception"></span></button>
-          <button type="button" class="boite-dossier" data-dossier="favoris"><span>Favoris</span><span class="boite-compteur" data-compteur="favoris"></span></button>
-          <button type="button" class="boite-dossier" data-dossier="envoyes"><span>Envoyés</span><span class="boite-compteur" data-compteur="envoyes"></span></button>
-          <button type="button" class="boite-dossier" data-dossier="brouillons"><span>Brouillons</span><span class="boite-compteur" data-compteur="brouillons"></span></button>
-          <button type="button" class="boite-dossier" data-dossier="archives"><span>Archives</span><span class="boite-compteur" data-compteur="archives"></span></button>
-          <button type="button" class="boite-dossier" data-dossier="corbeille"><span>Corbeille</span><span class="boite-compteur" data-compteur="corbeille"></span></button>
+          <button type="button" class="boite-dossier actif" data-dossier="reception"><span>📥 Boîte de réception</span><span class="boite-compteur" data-compteur="reception"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="favoris"><span>★ Favoris</span><span class="boite-compteur" data-compteur="favoris"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="envoyes"><span>📤 Envoyés</span><span class="boite-compteur" data-compteur="envoyes"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="brouillons"><span>📝 Brouillons</span><span class="boite-compteur" data-compteur="brouillons"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="archives"><span>📦 Archives</span><span class="boite-compteur" data-compteur="archives"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="corbeille"><span>🗑️ Corbeille</span><span class="boite-compteur" data-compteur="corbeille"></span></button>
         </nav>
       </aside>
 
@@ -84,13 +84,13 @@
           <div class="boite-lecture-outils">
             <button type="button" id="btn-retour-liste" class="boite-btn-action boite-mobile-seul">← Retour</button>
             <button type="button" id="btn-toggle-liste" class="boite-btn-action" title="Masquer ou afficher la liste des courriels">◧ Pleine largeur</button>
-            <button type="button" id="btn-repondre" class="boite-btn-action">Répondre</button>
-            <button type="button" id="btn-repondre-tous" class="boite-btn-action">Répondre à tous</button>
-            <button type="button" id="btn-transferer" class="boite-btn-action">Transférer</button>
+            <button type="button" id="btn-repondre" class="boite-btn-action boite-btn-principal">↩ Répondre</button>
+            <button type="button" id="btn-repondre-tous" class="boite-btn-action">↩↩ Tous</button>
+            <button type="button" id="btn-transferer" class="boite-btn-action">↪ Transférer</button>
             <button type="button" id="btn-favori" class="boite-btn-action">★ Favori</button>
-            <button type="button" id="btn-non-lu" class="boite-btn-action">Marquer non lu</button>
-            <button type="button" id="btn-archiver" class="boite-btn-action">Archiver</button>
-            <button type="button" id="btn-supprimer" class="boite-btn-action boite-btn-danger">Supprimer</button>
+            <button type="button" id="btn-non-lu" class="boite-btn-action">Non lu</button>
+            <button type="button" id="btn-archiver" class="boite-btn-action">📦 Archiver</button>
+            <button type="button" id="btn-supprimer" class="boite-btn-action boite-btn-danger">🗑️ Supprimer</button>
           </div>
           <h1 id="lecture-sujet" class="boite-lecture-sujet"></h1>
           <div id="lecture-messages" class="boite-lecture-messages"></div>
@@ -130,6 +130,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="courriel.js?v=3"></script>
+  <script src="courriel.js?v=4"></script>
 </body>
 </html>

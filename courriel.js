@@ -180,6 +180,32 @@
     });
   }
 
+  const COULEURS_AVATAR = ["#2563EB", "#7C3AED", "#0D9488", "#D97706", "#DB2777", "#0284C7"];
+  function creerAvatar(nom, adresse) {
+    const base = String(nom || adresse || "?").trim();
+    const parts = base.replace(/<[^>]+>/g, "").split(/[\s._-]+/).filter(Boolean);
+    const ini = parts.length >= 2
+      ? (parts[0][0] + parts[1][0]).toUpperCase()
+      : base.slice(0, 2).toUpperCase();
+    let h = 0;
+    const cle = String(adresse || base);
+    for (let i = 0; i < cle.length; i++) h = (h * 31 + cle.charCodeAt(i)) >>> 0;
+    const av = document.createElement("span");
+    av.className = "boite-avatar";
+    av.style.background = COULEURS_AVATAR[h % COULEURS_AVATAR.length];
+    av.textContent = ini;
+    return av;
+  }
+
+  function separerSignature(texte) {
+    const t = String(texte || "");
+    const idx = t.search(/\n--\s*\n/);
+    if (idx > 0) {
+      return { corps: t.slice(0, idx).trim(), signature: t.slice(idx + 1).trim() };
+    }
+    return { corps: t, signature: "" };
+  }
+
   function dessinerListe() {
     majCompteurs();
     const liste = filtrerCourriels();
@@ -196,6 +222,38 @@
       ligne.className = "boite-item" + (m.lu ? "" : " non-lu") + (m.id === etat.selectionId ? " selectionne" : "");
       ligne.setAttribute("role", "listitem");
 
+      const estSortant = m.direction === "sortant" || m.direction === "brouillon";
+      const labelExp = estSortant
+        ? "À : " + ((m.a_adresses || []).join(", ") || "(aucun)")
+        : (m.de_nom || m.de_adresse);
+      const avatar = creerAvatar(estSortant ? (m.a_adresses && m.a_adresses[0]) : m.de_nom, estSortant ? (m.a_adresses && m.a_adresses[0]) : m.de_adresse);
+
+      const corps = document.createElement("div");
+      corps.className = "boite-item-corps";
+
+      const exp = document.createElement("div");
+      exp.className = "boite-item-expediteur";
+      exp.textContent = labelExp;
+
+      const suj = document.createElement("div");
+      suj.className = "boite-item-sujet";
+      suj.textContent = m.sujet || "(Sans objet)";
+
+      const apercu = document.createElement("div");
+      apercu.className = "boite-item-apercu";
+      apercu.textContent = separerSignature(m.texte).corps.replace(/\s+/g, " ").slice(0, 90);
+
+      corps.appendChild(exp);
+      corps.appendChild(suj);
+      corps.appendChild(apercu);
+
+      const droite = document.createElement("div");
+      droite.className = "boite-item-droite";
+
+      const date = document.createElement("div");
+      date.className = "boite-item-date";
+      date.textContent = formatDateCourte(m.cree_le);
+
       const etoile = document.createElement("button");
       etoile.type = "button";
       etoile.className = "boite-item-etoile" + (m.favori ? " actif" : "");
@@ -206,34 +264,12 @@
         basculerFavori(m);
       });
 
-      const corps = document.createElement("div");
-      corps.className = "boite-item-corps";
+      droite.appendChild(date);
+      droite.appendChild(etoile);
 
-      const exp = document.createElement("div");
-      exp.className = "boite-item-expediteur";
-      exp.textContent = m.direction === "sortant" || m.direction === "brouillon"
-        ? "À : " + ((m.a_adresses || []).join(", ") || "(aucun)")
-        : (m.de_nom || m.de_adresse);
-
-      const suj = document.createElement("div");
-      suj.className = "boite-item-sujet";
-      suj.textContent = m.sujet || "(Sans objet)";
-
-      const apercu = document.createElement("div");
-      apercu.className = "boite-item-apercu";
-      apercu.textContent = (m.texte || "").slice(0, 90);
-
-      corps.appendChild(exp);
-      corps.appendChild(suj);
-      corps.appendChild(apercu);
-
-      const date = document.createElement("div");
-      date.className = "boite-item-date";
-      date.textContent = formatDateCourte(m.cree_le);
-
-      ligne.appendChild(etoile);
+      ligne.appendChild(avatar);
       ligne.appendChild(corps);
-      ligne.appendChild(date);
+      ligne.appendChild(droite);
       ligne.addEventListener("click", () => ouvrirCourriel(m));
       boiteListe.appendChild(ligne);
     });
@@ -287,12 +323,16 @@
       .sort((a, b) => new Date(a.cree_le) - new Date(b.cree_le));
 
     lectureMessages.textContent = "";
-    fil.forEach((msg) => {
+    fil.forEach((msg, idx) => {
       const carte = document.createElement("article");
-      carte.className = "boite-carte-msg";
+      carte.className = "boite-carte-msg" + (idx === fil.length - 1 ? " dernier" : "");
 
       const meta = document.createElement("div");
       meta.className = "boite-carte-meta";
+
+      const blocQui = document.createElement("div");
+      blocQui.className = "boite-carte-qui";
+      blocQui.appendChild(creerAvatar(msg.de_nom, msg.de_adresse));
 
       const qui = document.createElement("div");
       const fort = document.createElement("strong");
@@ -302,21 +342,44 @@
       dest.textContent = "À : " + (msg.a_adresses || []).join(", ") +
         (msg.cc_adresses && msg.cc_adresses.length ? " · Cc : " + msg.cc_adresses.join(", ") : "");
       qui.appendChild(dest);
+      blocQui.appendChild(qui);
 
       const quand = document.createElement("span");
       quand.textContent = formatDateLongue(msg.cree_le);
 
-      meta.appendChild(qui);
+      meta.appendChild(blocQui);
       meta.appendChild(quand);
 
+      const { corps, signature } = separerSignature(msg.texte);
       const p = document.createElement("p");
       p.className = "boite-carte-texte";
-      p.textContent = msg.texte || "";
+      p.textContent = corps || msg.texte || "";
 
       carte.appendChild(meta);
       carte.appendChild(p);
+      if (signature) {
+        const sigDiv = document.createElement("div");
+        sigDiv.className = "boite-carte-sig";
+        sigDiv.textContent = signature;
+        carte.appendChild(sigDiv);
+      }
       lectureMessages.appendChild(carte);
     });
+
+    const barreRapide = document.createElement("div");
+    barreRapide.className = "boite-reponse-rapide";
+    const bRep = document.createElement("button");
+    bRep.type = "button";
+    bRep.className = "boite-btn-action boite-btn-principal";
+    bRep.textContent = "↩ Répondre";
+    bRep.addEventListener("click", () => $("btn-repondre").click());
+    const bTrans = document.createElement("button");
+    bTrans.type = "button";
+    bTrans.className = "boite-btn-action";
+    bTrans.textContent = "↪ Transférer";
+    bTrans.addEventListener("click", () => $("btn-transferer").click());
+    barreRapide.append(bRep, bTrans);
+    lectureMessages.appendChild(barreRapide);
   }
 
   async function basculerFavori(m) {
