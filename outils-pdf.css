@@ -1,0 +1,305 @@
+/* Outils PDF interne (équipe seulement) — compact, thème sombre Allo Réception */
+body.pdf-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #070B1A;
+  color: #E2E8F0;
+}
+
+body.pdf-page .entete .conteneur {
+  max-width: none;
+  padding-inline: 16px;
+}
+
+.pdf-main {
+  flex: 1 1 auto;
+  padding: 18px 16px 40px;
+}
+
+.pdf-connexion {
+  max-width: 440px;
+  margin: 36px auto;
+}
+
+.pdf-app {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pdf-bandeau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pdf-bandeau h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: #FFFFFF;
+}
+
+.pdf-sous {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
+  color: #94A3B8;
+}
+
+.pdf-badge-loi25 {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #86EFAC;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.pdf-onglets {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 8px;
+}
+
+.pdf-onglet {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #CBD5E1;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pdf-onglet.actif {
+  background: rgba(245, 197, 66, 0.18);
+  border-color: rgba(245, 197, 66, 0.55);
+  color: #F5C542;
+}
+
+.pdf-panneau {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pdf-panneau[hidden] {
+  display: none !important;
+}
+
+.pdf-depot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 28px 18px;
+  border-radius: 12px;
+  border: 2px dashed rgba(245, 197, 66, 0.4);
+  background: rgba(15, 23, 51, 0.75);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.pdf-depot:hover,
+.pdf-depot.survol {
+  border-color: #F5C542;
+  background: rgba(245, 197, 66, 0.08);
+}
+
+.pdf-depot input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pdf-depot-icone {
+  font-size: 1.8rem;
+}
+
+.pdf-depot strong {
+  color: #FFFFFF;
+  font-size: 0.94rem;
+}
+
+.pdf-depot span {
+  font-size: 0.8rem;
+  color: #94A3B8;
+}
+
+.pdf-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #0D142C;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pdf-options label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.76rem;
+  color: #CBD5E1;
+  min-width: 190px;
+  flex: 1 1 200px;
+}
+
+.pdf-options input,
+.pdf-options select {
+  height: 34px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #070B1A;
+  color: #FFFFFF;
+  font-size: 0.84rem;
+  font-family: inherit;
+}
+
+.pdf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.pdf-statut {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(245, 197, 66, 0.14);
+  color: #FDE68A;
+  font-size: 0.84rem;
+}
+
+.pdf-statut.erreur {
+  background: rgba(239, 68, 68, 0.18);
+  color: #FCA5A5;
+}
+
+.pdf-statut.ok {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86EFAC;
+}
+
+.pdf-liste,
+.pdf-fusion-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pdf-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #0D142C;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.84rem;
+}
+
+.pdf-item-meta {
+  color: #94A3B8;
+  font-size: 0.76rem;
+}
+
+.pdf-item-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.pdf-item-btns button {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #E2E8F0;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.pdf-apercu-cadre {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #FFFFFF;
+}
+
+.pdf-apercu-barre {
+  padding: 7px 12px;
+  background: #16224A;
+  color: #CBD5E1;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.pdf-apercu {
+  padding: 28px 34px;
+  background: #FFFFFF;
+  color: #111827;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.55;
+  max-height: 60dvh;
+  overflow: auto;
+}
+
+.pdf-apercu h1, .pdf-apercu h2, .pdf-apercu h3 {
+  color: #0F172A;
+  margin-top: 1em;
+}
+
+.pdf-apercu table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+}
+
+.pdf-apercu th, .pdf-apercu td {
+  border: 1px solid #CBD5E1;
+  padding: 6px 8px;
+  text-align: left;
+}
+
+.pdf-apercu img {
+  max-width: 100%;
+  height: auto;
+}
+
+@media print {
+  body.pdf-page * {
+    visibility: hidden;
+  }
+  #pdf-apercu, #pdf-apercu * {
+    visibility: visible;
+  }
+  #pdf-apercu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+  }
+}
