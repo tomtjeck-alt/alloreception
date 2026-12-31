@@ -517,6 +517,22 @@
       o.value = h;
       cDuree.append(o);
     });
+    const cPlanifie = creer("input", "");
+    cPlanifie.id = "invite-planifie";
+    cPlanifie.type = "datetime-local";
+    const cDureeRdv = creer("select", "");
+    cDureeRdv.id = "invite-duree-rdv";
+    [[15, "15 min"], [30, "30 min"], [45, "45 min"], [60, "1 heure"], [90, "1 h 30"], [120, "2 heures"]].forEach(([m, t]) => {
+      const o = creer("option", "", t);
+      o.value = m;
+      if (m === 30) o.selected = true;
+      cDureeRdv.append(o);
+    });
+    const cSujet = creer("input", "");
+    cSujet.id = "invite-sujet";
+    cSujet.maxLength = 80;
+    cSujet.autocomplete = "off";
+    cSujet.placeholder = "Ex. : Démo Allo Réception, Point projet…";
     const etat = creer("p", "groupe-alerte");
     etat.id = "invite-etat";
     etat.setAttribute("role", "status");
@@ -558,6 +574,7 @@
     const creerLien = async () => {
       montrer("");
       if (cCourriel.value && !cCourriel.checkValidity()) return montrer("Vérifiez l'adresse courriel.");
+      const planifIso = (!salonId && cPlanifie.value) ? new Date(cPlanifie.value).toISOString() : undefined;
       bEnvoyer.disabled = true;
       try {
         const r = await api({
@@ -565,6 +582,9 @@
           duree_h: Number(cDuree.value), nom: cNom.value,
           courriel: cCourriel.value.trim() || undefined,
           telephone: cTelephone.value.trim() || undefined,
+          planifie_le: planifIso,
+          duree_min: planifIso ? Number(cDureeRdv.value) : undefined,
+          sujet: planifIso ? (cSujet.value.trim() || undefined) : undefined,
         });
         resultat.textContent = "";
         const c = creer("input", "");
@@ -573,9 +593,12 @@
         c.value = r.lien;
         c.setAttribute("aria-label", "Lien de l'invitation");
         c.addEventListener("focus", () => c.select());
-        const copier = bouton("bouton bouton-jaune bouton-petit", "Copier le lien", async () => {
+        const texteCopie = r.planifie_le
+          ? "Invitation appel vidéo Allo Réception" + (r.sujet ? " — " + r.sujet : "") + "\nDate et heure : " + quand(r.planifie_le) + " (" + r.duree_min + " min)\nRejoindre (aucun compte requis) : " + r.lien
+          : r.lien;
+        const copier = bouton("bouton bouton-jaune bouton-petit", r.planifie_le ? "Copier l'invitation" : "Copier le lien", async () => {
           try {
-            await navigator.clipboard.writeText(r.lien);
+            await navigator.clipboard.writeText(texteCopie);
             copier.textContent = "✓ Copié";
           } catch (_) {
             c.focus();
@@ -593,12 +616,23 @@
           ? "✓ " + envois.join(" et ") + "."
           : echecs.length
             ? (envois.length ? "✓ " + envois.join(" et ") + ", mais " : "") + echecs.join(" et ") + " n'a pas pu partir. Copiez le lien ci-dessous."
-            : "Lien prêt. Envoyez-le par courriel, texto ou WhatsApp.";
-        resultat.append(creer("p", "", phrase), c, copier, creer("small", "", "Une seule personne, jusqu'au " + quand(r.expire_le) + (salonId ? " ou jusqu'à la fin de l'appel." : ".")));
+            : (r.planifie_le ? "Rendez-vous vidéo planifié pour le " + quand(r.planifie_le) + "." : "Lien prêt. Envoyez-le par courriel, texto ou WhatsApp.");
+        const actionsRes = [creer("p", "", phrase), c, copier];
+        if (r.lien_agenda) {
+          const ag = creer("a", "bouton bouton-contour-clair bouton-petit", "📅 Ajouter à Google Agenda");
+          ag.href = r.lien_agenda;
+          ag.target = "_blank";
+          ag.rel = "noopener";
+          actionsRes.push(ag);
+        }
+        actionsRes.push(creer("small", "", "Une seule personne, jusqu'au " + quand(r.expire_le) + (salonId ? " ou jusqu'à la fin de l'appel." : ".")));
+        resultat.append(...actionsRes);
         resultat.hidden = false;
         cNom.value = "";
         cCourriel.value = "";
         cTelephone.value = "";
+        cPlanifie.value = "";
+        cSujet.value = "";
         majBouton();
         lister().catch(() => {});
       } catch (e) {
@@ -623,7 +657,12 @@
       champ("Son nom (facultatif)", cNom)
     );
     if (salonId) boite.append(creer("p", "groupe-reste", "Le lien dure 5 heures et s'arrête à la fin de cet appel."));
-    else boite.append(champ("Durée du lien", cDuree, "Au moment convenu, lancez l'appel dans cette conversation."));
+    else boite.append(
+      champ("Planifier une date et une heure (facultatif)", cPlanifie, "Laissez vide pour un appel immédiat. Sinon, la date s'ajoute au courriel, au texto et au lien Google Agenda."),
+      champ("Durée prévue du rendez-vous", cDureeRdv),
+      champ("Objet de la rencontre (facultatif)", cSujet),
+      champ("Durée minimale du lien", cDuree, "Prolongée automatiquement si vous planifiez une date plus loin.")
+    );
     boite.append(etat, pied, resultat, actives);
     fond.append(boite);
     document.body.append(fond);
