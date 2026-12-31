@@ -201,8 +201,67 @@
                 <option value="270">90° gauche</option>
               </select>
             </label>
-            <label>Filigrane (facultatif)
-              <input type="text" id="org-filigrane" placeholder="Ex. : CONFIDENTIEL" maxlength="60">
+            <label>Filigrane (texte — facultatif)
+              <input type="text" id="org-filigrane" placeholder="Ex. : CONFIDENTIEL — ALLO RÉCEPTION" maxlength="80">
+            </label>
+            <label style="max-width:210px;min-width:170px">Style / zone du filigrane
+              <select id="org-filigrane-style">
+                <option value="mosaique" selected>Répété — toute la page</option>
+                <option value="zone_centre">Répété — centre seulement</option>
+                <option value="zone_haut">Répété — haut de page</option>
+                <option value="zone_bas">Répété — bas de page</option>
+                <option value="unique_centre">Unique centré (grand)</option>
+                <option value="bandeau_haut">Bandeau haut</option>
+                <option value="bandeau_bas">Bandeau bas</option>
+                <option value="cadre">Cadre (4 coins + centre)</option>
+              </select>
+            </label>
+            <label style="max-width:150px;min-width:120px">Répétitions (1 à 200)
+              <input type="number" id="org-filigrane-nb" min="1" max="200" value="15">
+            </label>
+            <label style="max-width:165px;min-width:130px">Angle (°)
+              <select id="org-filigrane-angle">
+                <option value="0">0° (horizontal)</option>
+                <option value="15">15°</option>
+                <option value="25">25°</option>
+                <option value="35">35°</option>
+                <option value="45" selected>45° (diagonal)</option>
+                <option value="60">60°</option>
+                <option value="90">90° (vertical)</option>
+                <option value="-25">-25°</option>
+                <option value="-45">-45°</option>
+                <option value="-60">-60°</option>
+                <option value="libre">Angle personnalisé…</option>
+              </select>
+            </label>
+            <label id="wrap-angle-libre" style="max-width:120px;min-width:100px" hidden>Angle exact (°)
+              <input type="number" id="org-filigrane-angle-libre" min="-180" max="180" value="25">
+            </label>
+            <label style="max-width:140px;min-width:120px">Couleur filigrane
+              <select id="org-filigrane-couleur">
+                <option value="gris" selected>Gris discret</option>
+                <option value="rouge">Rouge confidentiel</option>
+                <option value="bleu">Bleu Allo Réception</option>
+                <option value="or">Or / Jaune</option>
+                <option value="noir">Noir</option>
+              </select>
+            </label>
+            <label style="max-width:140px;min-width:120px">Opacité
+              <select id="org-filigrane-opacite">
+                <option value="0.10">Très léger (10 %)</option>
+                <option value="0.18" selected>Léger (18 %)</option>
+                <option value="0.30">Moyen (30 %)</option>
+                <option value="0.45">Fort (45 %)</option>
+              </select>
+            </label>
+            <label style="max-width:130px;min-width:110px">Taille
+              <select id="org-filigrane-taille">
+                <option value="auto" selected>Automatique</option>
+                <option value="12">Petite (12 pt)</option>
+                <option value="20">Moyenne (20 pt)</option>
+                <option value="34">Grande (34 pt)</option>
+                <option value="50">Très grande (50 pt)</option>
+              </select>
             </label>
             <label style="max-width:160px;min-width:130px">Numéros de page
               <select id="org-numeros">
@@ -275,6 +334,6 @@
   <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" crossorigin="anonymous"></script>
-  <script src="outils-pdf.js?v=4"></script>
+  <script src="outils-pdf.js?v=5"></script>
 </body>
 </html>

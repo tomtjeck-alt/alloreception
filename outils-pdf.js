@@ -1024,6 +1024,90 @@
   $("champ-pdf-org").addEventListener("change", (e) => { chargerPdfOrg(e.target.files); e.target.value = ""; });
   brancherZoneDepot($("zone-depot-org"), chargerPdfOrg);
 
+  $("org-filigrane-angle").addEventListener("change", () => {
+    $("wrap-angle-libre").hidden = $("org-filigrane-angle").value !== "libre";
+  });
+
+  function dessinerFiligranePage(p, width, height, font, rgb, degrees, opts) {
+    const { texte, style, nb, angle, couleur, opacite, tailleMode } = opts;
+    const PALETTE = {
+      gris: rgb(0.45, 0.48, 0.54),
+      rouge: rgb(0.76, 0.14, 0.14),
+      bleu: rgb(0.08, 0.18, 0.42),
+      or: rgb(0.78, 0.58, 0.06),
+      noir: rgb(0.08, 0.09, 0.12),
+    };
+    const col = PALETTE[couleur] || PALETTE.gris;
+    const poser = (x, y, size, ang) => {
+      p.drawText(texte, { x, y, size, font, color: col, opacity: opacite, rotate: degrees(ang) });
+    };
+
+    if (style === "unique_centre") {
+      const size = tailleMode === "auto" ? Math.max(24, Math.min(54, width / Math.max(9, texte.length * 0.65))) : Number(tailleMode);
+      const tw = font.widthOfTextAtSize(texte, size);
+      const rad = (angle * Math.PI) / 180;
+      poser(width / 2 - (tw / 2) * Math.cos(rad), height / 2 - (tw / 2) * Math.sin(rad), size, angle);
+      return;
+    }
+
+    if (style === "bandeau_haut" || style === "bandeau_bas") {
+      const size = tailleMode === "auto" ? 14 : Number(tailleMode);
+      const tw = font.widthOfTextAtSize(texte, size);
+      const y = style === "bandeau_haut" ? height - 28 : 22;
+      poser(Math.max(24, (width - tw) / 2), y, size, 0);
+      return;
+    }
+
+    if (style === "cadre") {
+      const size = tailleMode === "auto" ? 14 : Number(tailleMode);
+      const pts = [
+        [width * 0.12, height * 0.85],
+        [width * 0.62, height * 0.85],
+        [width * 0.36, height * 0.48],
+        [width * 0.12, height * 0.15],
+        [width * 0.62, height * 0.15],
+      ];
+      pts.forEach(([x, y]) => poser(x, y, size, angle));
+      return;
+    }
+
+    // Modes répétés (mosaïque toute la page, centre seulement, haut ou bas de page)
+    const total = Math.max(1, Math.min(200, Number(nb) || 15));
+    let xMin = width * 0.04;
+    let xMax = width * 0.96;
+    let yMin = height * 0.04;
+    let yMax = height * 0.96;
+    if (style === "zone_centre") {
+      xMin = width * 0.16; xMax = width * 0.84;
+      yMin = height * 0.25; yMax = height * 0.75;
+    } else if (style === "zone_haut") {
+      yMin = height * 0.58; yMax = height * 0.94;
+    } else if (style === "zone_bas") {
+      yMin = height * 0.06; yMax = height * 0.42;
+    }
+
+    const zoneW = Math.max(40, xMax - xMin);
+    const zoneH = Math.max(40, yMax - yMin);
+    const ratio = zoneW / zoneH;
+    const cols = Math.max(1, Math.round(Math.sqrt(total * ratio)));
+    const rows = Math.max(1, Math.ceil(total / cols));
+    const pasX = zoneW / cols;
+    const pasY = zoneH / rows;
+    const sizeAuto = Math.max(8, Math.min(22, Math.floor(Math.min(pasX / Math.max(4, texte.length * 0.55), pasY * 0.42))));
+    const size = tailleMode === "auto" ? sizeAuto : Number(tailleMode);
+
+    let dessines = 0;
+    for (let r = 0; r < rows && dessines < total; r++) {
+      for (let c = 0; c < cols && dessines < total; c++) {
+        const decal = (r % 2) * (pasX * 0.25);
+        const x = xMin + c * pasX + pasX * 0.15 + decal;
+        const y = yMin + r * pasY + pasY * 0.35;
+        poser(Math.min(xMax - 12, x), y, size, angle);
+        dessines++;
+      }
+    }
+  }
+
   $("btn-org-pdf").addEventListener("click", async () => {
     const statut = $("org-statut");
     if (!orgBytes || !window.PDFLib) return;
@@ -1042,20 +1126,25 @@
       const filigrane = $("org-filigrane").value.trim();
       const numeroter = $("org-numeros").value === "oui";
       const font = (filigrane || numeroter) ? await dest.embedFont(StandardFonts.HelveticaBold) : null;
+      const angleSel = $("org-filigrane-angle").value;
+      const angleVal = angleSel === "libre"
+        ? Math.max(-180, Math.min(180, Number($("org-filigrane-angle-libre").value) || 0))
+        : Number(angleSel) || 0;
+      const filOpts = {
+        texte: filigrane,
+        style: $("org-filigrane-style").value || "mosaique",
+        nb: Math.max(1, Math.min(200, Number($("org-filigrane-nb").value) || 15)),
+        angle: angleVal,
+        couleur: $("org-filigrane-couleur").value || "gris",
+        opacite: Math.max(0.05, Math.min(0.8, Number($("org-filigrane-opacite").value) || 0.18)),
+        tailleMode: $("org-filigrane-taille").value || "auto",
+      };
 
       pages.forEach((p, idx) => {
         if (rot) p.setRotation(degrees((p.getRotation().angle + rot) % 360));
         const { width, height } = p.getSize();
         if (filigrane && font) {
-          p.drawText(filigrane, {
-            x: width * 0.16,
-            y: height * 0.45,
-            size: Math.max(24, Math.min(54, width / 11)),
-            font,
-            color: rgb(0.75, 0.15, 0.15),
-            opacity: 0.22,
-            rotate: degrees(35),
-          });
+          dessinerFiligranePage(p, width, height, font, rgb, degrees, filOpts);
         }
         if (numeroter && font) {
           const etiquette = (idx + 1) + " / " + pages.length;
