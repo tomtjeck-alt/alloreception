@@ -294,12 +294,30 @@
     });
   }
 
-  // ----- 4. SIGNATURES À DISTANCE -----
+  // ----- 4. SIGNATURES À DISTANCE (FAÇON DOCUSIGN) -----
+  async function envoyerInvitationSignature(sigId) {
+    const { data: ses } = await sb.auth.getSession();
+    const jwt = ses && ses.session && ses.session.access_token;
+    if (!jwt) { statutMsg("Session expirée.", "erreur"); return false; }
+    const urlFn = (cfg.supabaseUrl || "").replace(/\/+$/, "") + "/functions/v1/pme-signer";
+    const r = await fetch(urlFn, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + jwt },
+      body: JSON.stringify({ action: "inviter", signature_id: sigId }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) {
+      statutMsg(d.erreur || "Impossible d'envoyer le courriel.", "erreur");
+      return false;
+    }
+    return true;
+  }
+
   function dessinerSignatures() {
     const cont = $("liste-signatures");
     cont.textContent = "";
     if (!etat.signatures.length) {
-      cont.innerHTML = '<div class="pme-vide">Aucune demande de signature créée.</div>';
+      cont.innerHTML = '<div class="pme-vide">Aucune demande de signature créée. Ajoutez un contrat (texte ou PDF) et le client recevra le lien par courriel — dès qu\'il signe, une copie certifiée revient chez vous ET chez lui !</div>';
       return;
     }
     etat.signatures.forEach((s) => {
@@ -312,23 +330,51 @@
       t.textContent = s.titre + " — " + s.signataire_nom;
       const b = document.createElement("span");
       b.className = "pme-badge" + (s.statut === "signe" ? " ok" : "");
-      b.textContent = s.statut === "signe" ? "✓ Signé" : "En attente";
+      b.textContent = s.statut === "signe" ? "✓ Signé (copie envoyée)" : "En attente";
       t.appendChild(b);
+      if (s.pdf_nom) {
+        const bp = document.createElement("span");
+        bp.className = "pme-badge";
+        bp.textContent = "📎 " + s.pdf_nom;
+        t.appendChild(bp);
+      }
       const m = document.createElement("div");
       m.className = "pme-meta";
-      m.textContent = (s.signataire_courriel ? s.signataire_courriel + " · " : "") + (s.signe_le ? "Signé le " + new Date(s.signe_le).toLocaleString("fr-CA") : "Lien prêt à envoyer au client");
+      m.textContent = [
+        s.signataire_courriel || "",
+        s.signe_le
+          ? "Signé le " + new Date(s.signe_le).toLocaleString("fr-CA") + (s.preuve_sha256 ? " · Preuve " + s.preuve_sha256.slice(0, 10) + "…" : "")
+          : (s.courriel_envoye_le ? "Envoyé par courriel le " + new Date(s.courriel_envoye_le).toLocaleString("fr-CA") : "Lien prêt à envoyer"),
+      ].filter(Boolean).join(" · ");
       corps.append(t, m);
 
       const btns = document.createElement("div");
       btns.className = "pme-btns";
+      if (s.statut === "en_attente" && s.signataire_courriel) {
+        const bMail = document.createElement("button");
+        bMail.type = "button";
+        bMail.textContent = s.courriel_envoye_le ? "✉️ Renvoyer" : "✉️ Envoyer";
+        bMail.onclick = async () => {
+          bMail.disabled = true; bMail.textContent = "Envoi…";
+          const ok = await envoyerInvitationSignature(s.id);
+          if (ok) {
+            s.courriel_envoye_le = new Date().toISOString();
+            statutMsg("Invitation à signer envoyée par courriel à " + s.signataire_courriel + " !", "ok");
+            dessinerSignatures();
+          } else {
+            bMail.disabled = false; bMail.textContent = "✉️ Envoyer";
+          }
+        };
+        btns.appendChild(bMail);
+      }
       const bCopy = document.createElement("button");
-      bCopy.type = "button"; bCopy.textContent = "🔗 Copier le lien";
+      bCopy.type = "button"; bCopy.textContent = "🔗 Copier";
       bCopy.onclick = async () => {
         await navigator.clipboard.writeText(lien).catch(() => {});
         statutMsg("Lien de signature copié : " + lien, "ok");
       };
       const bOpen = document.createElement("button");
-      bOpen.type = "button"; bOpen.textContent = "👁️ Ouvrir";
+      bOpen.type = "button"; bOpen.textContent = s.statut === "signe" ? "📄 PDF signé" : "👁️ Ouvrir";
       bOpen.onclick = () => window.open(lien, "_blank", "noopener");
       const bSup = document.createElement("button");
       bSup.type = "button"; bSup.textContent = "🗑️";
@@ -483,16 +529,53 @@
 
     $("form-sig").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const fichierPdf = $("sig-pdf") && $("sig-pdf").files && $("sig-pdf").files[0];
+      const contenuTxt = $("sig-contenu").value.trim();
+      if (!contenuTxt && !fichierPdf) {
+        statutMsg("Ajoutez un texte de contrat ou joignez un fichier PDF.", "erreur");
+        return;
+      }
+      let pdfNom = "";
+      let pdfDataUrl = "";
+      if (fichierPdf) {
+        if (fichierPdf.size > 3 * 1024 * 1024) {
+          statutMsg("Le fichier PDF dépasse 3 Mo. Compressez-le dans Outils PDF avant de l'envoyer.", "erreur");
+          return;
+        }
+        pdfNom = fichierPdf.name.slice(0, 140);
+        pdfDataUrl = await new Promise((res, rej) => {
+          const fr = new FileReader();
+          fr.onload = () => res(String(fr.result || ""));
+          fr.onerror = () => rej(new Error("Lecture PDF impossible"));
+          fr.readAsDataURL(fichierPdf);
+        });
+      }
+      const courrielSig = $("sig-courriel").value.trim();
+      const envoyerAuto = $("sig-envoyer-auto") && $("sig-envoyer-auto").checked && courrielSig.includes("@");
       const { data, error } = await sb.from("pme_signatures").insert({
         entreprise_id: etat.entreprise.id,
         titre: $("sig-titre").value.trim(),
         signataire_nom: $("sig-nom").value.trim(),
-        signataire_courriel: $("sig-courriel").value.trim(),
-        contenu: $("sig-contenu").value.trim(),
+        signataire_courriel: courrielSig,
+        contenu: contenuTxt,
+        pdf_nom: pdfNom,
+        pdf_data_url: pdfDataUrl,
       }).select().single();
       if (error) { statutMsg("Erreur signature : " + error.message, "erreur"); return; }
-      etat.signatures.unshift(data); e.target.reset(); dessinerSignatures();
-      statutMsg("Lien de signature prêt : https://alloreception.ca/signer.html?t=" + data.jeton_public, "ok");
+      etat.signatures.unshift(data); e.target.reset();
+      if ($("sig-envoyer-auto")) $("sig-envoyer-auto").checked = true;
+      dessinerSignatures();
+      if (envoyerAuto) {
+        statutMsg("Document créé — envoi du lien par courriel à " + courrielSig + "…");
+        const okMail = await envoyerInvitationSignature(data.id);
+        if (okMail) {
+          data.courriel_envoye_le = new Date().toISOString();
+          dessinerSignatures();
+          statutMsg("Invitation DocuSign envoyée à " + courrielSig + " ! Dès qu'il signe, une copie revient chez vous et chez lui.", "ok");
+        }
+      } else {
+        statutMsg("Lien de signature prêt : https://alloreception.ca/signer.html?t=" + data.jeton_public, "ok");
+      }
     });
 
     $("form-ticket").addEventListener("submit", async (e) => {
@@ -522,7 +605,11 @@
     const { data } = await sb.auth.getSession();
     const user = data && data.session && data.session.user;
     if (!user) { window.location.href = "connexion.html"; return; }
-    const { data: ent } = await sb.from("entreprises").select("id, nom").eq("user_id", user.id).maybeSingle();
+    let { data: ent } = await sb.from("entreprises").select("id, nom").eq("user_id", user.id).maybeSingle();
+    if (!ent && user.email && user.email.toLowerCase().endsWith("@alloreception.ca")) {
+      const rInt = await sb.from("entreprises").select("id, nom").ilike("courriel", "tjeck@alloreception.ca").maybeSingle();
+      ent = rInt.data || null;
+    }
     if (!ent) {
       $("bloc-attente").textContent = "Aucun espace entreprise associé à ce compte.";
       return;
