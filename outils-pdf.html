@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; worker-src 'self' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Outils PDF — Équipe Alloreception.ca</title>
+  <meta name="description" content="Convertisseur Word, images et fichiers en PDF réservé à l'équipe d'Allo Réception.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#070B1A">
+  <link rel="stylesheet" href="style.css?v=79">
+  <link rel="stylesheet" href="attente.css?v=1">
+  <link rel="stylesheet" href="outils-pdf.css?v=2">
+</head>
+<body data-page="outils-pdf" class="pdf-page">
+
+  <header class="entete">
+    <div class="conteneur entete-contenu">
+      <a href="/" class="logo"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo<span>reception.ca</span></a>
+      <nav class="menu" id="menu">
+        <a href="messagerie.html">Messagerie</a>
+        <a href="courriel.html">Courriel</a>
+        <a href="taches.html">Tâches</a>
+        <a href="equipe.html">Équipe</a>
+        <button type="button" id="btn-deconnexion" class="bouton bouton-contour-clair bouton-petit" hidden>Déconnexion</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pdf-main">
+    <div id="bloc-attente" class="carte-compte bloc-attente" role="status">
+      <p>Vérification de votre accès équipe…</p>
+    </div>
+
+    <div id="bloc-connexion" class="carte-compte pdf-connexion" hidden>
+      <p class="surtitre">Équipe seulement</p>
+      <h1>Outils PDF Allo Réception</h1>
+      <p class="intro-compte">Connectez-vous avec votre adresse <strong>@alloreception.ca</strong>.</p>
+      <p id="message-connexion" class="message" hidden></p>
+      <form id="form-connexion" class="formulaire">
+        <label>Identifiant (@alloreception.ca)
+          <input type="email" name="courriel" placeholder="prenom@alloreception.ca" autocomplete="username" required>
+        </label>
+        <label>Mot de passe
+          <input type="password" name="motdepasse" autocomplete="current-password" required>
+        </label>
+        <button type="submit" class="bouton bouton-jaune">Se connecter</button>
+      </form>
+    </div>
+
+    <section id="bloc-outils" class="pdf-app" hidden>
+      <div class="pdf-bandeau">
+        <div>
+          <h1>Convertir en PDF</h1>
+          <p class="pdf-sous">Word (.docx), images (PNG, JPG, WebP), texte (.txt, .md, .csv, .html) et fusion de PDF.</p>
+        </div>
+        <div class="pdf-badge-loi25">🔒 100 % local (Loi 25) · Aucun fichier n'est envoyé sur un serveur</div>
+      </div>
+
+      <div class="pdf-onglets" role="tablist">
+        <button type="button" class="pdf-onglet actif" data-onglet="convertir" role="tab" aria-selected="true">Convertir en PDF</button>
+        <button type="button" class="pdf-onglet" data-onglet="modifier" role="tab" aria-selected="false">Signer / Modifier</button>
+        <button type="button" class="pdf-onglet" data-onglet="organiser" role="tab" aria-selected="false">Extraire / Pivoter / Filigrane</button>
+        <button type="button" class="pdf-onglet" data-onglet="fusionner" role="tab" aria-selected="false">Fusionner</button>
+        <button type="button" id="onglet-coffre" class="pdf-onglet" data-onglet="coffre" role="tab" aria-selected="false" hidden>🔒 Coffre-fort privé</button>
+      </div>
+
+      <div id="panneau-convertir" class="pdf-panneau">
+        <label id="zone-depot" class="pdf-depot" for="champ-fichiers">
+          <input type="file" id="champ-fichiers" multiple accept=".docx,.png,.jpg,.jpeg,.webp,.gif,.txt,.md,.csv,.html,.htm">
+          <span class="pdf-depot-icone">📄</span>
+          <strong>Glissez vos fichiers ici ou cliquez pour choisir</strong>
+          <span>Word (.docx) · Images (JPG, PNG, WebP — plusieurs acceptées) · Texte (.txt, .md, .csv, .html)</span>
+        </label>
+
+        <div class="pdf-options">
+          <label>Format de page
+            <select id="opt-format">
+              <option value="letter" selected>Lettre US (8,5 × 11 po — Canada)</option>
+              <option value="a4">A4 (210 × 297 mm)</option>
+            </select>
+          </label>
+          <label>Nom du PDF généré
+            <input type="text" id="opt-nom" placeholder="document.pdf" maxlength="120">
+          </label>
+          <div class="pdf-actions">
+            <button type="button" id="btn-telecharger" class="bouton bouton-jaune bouton-petit" disabled>Télécharger en PDF</button>
+            <button type="button" id="btn-imprimer" class="bouton bouton-contour-clair bouton-petit" hidden>Imprimer en PDF (vectoriel)</button>
+            <button type="button" id="btn-vider" class="bouton bouton-contour-clair bouton-petit" hidden>Effacer</button>
+          </div>
+        </div>
+
+        <p id="pdf-statut" class="pdf-statut" role="status" hidden></p>
+
+        <div id="pdf-liste-fichiers" class="pdf-liste" hidden></div>
+
+        <div id="pdf-apercu-cadre" class="pdf-apercu-cadre" hidden>
+          <div class="pdf-apercu-barre">Aperçu du document</div>
+          <div id="pdf-apercu" class="pdf-apercu"></div>
+        </div>
+      </div>
+
+      <div id="panneau-modifier" class="pdf-panneau" hidden>
+        <label id="zone-depot-modif" class="pdf-depot" for="champ-pdf-modif">
+          <input type="file" id="champ-pdf-modif" accept=".pdf,application/pdf">
+          <span class="pdf-depot-icone">✍️</span>
+          <strong>Glissez un PDF ici pour le signer ou y ajouter du texte</strong>
+          <span>Cliquez ensuite sur la page à l'endroit exact où placer votre signature ou votre texte.</span>
+        </label>
+
+        <div id="modif-atelier" class="pdf-modif-atelier" hidden>
+          <div class="pdf-options">
+            <label>Texte à ajouter (nom, date, mention…)
+              <input type="text" id="modif-texte" placeholder="Ex. : Thomas Noel Tjeck Tjeck — 2026-12-31" maxlength="180">
+            </label>
+            <label style="max-width:110px;min-width:90px">Taille
+              <select id="modif-taille">
+                <option value="10">10 pt</option>
+                <option value="12" selected>12 pt</option>
+                <option value="15">15 pt</option>
+                <option value="18">18 pt</option>
+              </select>
+            </label>
+            <label style="max-width:170px;min-width:140px">Outil au clic
+              <select id="modif-mode">
+                <option value="signature" selected>Placer la signature</option>
+                <option value="texte">Ajouter du texte</option>
+                <option value="masque">Masquer une zone (blanc)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="pdf-sig-zone">
+            <div class="pdf-sig-tete">
+              <span>Dessinez votre signature ci-dessous (souris ou doigt) :</span>
+              <button type="button" id="btn-effacer-sig" class="bouton bouton-contour-clair bouton-petit">Effacer la signature</button>
+            </div>
+            <canvas id="canvas-signature" width="460" height="120" class="pdf-sig-canvas"></canvas>
+          </div>
+
+          <div class="pdf-modif-barre">
+            <div class="pdf-modif-pages">
+              <button type="button" id="btn-page-prec" class="bouton bouton-contour-clair bouton-petit">← Page préc.</button>
+              <span id="modif-page-info">Page 1 / 1</span>
+              <button type="button" id="btn-page-suiv" class="bouton bouton-contour-clair bouton-petit">Page suiv. →</button>
+            </div>
+            <div class="pdf-actions">
+              <button type="button" id="btn-annuler-ajout" class="bouton bouton-contour-clair bouton-petit" disabled>Annuler dernier ajout</button>
+              <button type="button" id="btn-sauver-modif" class="bouton bouton-jaune bouton-petit">Télécharger le PDF signé</button>
+            </div>
+          </div>
+
+          <p id="modif-statut" class="pdf-statut" role="status" hidden></p>
+
+          <div class="pdf-canvas-wrap">
+            <canvas id="canvas-pdf-page" class="pdf-page-canvas" title="Cliquez sur la page pour placer la signature ou le texte"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="panneau-organiser" class="pdf-panneau" hidden>
+        <label id="zone-depot-org" class="pdf-depot" for="champ-pdf-org">
+          <input type="file" id="champ-pdf-org" accept=".pdf,application/pdf">
+          <span class="pdf-depot-icone">🛠️</span>
+          <strong>Glissez un PDF ici pour l'organiser, l'extraire ou le convertir</strong>
+          <span>Extraire / supprimer des pages · Pivoter · Filigrane · Numéroter · PDF → Images PNG · Extraire le texte</span>
+        </label>
+
+        <div id="org-atelier" class="pdf-modif-atelier" hidden>
+          <div class="pdf-options">
+            <label>Pages à garder (ex. : 1-3, 5 — vide = toutes)
+              <input type="text" id="org-pages" placeholder="Ex. : 1-3, 5" maxlength="80">
+            </label>
+            <label style="max-width:150px;min-width:130px">Rotation
+              <select id="org-rotation">
+                <option value="0" selected>Aucune (0°)</option>
+                <option value="90">90° droite</option>
+                <option value="180">180°</option>
+                <option value="270">90° gauche</option>
+              </select>
+            </label>
+            <label>Filigrane (facultatif)
+              <input type="text" id="org-filigrane" placeholder="Ex. : CONFIDENTIEL" maxlength="60">
+            </label>
+            <label style="max-width:160px;min-width:130px">Numéros de page
+              <select id="org-numeros">
+                <option value="non" selected>Non</option>
+                <option value="oui">Oui (1 / N en bas)</option>
+              </select>
+            </label>
+          </div>
+          <div class="pdf-actions" style="margin-left:0">
+            <button type="button" id="btn-org-pdf" class="bouton bouton-jaune bouton-petit">Appliquer et télécharger le PDF</button>
+            <button type="button" id="btn-org-png" class="bouton bouton-contour-clair bouton-petit">Exporter les pages en PNG</button>
+            <button type="button" id="btn-org-texte" class="bouton bouton-contour-clair bouton-petit">Extraire le texte (.txt)</button>
+          </div>
+          <p id="org-statut" class="pdf-statut" role="status" hidden></p>
+          <textarea id="org-texte-sortie" rows="8" hidden style="width:100%;padding:10px;border-radius:8px;background:#0D142C;color:#E2E8F0;border:1px solid rgba(255,255,255,0.14);font-family:inherit;font-size:0.84rem"></textarea>
+        </div>
+      </div>
+
+      <div id="panneau-fusionner" class="pdf-panneau" hidden>
+        <label id="zone-depot-fusion" class="pdf-depot" for="champ-pdfs">
+          <input type="file" id="champ-pdfs" multiple accept=".pdf,application/pdf">
+          <span class="pdf-depot-icone">📚</span>
+          <strong>Glissez 2 fichiers PDF ou plus ici</strong>
+          <span>Ils seront réunis dans l'ordre affiché ci-dessous.</span>
+        </label>
+
+        <div class="pdf-options">
+          <label>Nom du PDF fusionné
+            <input type="text" id="opt-nom-fusion" value="dossier-fusionne.pdf" maxlength="120">
+          </label>
+          <div class="pdf-actions">
+            <button type="button" id="btn-fusionner" class="bouton bouton-jaune bouton-petit" disabled>Fusionner et télécharger</button>
+            <button type="button" id="btn-vider-fusion" class="bouton bouton-contour-clair bouton-petit" hidden>Effacer</button>
+          </div>
+        </div>
+
+        <p id="fusion-statut" class="pdf-statut" role="status" hidden></p>
+        <ul id="fusion-liste" class="pdf-fusion-liste"></ul>
+      </div>
+
+      <div id="panneau-coffre" class="pdf-panneau" hidden>
+        <div class="pdf-options">
+          <label>Catégorie
+            <select id="coffre-categorie">
+              <option value="juridique">Juridique &amp; Loi 25</option>
+              <option value="finances">Finances &amp; Subventions</option>
+              <option value="contrats">Contrats &amp; Ententes</option>
+              <option value="administration">Administration</option>
+              <option value="autres">Autres documents</option>
+            </select>
+          </label>
+          <label>Fichier à archiver (max 20 Mo)
+            <input type="file" id="coffre-fichier">
+          </label>
+          <div class="pdf-actions">
+            <button type="button" id="btn-coffre-deposer" class="bouton bouton-jaune bouton-petit">Archiver dans le coffre</button>
+            <button type="button" id="btn-coffre-actualiser" class="bouton bouton-contour-clair bouton-petit">Actualiser</button>
+          </div>
+        </div>
+        <p id="coffre-statut" class="pdf-statut" role="status" hidden></p>
+        <ul id="coffre-liste" class="pdf-fusion-liste"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js?v=18"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" crossorigin="anonymous"></script>
+  <script src="outils-pdf.js?v=2"></script>
+</body>
+</html>
