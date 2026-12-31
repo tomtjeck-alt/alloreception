@@ -412,6 +412,22 @@
       rouge: { css: "#B91C1C", rgb: [0.73, 0.11, 0.11] },
     };
 
+    const POLICES_CSS = {
+      Helvetica: { fam: "Calibri, Arial, Helvetica, sans-serif", style: "" },
+      HelveticaBold: { fam: "Calibri, Arial, Helvetica, sans-serif", style: "bold " },
+      HelveticaOblique: { fam: "Calibri, Arial, Helvetica, sans-serif", style: "italic " },
+      TimesRoman: { fam: "'Times New Roman', Times, serif", style: "" },
+      TimesRomanBold: { fam: "'Times New Roman', Times, serif", style: "bold " },
+      TimesRomanItalic: { fam: "'Times New Roman', Times, serif", style: "italic " },
+      TimesRomanBoldItalic: { fam: "'Times New Roman', Times, serif", style: "italic bold " },
+      Courier: { fam: "'Courier New', Courier, monospace", style: "" },
+      CourierBold: { fam: "'Courier New', Courier, monospace", style: "bold " },
+    };
+    const policeCss = (cle, px) => {
+      const p = POLICES_CSS[cle] || POLICES_CSS.Helvetica;
+      return p.style + px + "px " + p.fam;
+    };
+
     const fermerInline = () => {
       cibleInline = null;
       $("adobe-editeur-inline").hidden = true;
@@ -530,13 +546,13 @@
           ctx.fillRect(a.xRatio * canvas.width - 2, a.yRatio * canvas.height - 2, a.wRatio * canvas.width + 4, a.hRatio * canvas.height + 4);
           if (a.texte) {
             const col = COULEURS_TXT[a.couleur] || COULEURS_TXT.noir;
-            ctx.font = Math.max(9, Math.round(a.taille * zoomModif)) + "px Helvetica, Arial, sans-serif";
+            ctx.font = policeCss(a.police, Math.max(9, Math.round(a.taille * zoomModif)));
             ctx.fillStyle = col.css;
             ctx.fillText(a.texte, a.xRatio * canvas.width, (a.yRatio + a.hRatio * 0.82) * canvas.height);
           }
         } else if (a.type === "texte") {
           const col = COULEURS_TXT[a.couleur] || COULEURS_TXT.noir;
-          ctx.font = Math.round(a.taille * zoomModif) + "px Helvetica, Arial, sans-serif";
+          ctx.font = policeCss(a.police, Math.round(a.taille * zoomModif));
           ctx.fillStyle = col.css;
           ctx.fillText(a.texte, a.xRatio * canvas.width, a.yRatio * canvas.height);
         } else if (a.type === "signature" && a.imgObj) {
@@ -611,6 +627,7 @@
         hRatio: cibleInline.hRatio,
         taille: cibleInline.fontSizePt,
         couleur: $("modif-couleur").value || "noir",
+        police: $("modif-police").value || "Helvetica",
         texte,
       });
       fermerInline();
@@ -721,7 +738,8 @@
         }
         const taille = Number($("modif-taille").value) || 11;
         const couleur = $("modif-couleur").value || "noir";
-        etat.modifAjouts.push({ type: "texte", page: etat.modifPage, xRatio, yRatio, texte, taille, couleur });
+        const police = $("modif-police").value || "Helvetica";
+        etat.modifAjouts.push({ type: "texte", page: etat.modifPage, xRatio, yRatio, texte, taille, couleur, police });
         dessinerPageModif();
         afficherStatut(statut, "Texte ajouté sur la page " + etat.modifPage + ".", "ok");
       } else if (outilActif === "signature") {
@@ -768,7 +786,12 @@
         afficherStatut(statut, "Enregistrement du PDF modifié…", "");
         const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
         const pdfDoc = await PDFDocument.load(etat.modifBytes);
-        const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+        const cachePolices = {};
+        const obtenirPolice = async (cle) => {
+          const nom = StandardFonts[cle] ? cle : "Helvetica";
+          if (!cachePolices[nom]) cachePolices[nom] = await pdfDoc.embedFont(StandardFonts[nom]);
+          return cachePolices[nom];
+        };
         const pages = pdfDoc.getPages();
 
         for (const a of etat.modifAjouts) {
@@ -795,11 +818,13 @@
             p.drawRectangle({ x: x - 2, y: y - 1, width: w + 4, height: h + 3, color: rgb(1, 1, 1) });
             if (a.texte) {
               const c = (COULEURS_TXT[a.couleur] || COULEURS_TXT.noir).rgb;
-              p.drawText(a.texte, { x, y: y + h * 0.2, size: a.taille, font, color: rgb(c[0], c[1], c[2]) });
+              const fnt = await obtenirPolice(a.police);
+              p.drawText(a.texte, { x, y: y + h * 0.2, size: a.taille, font: fnt, color: rgb(c[0], c[1], c[2]) });
             }
           } else if (a.type === "texte") {
             const c = (COULEURS_TXT[a.couleur] || COULEURS_TXT.noir).rgb;
-            p.drawText(a.texte, { x: a.xRatio * width, y: height * (1 - a.yRatio), size: a.taille, font, color: rgb(c[0], c[1], c[2]) });
+            const fnt = await obtenirPolice(a.police);
+            p.drawText(a.texte, { x: a.xRatio * width, y: height * (1 - a.yRatio), size: a.taille, font: fnt, color: rgb(c[0], c[1], c[2]) });
           } else if (a.type === "signature" && a.dataUrl) {
             const pngBytes = await fetch(a.dataUrl).then((res) => res.arrayBuffer());
             const img = await pdfDoc.embedPng(pngBytes);
@@ -1125,7 +1150,9 @@
       const rot = Number($("org-rotation").value) || 0;
       const filigrane = $("org-filigrane").value.trim();
       const numeroter = $("org-numeros").value === "oui";
-      const font = (filigrane || numeroter) ? await dest.embedFont(StandardFonts.HelveticaBold) : null;
+      const clePoliceFil = $("org-filigrane-police").value || "HelveticaBold";
+      const stdPoliceFil = StandardFonts[clePoliceFil] || StandardFonts.HelveticaBold;
+      const font = (filigrane || numeroter) ? await dest.embedFont(stdPoliceFil) : null;
       const angleSel = $("org-filigrane-angle").value;
       const angleVal = angleSel === "libre"
         ? Math.max(-180, Math.min(180, Number($("org-filigrane-angle-libre").value) || 0))

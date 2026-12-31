@@ -122,6 +122,17 @@
               <button type="button" class="adobe-outil" data-outil="signature" title="Dessiner puis placer votre signature">✍️ Signer</button>
             </div>
             <div class="adobe-groupe">
+              <select id="modif-police" title="Police de caractères" class="adobe-select">
+                <option value="Helvetica" selected>Calibri / Arial (moderne)</option>
+                <option value="HelveticaBold">Calibri / Arial Gras</option>
+                <option value="HelveticaOblique">Calibri / Arial Italique</option>
+                <option value="TimesRoman">Times New Roman</option>
+                <option value="TimesRomanBold">Times New Roman Gras</option>
+                <option value="TimesRomanItalic">Times New Roman Italique</option>
+                <option value="TimesRomanBoldItalic">Times New Roman Gras Italique</option>
+                <option value="Courier">Courier (machine à écrire)</option>
+                <option value="CourierBold">Courier Gras</option>
+              </select>
               <select id="modif-taille" title="Taille du texte" class="adobe-select">
                 <option value="9">9 pt</option>
                 <option value="11" selected>11 pt</option>
@@ -252,6 +263,17 @@
                 <option value="0.18" selected>Léger (18 %)</option>
                 <option value="0.30">Moyen (30 %)</option>
                 <option value="0.45">Fort (45 %)</option>
+              </select>
+            </label>
+            <label style="max-width:170px;min-width:140px">Police filigrane
+              <select id="org-filigrane-police">
+                <option value="HelveticaBold" selected>Calibri / Arial Gras</option>
+                <option value="Helvetica">Calibri / Arial Normal</option>
+                <option value="HelveticaOblique">Calibri / Arial Italique</option>
+                <option value="TimesRomanBold">Times New Roman Gras</option>
+                <option value="TimesRoman">Times New Roman</option>
+                <option value="TimesRomanItalic">Times New Roman Italique</option>
+                <option value="CourierBold">Courier Gras</option>
               </select>
             </label>
             <label style="max-width:130px;min-width:110px">Taille
