@@ -4,9 +4,9 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const cfg = window.ALLORECEPTION_CONFIG || {};
-  const sb = window.supabase && cfg.supabaseUrl && cfg.supabaseAnon
-    ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnon)
+  const cfg = window.ALLO_CONFIG || {};
+  const sb = window.supabase && cfg.supabaseUrl && cfg.supabaseCleAnon
+    ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseCleAnon)
     : null;
 
   const blocAttente = $("bloc-attente");
