@@ -300,7 +300,7 @@
     "Base de données à Montréal": "Database in Montréal",
     "Votre fiche, vos appels et vos résumés sont stockés au Canada, à Montréal.": "Your profile, calls and summaries are stored in Canada, in Montréal.",
     "Certains traitements hors Canada": "Some processing outside Canada",
-    "La voix, les SMS et l'IA passent par des fournisseurs, surtout aux États-Unis.": "Voice, SMS and AI go through providers, mostly in the United States.",
+    "La voix, les SMS et le traitement automatique passent par des fournisseurs, surtout aux États-Unis.": "Voice, SMS and automated processing go through providers, mostly in the United States.",
     "Voir la liste complète": "See the full list",
     "Pas d'audio par défaut": "No audio by default",
     "On garde la transcription 12 mois, puis on l'efface. L'enregistrement audio est une option du forfait Premium.": "We keep the transcript for 12 months, then delete it. Audio recording is an option on the Premium plan.",
