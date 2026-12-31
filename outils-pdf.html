@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="attente.css?v=2">
-  <link rel="stylesheet" href="outils-pdf.css?v=2">
+  <link rel="stylesheet" href="outils-pdf.css?v=3">
 </head>
 <body data-page="outils-pdf" class="pdf-page">
 
@@ -108,56 +108,74 @@
         <label id="zone-depot-modif" class="pdf-depot" for="champ-pdf-modif">
           <input type="file" id="champ-pdf-modif" accept=".pdf,application/pdf">
           <span class="pdf-depot-icone">✍️</span>
-          <strong>Glissez un PDF ici pour le signer ou y ajouter du texte</strong>
-          <span>Cliquez ensuite sur la page à l'endroit exact où placer votre signature ou votre texte.</span>
+          <strong>Ouvrir un PDF (éditeur façon Adobe Acrobat)</strong>
+          <span>Cliquez directement sur n'importe quel texte du PDF pour le modifier ou l'effacer · Surligner · Signer · Enregistrer</span>
         </label>
 
-        <div id="modif-atelier" class="pdf-modif-atelier" hidden>
-          <div class="pdf-options">
-            <label>Texte à ajouter (nom, date, mention…)
-              <input type="text" id="modif-texte" placeholder="Ex. : Thomas Noel Tjeck Tjeck — 2026-12-31" maxlength="180">
-            </label>
-            <label style="max-width:110px;min-width:90px">Taille
-              <select id="modif-taille">
-                <option value="10">10 pt</option>
-                <option value="12" selected>12 pt</option>
-                <option value="15">15 pt</option>
-                <option value="18">18 pt</option>
+        <div id="modif-atelier" class="adobe-studio" hidden>
+          <div class="adobe-ruban" role="toolbar" aria-label="Outils d'édition PDF">
+            <div class="adobe-groupe">
+              <button type="button" class="adobe-outil actif" data-outil="editer" title="Cliquer directement sur un texte existant du PDF pour le modifier ou l'effacer">✏️ Modifier texte</button>
+              <button type="button" class="adobe-outil" data-outil="texte" title="Cliquer n'importe où pour ajouter un nouveau texte">T Ajouter texte</button>
+              <button type="button" class="adobe-outil" data-outil="surligner" title="Glisser pour surligner en jaune">🖍️ Surligner</button>
+              <button type="button" class="adobe-outil" data-outil="effacer" title="Glisser pour effacer une zone en blanc">⬜ Effacer</button>
+              <button type="button" class="adobe-outil" data-outil="signature" title="Dessiner puis placer votre signature">✍️ Signer</button>
+            </div>
+            <div class="adobe-groupe">
+              <select id="modif-taille" title="Taille du texte" class="adobe-select">
+                <option value="9">9 pt</option>
+                <option value="11" selected>11 pt</option>
+                <option value="13">13 pt</option>
+                <option value="16">16 pt</option>
+                <option value="20">20 pt</option>
               </select>
-            </label>
-            <label style="max-width:170px;min-width:140px">Outil au clic
-              <select id="modif-mode">
-                <option value="signature" selected>Placer la signature</option>
-                <option value="texte">Ajouter du texte</option>
-                <option value="masque">Masquer une zone (blanc)</option>
+              <select id="modif-couleur" title="Couleur du texte" class="adobe-select">
+                <option value="noir" selected>Noir</option>
+                <option value="bleu">Bleu foncé</option>
+                <option value="rouge">Rouge</option>
               </select>
-            </label>
+              <button type="button" id="btn-annuler-ajout" class="adobe-outil" disabled title="Annuler la dernière modification">↩ Annuler</button>
+            </div>
+            <div class="adobe-groupe adobe-droite">
+              <button type="button" id="btn-zoom-moins" class="adobe-outil" title="Zoom arrière">−</button>
+              <span id="modif-zoom-info" class="adobe-info">100 %</span>
+              <button type="button" id="btn-zoom-plus" class="adobe-outil" title="Zoom avant">+</button>
+              <button type="button" id="btn-page-prec" class="adobe-outil" title="Page précédente">←</button>
+              <span id="modif-page-info" class="adobe-info">1 / 1</span>
+              <button type="button" id="btn-page-suiv" class="adobe-outil" title="Page suivante">→</button>
+              <button type="button" id="btn-sauver-modif" class="bouton bouton-jaune bouton-petit">💾 Enregistrer PDF</button>
+            </div>
           </div>
 
-          <div class="pdf-sig-zone">
+          <div id="adobe-barre-texte" class="adobe-sous-barre" hidden>
+            <input type="text" id="modif-texte" placeholder="Écrivez le texte à ajouter, puis cliquez sur la page du PDF…" maxlength="200">
+          </div>
+
+          <div id="adobe-barre-sig" class="pdf-sig-zone" hidden>
             <div class="pdf-sig-tete">
-              <span>Dessinez votre signature ci-dessous (souris ou doigt) :</span>
+              <span>Dessinez votre signature ci-dessous, puis cliquez sur le PDF pour la poser :</span>
               <button type="button" id="btn-effacer-sig" class="bouton bouton-contour-clair bouton-petit">Effacer la signature</button>
             </div>
-            <canvas id="canvas-signature" width="460" height="120" class="pdf-sig-canvas"></canvas>
-          </div>
-
-          <div class="pdf-modif-barre">
-            <div class="pdf-modif-pages">
-              <button type="button" id="btn-page-prec" class="bouton bouton-contour-clair bouton-petit">← Page préc.</button>
-              <span id="modif-page-info">Page 1 / 1</span>
-              <button type="button" id="btn-page-suiv" class="bouton bouton-contour-clair bouton-petit">Page suiv. →</button>
-            </div>
-            <div class="pdf-actions">
-              <button type="button" id="btn-annuler-ajout" class="bouton bouton-contour-clair bouton-petit" disabled>Annuler dernier ajout</button>
-              <button type="button" id="btn-sauver-modif" class="bouton bouton-jaune bouton-petit">Télécharger le PDF signé</button>
-            </div>
+            <canvas id="canvas-signature" width="460" height="110" class="pdf-sig-canvas"></canvas>
           </div>
 
           <p id="modif-statut" class="pdf-statut" role="status" hidden></p>
 
-          <div class="pdf-canvas-wrap">
-            <canvas id="canvas-pdf-page" class="pdf-page-canvas" title="Cliquez sur la page pour placer la signature ou le texte"></canvas>
+          <div class="adobe-corps">
+            <aside id="adobe-miniatures" class="adobe-miniatures" aria-label="Pages du document"></aside>
+            <div class="adobe-plan">
+              <div id="adobe-feuille" class="adobe-feuille">
+                <canvas id="canvas-pdf-page" class="pdf-page-canvas"></canvas>
+                <div id="adobe-couche-texte" class="adobe-couche-texte"></div>
+                <div id="adobe-selection" class="adobe-selection" hidden></div>
+                <div id="adobe-editeur-inline" class="adobe-editeur-inline" hidden>
+                  <input type="text" id="adobe-inline-input" maxlength="240" placeholder="Nouveau texte (laisser vide pour effacer)">
+                  <button type="button" id="adobe-inline-ok" class="bouton bouton-jaune bouton-petit">OK</button>
+                  <button type="button" id="adobe-inline-effacer" class="bouton bouton-contour-clair bouton-petit" title="Effacer complètement ce texte">Effacer</button>
+                  <button type="button" id="adobe-inline-annuler" class="bouton bouton-contour-clair bouton-petit">✕</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -257,6 +275,6 @@
   <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" crossorigin="anonymous"></script>
-  <script src="outils-pdf.js?v=3"></script>
+  <script src="outils-pdf.js?v=4"></script>
 </body>
 </html>

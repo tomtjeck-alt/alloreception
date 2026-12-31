@@ -400,7 +400,47 @@
       afficherStatut($("fusion-statut"), "", "");
     });
 
-    // ----- Atelier Signer / Modifier un PDF -----
+    // ----- Studio PDF façon Adobe Acrobat -----
+    let outilActif = "editer"; // "editer" | "texte" | "surligner" | "effacer" | "signature"
+    let zoomModif = 1.25;
+    let cibleInline = null; // { xRatio, yRatio, wRatio, hRatio, fontSizePt }
+    let glisserDebut = null;
+
+    const COULEURS_TXT = {
+      noir: { css: "#0F172A", rgb: [0.06, 0.09, 0.16] },
+      bleu: { css: "#1E3A8A", rgb: [0.12, 0.23, 0.54] },
+      rouge: { css: "#B91C1C", rgb: [0.73, 0.11, 0.11] },
+    };
+
+    const fermerInline = () => {
+      cibleInline = null;
+      $("adobe-editeur-inline").hidden = true;
+    };
+
+    function choisirOutil(nom) {
+      outilActif = nom;
+      fermerInline();
+      document.querySelectorAll(".adobe-outil[data-outil]").forEach((b) => {
+        b.classList.toggle("actif", b.dataset.outil === nom);
+      });
+      $("adobe-barre-texte").hidden = nom !== "texte";
+      $("adobe-barre-sig").hidden = nom !== "signature";
+      $("adobe-couche-texte").classList.toggle("actif", nom === "editer");
+      $("canvas-pdf-page").style.cursor = nom === "editer" ? "default" : "crosshair";
+      const aides = {
+        editer: "Cliquez directement sur n'importe quel texte du PDF pour le modifier ou l'effacer.",
+        texte: "Écrivez votre texte ci-dessus, puis cliquez à l'endroit voulu sur la page.",
+        surligner: "Cliquez et glissez sur la page pour surligner une zone en jaune.",
+        effacer: "Cliquez et glissez sur la page pour masquer / effacer une zone en blanc.",
+        signature: "Dessinez votre signature ci-dessus, puis cliquez sur la page pour la poser.",
+      };
+      if (etat.modifDoc) afficherStatut($("modif-statut"), aides[nom] || "", "");
+    }
+
+    document.querySelectorAll(".adobe-outil[data-outil]").forEach((b) => {
+      b.addEventListener("click", () => choisirOutil(b.dataset.outil));
+    });
+
     const sigCanvas = $("canvas-signature");
     const sigCtx = sigCanvas.getContext("2d");
     sigCtx.lineWidth = 2.4;
@@ -438,43 +478,153 @@
       etat.sigTracee = false;
     });
 
+    async function dessinerMiniatures() {
+      const cont = $("adobe-miniatures");
+      cont.textContent = "";
+      if (!etat.modifDoc) return;
+      const maxMini = Math.min(etat.modifTotal, 24);
+      for (let i = 1; i <= maxMini; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "adobe-mini" + (i === etat.modifPage ? " actif" : "");
+        btn.dataset.page = String(i);
+        const c = document.createElement("canvas");
+        const num = document.createElement("span");
+        num.textContent = "Page " + i;
+        btn.append(c, num);
+        btn.addEventListener("click", () => {
+          etat.modifPage = i;
+          fermerInline();
+          dessinerPageModif();
+        });
+        cont.appendChild(btn);
+        const p = await etat.modifDoc.getPage(i);
+        const vp = p.getViewport({ scale: 0.22 });
+        c.width = vp.width;
+        c.height = vp.height;
+        await p.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      }
+    }
+
     async function dessinerPageModif() {
       if (!etat.modifDoc) return;
       const page = await etat.modifDoc.getPage(etat.modifPage);
-      const viewport = page.getViewport({ scale: 1.45 });
+      const viewport = page.getViewport({ scale: zoomModif });
       const canvas = $("canvas-pdf-page");
       canvas.width = viewport.width;
       canvas.height = viewport.height;
       const ctx = canvas.getContext("2d");
       await page.render({ canvasContext: ctx, viewport }).promise;
 
-      // Superposer les ajouts de cette page en aperçu
+      // Superposer toutes les modifications de cette page
       for (const a of etat.modifAjouts) {
         if (a.page !== etat.modifPage) continue;
-        const x = a.xRatio * canvas.width;
-        const y = a.yRatio * canvas.height;
-        if (a.type === "masque") {
-          const w = canvas.width * 0.22;
-          const h = Math.max(18, Math.round(a.taille * 2.1));
+        if (a.type === "rect_blanc") {
           ctx.fillStyle = "#FFFFFF";
-          ctx.fillRect(x - w / 2, y - h / 2, w, h);
-          ctx.strokeStyle = "rgba(148,163,184,0.45)";
-          ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+          ctx.fillRect(a.xRatio * canvas.width, a.yRatio * canvas.height, a.wRatio * canvas.width, a.hRatio * canvas.height);
+        } else if (a.type === "surligner") {
+          ctx.fillStyle = "rgba(250, 204, 21, 0.38)";
+          ctx.fillRect(a.xRatio * canvas.width, a.yRatio * canvas.height, a.wRatio * canvas.width, a.hRatio * canvas.height);
+        } else if (a.type === "remplacer") {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(a.xRatio * canvas.width - 2, a.yRatio * canvas.height - 2, a.wRatio * canvas.width + 4, a.hRatio * canvas.height + 4);
+          if (a.texte) {
+            const col = COULEURS_TXT[a.couleur] || COULEURS_TXT.noir;
+            ctx.font = Math.max(9, Math.round(a.taille * zoomModif)) + "px Helvetica, Arial, sans-serif";
+            ctx.fillStyle = col.css;
+            ctx.fillText(a.texte, a.xRatio * canvas.width, (a.yRatio + a.hRatio * 0.82) * canvas.height);
+          }
         } else if (a.type === "texte") {
-          ctx.font = Math.round(a.taille * 1.45) + "px Helvetica, Arial, sans-serif";
-          ctx.fillStyle = "#0F172A";
-          ctx.fillText(a.texte, x, y);
+          const col = COULEURS_TXT[a.couleur] || COULEURS_TXT.noir;
+          ctx.font = Math.round(a.taille * zoomModif) + "px Helvetica, Arial, sans-serif";
+          ctx.fillStyle = col.css;
+          ctx.fillText(a.texte, a.xRatio * canvas.width, a.yRatio * canvas.height);
         } else if (a.type === "signature" && a.imgObj) {
+          const x = a.xRatio * canvas.width;
+          const y = a.yRatio * canvas.height;
           const w = canvas.width * 0.24;
           const h = (w * a.imgObj.height) / a.imgObj.width;
           ctx.drawImage(a.imgObj, x - w / 2, y - h / 2, w, h);
         }
       }
-      $("modif-page-info").textContent = "Page " + etat.modifPage + " / " + etat.modifTotal;
+
+      // Couche cliquable sur chaque bloc de texte du PDF (mode « Modifier texte » façon Adobe)
+      const couche = $("adobe-couche-texte");
+      couche.textContent = "";
+      couche.classList.toggle("actif", outilActif === "editer");
+      const tc = await page.getTextContent();
+      for (const item of tc.items) {
+        const str = String(item.str || "").trim();
+        if (!str || !item.transform) continue;
+        const tx = window.pdfjsLib.Util.transform(viewport.transform, item.transform);
+        const fontH = Math.max(10, Math.hypot(tx[2], tx[3]) || Math.abs(tx[0]) || 12);
+        const wPx = Math.max(16, (item.width || 0) * viewport.scale);
+        const left = tx[4];
+        const top = tx[5] - fontH;
+        const box = document.createElement("div");
+        box.className = "adobe-boite-texte";
+        box.style.left = (left / canvas.width) * 100 + "%";
+        box.style.top = (top / canvas.height) * 100 + "%";
+        box.style.width = (wPx / canvas.width) * 100 + "%";
+        box.style.height = ((fontH * 1.25) / canvas.height) * 100 + "%";
+        box.title = "Cliquer pour modifier ou effacer : " + str.slice(0, 60);
+        box.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          cibleInline = {
+            xRatio: left / canvas.width,
+            yRatio: top / canvas.height,
+            wRatio: wPx / canvas.width,
+            hRatio: (fontH * 1.25) / canvas.height,
+            fontSizePt: Math.max(8, Math.min(24, Math.round(fontH / zoomModif))),
+          };
+          const ed = $("adobe-editeur-inline");
+          const inp = $("adobe-inline-input");
+          inp.value = str;
+          ed.style.left = Math.min(Math.max(8, left), Math.max(8, canvas.width - 360)) + "px";
+          ed.style.top = Math.max(8, top - 42) + "px";
+          ed.hidden = false;
+          inp.focus();
+          inp.select();
+        });
+        couche.appendChild(box);
+      }
+
+      $("modif-page-info").textContent = etat.modifPage + " / " + etat.modifTotal;
+      $("modif-zoom-info").textContent = Math.round((zoomModif / 1.25) * 100) + " %";
       $("btn-page-prec").disabled = etat.modifPage <= 1;
       $("btn-page-suiv").disabled = etat.modifPage >= etat.modifTotal;
       $("btn-annuler-ajout").disabled = etat.modifAjouts.length === 0;
+      document.querySelectorAll(".adobe-mini").forEach((m) => {
+        m.classList.toggle("actif", Number(m.dataset.page) === etat.modifPage);
+      });
     }
+
+    function validerInline(effacerTout) {
+      if (!cibleInline) return;
+      const texte = effacerTout ? "" : $("adobe-inline-input").value;
+      etat.modifAjouts.push({
+        type: "remplacer",
+        page: etat.modifPage,
+        xRatio: cibleInline.xRatio,
+        yRatio: cibleInline.yRatio,
+        wRatio: cibleInline.wRatio,
+        hRatio: cibleInline.hRatio,
+        taille: cibleInline.fontSizePt,
+        couleur: $("modif-couleur").value || "noir",
+        texte,
+      });
+      fermerInline();
+      dessinerPageModif();
+      afficherStatut($("modif-statut"), effacerTout ? "Texte effacé sur la page " + etat.modifPage + "." : "Texte modifié sur la page " + etat.modifPage + ".", "ok");
+    }
+
+    $("adobe-inline-ok").addEventListener("click", () => validerInline(false));
+    $("adobe-inline-effacer").addEventListener("click", () => validerInline(true));
+    $("adobe-inline-annuler").addEventListener("click", fermerInline);
+    $("adobe-inline-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); validerInline(false); }
+      if (e.key === "Escape") fermerInline();
+    });
 
     async function chargerPdfModif(files) {
       const f = files && files[0];
@@ -487,14 +637,17 @@
         afficherStatut(statut, "Ouverture du PDF sur votre appareil…", "");
         const buf = await f.arrayBuffer();
         etat.modifBytes = new Uint8Array(buf.slice(0));
-        etat.modifNom = nomSansExt(f.name) + "-signe.pdf";
+        etat.modifNom = nomSansExt(f.name) + "-modifie.pdf";
         etat.modifAjouts = [];
         etat.modifPage = 1;
+        fermerInline();
         etat.modifDoc = await window.pdfjsLib.getDocument({ data: buf }).promise;
         etat.modifTotal = etat.modifDoc.numPages;
         $("modif-atelier").hidden = false;
+        choisirOutil("editer");
         await dessinerPageModif();
-        afficherStatut(statut, "PDF prêt (" + f.name + "). Dessinez votre signature ou saisissez un texte, puis cliquez sur la page.", "ok");
+        dessinerMiniatures();
+        afficherStatut(statut, f.name + " ouvert (" + etat.modifTotal + " page(s)). Cliquez directement sur n'importe quel texte pour le modifier ou l'effacer !", "ok");
       } catch (err) {
         afficherStatut(statut, "Impossible d'ouvrir ce PDF : " + (err && err.message ? err.message : "erreur inconnue"), "erreur");
       }
@@ -503,31 +656,75 @@
     $("champ-pdf-modif").addEventListener("change", (e) => { chargerPdfModif(e.target.files); e.target.value = ""; });
     brancherZoneDepot($("zone-depot-modif"), chargerPdfModif);
 
-    $("canvas-pdf-page").addEventListener("click", (e) => {
-      if (!etat.modifDoc) return;
-      const canvas = $("canvas-pdf-page");
-      const r = canvas.getBoundingClientRect();
+    const pageCanvas = $("canvas-pdf-page");
+    const selBox = $("adobe-selection");
+
+    pageCanvas.addEventListener("pointerdown", (e) => {
+      if (!etat.modifDoc || (outilActif !== "effacer" && outilActif !== "surligner")) return;
+      const r = pageCanvas.getBoundingClientRect();
+      glisserDebut = { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
+      pageCanvas.setPointerCapture(e.pointerId);
+      selBox.style.left = glisserDebut.x + "px";
+      selBox.style.top = glisserDebut.y + "px";
+      selBox.style.width = "0px";
+      selBox.style.height = "0px";
+      selBox.hidden = false;
+    });
+
+    pageCanvas.addEventListener("pointermove", (e) => {
+      if (!glisserDebut) return;
+      const r = pageCanvas.getBoundingClientRect();
+      const cx = Math.max(0, Math.min(r.width, e.clientX - r.left));
+      const cy = Math.max(0, Math.min(r.height, e.clientY - r.top));
+      selBox.style.left = Math.min(glisserDebut.x, cx) + "px";
+      selBox.style.top = Math.min(glisserDebut.y, cy) + "px";
+      selBox.style.width = Math.abs(cx - glisserDebut.x) + "px";
+      selBox.style.height = Math.abs(cy - glisserDebut.y) + "px";
+    });
+
+    pageCanvas.addEventListener("pointerup", (e) => {
+      if (!glisserDebut) return;
+      const r = pageCanvas.getBoundingClientRect();
+      const cx = Math.max(0, Math.min(r.width, e.clientX - r.left));
+      const cy = Math.max(0, Math.min(r.height, e.clientY - r.top));
+      const x = Math.min(glisserDebut.x, cx);
+      const y = Math.min(glisserDebut.y, cy);
+      const w = Math.abs(cx - glisserDebut.x);
+      const h = Math.abs(cy - glisserDebut.y);
+      glisserDebut = null;
+      selBox.hidden = true;
+      if (w < 6 || h < 6) return;
+      etat.modifAjouts.push({
+        type: outilActif === "surligner" ? "surligner" : "rect_blanc",
+        page: etat.modifPage,
+        xRatio: x / r.width,
+        yRatio: y / r.height,
+        wRatio: w / r.width,
+        hRatio: h / r.height,
+      });
+      dessinerPageModif();
+      afficherStatut($("modif-statut"), outilActif === "surligner" ? "Zone surlignée en jaune." : "Zone effacée en blanc.", "ok");
+    });
+
+    pageCanvas.addEventListener("click", (e) => {
+      if (!etat.modifDoc || outilActif === "editer" || outilActif === "effacer" || outilActif === "surligner") return;
+      const r = pageCanvas.getBoundingClientRect();
       const xRatio = (e.clientX - r.left) / r.width;
       const yRatio = (e.clientY - r.top) / r.height;
-      const mode = $("modif-mode").value;
       const statut = $("modif-statut");
 
-      if (mode === "masque") {
-        const taille = Number($("modif-taille").value) || 12;
-        etat.modifAjouts.push({ type: "masque", page: etat.modifPage, xRatio, yRatio, taille });
-        dessinerPageModif();
-        afficherStatut(statut, "Zone masquée en blanc sur la page " + etat.modifPage + ". Vous pouvez maintenant écrire par-dessus.", "ok");
-      } else if (mode === "texte") {
+      if (outilActif === "texte") {
         const texte = $("modif-texte").value.trim();
         if (!texte) {
-          afficherStatut(statut, "Écrivez d'abord le texte à placer dans le champ ci-dessus.", "erreur");
+          afficherStatut(statut, "Écrivez d'abord le texte dans le champ ci-dessus.", "erreur");
           return;
         }
-        const taille = Number($("modif-taille").value) || 12;
-        etat.modifAjouts.push({ type: "texte", page: etat.modifPage, xRatio, yRatio, texte, taille });
+        const taille = Number($("modif-taille").value) || 11;
+        const couleur = $("modif-couleur").value || "noir";
+        etat.modifAjouts.push({ type: "texte", page: etat.modifPage, xRatio, yRatio, texte, taille, couleur });
         dessinerPageModif();
-        afficherStatut(statut, "Texte placé sur la page " + etat.modifPage + ".", "ok");
-      } else {
+        afficherStatut(statut, "Texte ajouté sur la page " + etat.modifPage + ".", "ok");
+      } else if (outilActif === "signature") {
         if (!etat.sigTracee) {
           afficherStatut(statut, "Dessinez d'abord votre signature dans le cadre blanc ci-dessus.", "erreur");
           return;
@@ -537,17 +734,27 @@
         imgObj.onload = () => {
           etat.modifAjouts.push({ type: "signature", page: etat.modifPage, xRatio, yRatio, dataUrl, imgObj });
           dessinerPageModif();
-          afficherStatut(statut, "Signature placée sur la page " + etat.modifPage + ".", "ok");
+          afficherStatut(statut, "Signature posée sur la page " + etat.modifPage + ".", "ok");
         };
         imgObj.src = dataUrl;
       }
     });
 
+    $("btn-zoom-moins").addEventListener("click", () => {
+      zoomModif = Math.max(0.75, +(zoomModif - 0.2).toFixed(2));
+      fermerInline();
+      dessinerPageModif();
+    });
+    $("btn-zoom-plus").addEventListener("click", () => {
+      zoomModif = Math.min(2.25, +(zoomModif + 0.2).toFixed(2));
+      fermerInline();
+      dessinerPageModif();
+    });
     $("btn-page-prec").addEventListener("click", () => {
-      if (etat.modifPage > 1) { etat.modifPage--; dessinerPageModif(); }
+      if (etat.modifPage > 1) { etat.modifPage--; fermerInline(); dessinerPageModif(); }
     });
     $("btn-page-suiv").addEventListener("click", () => {
-      if (etat.modifPage < etat.modifTotal) { etat.modifPage++; dessinerPageModif(); }
+      if (etat.modifPage < etat.modifTotal) { etat.modifPage++; fermerInline(); dessinerPageModif(); }
     });
     $("btn-annuler-ajout").addEventListener("click", () => {
       etat.modifAjouts.pop();
@@ -558,7 +765,7 @@
       const statut = $("modif-statut");
       if (!etat.modifBytes || !window.PDFLib) return;
       try {
-        afficherStatut(statut, "Enregistrement du PDF signé…", "");
+        afficherStatut(statut, "Enregistrement du PDF modifié…", "");
         const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
         const pdfDoc = await PDFDocument.load(etat.modifBytes);
         const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -568,20 +775,37 @@
           const p = pages[a.page - 1];
           if (!p) continue;
           const { width, height } = p.getSize();
-          const x = a.xRatio * width;
-          const yPdf = height * (1 - a.yRatio);
-          if (a.type === "masque") {
-            const w = width * 0.22;
-            const h = Math.max(14, a.taille * 1.5);
-            p.drawRectangle({ x: x - w / 2, y: yPdf - h / 2, width: w, height: h, color: rgb(1, 1, 1) });
+          if (a.type === "rect_blanc") {
+            const x = a.xRatio * width;
+            const w = a.wRatio * width;
+            const h = a.hRatio * height;
+            const y = height - (a.yRatio + a.hRatio) * height;
+            p.drawRectangle({ x, y, width: w, height: h, color: rgb(1, 1, 1) });
+          } else if (a.type === "surligner") {
+            const x = a.xRatio * width;
+            const w = a.wRatio * width;
+            const h = a.hRatio * height;
+            const y = height - (a.yRatio + a.hRatio) * height;
+            p.drawRectangle({ x, y, width: w, height: h, color: rgb(0.98, 0.8, 0.08), opacity: 0.35 });
+          } else if (a.type === "remplacer") {
+            const x = a.xRatio * width;
+            const w = a.wRatio * width;
+            const h = a.hRatio * height;
+            const y = height - (a.yRatio + a.hRatio) * height;
+            p.drawRectangle({ x: x - 2, y: y - 1, width: w + 4, height: h + 3, color: rgb(1, 1, 1) });
+            if (a.texte) {
+              const c = (COULEURS_TXT[a.couleur] || COULEURS_TXT.noir).rgb;
+              p.drawText(a.texte, { x, y: y + h * 0.2, size: a.taille, font, color: rgb(c[0], c[1], c[2]) });
+            }
           } else if (a.type === "texte") {
-            p.drawText(a.texte, { x, y: yPdf, size: a.taille, font, color: rgb(0.06, 0.09, 0.16) });
+            const c = (COULEURS_TXT[a.couleur] || COULEURS_TXT.noir).rgb;
+            p.drawText(a.texte, { x: a.xRatio * width, y: height * (1 - a.yRatio), size: a.taille, font, color: rgb(c[0], c[1], c[2]) });
           } else if (a.type === "signature" && a.dataUrl) {
             const pngBytes = await fetch(a.dataUrl).then((res) => res.arrayBuffer());
             const img = await pdfDoc.embedPng(pngBytes);
             const w = width * 0.24;
             const h = (w * img.height) / img.width;
-            p.drawImage(img, { x: x - w / 2, y: yPdf - h / 2, width: w, height: h });
+            p.drawImage(img, { x: a.xRatio * width - w / 2, y: height * (1 - a.yRatio) - h / 2, width: w, height: h });
           }
         }
         const out = await pdfDoc.save();
@@ -592,7 +816,7 @@
         lien.download = assurerExtPdf(etat.modifNom);
         lien.click();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
-        afficherStatut(statut, "PDF signé téléchargé : " + assurerExtPdf(etat.modifNom), "ok");
+        afficherStatut(statut, "PDF enregistré : " + assurerExtPdf(etat.modifNom), "ok");
       } catch (err) {
         afficherStatut(statut, "Erreur lors de l'enregistrement : " + (err && err.message ? err.message : "erreur inconnue"), "erreur");
       }
