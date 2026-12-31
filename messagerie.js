@@ -1730,7 +1730,10 @@
       const destinataire = autreMembre(conversations.find((x) => x.id === convAppel));
       modeVideoAppel = !!avecVideo;
       const icePromesse = recupererIceServers();
-      fluxLocal = await navigator.mediaDevices.getUserMedia({ audio: true, video: modeVideoAppel });
+      fluxLocal = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: modeVideoAppel ? { width: { ideal: 1280, min: 640 }, height: { ideal: 720, min: 360 }, frameRate: { ideal: 30, max: 30 }, facingMode: "user" } : false,
+      });
       if (modeVideoAppel) {
         videoLocale.srcObject = fluxLocal;
         videoLocale.play().catch(() => {});
@@ -1828,7 +1831,10 @@
       }
       modeVideoAppel = !!payload.video;
       const icePromesse = recupererIceServers();
-      fluxLocal = await navigator.mediaDevices.getUserMedia({ audio: true, video: modeVideoAppel });
+      fluxLocal = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: modeVideoAppel ? { width: { ideal: 1280, min: 640 }, height: { ideal: 720, min: 360 }, frameRate: { ideal: 30, max: 30 }, facingMode: "user" } : false,
+      });
       if (modeVideoAppel) {
         videoLocale.srcObject = fluxLocal;
         videoLocale.play().catch(() => {});
