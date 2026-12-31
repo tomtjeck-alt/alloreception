@@ -82,6 +82,7 @@
     });
     $("panneau-convertir").hidden = nom !== "convertir";
     $("panneau-modifier").hidden = nom !== "modifier";
+    $("panneau-organiser").hidden = nom !== "organiser";
     $("panneau-fusionner").hidden = nom !== "fusionner";
     $("panneau-coffre").hidden = nom !== "coffre";
     if (nom === "coffre") chargerCoffre();
@@ -753,6 +754,164 @@
   });
 
   $("btn-coffre-actualiser").addEventListener("click", chargerCoffre);
+
+  // ----- Onglet Organiser / Extraire / Pivoter / Filigrane / PDF→PNG / PDF→Texte -----
+  let orgBytes = null;
+  let orgNom = "document-modifie.pdf";
+  let orgTotal = 0;
+
+  function parserPlagesPages(texte, total) {
+    const t = String(texte || "").trim();
+    if (!t) return Array.from({ length: total }, (_, i) => i);
+    const indices = [];
+    for (const part of t.split(/[,;]+/)) {
+      const m = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+      if (!m) continue;
+      const a = Math.max(1, Math.min(total, Number(m[1])));
+      const b = m[2] ? Math.max(1, Math.min(total, Number(m[2]))) : a;
+      const debut = Math.min(a, b);
+      const fin = Math.max(a, b);
+      for (let p = debut; p <= fin; p++) {
+        if (!indices.includes(p - 1)) indices.push(p - 1);
+      }
+    }
+    return indices;
+  }
+
+  async function chargerPdfOrg(files) {
+    const f = files && files[0];
+    if (!f) return;
+    const statut = $("org-statut");
+    try {
+      if (!window.PDFLib) throw new Error("Module PDF indisponible.");
+      const buf = await f.arrayBuffer();
+      orgBytes = new Uint8Array(buf.slice(0));
+      orgNom = nomSansExt(f.name) + "-modifie.pdf";
+      const doc = await window.PDFLib.PDFDocument.load(orgBytes);
+      orgTotal = doc.getPageCount();
+      $("org-atelier").hidden = false;
+      $("org-texte-sortie").hidden = true;
+      afficherStatut(statut, f.name + " chargé (" + orgTotal + " page" + (orgTotal > 1 ? "s" : "") + "). Choisissez vos options ci-dessus.", "ok");
+    } catch (err) {
+      afficherStatut(statut, "Impossible d'ouvrir ce PDF : " + (err && err.message ? err.message : "erreur inconnue"), "erreur");
+    }
+  }
+
+  $("champ-pdf-org").addEventListener("change", (e) => { chargerPdfOrg(e.target.files); e.target.value = ""; });
+  brancherZoneDepot($("zone-depot-org"), chargerPdfOrg);
+
+  $("btn-org-pdf").addEventListener("click", async () => {
+    const statut = $("org-statut");
+    if (!orgBytes || !window.PDFLib) return;
+    try {
+      const { PDFDocument, StandardFonts, rgb, degrees } = window.PDFLib;
+      const src = await PDFDocument.load(orgBytes);
+      const indices = parserPlagesPages($("org-pages").value, src.getPageCount());
+      if (!indices.length) {
+        afficherStatut(statut, "Aucune page valide sélectionnée (ex. : 1-3, 5).", "erreur");
+        return;
+      }
+      afficherStatut(statut, "Traitement du PDF sur votre appareil…", "");
+      const dest = await PDFDocument.create();
+      const pages = await dest.copyPages(src, indices);
+      const rot = Number($("org-rotation").value) || 0;
+      const filigrane = $("org-filigrane").value.trim();
+      const numeroter = $("org-numeros").value === "oui";
+      const font = (filigrane || numeroter) ? await dest.embedFont(StandardFonts.HelveticaBold) : null;
+
+      pages.forEach((p, idx) => {
+        if (rot) p.setRotation(degrees((p.getRotation().angle + rot) % 360));
+        const { width, height } = p.getSize();
+        if (filigrane && font) {
+          p.drawText(filigrane, {
+            x: width * 0.16,
+            y: height * 0.45,
+            size: Math.max(24, Math.min(54, width / 11)),
+            font,
+            color: rgb(0.75, 0.15, 0.15),
+            opacity: 0.22,
+            rotate: degrees(35),
+          });
+        }
+        if (numeroter && font) {
+          const etiquette = (idx + 1) + " / " + pages.length;
+          p.drawText(etiquette, { x: width / 2 - 14, y: 18, size: 10, font, color: rgb(0.35, 0.4, 0.48) });
+        }
+        dest.addPage(p);
+      });
+
+      const out = await dest.save();
+      const blob = new Blob([out], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = assurerExtPdf(orgNom);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      afficherStatut(statut, "PDF généré (" + pages.length + " page(s)) : " + assurerExtPdf(orgNom), "ok");
+    } catch (err) {
+      afficherStatut(statut, "Erreur : " + (err && err.message ? err.message : "impossible de traiter ce PDF"), "erreur");
+    }
+  });
+
+  $("btn-org-png").addEventListener("click", async () => {
+    const statut = $("org-statut");
+    if (!orgBytes || !window.pdfjsLib) return;
+    try {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+      const pdf = await window.pdfjsLib.getDocument({ data: orgBytes.slice(0) }).promise;
+      const indices = parserPlagesPages($("org-pages").value, pdf.numPages);
+      afficherStatut(statut, "Export de " + indices.length + " page(s) en images PNG…", "");
+      for (const idx of indices) {
+        const page = await pdf.getPage(idx + 1);
+        const vp = page.getViewport({ scale: 2 });
+        const c = document.createElement("canvas");
+        c.width = vp.width;
+        c.height = vp.height;
+        await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+        const a = document.createElement("a");
+        a.href = c.toDataURL("image/png");
+        a.download = nomSansExt(orgNom) + "-page-" + (idx + 1) + ".png";
+        a.click();
+      }
+      afficherStatut(statut, indices.length + " image(s) PNG téléchargée(s).", "ok");
+    } catch (err) {
+      afficherStatut(statut, "Erreur export PNG : " + (err && err.message ? err.message : "erreur inconnue"), "erreur");
+    }
+  });
+
+  $("btn-org-texte").addEventListener("click", async () => {
+    const statut = $("org-statut");
+    if (!orgBytes || !window.pdfjsLib) return;
+    try {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+      const pdf = await window.pdfjsLib.getDocument({ data: orgBytes.slice(0) }).promise;
+      const indices = parserPlagesPages($("org-pages").value, pdf.numPages);
+      afficherStatut(statut, "Extraction du texte en cours…", "");
+      const morceaux = [];
+      for (const idx of indices) {
+        const page = await pdf.getPage(idx + 1);
+        const contenu = await page.getTextContent();
+        morceaux.push("=== Page " + (idx + 1) + " ===\n" + contenu.items.map((it) => it.str).join(" "));
+      }
+      const txt = morceaux.join("\n\n");
+      const zone = $("org-texte-sortie");
+      zone.value = txt;
+      zone.hidden = false;
+      const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = nomSansExt(orgNom) + ".txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      afficherStatut(statut, "Texte extrait et téléchargé en .txt.", "ok");
+    } catch (err) {
+      afficherStatut(statut, "Erreur extraction texte : " + (err && err.message ? err.message : "erreur inconnue"), "erreur");
+    }
+  });
 
   brancherInterface();
   verifierAcces();

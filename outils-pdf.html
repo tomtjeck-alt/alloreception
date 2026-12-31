@@ -63,8 +63,9 @@
 
       <div class="pdf-onglets" role="tablist">
         <button type="button" class="pdf-onglet actif" data-onglet="convertir" role="tab" aria-selected="true">Convertir en PDF</button>
-        <button type="button" class="pdf-onglet" data-onglet="modifier" role="tab" aria-selected="false">Signer / Modifier un PDF</button>
-        <button type="button" class="pdf-onglet" data-onglet="fusionner" role="tab" aria-selected="false">Fusionner des PDF</button>
+        <button type="button" class="pdf-onglet" data-onglet="modifier" role="tab" aria-selected="false">Signer / Modifier</button>
+        <button type="button" class="pdf-onglet" data-onglet="organiser" role="tab" aria-selected="false">Extraire / Pivoter / Filigrane</button>
+        <button type="button" class="pdf-onglet" data-onglet="fusionner" role="tab" aria-selected="false">Fusionner</button>
         <button type="button" id="onglet-coffre" class="pdf-onglet" data-onglet="coffre" role="tab" aria-selected="false" hidden>🔒 Coffre-fort privé</button>
       </div>
 
@@ -158,6 +159,47 @@
           <div class="pdf-canvas-wrap">
             <canvas id="canvas-pdf-page" class="pdf-page-canvas" title="Cliquez sur la page pour placer la signature ou le texte"></canvas>
           </div>
+        </div>
+      </div>
+
+      <div id="panneau-organiser" class="pdf-panneau" hidden>
+        <label id="zone-depot-org" class="pdf-depot" for="champ-pdf-org">
+          <input type="file" id="champ-pdf-org" accept=".pdf,application/pdf">
+          <span class="pdf-depot-icone">🛠️</span>
+          <strong>Glissez un PDF ici pour l'organiser, l'extraire ou le convertir</strong>
+          <span>Extraire / supprimer des pages · Pivoter · Filigrane · Numéroter · PDF → Images PNG · Extraire le texte</span>
+        </label>
+
+        <div id="org-atelier" class="pdf-modif-atelier" hidden>
+          <div class="pdf-options">
+            <label>Pages à garder (ex. : 1-3, 5 — vide = toutes)
+              <input type="text" id="org-pages" placeholder="Ex. : 1-3, 5" maxlength="80">
+            </label>
+            <label style="max-width:150px;min-width:130px">Rotation
+              <select id="org-rotation">
+                <option value="0" selected>Aucune (0°)</option>
+                <option value="90">90° droite</option>
+                <option value="180">180°</option>
+                <option value="270">90° gauche</option>
+              </select>
+            </label>
+            <label>Filigrane (facultatif)
+              <input type="text" id="org-filigrane" placeholder="Ex. : CONFIDENTIEL" maxlength="60">
+            </label>
+            <label style="max-width:160px;min-width:130px">Numéros de page
+              <select id="org-numeros">
+                <option value="non" selected>Non</option>
+                <option value="oui">Oui (1 / N en bas)</option>
+              </select>
+            </label>
+          </div>
+          <div class="pdf-actions" style="margin-left:0">
+            <button type="button" id="btn-org-pdf" class="bouton bouton-jaune bouton-petit">Appliquer et télécharger le PDF</button>
+            <button type="button" id="btn-org-png" class="bouton bouton-contour-clair bouton-petit">Exporter les pages en PNG</button>
+            <button type="button" id="btn-org-texte" class="bouton bouton-contour-clair bouton-petit">Extraire le texte (.txt)</button>
+          </div>
+          <p id="org-statut" class="pdf-statut" role="status" hidden></p>
+          <textarea id="org-texte-sortie" rows="8" hidden style="width:100%;padding:10px;border-radius:8px;background:#0D142C;color:#E2E8F0;border:1px solid rgba(255,255,255,0.14);font-family:inherit;font-size:0.84rem"></textarea>
         </div>
       </div>
 
