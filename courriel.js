@@ -254,6 +254,9 @@
       date.className = "boite-item-date";
       date.textContent = formatDateCourte(m.cree_le);
 
+      const actionsLigne = document.createElement("div");
+      actionsLigne.className = "boite-item-actions";
+
       const etoile = document.createElement("button");
       etoile.type = "button";
       etoile.className = "boite-item-etoile" + (m.favori ? " actif" : "");
@@ -264,8 +267,21 @@
         basculerFavori(m);
       });
 
+      const bSup = document.createElement("button");
+      bSup.type = "button";
+      bSup.className = "boite-item-suppr";
+      bSup.textContent = "🗑️";
+      bSup.title = m.dossier === "corbeille" ? "Supprimer définitivement" : "Mettre à la corbeille";
+      bSup.setAttribute("aria-label", bSup.title);
+      bSup.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        supprimerCourriel(m);
+      });
+
+      actionsLigne.appendChild(etoile);
+      actionsLigne.appendChild(bSup);
       droite.appendChild(date);
-      droite.appendChild(etoile);
+      droite.appendChild(actionsLigne);
 
       ligne.appendChild(avatar);
       ligne.appendChild(corps);
@@ -560,19 +576,22 @@
     dessinerLecture();
   });
 
-  $("btn-supprimer").addEventListener("click", async () => {
-    const sel = courrielSelectionne();
-    if (!sel) return;
-    if (sel.dossier === "corbeille") {
-      await sb.from("boite_courriels").delete().eq("id", sel.id);
-      etat.tous = etat.tous.filter((x) => x.id !== sel.id);
+  async function supprimerCourriel(cible) {
+    if (!cible) return;
+    if (cible.dossier === "corbeille") {
+      await sb.from("boite_courriels").delete().eq("id", cible.id);
+      etat.tous = etat.tous.filter((x) => x.id !== cible.id);
     } else {
-      sel.dossier = "corbeille";
-      await sb.from("boite_courriels").update({ dossier: "corbeille" }).eq("id", sel.id);
+      cible.dossier = "corbeille";
+      await sb.from("boite_courriels").update({ dossier: "corbeille" }).eq("id", cible.id);
     }
-    etat.selectionId = null;
+    if (etat.selectionId === cible.id) etat.selectionId = null;
     dessinerListe();
     dessinerLecture();
+  }
+
+  $("btn-supprimer").addEventListener("click", async () => {
+    await supprimerCourriel(courrielSelectionne());
   });
 
   $("btn-brouillon").addEventListener("click", async () => {
