@@ -52,16 +52,48 @@ body.equipe-page {
 .equipe-page #bloc-connexion h1,
 .equipe-page #bloc-parcours h1 {
   margin-top: 4px;
-  margin-bottom: 10px;
-  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.equipe-page #bloc-parcours h2,
+.equipe-page #bloc-connexion h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 12px 0 6px;
+}
+
+.equipe-page #bloc-parcours p,
+.equipe-page #bloc-parcours li,
+.equipe-page #bloc-parcours label,
+.equipe-page #bloc-connexion p,
+.equipe-page #bloc-connexion label {
+  font-size: 0.84rem;
+  line-height: 1.48;
+}
+
+.equipe-page #bloc-parcours input,
+.equipe-page #bloc-parcours textarea,
+.equipe-page #bloc-parcours select,
+.equipe-page #bloc-connexion input {
+  font-size: 0.85rem;
+  padding: 8px 10px;
+}
+
+.equipe-page #bloc-parcours .bouton,
+.equipe-page #bloc-connexion .bouton {
+  font-size: 0.84rem;
+  padding: 8px 16px;
 }
 
 .equipe-page #bloc-parcours {
-  max-width: 760px;
-  margin: 12px auto 0;
-  padding: 28px;
+  max-width: 720px;
+  margin: 10px auto 0;
+  padding: 20px 22px;
   text-align: left;
-  border-radius: 20px;
+  border-radius: 16px;
   background: linear-gradient(180deg, rgba(16, 25, 56, 0.96), rgba(9, 14, 34, 0.98));
   border: 1px solid rgba(148, 163, 184, 0.18);
   box-shadow: 0 24px 56px rgba(3, 7, 20, 0.5);

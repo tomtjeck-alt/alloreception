@@ -355,12 +355,14 @@ body.courriel-page .entete .conteneur {
 }
 
 .boite-dialogue {
-  width: min(620px, 95vw);
+  width: min(640px, 95vw);
+  max-height: 92dvh;
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 12px;
   background: #0F1733;
   color: #F8FAFC;
+  overflow: hidden;
 }
 
 .boite-dialogue::backdrop {
@@ -370,92 +372,112 @@ body.courriel-page .entete .conteneur {
 .boite-composer {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px;
+  gap: 5px;
+  padding: 10px 12px;
+  max-height: 92dvh;
+  overflow-y: auto;
 }
 
 .boite-composer-entete {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 2px;
 }
 
 .boite-composer-entete h2 {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .boite-raccourcis {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
 .boite-puce-equipe {
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
   border: 1px solid rgba(245, 197, 66, 0.35);
   background: rgba(245, 197, 66, 0.1);
   color: #FDE68A;
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   cursor: pointer;
 }
 
 .boite-champ {
   display: grid;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: 42px 1fr;
   align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
-  color: #CBD5E1;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: #94A3B8;
 }
 
-.boite-champ input,
+.boite-champ input {
+  width: 100%;
+  height: 26px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-family: inherit;
+}
+
 .boite-composer textarea {
   width: 100%;
-  padding: 7px 10px;
+  min-height: 220px;
+  flex: 1 1 auto;
+  padding: 9px 10px;
+  margin-top: 2px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.05);
   color: #FFFFFF;
-  font-size: 0.84rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
   font-family: inherit;
+  resize: vertical;
 }
 
 .boite-statut {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   color: #FDE68A;
 }
 
 .boite-sig-apercu {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.74rem;
-  line-height: 1.4;
+  font-size: 0.68rem;
+  line-height: 1.3;
   color: #CBD5E1;
 }
 
 .boite-sig-apercu img {
-  width: 105px;
+  width: 82px;
   height: auto;
   display: block;
   flex: 0 0 auto;
 }
 
 .boite-sig-infos {
-  border-left: 3px solid #FACC15;
-  padding-left: 10px;
+  border-left: 2px solid #FACC15;
+  padding-left: 8px;
 }
 
 .boite-sig-infos strong {
   color: #FFFFFF;
-  font-size: 0.8rem;
+  font-size: 0.74rem;
 }
 
 .boite-composer-pied {
