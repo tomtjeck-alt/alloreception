@@ -6,15 +6,15 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://gc.zgo.at https://connect.facebook.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co wss://gippffybbnhbnrxqwlla.supabase.co https://*.goatcounter.com https://www.facebook.com https://connect.facebook.net https://www.google-analytics.com https://www.googletagmanager.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>Mon espace â€” Alloreception.ca</title>
-  <meta name="description" content="Alloreception.ca, la rÃ©ceptionniste virtuelle qui rÃ©pond Ã  vos clients 24 h sur 24, 7 jours sur 7. Bilingue franÃ§ais-anglais sur tous les forfaits payants. Pour les garages et les PME partout au Canada. Forfait Gratuit : 3 appels gratuits de 3 min 20 s (10 min), sans carte.">
+  <title>Mon espace — Alloreception.ca</title>
+  <meta name="description" content="Alloreception.ca, la réceptionniste virtuelle qui répond à vos clients 24 h sur 24, 7 jours sur 7. Bilingue français-anglais sur tous les forfaits payants. Pour les garages et les PME partout au Canada. Forfait Gratuit : 3 appels gratuits de 3 min 20 s (10 min), sans carte.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Allo RÃ©ception">
+  <meta name="apple-mobile-web-app-title" content="Allo Réception">
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="assistant.css?v=18">
@@ -47,42 +47,42 @@
           <div class="entete-espace">
             <div><p class="surtitre">Espace client</p><h1 id="e-nom"></h1></div>
             <div class="actions-espace">
-              <a href="installation.html" class="bouton bouton-contour-clair bouton-petit">Mes rÃ©glages</a>
+              <a href="installation.html" class="bouton bouton-contour-clair bouton-petit">Mes réglages</a>
               <button id="bouton-portail" class="bouton bouton-contour-clair bouton-petit">Abonnement et factures</button>
-              <button id="bouton-deconnexion" class="bouton bouton-contour-clair bouton-petit">Se dÃ©connecter</button>
+              <button id="bouton-deconnexion" class="bouton bouton-contour-clair bouton-petit">Se déconnecter</button>
             </div>
           </div>
 
           <div id="bienvenue" class="bienvenue" hidden>
-            <p class="mono">Votre rÃ©ceptionniste est prÃªte âœ“</p>
-            <p>Votre numÃ©ro Alloreception.ca : <strong id="numero-pret"></strong></p>
-            <p>DerniÃ¨re Ã©tape : <strong>renvoyez vos appels vers ce numÃ©ro</strong>, soit tout le temps, soit quand vous ne rÃ©pondez pas. Les codes de renvoi d'appel dÃ©pendent de votre fournisseur (Bell, Rogers, Telus, VidÃ©otronâ€¦) : cherchez Â« renvoi d'appel Â» dans son aide en ligne, ou appelez son service client.</p>
+            <p class="mono">Votre réceptionniste est prête ✓</p>
+            <p>Votre numéro Alloreception.ca : <strong id="numero-pret"></strong></p>
+            <p>Dernière étape : <strong>renvoyez vos appels vers ce numéro</strong>, soit tout le temps, soit quand vous ne répondez pas. Les codes de renvoi d'appel dépendent de votre fournisseur (Bell, Rogers, Telus, Vidéotron…) : cherchez « renvoi d'appel » dans son aide en ligne, ou appelez son service client.</p>
           </div>
 
           <div id="en-preparation" class="bienvenue" hidden>
-            <p class="mono">Votre rÃ©ceptionniste est en prÃ©paration</p>
-            <p>Vos informations sont bien enregistrÃ©es. Nous terminons la crÃ©ation de son <strong>numÃ©ro de tÃ©lÃ©phone</strong>. Vous recevrez un courriel dÃ¨s qu'il sera prÃªt, en gÃ©nÃ©ral en moins d'un jour ouvrable. Vous n'avez rien Ã  faire d'ici lÃ .</p>
+            <p class="mono">Votre réceptionniste est en préparation</p>
+            <p>Vos informations sont bien enregistrées. Nous terminons la création de son <strong>numéro de téléphone</strong>. Vous recevrez un courriel dès qu'il sera prêt, en général en moins d'un jour ouvrable. Vous n'avez rien à faire d'ici là.</p>
           </div>
 
           <div class="grille-stats">
             <div class="stat"><p class="mono">Forfait</p><p class="stat-val" id="e-forfait"></p><span id="e-statut" class="pastille-statut"></span></div>
-            <div class="stat"><p class="mono">NumÃ©ro de la rÃ©ceptionniste</p><p class="stat-val" id="e-numero"></p><p class="stat-detail"><a href="renvoi-appels.html">Renvoyer mes appels vers ce numÃ©ro (2 min)</a></p></div>
-            <div class="stat stat-large"><p class="mono" id="e-minutes-titre">Minutes utilisÃ©es</p><p class="stat-val" id="e-minutes"></p>
+            <div class="stat"><p class="mono">Numéro de la réceptionniste</p><p class="stat-val" id="e-numero"></p><p class="stat-detail"><a href="renvoi-appels.html">Renvoyer mes appels vers ce numéro (2 min)</a></p></div>
+            <div class="stat stat-large"><p class="mono" id="e-minutes-titre">Minutes utilisées</p><p class="stat-val" id="e-minutes"></p>
               <div class="jauge"><i id="e-jauge"></i></div><p class="stat-detail" id="e-minutes-detail"></p></div>
-            <div class="stat stat-large" id="bloc-roi" hidden><p class="mono">Valeur rÃ©cupÃ©rÃ©e (estimation ce mois-ci)</p><p class="stat-val" id="e-roi">0 $</p>
-              <p class="stat-detail" id="e-roi-detail">0 appel(s) Â· 0 rendez-vous</p></div>
+            <div class="stat stat-large" id="bloc-roi" hidden><p class="mono">Valeur récupérée (estimation ce mois-ci)</p><p class="stat-val" id="e-roi">0 $</p>
+              <p class="stat-detail" id="e-roi-detail">0 appel(s) · 0 rendez-vous</p></div>
           </div>
 
           <div id="bloc-suggestions" class="alerte-minutes" hidden>
-            <p class="mono" style="margin:0 0 8px">Suggestions pour votre rÃ©ceptionniste</p>
+            <p class="mono" style="margin:0 0 8px">Suggestions pour votre réceptionniste</p>
             <div id="liste-suggestions"></div>
           </div>
 
           <div id="alerte-minutes" class="alerte-minutes" hidden>
             <p id="alerte-texte"></p>
             <div class="actions-espace">
-              <button id="bouton-pack" class="bouton bouton-jaune bouton-petit" hidden>Ajouter 100 minutes Â· 35 $</button>
-              <button id="bouton-superieur" class="bouton bouton-contour-clair bouton-petit" hidden>Passer au forfait supÃ©rieur</button>
+              <button id="bouton-pack" class="bouton bouton-jaune bouton-petit" hidden>Ajouter 100 minutes · 35 $</button>
+              <button id="bouton-superieur" class="bouton bouton-contour-clair bouton-petit" hidden>Passer au forfait supérieur</button>
             </div>
           </div>
 
@@ -93,19 +93,19 @@
           <div id="liste-appels" class="liste-appels"></div>
 
           <details id="bloc-prevision-appels" style="margin:18px 0 24px;padding:16px 18px;border:1px solid rgba(96,165,250,.28);border-radius:14px;background:rgba(15,23,48,.65)" hidden>
-            <summary style="cursor:pointer;font-weight:700;font-size:1rem;color:#F8FAFC">ðŸ“Š Heures de pointe &amp; prÃ©vision d'appels <span class="mono" id="prev-resume-court" style="font-size:.8rem;color:#FACC15;margin-left:8px"></span></summary>
+            <summary style="cursor:pointer;font-weight:700;font-size:1rem;color:#F8FAFC">📊 Heures de pointe &amp; prévision d'appels <span class="mono" id="prev-resume-court" style="font-size:.8rem;color:#FACC15;margin-left:8px"></span></summary>
             <div style="margin-top:14px">
               <div class="crm-hub-kpis" style="margin:0 0 14px">
-                <div class="crm-kpi"><span>Jour le plus achalandÃ©</span><strong id="prev-jour">â€”</strong></div>
-                <div class="crm-kpi"><span>Heure de pointe</span><strong id="prev-heure" style="color:#FACC15">â€”</strong></div>
-                <div class="crm-kpi"><span>Volume estimÃ© (7 prochains j)</span><strong id="prev-vol" style="color:#7ee2a8">â€”</strong></div>
+                <div class="crm-kpi"><span>Jour le plus achalandé</span><strong id="prev-jour">—</strong></div>
+                <div class="crm-kpi"><span>Heure de pointe</span><strong id="prev-heure" style="color:#FACC15">—</strong></div>
+                <div class="crm-kpi"><span>Volume estimé (7 prochains j)</span><strong id="prev-vol" style="color:#7ee2a8">—</strong></div>
               </div>
               <div id="prev-barres" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;min-height:84px;padding:12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);margin-bottom:14px"></div>
               <div style="padding:12px 14px;border-radius:10px;background:rgba(250,204,21,.06);border:1px solid rgba(250,204,21,.22);font-size:.88rem;line-height:1.55">
-                <strong style="color:#FACC15">Guide pratique en 3 Ã©tapes (comment profiter de cette prÃ©vision) :</strong>
+                <strong style="color:#FACC15">Guide pratique en 3 étapes (comment profiter de cette prévision) :</strong>
                 <ol style="margin:6px 0 0;padding-left:18px">
-                  <li><strong>Identifiez votre crÃ©neau le plus chargÃ©</strong> ci-dessus (jour + heure de pointe calculÃ©s sur vos vrais appels).</li>
-                  <li><strong>Gardez les mains libres pendant ce pic :</strong> activez le renvoi d'appel vers votre numÃ©ro Allo RÃ©ception pour que plusieurs appels puissent Ãªtre pris en mÃªme temps.</li>
+                  <li><strong>Identifiez votre créneau le plus chargé</strong> ci-dessus (jour + heure de pointe calculés sur vos vrais appels).</li>
+                  <li><strong>Gardez les mains libres pendant ce pic :</strong> activez le renvoi d'appel vers votre numéro Allo Réception pour que plusieurs appels puissent être pris en même temps.</li>
                   <li><strong>Transformez chaque pic en revenus :</strong> collez votre lien d'agenda externe (Outlook, Calendly, Jane App) ou activez les rappels anti-no-show 24 h / 2 h dans <em>Mes rendez-vous</em> ci-dessous.</li>
                 </ol>
               </div>
@@ -120,35 +120,35 @@
           <section id="bloc-crm-natif" class="crm-hub" aria-label="Rendez-vous et carnet de clients">
             <div class="crm-hub-entete">
               <div>
-                <p class="mono" style="margin:0 0 4px;color:#7ee2a8">Vos outils intÃ©grÃ©s Â· HÃ©bergÃ©s Ã  MontrÃ©al (Loi 25)</p>
+                <p class="mono" style="margin:0 0 4px;color:#7ee2a8">Vos outils intégrés · Hébergés à Montréal (Loi 25)</p>
                 <h2 style="margin:0 0 4px;font-size:1.35rem">Mes rendez-vous &amp; Mes clients</h2>
-                <p style="margin:0;opacity:.82;font-size:.9rem">GÃ©rez facilement vos rendez-vous, votre carnet de clients et vos factures en 1 clic â€” 100 % optionnel, sans aucun logiciel Ã  installer.</p>
+                <p style="margin:0;opacity:.82;font-size:.9rem">Gérez facilement vos rendez-vous, votre carnet de clients et vos factures en 1 clic — 100 % optionnel, sans aucun logiciel à installer.</p>
               </div>
               <div class="crm-onglets" role="tablist" aria-label="Vues Rendez-vous et Clients">
-                <button type="button" class="crm-onglet actif" id="tab-rdv-natif" role="tab" aria-selected="true">ðŸ“… Rendez-vous (<span id="nb-rdv-natif">0</span>)</button>
-                <button type="button" class="crm-onglet" id="tab-crm-natif" role="tab" aria-selected="false">ðŸ“‡ Mes clients (<span id="nb-crm-natif">0</span>)</button>
+                <button type="button" class="crm-onglet actif" id="tab-rdv-natif" role="tab" aria-selected="true">📅 Rendez-vous (<span id="nb-rdv-natif">0</span>)</button>
+                <button type="button" class="crm-onglet" id="tab-crm-natif" role="tab" aria-selected="false">📇 Mes clients (<span id="nb-crm-natif">0</span>)</button>
               </div>
             </div>
 
             <div class="crm-hub-kpis">
-              <div class="crm-kpi"><span>Rendez-vous prÃ©vus</span><strong id="kpi-rdv-actifs">0</strong></div>
-              <div class="crm-kpi"><span>Factures envoyÃ©es</span><strong id="kpi-rdv-factures">0</strong></div>
-              <div class="crm-kpi"><span>Montant facturÃ©</span><strong id="kpi-rdv-montant">0 $</strong></div>
-              <div class="crm-kpi"><span>Clients enregistrÃ©s</span><strong id="kpi-crm-total">0</strong></div>
+              <div class="crm-kpi"><span>Rendez-vous prévus</span><strong id="kpi-rdv-actifs">0</strong></div>
+              <div class="crm-kpi"><span>Factures envoyées</span><strong id="kpi-rdv-factures">0</strong></div>
+              <div class="crm-kpi"><span>Montant facturé</span><strong id="kpi-rdv-montant">0 $</strong></div>
+              <div class="crm-kpi"><span>Clients enregistrés</span><strong id="kpi-crm-total">0</strong></div>
             </div>
 
             <div id="panneau-rdv-natif" role="tabpanel">
               <form id="form-rdv-natif" class="crm-barre-form">
                 <input name="client_nom" type="text" placeholder="Nom du client *" required maxlength="80">
-                <input name="client_telephone" type="tel" placeholder="TÃ©lÃ©phone" maxlength="20">
+                <input name="client_telephone" type="tel" placeholder="Téléphone" maxlength="20">
                 <input name="service" type="text" placeholder="Service / raison" maxlength="100">
                 <input name="montant" type="number" step="0.01" min="0" placeholder="Montant ($)" style="max-width:125px">
                 <input name="debut" type="datetime-local" required>
                 <button type="submit" class="bouton bouton-jaune bouton-petit">+ Ajouter RDV</button>
               </form>
               <form id="form-auto-rdv" class="crm-barre-form" style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)">
-                <span id="badge-anti-noshow" class="mono" style="font-size:.76rem;color:#7ee2a8;white-space:nowrap">ðŸ”” Anti-no-show 24h/2h</span>
-                <span id="info-forfait-pro" class="mono" style="font-size:.8rem" hidden>ðŸ”” Rappels anti-no-show : disponibles avec le <a href="forfaits.html">forfait Pro</a></span>
+                <span id="badge-anti-noshow" class="mono" style="font-size:.76rem;color:#7ee2a8;white-space:nowrap">🔔 Anti-no-show 24h/2h</span>
+                <span id="info-forfait-pro" class="mono" style="font-size:.8rem" hidden>🔔 Rappels anti-no-show : disponibles avec le <a href="forfaits.html">forfait Pro</a></span>
                 <input name="lien_avis_google" type="url" placeholder="Lien Avis Google (https://g.page/r/.../review)" maxlength="300">
                 <input name="lien_paiement" type="url" placeholder="Lien Acompte Stripe (https://buy.stripe.com/...)" maxlength="300">
                 <button type="submit" class="bouton bouton-contour-clair bouton-petit">Enregistrer liens auto</button>
@@ -159,14 +159,14 @@
             <div id="panneau-crm-natif" role="tabpanel" hidden>
               <form id="form-crm-natif" class="crm-barre-form">
                 <input name="nom" type="text" placeholder="Nom du client *" required maxlength="80">
-                <input name="telephone" type="tel" placeholder="TÃ©lÃ©phone" maxlength="20">
+                <input name="telephone" type="tel" placeholder="Téléphone" maxlength="20">
                 <input name="courriel" type="email" placeholder="Courriel" maxlength="120">
-                <input name="notes" type="text" placeholder="Note rapide (vÃ©hicule, besoinâ€¦)" maxlength="200">
+                <input name="notes" type="text" placeholder="Note rapide (véhicule, besoin…)" maxlength="200">
                 <button type="submit" class="bouton bouton-jaune bouton-petit">+ Ajouter client</button>
               </form>
               <div class="crm-barre-form">
-                <input id="recherche-crm-natif" type="search" placeholder="Rechercher un client par nom, tÃ©lÃ©phone ou noteâ€¦">
-                <button type="button" id="btn-importer-appelants" class="bouton bouton-contour-clair bouton-petit">Importer mes appelants rÃ©cents</button>
+                <input id="recherche-crm-natif" type="search" placeholder="Rechercher un client par nom, téléphone ou note…">
+                <button type="button" id="btn-importer-appelants" class="bouton bouton-contour-clair bouton-petit">Importer mes appelants récents</button>
               </div>
               <div id="liste-crm-natif" class="crm-liste"></div>
             </div>
@@ -176,7 +176,7 @@
             <img id="img-qr" alt="Code QR d'appel Alloreception.ca" style="width:130px;height:130px;background:#fff;padding:8px;border-radius:10px">
             <div style="flex:1;min-width:220px">
               <h3 style="margin:0 0 6px">Code QR imprimable &amp; bouton d'appel pour votre site web</h3>
-              <p style="margin:0 0 12px;opacity:.85;font-size:.92rem">Affichez ce code QR Ã  l'entrÃ©e ou ajoutez en 10 secondes le bouton Â« Parler maintenant Â» sur votre site web (WordPress, Wix, Shopifyâ€¦) pour appeler votre rÃ©ceptionniste virtuelle en un clic.</p>
+              <p style="margin:0 0 12px;opacity:.85;font-size:.92rem">Affichez ce code QR à l'entrée ou ajoutez en 10 secondes le bouton « Parler maintenant » sur votre site web (WordPress, Wix, Shopify…) pour appeler votre réceptionniste virtuelle en un clic.</p>
               <div style="display:flex;gap:10px;flex-wrap:wrap">
                 <button type="button" id="bouton-imprimer-qr" class="bouton bouton-jaune bouton-petit">Imprimer l'affiche</button>
                 <button type="button" id="bouton-copier-widget" class="bouton bouton-contour-clair bouton-petit">Copier le bouton d'appel</button>
@@ -186,15 +186,15 @@
           </div>
 
           <div id="bloc-relance-auto" hidden style="margin:24px 0;padding:18px;border:1px solid rgba(110,139,255,.32);border-radius:12px;background:rgba(110,139,255,.06)">
-            <p class="mono" style="margin:0 0 4px;color:#93C5FD">Pro &amp; Premium Â· Relances &amp; confirmations automatiques</p>
+            <p class="mono" style="margin:0 0 4px;color:#93C5FD">Pro &amp; Premium · Relances &amp; confirmations automatiques</p>
             <h3 style="margin:0 0 6px">Relancer vos clients inactifs, votre liste d'attente ou confirmer vos rendez-vous</h3>
-            <p style="margin:0 0 12px;opacity:.88;font-size:.9rem">VÃ©rifiez d'abord le nombre de clients admissibles (aperÃ§u sans rien envoyer), puis dÃ©clenchez l'envoi quand vous Ãªtes prÃªt.</p>
+            <p style="margin:0 0 12px;opacity:.88;font-size:.9rem">Vérifiez d'abord le nombre de clients admissibles (aperçu sans rien envoyer), puis déclenchez l'envoi quand vous êtes prêt.</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-              <button type="button" id="btn-apercu-inactifs" class="bouton bouton-contour-clair bouton-petit">AperÃ§u inactifs (&gt; 90 j)</button>
+              <button type="button" id="btn-apercu-inactifs" class="bouton bouton-contour-clair bouton-petit">Aperçu inactifs (&gt; 90 j)</button>
               <button type="button" id="btn-envoyer-inactifs" class="bouton bouton-jaune bouton-petit" hidden>Envoyer SMS aux inactifs</button>
-              <button type="button" id="btn-apercu-attente" class="bouton bouton-contour-clair bouton-petit">AperÃ§u liste d'attente</button>
+              <button type="button" id="btn-apercu-attente" class="bouton bouton-contour-clair bouton-petit">Aperçu liste d'attente</button>
               <button type="button" id="btn-envoyer-attente" class="bouton bouton-jaune bouton-petit" hidden>Alerter la liste d'attente</button>
-              <button type="button" id="btn-apercu-confirm" class="bouton bouton-contour-clair bouton-petit">AperÃ§u appels confirmation (24 h)</button>
+              <button type="button" id="btn-apercu-confirm" class="bouton bouton-contour-clair bouton-petit">Aperçu appels confirmation (24 h)</button>
               <button type="button" id="btn-lancer-confirm" class="bouton bouton-jaune bouton-petit" hidden>Lancer appels vocaux</button>
             </div>
             <p id="etat-relance-auto" class="note-compte" style="margin:0" hidden></p>
@@ -202,9 +202,9 @@
 
           <div id="bloc-parrainage" hidden style="margin:24px 0;padding:18px;border:1px solid rgba(52,211,153,.32);border-radius:12px;background:rgba(52,211,153,.06);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
             <div style="flex:1;min-width:220px">
-              <p class="mono" style="margin:0 0 4px;color:#34D399">Programme de parrainage Â· 100 min offertes chacun</p>
-              <h3 style="margin:0 0 6px">Recommandez un autre commerÃ§ant</h3>
-              <p style="margin:0 0 8px;opacity:.88;font-size:.92rem">DÃ¨s qu'un proche active un forfait payant avec votre lien, vous recevez <strong>tous les deux 100 minutes offertes</strong> (valeur 35 $).</p>
+              <p class="mono" style="margin:0 0 4px;color:#34D399">Programme de parrainage · 100 min offertes chacun</p>
+              <h3 style="margin:0 0 6px">Recommandez un autre commerçant</h3>
+              <p style="margin:0 0 8px;opacity:.88;font-size:.92rem">Dès qu'un proche active un forfait payant avec votre lien, vous recevez <strong>tous les deux 100 minutes offertes</strong> (valeur 35 $).</p>
               <p class="mono" id="lien-parrainage-texte" style="margin:0;font-size:.82rem;word-break:break-all;opacity:.9"></p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -215,40 +215,40 @@
 
           <!-- BONUS-28-FEV --><div class="promo-campagne-25j" style="margin:24px 0;padding:18px;border:1px solid rgba(250,204,21,.28);border-radius:12px;background:rgba(250,204,21,.06);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
             <div style="flex:1;min-width:220px">
-              <p class="mono" style="margin:0 0 4px;color:#FACC15">6 appels bonus de 2 min pour les 10 premiers clients, jusqu'au 28 fÃ©vrier 2027</p>
-              <h3 style="margin:0 0 6px">AprÃ¨s vos 3 premiers appels, rÃ©pondez Ã  3 questions</h3>
+              <p class="mono" style="margin:0 0 4px;color:#FACC15">6 appels bonus de 2 min pour les 10 premiers clients, jusqu'au 28 février 2027</p>
+              <h3 style="margin:0 0 6px">Après vos 3 premiers appels, répondez à 3 questions</h3>
               <ol style="margin:0 0 8px;padding-left:20px;opacity:.88;font-size:.92rem">
-                <li>Qu'est-ce qui a Ã©tÃ© difficile, de l'inscription jusqu'Ã  l'installation ?</li>
-                <li>Les messages reÃ§us Ã©taient-ils clairs et utiles ?</li>
-                <li>Qu'est-ce qui vous ferait passer Ã  un forfait payant ?</li>
+                <li>Qu'est-ce qui a été difficile, de l'inscription jusqu'à l'installation ?</li>
+                <li>Les messages reçus étaient-ils clairs et utiles ?</li>
+                <li>Qu'est-ce qui vous ferait passer à un forfait payant ?</li>
               </ol>
-              <p style="margin:0;opacity:.88;font-size:.92rem">En remerciement, nous ajoutons <strong>6 appels bonus de 2 min</strong>, valables 15 jours maximum. RÃ©pondez franchement : vos rÃ©ponses nous aident Ã  amÃ©liorer le service.</p>
+              <p style="margin:0;opacity:.88;font-size:.92rem">En remerciement, nous ajoutons <strong>6 appels bonus de 2 min</strong>, valables 15 jours maximum. Répondez franchement : vos réponses nous aident à améliorer le service.</p>
             </div>
-            <a href="contact.html?sujet=retour-experience" class="bouton bouton-jaune bouton-petit">RÃ©pondre aux 3 questions â†’</a>
+            <a href="contact.html?sujet=retour-experience" class="bouton bouton-jaune bouton-petit">Répondre aux 3 questions →</a>
           </div>
 
           <div id="bloc-app-mobile" style="margin:24px 0;padding:18px;border:1px solid rgba(96,165,250,.3);border-radius:12px;background:rgba(59,130,246,.07);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
             <div style="flex:1;min-width:220px">
-              <p class="mono" style="margin:0 0 4px;color:#93C5FD">Application mobile Â· Android &amp; iPhone (Apple)</p>
-              <h3 style="margin:0 0 6px">Installez Allo RÃ©ception sur votre tÃ©lÃ©phone</h3>
-              <p id="app-mobile-aide" style="margin:0;opacity:.88;font-size:.9rem"><strong>Android :</strong> cliquez sur le bouton ci-contre (ou menu Chrome â‹® â†’ Â« Installer l'application Â»).<br><strong>iPhone (Apple) :</strong> dans Safari, appuyez sur <strong>Partager</strong> (carrÃ© avec flÃ¨che) puis <strong>Â« Sur l'Ã©cran d'accueil Â»</strong> pour l'ouvrir en plein Ã©cran comme une vraie app.</p>
+              <p class="mono" style="margin:0 0 4px;color:#93C5FD">Application mobile · Android &amp; iPhone (Apple)</p>
+              <h3 style="margin:0 0 6px">Installez Allo Réception sur votre téléphone</h3>
+              <p id="app-mobile-aide" style="margin:0;opacity:.88;font-size:.9rem"><strong>Android :</strong> cliquez sur le bouton ci-contre (ou menu Chrome ⋮ → « Installer l'application »).<br><strong>iPhone (Apple) :</strong> dans Safari, appuyez sur <strong>Partager</strong> (carré avec flèche) puis <strong>« Sur l'écran d'accueil »</strong> pour l'ouvrir en plein écran comme une vraie app.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" class="bouton bouton-jaune bouton-petit" download>TÃ©lÃ©charger l'APK Android</a>
+              <a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" class="bouton bouton-jaune bouton-petit" download>Télécharger l'APK Android</a>
               <button type="button" id="bouton-installer-app" class="bouton bouton-contour-clair bouton-petit" hidden>Installer via navigateur</button>
             </div>
           </div>
 
           <div class="zone-2fa" id="zone-2fa" style="margin:24px 0;padding:18px;border:1px solid rgba(255,255,255,.12);border-radius:12px">
-            <h3>SÃ©curitÃ© du compte (double authentification 2FA)</h3>
-            <p id="etat-2fa">VÃ©rificationâ€¦</p>
+            <h3>Sécurité du compte (double authentification 2FA)</h3>
+            <p id="etat-2fa">Vérification…</p>
             <button type="button" id="bouton-2fa-activer" class="bouton bouton-contour-clair bouton-petit" hidden>Activer la double authentification (2FA)</button>
-            <button type="button" id="bouton-2fa-desactiver" class="bouton bouton-contour-clair bouton-petit" hidden>DÃ©sactiver la double authentification</button>
+            <button type="button" id="bouton-2fa-desactiver" class="bouton bouton-contour-clair bouton-petit" hidden>Désactiver la double authentification</button>
             <form id="form-2fa-ajout" class="formulaire" hidden style="margin-top:14px">
-              <p>Scannez ce code QR avec votre application d'authentification (Google Authenticator, Apple Mots de passe, 1Passwordâ€¦), puis entrez le code Ã  6 chiffres :</p>
+              <p>Scannez ce code QR avec votre application d'authentification (Google Authenticator, Apple Mots de passe, 1Password…), puis entrez le code à 6 chiffres :</p>
               <img id="qr-2fa" alt="Code QR 2FA" style="width:180px;height:180px;background:#fff;padding:8px;border-radius:8px">
               <p class="mono" style="font-size:.85rem">Code manuel : <span id="secret-2fa"></span></p>
-              <label>Code Ã  6 chiffres<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+              <label>Code à 6 chiffres<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
               <button type="submit" class="bouton bouton-jaune bouton-petit">Confirmer et activer</button>
             </form>
           </div>
@@ -256,9 +256,9 @@
           <div class="zone-danger">
             <button id="bouton-suppression" class="lien lien-danger">Supprimer mon compte</button>
             <form id="zone-suppression" class="formulaire" hidden>
-              <p>Cette action est <strong>dÃ©finitive</strong> : votre abonnement sera annulÃ©, toute minute supplÃ©mentaire dÃ©jÃ  consommÃ©e sera facturÃ©e immÃ©diatement, votre numÃ©ro sera libÃ©rÃ© et tous vos appels seront effacÃ©s. Tapez <strong>SUPPRIMER</strong> pour confirmer.</p>
+              <p>Cette action est <strong>définitive</strong> : votre abonnement sera annulé, toute minute supplémentaire déjà consommée sera facturée immédiatement, votre numéro sera libéré et tous vos appels seront effacés. Tapez <strong>SUPPRIMER</strong> pour confirmer.</p>
               <input name="confirmation" autocomplete="off" aria-label="Tapez SUPPRIMER pour confirmer">
-              <button type="submit" class="bouton bouton-danger">Supprimer dÃ©finitivement</button>
+              <button type="submit" class="bouton bouton-danger">Supprimer définitivement</button>
             </form>
           </div>
         </div>
@@ -271,30 +271,30 @@
     <div class="conteneur pied-grille">
       <div>
         <p class="logo">Allo<span>reception.ca</span></p>
-        <p>La rÃ©ceptionniste virtuelle des garages et PME de partout au Canada. Bilingue franÃ§ais-anglais sur tous les forfaits payants.</p>
+        <p>La réceptionniste virtuelle des garages et PME de partout au Canada. Bilingue français-anglais sur tous les forfaits payants.</p>
       </div>
       <div>
         <p class="pied-titre">Produit</p>
         <a href="solution.html">Solution</a><a href="forfaits.html">Forfaits</a><a href="garage.html">Garages</a><a href="clinique.html">Cliniques</a><a href="plombier.html">Plombiers</a><a href="agence.html">Agences</a><a href="videos.html">En images</a>      </div>
       <div>
         <p class="pied-titre">Aide</p>
-        <a href="faq.html">FAQ</a><a href="securite.html">SÃ©curitÃ© &amp; Loi 25</a><a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" download>App Android (APK)</a><a href="contact.html">Contact</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">ConfidentialitÃ©</a><a href="#" class="gerer-temoins">GÃ©rer les tÃ©moins</a>
+        <a href="faq.html">FAQ</a><a href="securite.html">Sécurité &amp; Loi 25</a><a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" download>App Android (APK)</a><a href="contact.html">Contact</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a><a href="#" class="gerer-temoins">Gérer les témoins</a>
       </div>
       <div>
-        <p class="pied-titre">RÃ©seaux</p>
+        <p class="pied-titre">Réseaux</p>
         <a href="https://www.youtube.com/@alloreception" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@alloreception.ca" target="_blank" rel="noopener">TikTok</a><a href="https://www.linkedin.com/company/alloreception/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.facebook.com/profile.php?id=61596422613652" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/alloreception613/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/17822233839" target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </div>
-    <p class="pied-bas">Â© 2026 Alloreception.ca â€” Canada Â· <a href="mailto:contact@alloreception.ca">contact@alloreception.ca</a></p>
-    <p class="pied-legal">ALLO RÃ‰CEPTION, entreprise individuelle enregistrÃ©e en Ontario, BIN 1001814814, Ottawa (Ontario)</p>
+    <p class="pied-bas">© 2026 Alloreception.ca — Canada · <a href="mailto:contact@alloreception.ca">contact@alloreception.ca</a></p>
+    <p class="pied-legal">ALLO RÉCEPTION, entreprise individuelle enregistrée en Ontario, BIN 1001814814, Ottawa (Ontario)</p>
   </footer>
 
   <div class="temoins" id="temoins" role="dialog" aria-labelledby="temoins-titre" hidden>
-    <p class="temoins-titre" id="temoins-titre">TÃ©moins (cookies)</p>
-    <p>Le site fonctionne sans tÃ©moins. Vous choisissez si on peut compter les visites et mesurer nos annonces. <a href="confidentialite.html#temoins-politique">En savoir plus</a></p>
+    <p class="temoins-titre" id="temoins-titre">Témoins (cookies)</p>
+    <p>Le site fonctionne sans témoins. Vous choisissez si on peut compter les visites et mesurer nos annonces. <a href="confidentialite.html#temoins-politique">En savoir plus</a></p>
     <div class="temoins-details" id="temoins-details" hidden>
-    <label class="temoins-choix"><input type="checkbox" data-temoin="stats"><span><strong>Statistiques (GoatCounter)</strong>Compter les visites pour amÃ©liorer le site. Aucune publicitÃ©.</span></label>
-    <label class="temoins-choix"><input type="checkbox" data-temoin="pub"><span><strong>PublicitÃ© (Meta)</strong>Le pixel Meta mesure nos annonces Facebook et Instagram et peut vous les montrer Ã  nouveau.</span></label>
+    <label class="temoins-choix"><input type="checkbox" data-temoin="stats"><span><strong>Statistiques (GoatCounter)</strong>Compter les visites pour améliorer le site. Aucune publicité.</span></label>
+    <label class="temoins-choix"><input type="checkbox" data-temoin="pub"><span><strong>Publicité (Meta)</strong>Le pixel Meta mesure nos annonces Facebook et Instagram et peut vous les montrer à nouveau.</span></label>
     </div>
     <div class="temoins-boutons">
       <button type="button" class="bouton bouton-contour" data-choix="refuse">Tout refuser</button>
@@ -309,38 +309,38 @@
       <div class="facture-modale-entete">
         <div>
           <p class="surtitre" style="margin:0">Facturation client</p>
-          <h3 id="facture-titre-modale">Facture / ReÃ§u prÃªt Ã  envoyer</h3>
+          <h3 id="facture-titre-modale">Facture / Reçu prêt à envoyer</h3>
         </div>
-        <button type="button" id="facture-btn-fermer" class="facture-fermer" aria-label="Fermer">âœ•</button>
+        <button type="button" id="facture-btn-fermer" class="facture-fermer" aria-label="Fermer">✕</button>
       </div>
       <div class="facture-feuille" id="facture-feuille">
         <div class="facture-feuille-haut">
           <div>
-            <h4 id="facture-entreprise">Allo RÃ©ception</h4>
+            <h4 id="facture-entreprise">Allo Réception</h4>
             <p id="facture-date" style="margin:4px 0 0;font-size:.84rem;color:#64748b"></p>
           </div>
           <span class="facture-badge-num" id="facture-numero">FAC-000000</span>
         </div>
         <div class="facture-lignes">
-          <div class="facture-ligne"><span>Client</span><strong id="facture-client">â€”</strong></div>
-          <div class="facture-ligne"><span>TÃ©lÃ©phone</span><strong id="facture-tel">â€”</strong></div>
-          <div class="facture-ligne"><span>Prestation</span><strong id="facture-service">â€”</strong></div>
+          <div class="facture-ligne"><span>Client</span><strong id="facture-client">—</strong></div>
+          <div class="facture-ligne"><span>Téléphone</span><strong id="facture-tel">—</strong></div>
+          <div class="facture-ligne"><span>Prestation</span><strong id="facture-service">—</strong></div>
         </div>
         <div class="facture-total">
           <span>Montant total</span>
-          <span id="facture-montant">Ã€ confirmer</span>
+          <span id="facture-montant">À confirmer</span>
         </div>
         <p class="facture-paiement-lien" id="facture-paiement-wrap" hidden>Paiement en ligne : <a id="facture-paiement-lien" href="#" target="_blank" rel="noopener"></a></p>
       </div>
       <div class="facture-actions">
-        <button type="button" id="facture-btn-imprimer" class="bouton bouton-jaune facture-btn-principal">ðŸ–¨ï¸ Imprimer / Enregistrer en PDF</button>
-        <button type="button" id="facture-btn-copier" class="bouton bouton-contour-clair">ðŸ“‹ Copier le message</button>
-        <a id="facture-btn-whatsapp" class="bouton bouton-contour-clair" href="#" target="_blank" rel="noopener" hidden>ðŸ“² Envoyer sur WhatsApp</a>
-        <button type="button" id="facture-btn-envoi-sms" class="bouton bouton-contour-clair" hidden>ðŸ’¬ Envoyer par texto</button>
-        <button type="button" id="facture-btn-envoi-courriel" class="bouton bouton-contour-clair" hidden>âœ‰ï¸ Envoyer par courriel</button>
+        <button type="button" id="facture-btn-imprimer" class="bouton bouton-jaune facture-btn-principal">🖨️ Imprimer / Enregistrer en PDF</button>
+        <button type="button" id="facture-btn-copier" class="bouton bouton-contour-clair">📋 Copier le message</button>
+        <a id="facture-btn-whatsapp" class="bouton bouton-contour-clair" href="#" target="_blank" rel="noopener" hidden>📲 Envoyer sur WhatsApp</a>
+        <button type="button" id="facture-btn-envoi-sms" class="bouton bouton-contour-clair" hidden>💬 Envoyer par texto</button>
+        <button type="button" id="facture-btn-envoi-courriel" class="bouton bouton-contour-clair" hidden>✉️ Envoyer par courriel</button>
       </div>
-      <p id="facture-note-tel" class="facture-feedback" hidden>Ajoutez le numÃ©ro du client pour lui envoyer la facture.</p>
-      <p id="facture-note-courriel" class="facture-feedback" hidden>Pour l'envoyer par courriel, ajoutez l'adresse du client dans le Carnet Clients (mÃªme numÃ©ro de tÃ©lÃ©phone).</p>
+      <p id="facture-note-tel" class="facture-feedback" hidden>Ajoutez le numéro du client pour lui envoyer la facture.</p>
+      <p id="facture-note-courriel" class="facture-feedback" hidden>Pour l'envoyer par courriel, ajoutez l'adresse du client dans le Carnet Clients (même numéro de téléphone).</p>
       <div id="facture-confirmation" class="facture-actions" hidden style="border-top:1px solid #CBD5E1;padding-top:12px">
         <p id="facture-confirmation-txt" style="margin:0 0 8px;width:100%"></p>
         <button type="button" id="facture-confirmer-oui" class="bouton bouton-jaune">Oui, envoyer</button>
