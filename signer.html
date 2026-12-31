@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'">
+  <title>Signature électronique — Alloreception.ca</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="stylesheet" href="style.css?v=79">
+  <style>
+    body{background:#070B1A;color:#E2E8F0;min-height:100dvh;padding:24px 14px;font-family:system-ui,-apple-system,sans-serif}
+    .sig-boite{max-width:720px;margin:0 auto;padding:24px;border-radius:14px;background:#0D142C;border:1px solid rgba(255,255,255,.12)}
+    .sig-doc{white-space:pre-wrap;padding:18px;border-radius:10px;background:#FFFFFF;color:#0F172A;line-height:1.58;margin:14px 0;font-size:.94rem}
+    .sig-pad{width:100%;max-width:480px;height:140px;background:#FFFFFF;border-radius:8px;border:2px solid #F5C542;touch-action:none;cursor:crosshair;display:block;margin:8px 0}
+    .sig-input{width:100%;max-width:360px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#070B1A;color:#FFFFFF;font-size:.9rem;margin:6px 0 12px}
+    .sig-statut{padding:8px 12px;border-radius:8px;background:rgba(245,197,66,.15);color:#FDE68A;font-size:.88rem}
+  </style>
+</head>
+<body>
+  <main class="sig-boite">
+    <p id="sig-ent" style="margin:0;font-size:.8rem;color:#F5C542;font-weight:700;text-transform:uppercase">Signature électronique sécurisée</p>
+    <h1 id="sig-titre" style="margin:6px 0 10px;font-size:1.35rem;color:#FFFFFF">Chargement du document…</h1>
+    <p id="sig-statut" class="sig-statut" hidden></p>
+    <div id="sig-doc" class="sig-doc" hidden></div>
+
+    <div id="sig-zone-signer" hidden>
+      <label style="display:block;font-size:.84rem;color:#CBD5E1">Votre nom complet *<br>
+        <input type="text" id="sig-nom" class="sig-input" maxlength="140" required>
+      </label>
+      <div style="font-size:.84rem;color:#CBD5E1">Dessinez votre signature ci-dessous (doigt ou souris) :</div>
+      <canvas id="sig-canvas" width="480" height="140" class="sig-pad"></canvas>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" id="btn-signer" class="bouton bouton-jaune bouton-petit">✓ Approuver et signer</button>
+        <button type="button" id="btn-effacer" class="bouton bouton-contour-clair bouton-petit">Effacer</button>
+      </div>
+    </div>
+
+    <div id="sig-preuve" hidden style="margin-top:14px">
+      <img id="sig-img" alt="Signature enregistrée" style="max-width:260px;background:#FFF;border-radius:6px;padding:6px">
+      <div style="margin-top:10px">
+        <button type="button" id="btn-imprimer" class="bouton bouton-jaune bouton-petit">📄 Imprimer / Enregistrer en PDF</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js?v=18"></script>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const cfg = window.ALLO_CONFIG || {};
+      const urlFn = (cfg.supabaseUrl || "").replace(/\/+$/, "") + "/functions/v1/pme-signer";
+      const jeton = new URLSearchParams(window.location.search).get("t") || "";
+      const c = $("sig-canvas"), ctx = c.getContext("2d");
+      ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.strokeStyle = "#0F172A";
+      let dessin = false, trace = false;
+
+      const pos = (e) => { const r = c.getBoundingClientRect(); return { x: ((e.clientX - r.left) * c.width) / r.width, y: ((e.clientY - r.top) * c.height) / r.height }; };
+      c.addEventListener("pointerdown", (e) => { dessin = true; trace = true; c.setPointerCapture(e.pointerId); const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+      c.addEventListener("pointermove", (e) => { if (!dessin) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+      c.addEventListener("pointerup", () => { dessin = false; });
+      $("btn-effacer").addEventListener("click", () => { ctx.clearRect(0, 0, c.width, c.height); trace = false; });
+      $("btn-imprimer").addEventListener("click", () => window.print());
+
+      const msg = (t) => { $("sig-statut").textContent = t; $("sig-statut").hidden = !t; };
+
+      async function charger() {
+        if (!jeton) { msg("Lien de signature manquant."); return; }
+        const r = await fetch(urlFn + "?t=" + encodeURIComponent(jeton));
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.ok) { msg(d.erreur || "Document introuvable."); return; }
+        const doc = d.document;
+        $("sig-ent").textContent = doc.entreprise_nom + " · Signature électronique";
+        $("sig-titre").textContent = doc.titre;
+        $("sig-doc").textContent = doc.contenu;
+        $("sig-doc").hidden = false;
+        $("sig-nom").value = doc.signataire_nom || "";
+        if (doc.statut === "signe") {
+          msg("Document signé par " + doc.signataire_nom + " le " + new Date(doc.signe_le).toLocaleString("fr-CA") + ".");
+          $("sig-img").src = doc.signature_data_url;
+          $("sig-preuve").hidden = false;
+        } else if (doc.statut === "en_attente") {
+          $("sig-zone-signer").hidden = false;
+        } else {
+          msg("Ce lien n'est plus actif.");
+        }
+      }
+
+      $("btn-signer").addEventListener("click", async () => {
+        const nom = $("sig-nom").value.trim();
+        if (!nom) { msg("Veuillez indiquer votre nom complet."); return; }
+        if (!trace) { msg("Veuillez dessiner votre signature dans le cadre blanc."); return; }
+        msg("Enregistrement de votre signature…");
+        const sig = c.toDataURL("image/png");
+        const r = await fetch(urlFn, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jeton, signataire_nom: nom, signature_data_url: sig }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.ok) { msg(d.erreur || "Erreur d'enregistrement."); return; }
+        $("sig-zone-signer").hidden = true;
+        $("sig-img").src = sig;
+        $("sig-preuve").hidden = false;
+        msg("Merci ! Document signé et horodaté le " + new Date(d.signe_le).toLocaleString("fr-CA") + ".");
+      });
+
+      charger();
+    })();
+  </script>
+</body>
+</html>

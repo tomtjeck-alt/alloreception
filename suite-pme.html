@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Suite PME — Alloreception.ca</title>
+  <meta name="description" content="Suite PME tout-en-un Allo Réception : CRM clients, devis & factures Canada, agenda, signatures à distance et tickets SAV.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#070B1A">
+  <link rel="stylesheet" href="style.css?v=79">
+  <link rel="stylesheet" href="attente.css?v=2">
+  <link rel="stylesheet" href="suite-pme.css?v=1">
+</head>
+<body data-page="suite-pme" class="pme-page">
+
+  <header class="entete">
+    <div class="conteneur entete-contenu">
+      <a href="/" class="logo"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo<span>reception.ca</span></a>
+      <nav class="menu" id="menu">
+        <a href="espace-client.html">Tableau de bord</a>
+        <a href="installation.html">Réglages</a>
+        <button type="button" id="btn-deconnexion" class="bouton bouton-contour-clair bouton-petit" hidden>Déconnexion</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pme-main">
+    <div id="bloc-attente" class="carte-compte bloc-attente" role="status">
+      <p>Ouverture de votre Suite PME…</p>
+    </div>
+
+    <section id="bloc-pme" class="pme-app" hidden>
+      <div class="pme-entete">
+        <div>
+          <h1 id="pme-nom-entreprise">Suite PME</h1>
+          <p class="pme-sous">CRM Clients · Devis &amp; Factures Canada · Agenda RDV · Signatures à distance · Tickets SAV</p>
+        </div>
+        <div class="pme-kpis">
+          <div class="pme-kpi"><strong id="kpi-clients">0</strong><span>Clients CRM</span></div>
+          <div class="pme-kpi"><strong id="kpi-factures">0 $</strong><span>Facturé / Devis</span></div>
+          <div class="pme-kpi"><strong id="kpi-rdv">0</strong><span>RDV à venir</span></div>
+          <div class="pme-kpi"><strong id="kpi-tickets">0</strong><span>Tickets ouverts</span></div>
+        </div>
+      </div>
+
+      <nav class="pme-onglets" role="tablist">
+        <button type="button" class="pme-onglet actif" data-onglet="crm">👥 CRM Clients</button>
+        <button type="button" class="pme-onglet" data-onglet="factures">🧾 Devis &amp; Factures</button>
+        <button type="button" class="pme-onglet" data-onglet="agenda">📅 Agenda &amp; RDV</button>
+        <button type="button" class="pme-onglet" data-onglet="signatures">✍️ Signatures à distance</button>
+        <button type="button" class="pme-onglet" data-onglet="tickets">🎫 Tickets SAV</button>
+      </nav>
+
+      <p id="pme-statut" class="pme-statut" role="status" hidden></p>
+
+      <!-- MODULE 1 : CRM CLIENTS -->
+      <section id="vue-crm" class="pme-vue">
+        <div class="pme-barre">
+          <input type="search" id="crm-recherche" placeholder="Rechercher un client, téléphone, courriel…">
+          <select id="crm-filtre-statut">
+            <option value="">Tous les statuts</option>
+            <option value="prospect">Prospect</option>
+            <option value="devis">Devis envoyé</option>
+            <option value="client">Client actif</option>
+            <option value="inactif">Inactif</option>
+          </select>
+          <button type="button" id="btn-crm-importer" class="bouton bouton-contour-clair bouton-petit">↻ Importer depuis mes appels</button>
+        </div>
+        <form id="form-crm" class="pme-carte-form">
+          <h3>+ Nouveau client</h3>
+          <div class="pme-grille-4">
+            <input type="text" id="crm-nom" placeholder="Nom complet *" required maxlength="160">
+            <input type="tel" id="crm-tel" placeholder="Téléphone" maxlength="40">
+            <input type="email" id="crm-courriel" placeholder="Courriel" maxlength="140">
+            <select id="crm-statut">
+              <option value="prospect">Prospect</option>
+              <option value="devis">Devis envoyé</option>
+              <option value="client" selected>Client actif</option>
+              <option value="inactif">Inactif</option>
+            </select>
+          </div>
+          <div class="pme-ligne-bas">
+            <input type="text" id="crm-notes" placeholder="Notes (véhicule, besoin, adresse…)" maxlength="500">
+            <button type="submit" class="bouton bouton-jaune bouton-petit">Ajouter au CRM</button>
+          </div>
+        </form>
+        <div id="liste-crm" class="pme-liste"></div>
+      </section>
+
+      <!-- MODULE 2 : DEVIS & FACTURES CANADA -->
+      <section id="vue-factures" class="pme-vue" hidden>
+        <form id="form-facture" class="pme-carte-form">
+          <h3>+ Nouveau devis / facture (TPS / TVQ / TVH automatique)</h3>
+          <div class="pme-grille-4">
+            <select id="fac-type">
+              <option value="devis">Devis</option>
+              <option value="facture" selected>Facture</option>
+            </select>
+            <input type="text" id="fac-client-nom" placeholder="Nom du client *" required maxlength="160">
+            <input type="email" id="fac-client-courriel" placeholder="Courriel client" maxlength="140">
+            <select id="fac-province">
+              <option value="QC" selected>Québec (TPS 5 % + TVQ 9,975 %)</option>
+              <option value="ON">Ontario (TVH 13 %)</option>
+              <option value="CA">Canada (TPS 5 %)</option>
+            </select>
+          </div>
+          <div class="pme-grille-4">
+            <input type="text" id="fac-desc" placeholder="Description du service * (ex. Changement d'huile synthétique)" required maxlength="200">
+            <input type="number" id="fac-qte" value="1" min="1" max="999" placeholder="Qté">
+            <input type="number" id="fac-prix" value="85" min="0" step="0.01" placeholder="Prix unitaire ($)">
+            <button type="submit" class="bouton bouton-jaune bouton-petit">Créer &amp; calculer taxes</button>
+          </div>
+        </form>
+        <div id="liste-factures" class="pme-liste"></div>
+      </section>
+
+      <!-- MODULE 3 : AGENDA & RENDEZ-VOUS -->
+      <section id="vue-agenda" class="pme-vue" hidden>
+        <form id="form-rdv" class="pme-carte-form">
+          <h3>+ Nouveau rendez-vous</h3>
+          <div class="pme-grille-4">
+            <input type="text" id="rdv-titre" placeholder="Objet du RDV * (ex. Pose de pneus)" required maxlength="180">
+            <input type="text" id="rdv-client" placeholder="Nom du client" maxlength="140">
+            <input type="tel" id="rdv-tel" placeholder="Téléphone client" maxlength="40">
+            <input type="datetime-local" id="rdv-debut" required>
+          </div>
+          <div class="pme-ligne-bas">
+            <select id="rdv-duree" style="max-width:140px">
+              <option value="30" selected>30 min</option>
+              <option value="45">45 min</option>
+              <option value="60">1 heure</option>
+              <option value="90">1 h 30</option>
+              <option value="120">2 heures</option>
+            </select>
+            <input type="text" id="rdv-notes" placeholder="Notes / adresse d'intervention" maxlength="300">
+            <button type="submit" class="bouton bouton-jaune bouton-petit">Planifier le RDV</button>
+          </div>
+        </form>
+        <div id="liste-agenda" class="pme-liste"></div>
+      </section>
+
+      <!-- MODULE 4 : SIGNATURES À DISTANCE -->
+      <section id="vue-signatures" class="pme-vue" hidden>
+        <form id="form-sig" class="pme-carte-form">
+          <h3>+ Nouvelle demande de signature à distance (façon Odoo Sign)</h3>
+          <div class="pme-grille-4">
+            <input type="text" id="sig-titre" placeholder="Titre du contrat / devis *" required maxlength="180">
+            <input type="text" id="sig-nom" placeholder="Nom du signataire *" required maxlength="140">
+            <input type="email" id="sig-courriel" placeholder="Courriel du signataire" maxlength="140">
+            <button type="submit" class="bouton bouton-jaune bouton-petit">Générer le lien à signer</button>
+          </div>
+          <textarea id="sig-contenu" rows="4" placeholder="Texte du devis, mandat ou contrat à approuver et signer par le client…" required maxlength="10000"></textarea>
+        </form>
+        <div id="liste-signatures" class="pme-liste"></div>
+      </section>
+
+      <!-- MODULE 5 : TICKETS SAV & URGENCES -->
+      <section id="vue-tickets" class="pme-vue" hidden>
+        <form id="form-ticket" class="pme-carte-form">
+          <h3>+ Nouveau ticket SAV / Urgence</h3>
+          <div class="pme-grille-4">
+            <input type="text" id="tic-titre" placeholder="Problème / demande * (ex. Fuite chauffe-eau)" required maxlength="180">
+            <input type="text" id="tic-client" placeholder="Nom du client" maxlength="140">
+            <input type="tel" id="tic-tel" placeholder="Téléphone client" maxlength="40">
+            <select id="tic-priorite">
+              <option value="basse">Priorité basse</option>
+              <option value="normale" selected>Priorité normale</option>
+              <option value="haute">Priorité haute</option>
+              <option value="urgente">🔴 Urgente</option>
+            </select>
+          </div>
+          <div class="pme-ligne-bas">
+            <input type="text" id="tic-assigne" placeholder="Assigné à (ex. Technicien)" maxlength="80" style="max-width:200px">
+            <input type="text" id="tic-desc" placeholder="Détails de l'intervention…" maxlength="600">
+            <button type="submit" class="bouton bouton-jaune bouton-petit">Créer le ticket</button>
+          </div>
+        </form>
+        <div id="liste-tickets" class="pme-liste"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="config.js?v=18"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
+  <script src="suite-pme.js?v=1"></script>
+</body>
+</html>
