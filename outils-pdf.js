@@ -21,10 +21,21 @@
     htmlPropre: "",
     texteBrut: "",
     pdfsFusion: [],
+    modifBytes: null,
+    modifNom: "document-signe.pdf",
+    modifDoc: null,
+    modifPage: 1,
+    modifTotal: 1,
+    modifAjouts: [], // { type: "signature"|"texte", page, xRatio, yRatio, dataUrl?, texte?, taille? }
+    sigTracee: false,
   };
 
   function estEquipe(email) {
     return typeof email === "string" && email.trim().toLowerCase().endsWith("@alloreception.ca");
+  }
+
+  function estFondateurCoffre(email) {
+    return typeof email === "string" && email.trim().toLowerCase() === "tjeck@alloreception.ca";
   }
 
   function afficherStatut(el, texte, type) {
@@ -70,7 +81,10 @@
       b.setAttribute("aria-selected", actif ? "true" : "false");
     });
     $("panneau-convertir").hidden = nom !== "convertir";
+    $("panneau-modifier").hidden = nom !== "modifier";
     $("panneau-fusionner").hidden = nom !== "fusionner";
+    $("panneau-coffre").hidden = nom !== "coffre";
+    if (nom === "coffre") chargerCoffre();
   }
 
   function viderConversion() {
@@ -384,6 +398,204 @@
       dessinerListeFusion();
       afficherStatut($("fusion-statut"), "", "");
     });
+
+    // ----- Atelier Signer / Modifier un PDF -----
+    const sigCanvas = $("canvas-signature");
+    const sigCtx = sigCanvas.getContext("2d");
+    sigCtx.lineWidth = 2.4;
+    sigCtx.lineCap = "round";
+    sigCtx.strokeStyle = "#0F172A";
+    let enTrainDeSigner = false;
+
+    const posCanvas = (canvas, ev) => {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: ((ev.clientX - r.left) * canvas.width) / r.width,
+        y: ((ev.clientY - r.top) * canvas.height) / r.height,
+      };
+    };
+    sigCanvas.addEventListener("pointerdown", (e) => {
+      enTrainDeSigner = true;
+      sigCanvas.setPointerCapture(e.pointerId);
+      const p = posCanvas(sigCanvas, e);
+      sigCtx.beginPath();
+      sigCtx.moveTo(p.x, p.y);
+      etat.sigTracee = true;
+    });
+    sigCanvas.addEventListener("pointermove", (e) => {
+      if (!enTrainDeSigner) return;
+      const p = posCanvas(sigCanvas, e);
+      sigCtx.lineTo(p.x, p.y);
+      sigCtx.stroke();
+    });
+    const finSig = () => { enTrainDeSigner = false; };
+    sigCanvas.addEventListener("pointerup", finSig);
+    sigCanvas.addEventListener("pointercancel", finSig);
+
+    $("btn-effacer-sig").addEventListener("click", () => {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      etat.sigTracee = false;
+    });
+
+    async function dessinerPageModif() {
+      if (!etat.modifDoc) return;
+      const page = await etat.modifDoc.getPage(etat.modifPage);
+      const viewport = page.getViewport({ scale: 1.45 });
+      const canvas = $("canvas-pdf-page");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext("2d");
+      await page.render({ canvasContext: ctx, viewport }).promise;
+
+      // Superposer les ajouts de cette page en aperçu
+      for (const a of etat.modifAjouts) {
+        if (a.page !== etat.modifPage) continue;
+        const x = a.xRatio * canvas.width;
+        const y = a.yRatio * canvas.height;
+        if (a.type === "masque") {
+          const w = canvas.width * 0.22;
+          const h = Math.max(18, Math.round(a.taille * 2.1));
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(x - w / 2, y - h / 2, w, h);
+          ctx.strokeStyle = "rgba(148,163,184,0.45)";
+          ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+        } else if (a.type === "texte") {
+          ctx.font = Math.round(a.taille * 1.45) + "px Helvetica, Arial, sans-serif";
+          ctx.fillStyle = "#0F172A";
+          ctx.fillText(a.texte, x, y);
+        } else if (a.type === "signature" && a.imgObj) {
+          const w = canvas.width * 0.24;
+          const h = (w * a.imgObj.height) / a.imgObj.width;
+          ctx.drawImage(a.imgObj, x - w / 2, y - h / 2, w, h);
+        }
+      }
+      $("modif-page-info").textContent = "Page " + etat.modifPage + " / " + etat.modifTotal;
+      $("btn-page-prec").disabled = etat.modifPage <= 1;
+      $("btn-page-suiv").disabled = etat.modifPage >= etat.modifTotal;
+      $("btn-annuler-ajout").disabled = etat.modifAjouts.length === 0;
+    }
+
+    async function chargerPdfModif(files) {
+      const f = files && files[0];
+      if (!f) return;
+      const statut = $("modif-statut");
+      try {
+        if (!window.pdfjsLib) throw new Error("Lecteur PDF indisponible.");
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+        afficherStatut(statut, "Ouverture du PDF sur votre appareil…", "");
+        const buf = await f.arrayBuffer();
+        etat.modifBytes = new Uint8Array(buf.slice(0));
+        etat.modifNom = nomSansExt(f.name) + "-signe.pdf";
+        etat.modifAjouts = [];
+        etat.modifPage = 1;
+        etat.modifDoc = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        etat.modifTotal = etat.modifDoc.numPages;
+        $("modif-atelier").hidden = false;
+        await dessinerPageModif();
+        afficherStatut(statut, "PDF prêt (" + f.name + "). Dessinez votre signature ou saisissez un texte, puis cliquez sur la page.", "ok");
+      } catch (err) {
+        afficherStatut(statut, "Impossible d'ouvrir ce PDF : " + (err && err.message ? err.message : "erreur inconnue"), "erreur");
+      }
+    }
+
+    $("champ-pdf-modif").addEventListener("change", (e) => { chargerPdfModif(e.target.files); e.target.value = ""; });
+    brancherZoneDepot($("zone-depot-modif"), chargerPdfModif);
+
+    $("canvas-pdf-page").addEventListener("click", (e) => {
+      if (!etat.modifDoc) return;
+      const canvas = $("canvas-pdf-page");
+      const r = canvas.getBoundingClientRect();
+      const xRatio = (e.clientX - r.left) / r.width;
+      const yRatio = (e.clientY - r.top) / r.height;
+      const mode = $("modif-mode").value;
+      const statut = $("modif-statut");
+
+      if (mode === "masque") {
+        const taille = Number($("modif-taille").value) || 12;
+        etat.modifAjouts.push({ type: "masque", page: etat.modifPage, xRatio, yRatio, taille });
+        dessinerPageModif();
+        afficherStatut(statut, "Zone masquée en blanc sur la page " + etat.modifPage + ". Vous pouvez maintenant écrire par-dessus.", "ok");
+      } else if (mode === "texte") {
+        const texte = $("modif-texte").value.trim();
+        if (!texte) {
+          afficherStatut(statut, "Écrivez d'abord le texte à placer dans le champ ci-dessus.", "erreur");
+          return;
+        }
+        const taille = Number($("modif-taille").value) || 12;
+        etat.modifAjouts.push({ type: "texte", page: etat.modifPage, xRatio, yRatio, texte, taille });
+        dessinerPageModif();
+        afficherStatut(statut, "Texte placé sur la page " + etat.modifPage + ".", "ok");
+      } else {
+        if (!etat.sigTracee) {
+          afficherStatut(statut, "Dessinez d'abord votre signature dans le cadre blanc ci-dessus.", "erreur");
+          return;
+        }
+        const dataUrl = sigCanvas.toDataURL("image/png");
+        const imgObj = new Image();
+        imgObj.onload = () => {
+          etat.modifAjouts.push({ type: "signature", page: etat.modifPage, xRatio, yRatio, dataUrl, imgObj });
+          dessinerPageModif();
+          afficherStatut(statut, "Signature placée sur la page " + etat.modifPage + ".", "ok");
+        };
+        imgObj.src = dataUrl;
+      }
+    });
+
+    $("btn-page-prec").addEventListener("click", () => {
+      if (etat.modifPage > 1) { etat.modifPage--; dessinerPageModif(); }
+    });
+    $("btn-page-suiv").addEventListener("click", () => {
+      if (etat.modifPage < etat.modifTotal) { etat.modifPage++; dessinerPageModif(); }
+    });
+    $("btn-annuler-ajout").addEventListener("click", () => {
+      etat.modifAjouts.pop();
+      dessinerPageModif();
+    });
+
+    $("btn-sauver-modif").addEventListener("click", async () => {
+      const statut = $("modif-statut");
+      if (!etat.modifBytes || !window.PDFLib) return;
+      try {
+        afficherStatut(statut, "Enregistrement du PDF signé…", "");
+        const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+        const pdfDoc = await PDFDocument.load(etat.modifBytes);
+        const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+        const pages = pdfDoc.getPages();
+
+        for (const a of etat.modifAjouts) {
+          const p = pages[a.page - 1];
+          if (!p) continue;
+          const { width, height } = p.getSize();
+          const x = a.xRatio * width;
+          const yPdf = height * (1 - a.yRatio);
+          if (a.type === "masque") {
+            const w = width * 0.22;
+            const h = Math.max(14, a.taille * 1.5);
+            p.drawRectangle({ x: x - w / 2, y: yPdf - h / 2, width: w, height: h, color: rgb(1, 1, 1) });
+          } else if (a.type === "texte") {
+            p.drawText(a.texte, { x, y: yPdf, size: a.taille, font, color: rgb(0.06, 0.09, 0.16) });
+          } else if (a.type === "signature" && a.dataUrl) {
+            const pngBytes = await fetch(a.dataUrl).then((res) => res.arrayBuffer());
+            const img = await pdfDoc.embedPng(pngBytes);
+            const w = width * 0.24;
+            const h = (w * img.height) / img.width;
+            p.drawImage(img, { x: x - w / 2, y: yPdf - h / 2, width: w, height: h });
+          }
+        }
+        const out = await pdfDoc.save();
+        const blob = new Blob([out], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const lien = document.createElement("a");
+        lien.href = url;
+        lien.download = assurerExtPdf(etat.modifNom);
+        lien.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        afficherStatut(statut, "PDF signé téléchargé : " + assurerExtPdf(etat.modifNom), "ok");
+      } catch (err) {
+        afficherStatut(statut, "Erreur lors de l'enregistrement : " + (err && err.message ? err.message : "erreur inconnue"), "erreur");
+      }
+    });
   }
 
   async function verifierAcces() {
@@ -401,10 +613,14 @@
       blocConnexion.hidden = true;
       blocOutils.hidden = false;
       btnDeco.hidden = false;
+      const accesCoffre = estFondateurCoffre(user.email);
+      $("onglet-coffre").hidden = !accesCoffre;
+      if (!accesCoffre) $("panneau-coffre").hidden = true;
     } else {
       blocOutils.hidden = true;
       blocConnexion.hidden = false;
       btnDeco.hidden = true;
+      $("onglet-coffre").hidden = true;
     }
   }
 
@@ -433,6 +649,110 @@
     if (sb) await sb.auth.signOut();
     verifierAcces();
   });
+
+  // ----- Coffre-fort privé (strictement tjeck@alloreception.ca, verrouillé par RLS Supabase) -----
+  async function chargerCoffre() {
+    if (!sb) return;
+    const statut = $("coffre-statut");
+    const ul = $("coffre-liste");
+    afficherStatut(statut, "Chargement du coffre-fort privé…", "");
+    const { data, error } = await sb
+      .from("coffre_documents")
+      .select("id, nom_fichier, categorie, chemin_stockage, taille_octets, cree_le")
+      .order("cree_le", { ascending: false });
+    if (error) {
+      afficherStatut(statut, "Coffre-fort non activé ou accès refusé.", "erreur");
+      return;
+    }
+    ul.textContent = "";
+    if (!data || !data.length) {
+      afficherStatut(statut, "Votre coffre-fort privé est vide. Déposez votre premier document ci-dessus.", "");
+      return;
+    }
+    afficherStatut(statut, data.length + " document(s) archivé(s) à Montréal (accès exclusif tjeck@alloreception.ca).", "ok");
+    data.forEach((doc) => {
+      const li = document.createElement("li");
+      li.className = "pdf-item";
+      const gauche = document.createElement("div");
+      const titre = document.createElement("strong");
+      titre.textContent = doc.nom_fichier + " ";
+      const meta = document.createElement("span");
+      meta.className = "pdf-item-meta";
+      meta.textContent = "[" + doc.categorie + "] · " + formaterTaille(doc.taille_octets || 0) + " · " + new Date(doc.cree_le).toLocaleDateString("fr-CA");
+      gauche.append(titre, meta);
+
+      const btns = document.createElement("div");
+      btns.className = "pdf-item-btns";
+      const bDl = document.createElement("button");
+      bDl.type = "button";
+      bDl.textContent = "Télécharger";
+      bDl.onclick = async () => {
+        const { data: blob, error: errDl } = await sb.storage.from("coffre-fondateur").download(doc.chemin_stockage);
+        if (errDl || !blob) {
+          afficherStatut(statut, "Impossible de télécharger ce document.", "erreur");
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = doc.nom_fichier;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      };
+      const bSup = document.createElement("button");
+      bSup.type = "button";
+      bSup.textContent = "Supprimer";
+      bSup.onclick = async () => {
+        if (!window.confirm("Supprimer définitivement « " + doc.nom_fichier + " » du coffre-fort ?")) return;
+        await sb.storage.from("coffre-fondateur").remove([doc.chemin_stockage]);
+        await sb.from("coffre_documents").delete().eq("id", doc.id);
+        chargerCoffre();
+      };
+      btns.append(bDl, bSup);
+      li.append(gauche, btns);
+      ul.appendChild(li);
+    });
+  }
+
+  $("btn-coffre-deposer").addEventListener("click", async () => {
+    if (!sb) return;
+    const inp = $("coffre-fichier");
+    const f = inp.files && inp.files[0];
+    const statut = $("coffre-statut");
+    if (!f) {
+      afficherStatut(statut, "Choisissez d'abord un fichier à archiver.", "erreur");
+      return;
+    }
+    if (f.size > 20 * 1024 * 1024) {
+      afficherStatut(statut, "Taille maximale : 20 Mo par fichier.", "erreur");
+      return;
+    }
+    const cat = $("coffre-categorie").value || "autres";
+    const nomSafe = f.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
+    const chemin = cat + "/" + Date.now() + "-" + nomSafe;
+    afficherStatut(statut, "Archivage sécurisé en cours…", "");
+    const { error: errUp } = await sb.storage.from("coffre-fondateur").upload(chemin, f, { upsert: false });
+    if (errUp) {
+      afficherStatut(statut, "Échec de l'archivage : " + errUp.message, "erreur");
+      return;
+    }
+    const { error: errDb } = await sb.from("coffre_documents").insert({
+      nom_fichier: f.name.slice(0, 180),
+      categorie: cat,
+      chemin_stockage: chemin,
+      taille_octets: f.size,
+      type_mime: f.type || "application/octet-stream",
+    });
+    if (errDb) {
+      await sb.storage.from("coffre-fondateur").remove([chemin]);
+      afficherStatut(statut, "Échec de l'enregistrement en base.", "erreur");
+      return;
+    }
+    inp.value = "";
+    chargerCoffre();
+  });
+
+  $("btn-coffre-actualiser").addEventListener("click", chargerCoffre);
 
   brancherInterface();
   verifierAcces();
