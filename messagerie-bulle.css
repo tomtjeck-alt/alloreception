@@ -57,16 +57,28 @@
 .bulle.grande .appel-videos {
   flex: 1; width: 100%; height: 100%; min-height: 0; max-height: none; aspect-ratio: auto; margin-top: 6px;
 }
-.bulle.grande .appel-videos #video-distante { width: 100%; height: 100%; object-fit: contain; }
+.bulle.grande .appel-videos #video-distante { width: 100%; height: 100%; object-fit: cover; }
 .bulle.grande .groupe-ecran {
   flex: 1; width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: contain;
 }
 /* Tout le monde remplit tout l'écran, sans jamais rester coincé à 420px. */
 .bulle.grande .groupe-grille[data-n] {
-  flex: 1; min-height: 0; width: 100%; height: 100%; max-width: none; margin-inline: auto; align-content: stretch;
+  position: relative; flex: 1; min-height: 0; width: 100%; height: 100%; max-width: none; margin-inline: auto; align-content: stretch;
 }
 .bulle.grande .groupe-grille[data-n="1"] {
   grid-template-columns: minmax(0, 1fr);
+}
+/* Mode 2 personnes façon WhatsApp : l'interlocuteur en plein écran, soi-même en vignette cliquable. */
+.bulle.grande .groupe-grille[data-n="2"]:not(.avec-epingle) {
+  display: block;
+}
+.bulle.grande .groupe-grille[data-n="2"]:not(.avec-epingle) .groupe-tuile:not(.moi) {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; border: 0; border-radius: 10px;
+}
+.bulle.grande .groupe-grille[data-n="2"]:not(.avec-epingle) .groupe-tuile.moi {
+  position: absolute; right: 12px; bottom: 12px; width: 22%; max-width: 190px; min-width: 112px;
+  height: auto; aspect-ratio: 16 / 9; z-index: 3; border: 2px solid #facc15;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 .bulle.grande .groupe-tuile {
   height: 100%; min-height: 0; aspect-ratio: auto;
@@ -78,24 +90,25 @@
   height: 96px; aspect-ratio: 16 / 9;
 }
 .bulle.grande .groupe-appel > .groupe-barre { margin-top: 8px; flex-shrink: 0; }
-/* Clic sur une vidéo : elle passe en grand, les autres restent visibles en petit. */
+/* Clic sur la petite vignette : elle passe en grand, l'autre passe en petit (façon WhatsApp). */
 .groupe-tuile, #video-locale, #video-distante { cursor: pointer; }
 .groupe-grille.avec-epingle {
-  display: flex !important; flex-wrap: wrap; gap: 8px; align-content: flex-start;
+  display: block !important; position: relative;
 }
 .groupe-grille.avec-epingle .groupe-tuile.epinglee {
-  order: -1; flex: 1 0 100%; height: calc(100dvh - 235px); min-height: 260px; aspect-ratio: auto;
-  border-color: #facc15;
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; border: 0; border-radius: 10px;
 }
 .groupe-grille.avec-epingle .groupe-tuile:not(.epinglee) {
-  flex: 0 0 160px; height: 92px; aspect-ratio: 16 / 9;
+  position: absolute; right: 12px; bottom: 12px; width: 22%; max-width: 190px; min-width: 112px;
+  height: auto; aspect-ratio: 16 / 9; z-index: 3; border: 2px solid #facc15;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 .appel-videos.local-grand #video-locale {
   position: absolute; inset: 0; right: 0; bottom: 0; width: 100%; height: 100%; max-width: none;
-  border-radius: 0; border: 0; object-fit: contain; z-index: 1; background: #040713;
+  border-radius: 0; border: 0; object-fit: cover; z-index: 1; background: #040713;
 }
 .appel-videos.local-grand #video-distante {
-  position: absolute; right: 12px; bottom: 12px; width: 22%; max-width: 210px; height: auto;
+  position: absolute; right: 12px; bottom: 12px; width: 22%; max-width: 210px; min-width: 112px; height: auto;
   aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; border: 2px solid #facc15;
   z-index: 3; background: #040713; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
@@ -113,5 +126,13 @@
   .bulle-poignee span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .bulle:not(.grande) .bulle-icone { width: 38px; }
   .bulle:not(.grande) #appel-statut, .bulle:not(.grande) #appel-duree { font-size: 0.78rem; margin: 0; }
-  .bulle.grande { inset: 0 !important; max-height: 100dvh; }
+  .bulle.grande { inset: 0 !important; width: 100vw !important; height: 100dvh !important; max-height: 100dvh; }
+  .bulle.grande .messagerie-appel, .bulle.grande .groupe-appel { padding: 4px 6px 8px; }
+  .bulle.grande .appel-videos { margin-top: 2px; border-radius: 8px; }
+  .bulle.grande #video-locale,
+  .bulle.grande .appel-videos.local-grand #video-distante,
+  .bulle.grande .groupe-grille[data-n="2"]:not(.avec-epingle) .groupe-tuile.moi,
+  .bulle.grande .groupe-grille.avec-epingle .groupe-tuile:not(.epinglee) {
+    width: 108px; max-width: 32vw; min-width: 96px; aspect-ratio: 3 / 4; right: 10px; bottom: 10px;
+  }
 }

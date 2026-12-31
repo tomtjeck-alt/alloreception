@@ -1102,8 +1102,8 @@
       let piste;
       try {
         const flux = type === "ecran"
-          ? await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false })
-          : await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 360 } } });
+          ? await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: false })
+          : await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280, min: 640 }, height: { ideal: 720, min: 360 }, frameRate: { ideal: 30, max: 30 }, facingMode: "user" } });
         piste = flux.getVideoTracks()[0];
       } catch (_) {
         dire(type === "ecran" ? "Partage d'écran annulé ou non permis." : "Aucune caméra trouvée ou autorisée.");
@@ -1150,7 +1150,7 @@
   function tuile(id) {
     let t = ui.tuiles.get(id);
     if (!t) {
-      const bloc = creer("figure", "groupe-tuile");
+      const bloc = creer("figure", "groupe-tuile" + (ctx && ctx.moi && id === ctx.moi.user_id ? " moi" : ""));
       const video = creer("video", "");
       video.autoplay = true;
       video.playsInline = true;
