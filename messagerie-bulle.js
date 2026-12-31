@@ -137,8 +137,11 @@
       if (b.fenetre || ouverture || panneau.hidden) return;
       ouverture = true;
       let f;
+      const partageActif = !!boite.querySelector(".avec-ecran, .ecran-distant");
       try {
-        f = await window.documentPictureInPicture.requestWindow({ width: 380, height: 330 });
+        f = await window.documentPictureInPicture.requestWindow(
+          partageActif ? { width: 960, height: 620 } : { width: 460, height: 360 }
+        );
       } catch (_) {
         return; // refusé par le navigateur : la bulle reste dans la page
       } finally {
@@ -172,6 +175,14 @@
     bDetacher.addEventListener("click", () => (b.fenetre ? rattacher() : detacher()));
     b.detacher = detacher;
     b.rattacher = rattacher;
+    b.agrandir = agrandir;
+
+    // Dès qu'un partage d'écran commence, on passe en plein écran automatiquement pour qu'il soit bien lisible.
+    new MutationObserver(() => {
+      if (!boite.hidden && !b.fenetre && boite.querySelector(".avec-ecran, .ecran-distant")) {
+        agrandir(true);
+      }
+    }).observe(panneau, { attributes: true, subtree: true, attributeFilter: ["class"] });
 
     // La bulle suit l'appel : elle s'ouvre et se ferme avec lui.
     const suivre = () => {
