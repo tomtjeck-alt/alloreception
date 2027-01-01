@@ -75,7 +75,7 @@ body.pme-page .entete .conteneur {
   padding: 12px 14px;
   border-radius: 12px;
   background: #111B3D;
-  border: 1.5px solid #F5C542;
+  border: 1.5px solid #FACC15;
   color: #F8FAFC;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
   font-size: 0.82rem;
@@ -89,11 +89,11 @@ body.pme-page .entete .conteneur {
   height: 0;
   border-left: 9px solid transparent;
   border-right: 9px solid transparent;
-  border-bottom: 10px solid #F5C542;
+  border-bottom: 10px solid #FACC15;
 }
 .pme-tour-titre {
   font-weight: 800;
-  color: #F5C542;
+  color: #FACC15;
   margin-bottom: 4px;
   font-size: 0.86rem;
 }
@@ -107,9 +107,9 @@ body.pme-page .entete .conteneur {
 .pme-tour-cible {
   position: relative;
   z-index: 9998;
-  outline: 2.5px solid #F5C542 !important;
+  outline: 2.5px solid #FACC15 !important;
   outline-offset: 3px;
-  box-shadow: 0 0 0 6px rgba(245, 197, 66, 0.25) !important;
+  box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.25) !important;
 }
 .pme-onglet {
   display: inline-flex;
@@ -149,10 +149,10 @@ body.pme-page .entete .conteneur {
 }
 .pme-pipe-etape:hover, .pme-pipe-etape.actif {
   transform: translateY(-2px);
-  border-color: #F5C542;
+  border-color: #FACC15;
 }
 .pme-pipe-etape.ok strong { color: #4ADE80; }
-.pme-pipe-etape.or strong { color: #F5C542; }
+.pme-pipe-etape.or strong { color: #FACC15; }
 .pme-pipe-lbl {
   font-size: 0.72rem;
   color: #94A3B8;
@@ -177,7 +177,7 @@ body.pme-page .entete .conteneur {
   display: block;
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #60A5FA, #F5C542);
+  background: linear-gradient(90deg, #60A5FA, #FACC15);
   transition: width 0.3s ease;
 }
 .pme-pipe-etape.ok .pme-pipe-bar i {
@@ -186,7 +186,7 @@ body.pme-page .entete .conteneur {
 @media (max-width: 720px) {
   .pme-pipeline { grid-template-columns: repeat(2, 1fr); }
 }
-  color: #F5C542;
+  color: #FACC15;
 }
 
 .pme-kpi span {
@@ -214,16 +214,16 @@ body.pme-page .entete .conteneur {
 }
 
 .pme-onglet.actif {
-  background: rgba(245, 197, 66, 0.18);
-  border-color: rgba(245, 197, 66, 0.55);
-  color: #F5C542;
+  background: rgba(250, 204, 21, 0.18);
+  border-color: rgba(250, 204, 21, 0.55);
+  color: #FACC15;
 }
 
 .pme-statut {
   margin: 0;
   padding: 8px 12px;
   border-radius: 8px;
-  background: rgba(245, 197, 66, 0.14);
+  background: rgba(250, 204, 21, 0.14);
   color: #FDE68A;
   font-size: 0.84rem;
 }
@@ -286,7 +286,7 @@ body.pme-page .entete .conteneur {
 .pme-carte-form h3 {
   margin: 0;
   font-size: 0.92rem;
-  color: #F5C542;
+  color: #FACC15;
 }
 
 .pme-grille-4 {
@@ -348,7 +348,7 @@ body.pme-page .entete .conteneur {
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 700;
-  background: rgba(245, 197, 66, 0.16);
+  background: rgba(250, 204, 21, 0.16);
   color: #FDE68A;
   margin-left: 6px;
 }

@@ -113,8 +113,8 @@ body.courriel-page .entete .conteneur {
 }
 
 .boite-dossier.actif {
-  background: rgba(245, 197, 66, 0.16);
-  color: #F5C542;
+  background: rgba(250, 204, 21, 0.16);
+  color: #FACC15;
   font-weight: 600;
 }
 
@@ -129,12 +129,12 @@ body.courriel-page .entete .conteneur {
 .boite-compteur:not(:empty) {
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(245, 197, 66, 0.2);
-  color: #F5C542;
+  background: rgba(250, 204, 21, 0.2);
+  color: #FACC15;
 }
 
 .boite-dossier.actif .boite-compteur:not(:empty) {
-  background: #F5C542;
+  background: #FACC15;
   color: #070B1A;
 }
 
@@ -185,7 +185,7 @@ body.courriel-page .entete .conteneur {
   margin: 6px 8px 0;
   padding: 6px 10px;
   border-radius: 8px;
-  background: rgba(245, 197, 66, 0.14);
+  background: rgba(250, 204, 21, 0.14);
   color: #FDE68A;
   font-size: 0.78rem;
 }
@@ -213,13 +213,13 @@ body.courriel-page .entete .conteneur {
 }
 
 .boite-item.non-lu {
-  border-left-color: #F5C542;
-  background: rgba(245, 197, 66, 0.05);
+  border-left-color: #FACC15;
+  background: rgba(250, 204, 21, 0.05);
 }
 
 .boite-item.selectionne {
-  background: rgba(245, 197, 66, 0.14);
-  border-left-color: #F5C542;
+  background: rgba(250, 204, 21, 0.14);
+  border-left-color: #FACC15;
 }
 
 .boite-avatar {
@@ -281,7 +281,7 @@ body.courriel-page .entete .conteneur {
 }
 
 .boite-item-etoile.actif {
-  color: #F5C542;
+  color: #FACC15;
 }
 
 .boite-item-corps {
@@ -365,14 +365,14 @@ body.courriel-page .entete .conteneur {
 }
 
 .boite-btn-principal {
-  background: rgba(245, 197, 66, 0.18);
-  border-color: rgba(245, 197, 66, 0.5);
+  background: rgba(250, 204, 21, 0.18);
+  border-color: rgba(250, 204, 21, 0.5);
   color: #FDE68A;
   font-weight: 600;
 }
 
 .boite-btn-principal:hover {
-  background: rgba(245, 197, 66, 0.28);
+  background: rgba(250, 204, 21, 0.28);
 }
 
 .boite-btn-danger:hover {
@@ -408,7 +408,7 @@ body.courriel-page .entete .conteneur {
 }
 
 .boite-carte-msg.dernier {
-  border-color: rgba(245, 197, 66, 0.28);
+  border-color: rgba(250, 204, 21, 0.28);
 }
 
 .boite-carte-meta {
@@ -448,7 +448,7 @@ body.courriel-page .entete .conteneur {
 .boite-carte-sig {
   margin-top: 14px;
   padding: 8px 12px;
-  border-left: 2px solid rgba(245, 197, 66, 0.55);
+  border-left: 2px solid rgba(250, 204, 21, 0.55);
   background: rgba(255, 255, 255, 0.03);
   border-radius: 0 6px 6px 0;
   font-size: 0.76rem;
@@ -510,8 +510,8 @@ body.courriel-page .entete .conteneur {
 .boite-puce-equipe {
   padding: 2px 7px;
   border-radius: 999px;
-  border: 1px solid rgba(245, 197, 66, 0.35);
-  background: rgba(245, 197, 66, 0.1);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: rgba(250, 204, 21, 0.1);
   color: #FDE68A;
   font-size: 0.7rem;
   cursor: pointer;

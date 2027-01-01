@@ -6,7 +6,7 @@
   padding: 13px 15px;
   border-radius: 12px;
   background: #111B3D;
-  border: 1.5px solid #F5C542;
+  border: 1.5px solid #FACC15;
   color: #F8FAFC;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
   font-family: system-ui, -apple-system, sans-serif;
@@ -22,15 +22,15 @@
 }
 .allo-tour-fleche.haut {
   top: -10px;
-  border-bottom: 10px solid #F5C542;
+  border-bottom: 10px solid #FACC15;
 }
 .allo-tour-fleche.bas {
   bottom: -10px;
-  border-top: 10px solid #F5C542;
+  border-top: 10px solid #FACC15;
 }
 .allo-tour-titre {
   font-weight: 800;
-  color: #F5C542;
+  color: #FACC15;
   margin-bottom: 5px;
   font-size: 0.87rem;
 }
@@ -54,16 +54,16 @@
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
 .allo-tour-btn-suivant {
-  background: #F5C542;
+  background: #FACC15;
   color: #070B1A;
-  border: 1px solid #F5C542;
+  border: 1px solid #FACC15;
 }
 .allo-tour-cible {
   position: relative;
   z-index: 9999;
-  outline: 2.5px solid #F5C542 !important;
+  outline: 2.5px solid #FACC15 !important;
   outline-offset: 3px;
-  box-shadow: 0 0 0 6px rgba(245, 197, 66, 0.28) !important;
+  box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.28) !important;
   border-radius: 8px;
 }
 .allo-tour-fab {
@@ -74,8 +74,8 @@
   padding: 8px 13px;
   border-radius: 999px;
   background: #111B3D;
-  color: #F5C542;
-  border: 1.5px solid rgba(245, 197, 66, 0.6);
+  color: #FACC15;
+  border: 1.5px solid rgba(250, 204, 21, 0.6);
   font-weight: 700;
   font-size: 0.8rem;
   cursor: grab;
@@ -89,7 +89,7 @@
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
 }
 .allo-tour-fab:hover {
-  background: #F5C542;
+  background: #FACC15;
   color: #070B1A;
 }
 @media print {

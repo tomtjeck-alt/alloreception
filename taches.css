@@ -28,14 +28,14 @@ body.taches-page .logo {
 }
 
 body.taches-page .logo span {
-  color: #f5c542;
+  color: #FACC15;
 }
 
 body.taches-page .logo .logo-icone {
   width: 24px;
   height: 24px;
   border-radius: 6px;
-  background: #f5c542;
+  background: #FACC15;
   color: #070b1a;
 }
 
@@ -2085,7 +2085,7 @@ body.taches-page.est-chrono .tache-chrono-mois-suivante {
 .taches-velocite-barre span {
   display: block;
   height: 100%;
-  background: #f5c542;
+  background: #FACC15;
 }
 
 .taches-burndown-zone {

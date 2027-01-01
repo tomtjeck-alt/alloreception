@@ -7,11 +7,11 @@
 }
 .grille-admin .stat:hover {
   transform: translateY(-2px);
-  border-color: rgba(245, 197, 66, 0.45);
+  border-color: rgba(250, 204, 21, 0.45);
 }
 .admin-nav a.actif {
-  background: linear-gradient(90deg, #F5C542, #FDE047);
+  background: linear-gradient(90deg, #FACC15, #FDE047);
   color: #070B1A;
   font-weight: 800;
-  border-color: #F5C542;
+  border-color: #FACC15;
 }

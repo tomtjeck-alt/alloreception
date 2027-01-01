@@ -75,28 +75,51 @@
   src: url("fonts/montserrat.woff2") format("woff2");
 }
 
-/* ===== Couleurs ===== */
+/* ===== Système de design — Couleurs, Espaces, Arrondis & Typographie (source unique) ===== */
 :root {
-  --fond: #070B1A;
-  --fond-2: #0B1128;
-  --carte: #0F1733;
-  --carte-2: #152043;
-  --bordure: rgba(255, 255, 255, 0.09);
-  --bordure-forte: rgba(255, 255, 255, 0.18);
+  /* Thème sombre (développeur) */
+  --fond: #0F172A;
+  --fond-2: #16213A;
+  --carte: #1E293B;
+  --carte-2: #172554;
+  --surface: #1E293B;
+  --bordure: rgba(203, 213, 225, 0.16);
+  --bordure-forte: rgba(203, 213, 225, 0.30);
   --titre: #FFFFFF;
-  --texte: #DCE3F2;
-  --texte-doux: #93A0BF;
+  --texte: #FFFFFF;
+  --texte-doux: #CBD5E1;
   --jaune: #FACC15;
-  --jaune-fonce: #EAB308;
+  --jaune-fonce: #FACC15;
+  --jaune-texte: #111827;
+  --cyan: #22D3EE;
+  --cyan-texte: #0F172A;
   --bleu-marque: #1E3A8A;
-  --bleu: #6E8BFF;          /* bleu lumineux pour liens et étiquettes */
-  --bleu-fonce: #0F1F4F;
-  --vert: #34D399;
-  --ombre: 0 16px 40px rgba(0, 0, 0, 0.35);
-  --ombre-forte: 0 30px 80px rgba(0, 0, 0, 0.55);
-  --lueur-jaune: 0 0 40px rgba(250, 204, 21, 0.25);
-  --lueur-bleue: 0 0 60px rgba(110, 139, 255, 0.25);
+  --bleu: #22D3EE;          /* liens & accents en thème sombre */
+  --bleu-fonce: #0F172A;
+  --info-fond: #1E3A8A;
+  --info-texte: #FFFFFF;
+  --vide-fond: #1E293B;
+  --vide-texte: #CBD5E1;
+  --vert: #86EFAC;
+  --ombre: 0 10px 28px rgba(15, 23, 42, 0.28);
+  --ombre-forte: 0 18px 44px rgba(15, 23, 42, 0.42);
+  --lueur-jaune: 0 0 32px rgba(250, 204, 21, 0.22);
+  --lueur-bleue: 0 0 40px rgba(34, 211, 238, 0.18);
+  /* Échelle d'espaces : 4, 8, 12, 16, 24, 32, 48 px */
+  --espace-1: 4px;
+  --espace-2: 8px;
+  --espace-3: 12px;
+  --espace-4: 16px;
+  --espace-6: 24px;
+  --espace-8: 32px;
+  --espace-12: 48px;
+  /* Échelle d'arrondis : 8, 12, 16, 999 px */
+  --rayon-champ: 8px;
+  --rayon-bouton: 12px;
+  --rayon-carte: 16px;
+  --rayon-pastille: 999px;
   --rayon: 16px;
+  /* Typographie locale */
   --police-titre: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
   --police-texte: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;

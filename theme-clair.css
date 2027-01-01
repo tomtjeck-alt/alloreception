@@ -38,12 +38,12 @@ body {
 
 .entete {
   background: rgba(18, 34, 76, 0.92) !important;
-  border-bottom: 1px solid rgba(245, 197, 66, 0.24) !important;
+  border-bottom: 1px solid rgba(250, 204, 21, 0.24) !important;
 }
 
 /* =========================================================
    2. MODE CLAIR — PALETTE OFFICIELLE FONDS CLAIRS (ZÉRO NOIR SUR BLEU)
-      Beige #FAF7F0 (#3B2F2F / #14532D) · Blanc #FFFFFF (#111827 / #4B5563 / #1D4ED8)
+      Beige #F5EBDC (#3B2F2F / #14532D) · Blanc #FFFFFF (#111827 / #4B5563 / #1D4ED8)
       Gris clair #F3F4F6 (#111827 / #1E3A8A) · Bleu ciel #BAE6FD (#1E3A8A / #111827)
       Rose pâle #FCE7F3 (#831843) · Jaune #FACC15 (#111827) · Orange #F97316 (#111827)
    ========================================================= */
@@ -214,7 +214,7 @@ html[data-theme="clair"] main small,
 html[data-theme="clair"] .boite-adresse,
 html[data-theme="clair"] .solma-carte-txt small,
 html[data-theme="clair"] .solma-kpi span {
-  color: #374151 !important;
+  color: #4B5563 !important;
 }
 html[data-theme="clair"] .surtitre,
 html[data-theme="clair"] .vb-live,
@@ -274,10 +274,10 @@ html[data-theme="clair"] .menu a.actif {
   color: #1E3A8A !important;
 }
 
-/* Messagerie & Boîte Courriel (Beige #FAF7F0 + Blanc #FFFFFF + Gris #F3F4F6 + Bleu ciel #BAE6FD) */
+/* Messagerie & Boîte Courriel (Beige #F5EBDC + Blanc #FFFFFF + Gris #F3F4F6 + Bleu ciel #BAE6FD) */
 html[data-theme="clair"] body.courriel-page,
 html[data-theme="clair"] .boite-app {
-  background: #FAF7F0 !important;
+  background: #F5EBDC !important;
 }
 html[data-theme="clair"] .boite-gauche,
 html[data-theme="clair"] .boite-liste-col,
@@ -402,8 +402,8 @@ html[data-theme="clair"] .allo-tour-btn-suivant {
 .btn-theme-toggle {
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(245, 197, 66, 0.48);
-  background: rgba(245, 197, 66, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.48);
+  background: rgba(250, 204, 21, 0.14);
   color: #FDE047;
   font-size: 0.76rem;
   font-weight: 700;
@@ -413,7 +413,7 @@ html[data-theme="clair"] .allo-tour-btn-suivant {
 }
 .btn-theme-toggle:hover {
   transform: translateY(-1px);
-  background: rgba(245, 197, 66, 0.24);
+  background: rgba(250, 204, 21, 0.24);
 }
 html[data-theme="clair"] .btn-theme-toggle {
   background: #BAE6FD !important;

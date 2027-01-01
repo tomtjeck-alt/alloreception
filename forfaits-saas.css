@@ -9,15 +9,15 @@
   box-shadow: 0 18px 42px rgba(7, 11, 26, 0.16);
 }
 .section-forfaits .forfait.forfait-vedette {
-  border: 2px solid #F5C542;
-  box-shadow: 0 18px 48px rgba(245, 197, 66, 0.22), 0 0 0 4px rgba(245, 197, 66, 0.12);
+  border: 2px solid #FACC15;
+  box-shadow: 0 18px 48px rgba(250, 204, 21, 0.22), 0 0 0 4px rgba(250, 204, 21, 0.12);
 }
 .section-forfaits .forfait.forfait-vedette .badge {
-  background: linear-gradient(90deg, #F5C542, #FDE047);
+  background: linear-gradient(90deg, #FACC15, #FDE047);
   color: #070B1A;
   font-weight: 800;
   letter-spacing: 0.03em;
-  box-shadow: 0 4px 12px rgba(245, 197, 66, 0.35);
+  box-shadow: 0 4px 12px rgba(250, 204, 21, 0.35);
 }
 
 /* Tableau comparatif rapide SaaS */
@@ -45,7 +45,7 @@
 }
 .cmp-entete span {
   font-size: 0.78rem;
-  color: #F5C542;
+  color: #FACC15;
   font-weight: 700;
 }
 .cmp-scroll {
@@ -76,7 +76,7 @@
   letter-spacing: 0.04em;
 }
 .cmp-table th.col-pro, .cmp-table td.col-pro {
-  background: rgba(245, 197, 66, 0.09);
+  background: rgba(250, 204, 21, 0.09);
   color: #FEF9C3;
   font-weight: 700;
 }

@@ -34,7 +34,7 @@ body[data-page="videos"] .video-carte:hover,
 .videos-grille article:hover,
 .carte-video:hover {
   transform: translateY(-4px);
-  border-color: rgba(245, 197, 66, 0.5) !important;
+  border-color: rgba(250, 204, 21, 0.5) !important;
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
 }
 
@@ -44,8 +44,8 @@ body[data-page="videos"] .video-carte:hover,
   position: relative;
   padding: 36px 22px 28px !important;
   border-radius: 14px;
-  background: radial-gradient(circle at 50% 0%, rgba(245, 197, 66, 0.08), rgba(13, 20, 44, 0.55) 65%);
-  border: 1px dashed rgba(245, 197, 66, 0.28);
+  background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.08), rgba(13, 20, 44, 0.55) 65%);
+  border: 1px dashed rgba(250, 204, 21, 0.28);
   text-align: center;
   color: #CBD5E1;
   font-size: 0.86rem;
@@ -61,9 +61,9 @@ body[data-page="videos"] .video-carte:hover,
   height: 42px;
   margin: 0 auto 12px;
   border-radius: 12px;
-  background: linear-gradient(145deg, rgba(245, 197, 66, 0.2), rgba(30, 58, 138, 0.35));
-  border: 1px solid rgba(245, 197, 66, 0.4);
-  color: #F5C542;
+  background: linear-gradient(145deg, rgba(250, 204, 21, 0.2), rgba(30, 58, 138, 0.35));
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  color: #FACC15;
   font-size: 1.15rem;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
@@ -105,13 +105,13 @@ body[data-page="equipe"] .grille-admin .stat {
 }
 body[data-page="equipe"] .grille-admin .stat:hover {
   transform: translateY(-2px);
-  border-color: rgba(245, 197, 66, 0.45);
+  border-color: rgba(250, 204, 21, 0.45);
 }
 body[data-page="equipe"] .admin-nav a.actif {
-  background: linear-gradient(90deg, #F5C542, #FDE047);
+  background: linear-gradient(90deg, #FACC15, #FDE047);
   color: #070B1A;
   font-weight: 800;
-  border-color: #F5C542;
+  border-color: #FACC15;
 }
 
 /* 6. Boîte courriel moderne façon Mailorant & Client Mail Page (courriel.html) */
@@ -127,8 +127,8 @@ body[data-page="courriel"] .boite-dossier:hover {
   transform: translateX(2px);
 }
 body[data-page="courriel"] .boite-dossier.actif {
-  background: linear-gradient(90deg, rgba(245, 197, 66, 0.2), rgba(245, 197, 66, 0.08));
-  box-shadow: inset 2px 0 0 #F5C542;
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.2), rgba(250, 204, 21, 0.08));
+  box-shadow: inset 2px 0 0 #FACC15;
 }
 body[data-page="courriel"] .boite-barre-recherche {
   background: rgba(15, 23, 51, 0.65);
@@ -143,8 +143,8 @@ body[data-page="courriel"] .boite-barre-recherche input {
 }
 body[data-page="courriel"] .boite-barre-recherche input:focus {
   outline: none;
-  border-color: rgba(245, 197, 66, 0.65);
-  box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.16);
+  border-color: rgba(250, 204, 21, 0.65);
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.16);
 }
 body[data-page="courriel"] .boite-liste {
   padding: 6px 0;
@@ -165,8 +165,8 @@ body[data-page="courriel"] .boite-item:hover {
   border-color: rgba(255, 255, 255, 0.14);
 }
 body[data-page="courriel"] .boite-item.non-lu {
-  border-left-color: #F5C542;
-  background: linear-gradient(90deg, rgba(245, 197, 66, 0.1), rgba(255, 255, 255, 0.03));
+  border-left-color: #FACC15;
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.1), rgba(255, 255, 255, 0.03));
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
 }
 body[data-page="courriel"] .boite-item.non-lu::after {
@@ -177,13 +177,13 @@ body[data-page="courriel"] .boite-item.non-lu::after {
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: #F5C542;
-  box-shadow: 0 0 8px rgba(245, 197, 66, 0.85);
+  background: #FACC15;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
 }
 body[data-page="courriel"] .boite-item.selectionne {
-  background: linear-gradient(135deg, rgba(245, 197, 66, 0.18), rgba(30, 58, 138, 0.22));
-  border-color: rgba(245, 197, 66, 0.45);
-  border-left-color: #F5C542;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.18), rgba(30, 58, 138, 0.22));
+  border-color: rgba(250, 204, 21, 0.45);
+  border-left-color: #FACC15;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
 }
 body[data-page="courriel"] .boite-avatar {
@@ -209,8 +209,8 @@ body[data-page="courriel"] .boite-vide {
   max-width: 420px;
   padding: 34px 24px;
   border-radius: 16px;
-  background: radial-gradient(circle at 50% 0%, rgba(245, 197, 66, 0.08), rgba(13, 20, 44, 0.55) 70%);
-  border: 1px dashed rgba(245, 197, 66, 0.28);
+  background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.08), rgba(13, 20, 44, 0.55) 70%);
+  border: 1px dashed rgba(250, 204, 21, 0.28);
 }
 
 /* 7. Listes nettes & animations douces (Asklepios / Lumora / Crypto Dashboard) */
@@ -234,11 +234,11 @@ body[data-page="taches"] .carte-tache {
 }
 body[data-page="suite-pme"] .pme-table tbody tr:hover,
 #admin table tbody tr:hover {
-  background: rgba(245, 197, 66, 0.06);
+  background: rgba(250, 204, 21, 0.06);
 }
 body[data-page="taches"] .carte-tache:hover {
   transform: translateY(-2px);
-  border-color: rgba(245, 197, 66, 0.42);
+  border-color: rgba(250, 204, 21, 0.42);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -271,8 +271,8 @@ body[data-page="taches"] .carte-tache:hover {
 }
 .allo-search-pill input:focus {
   outline: none;
-  border-color: rgba(245, 197, 66, 0.78) !important;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(245, 197, 66, 0.18) !important;
+  border-color: rgba(250, 204, 21, 0.78) !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(250, 204, 21, 0.18) !important;
 }
 .allo-googly {
   position: relative;
@@ -283,9 +283,9 @@ body[data-page="taches"] .carte-tache:hover {
   border-radius: 50%;
   border: 1px solid rgba(255, 250, 210, 0.78);
   background:
-    radial-gradient(110% 100% at 32% 20%, #FFF7AE 0%, #FDE047 30%, #F5C542 66%, #C98A0E 100%);
+    radial-gradient(110% 100% at 32% 20%, #FFF7AE 0%, #FDE047 30%, #FACC15 66%, #C98A0E 100%);
   box-shadow:
-    0 3px 10px rgba(245, 197, 66, 0.42),
+    0 3px 10px rgba(250, 204, 21, 0.42),
     0 1px 3px rgba(0, 0, 0, 0.45),
     inset 0 1.5px 2px rgba(255, 255, 255, 0.8),
     inset 0 -2px 4px rgba(146, 86, 4, 0.55);
@@ -306,7 +306,7 @@ body[data-page="taches"] .carte-tache:hover {
 .allo-googly:hover {
   transform: scale(1.08);
   box-shadow:
-    0 5px 14px rgba(245, 197, 66, 0.62),
+    0 5px 14px rgba(250, 204, 21, 0.62),
     0 2px 4px rgba(0, 0, 0, 0.5),
     inset 0 1.5px 3px rgba(255, 255, 255, 0.88),
     inset 0 -2px 4px rgba(146, 86, 4, 0.5);
@@ -479,7 +479,7 @@ body[data-page="appel"] .groupe-appel:not([hidden]) .groupe-grille.avec-epingle 
   height: auto !important;
   aspect-ratio: 3 / 4 !important;
   z-index: 4 !important;
-  border: 2px solid #F5C542 !important;
+  border: 2px solid #FACC15 !important;
   border-radius: 14px !important;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65) !important;
   cursor: pointer;
@@ -541,8 +541,8 @@ body[data-page="messagerie"] .msg-btn-plus {
   height: 26px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(245, 197, 66, 0.7);
-  background: linear-gradient(145deg, #FDE047, #F5C542);
+  border: 1px solid rgba(250, 204, 21, 0.7);
+  background: linear-gradient(145deg, #FDE047, #FACC15);
   color: #070B1A;
   font-size: 1.05rem;
   font-weight: 800;
@@ -551,12 +551,12 @@ body[data-page="messagerie"] .msg-btn-plus {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(245, 197, 66, 0.35);
+  box-shadow: 0 3px 10px rgba(250, 204, 21, 0.35);
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 body[data-page="messagerie"] .msg-btn-plus:hover {
   transform: scale(1.1);
-  box-shadow: 0 5px 14px rgba(245, 197, 66, 0.55);
+  box-shadow: 0 5px 14px rgba(250, 204, 21, 0.55);
 }
 body[data-page="messagerie"] .msg-menu-plus {
   position: absolute;
@@ -571,7 +571,7 @@ body[data-page="messagerie"] .msg-menu-plus {
   background: linear-gradient(145deg, rgba(15, 23, 51, 0.94), rgba(7, 11, 26, 0.98));
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(245, 197, 66, 0.38);
+  border: 1px solid rgba(250, 204, 21, 0.38);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
@@ -594,7 +594,7 @@ body[data-page="messagerie"] .msg-menu-plus-item {
   transition: background 0.14s ease, color 0.14s ease;
 }
 body[data-page="messagerie"] .msg-menu-plus-item:hover {
-  background: rgba(245, 197, 66, 0.18);
+  background: rgba(250, 204, 21, 0.18);
   color: #FDE047;
 }
 body[data-page="messagerie"] .msg-menu-plus-vide {
@@ -636,7 +636,7 @@ body.taches-page input[type="checkbox"] {
   height: 14px !important;
   min-width: 14px !important;
   min-height: 14px !important;
-  accent-color: #F5C542;
+  accent-color: #FACC15;
 }
 body.taches-page .tache-titre,
 body.taches-page .tache-nom,
