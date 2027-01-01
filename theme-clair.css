@@ -917,3 +917,44 @@ html:not([data-theme="clair"]) .section-claire,
   background: transparent !important;
 }
 @media print { body::before { display: none; } }
+
+/* =========================================================
+   8. LISIBILITÉ MODE CLAIR — CARTES ÉTAPES, INCLUS, SOLUTION & CALCULATEUR
+   ========================================================= */
+html[data-theme="clair"] .etapes li,
+html[data-theme="clair"] .sol-etapes li,
+html[data-theme="clair"] .cartes li,
+html[data-theme="clair"] .fonctions li,
+html[data-theme="clair"] .sol-inclus li,
+html[data-theme="clair"] .sol-colonne,
+html[data-theme="clair"] .sol-puces li {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid rgba(30, 58, 138, 0.16) !important;
+  border-radius: 16px;
+  color: #4B5563 !important;
+}
+html[data-theme="clair"] .etapes li h3,
+html[data-theme="clair"] .sol-etapes li h3,
+html[data-theme="clair"] .cartes li h3,
+html[data-theme="clair"] .fonctions li h3,
+html[data-theme="clair"] .sol-inclus li h3,
+html[data-theme="clair"] .sol-colonne-titre,
+html[data-theme="clair"] .sol-puces li {
+  color: #111827 !important;
+}
+html[data-theme="clair"] .etapes li p,
+html[data-theme="clair"] .sol-etapes li p,
+html[data-theme="clair"] .cartes li p,
+html[data-theme="clair"] .fonctions li p,
+html[data-theme="clair"] .sol-inclus li p {
+  color: #4B5563 !important;
+}
+html[data-theme="clair"] #calculateur .calc-gros,
+html[data-theme="clair"] #calculateur output,
+html[data-theme="clair"] #calc-perdu,
+html[data-theme="clair"] #calc-appels-val,
+html[data-theme="clair"] #calc-valeur-val,
+html[data-theme="clair"] #calc-ratio {
+  color: #1E3A8A !important;
+}

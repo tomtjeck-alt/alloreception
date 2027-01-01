@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="anim.css?v=18">
   <link rel="stylesheet" href="vitrine-bento.css?v=2">
   <link rel="stylesheet" href="forfaits-saas.css?v=1">
-  <link rel="stylesheet" href="theme-clair.css?v=9">
+  <link rel="stylesheet" href="theme-clair.css?v=10">
 </head>
 <body>
 
@@ -44,7 +44,7 @@
 
   <main>
 
-    <section class="hero hero-court">
+    <section class="hero hero-court" data-vue="grille">
       <div class="conteneur">
         <h1>Des prix simples, sans surprise</h1>
         <p class="sous-titre">Prix de lancement. Commencez gratuitement, sans carte. Forfaits payants : paiement dès le premier jour, sans engagement en mensuel, annulables en un clic, installation incluse.</p>
@@ -55,7 +55,7 @@
       </div>
     </section>
 
-    <section class="section section-claire section-forfaits">
+    <section class="section section-claire section-forfaits" data-vue="grille">
       <div class="conteneur">
         <div class="grille-forfaits grille-forfaits-5">
           <div class="forfait forfait-gratuit" id="gratuit">
@@ -149,7 +149,7 @@
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" data-vue="options">
       <div class="conteneur">
         <p class="surtitre">Options</p>
         <h2>Ajoutez seulement ce dont vous avez besoin</h2>
@@ -226,8 +226,9 @@
       </div>
     </section>
 
-    <section class="section section-claire">
+    <section class="section section-claire" data-vue="comparatif">
       <div class="conteneur">
+        <h2>Comparez les forfaits en détail</h2>
         <details class="detail-tableau"><summary>Comparer les forfaits en détail</summary>
         <p class="glisser-tableau" aria-hidden="true">Glissez le tableau pour voir toutes les colonnes</p>
         <div class="tableau-conteneur">
@@ -288,7 +289,7 @@
     </section>
 
     <!-- Grille Bento : Tout ce qui est inclus avec Allo Réception + Suite PME -->
-    <section class="vb-section" aria-label="Tout ce qui est inclus dans votre espace">
+    <section class="vb-section" aria-label="Tout ce qui est inclus dans votre espace" data-vue="grille">
       <div class="conteneur">
         <div class="vb-entete">
           <p class="surtitre">Tout-en-un · Sans coût caché</p>
@@ -306,7 +307,7 @@
       </div>
     </section>
 
-    <section class="section" id="guide-installation-forfaits">
+    <section class="section" id="guide-installation-forfaits" data-vue="installation">
       <div class="conteneur conteneur-etroit">
         <p class="surtitre">Installation guidée pas à pas</p>
         <h2>Comment se passe l'installation selon votre forfait ?</h2>
@@ -366,7 +367,7 @@
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" data-vue="questions">
       <div class="conteneur conteneur-etroit">
         <h2>Questions sur la facturation</h2>
         <details id="essai"><summary>Comment fonctionne le forfait Gratuit ?</summary><p>Votre réceptionniste prend vos 3 premiers appels de 3 min 20 s chacun (10 min au total, en français), sans carte bancaire. <span class="promo-campagne-25j"><!-- BONUS-28-FEV -->Offre spéciale : 6 appels bonus de 2 min pour les 10 premiers clients, jusqu'au 28 février 2027 (après vos 3 premiers appels, en échange de vos réponses à 3 questions courtes, valables 15 jours maximum). </span>Quand vous êtes prêt, vous passez au forfait payant de votre choix : le paiement commence ce jour-là, sans engagement en mensuel.</p></details>
@@ -376,7 +377,7 @@
       </div>
     </section>
 
-    <section class="section cta-final">
+    <section class="section cta-final" data-vue="questions">
       <div class="conteneur">
         <h2>Un besoin particulier ou plusieurs succursales ?</h2>
         <div class="boutons-centre">
@@ -517,7 +518,7 @@
 
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <script src="config.js?v=20"></script>
-  <script src="script.js?v=46"></script>
+  <script src="script.js?v=47"></script>
   <script src="assistant.js?v=27"></script>
   <script src="anim.js?v=28"></script>
   <script src="paiement.js?v=8"></script>

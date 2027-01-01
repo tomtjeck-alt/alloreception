@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="assistant.css?v=20">
   <link rel="stylesheet" href="anim.css?v=18">
   <link rel="stylesheet" href="solution-promo.css?v=1">
-  <link rel="stylesheet" href="theme-clair.css?v=9">
+  <link rel="stylesheet" href="theme-clair.css?v=10">
 </head>
 <body>
 
@@ -43,7 +43,7 @@
   <main>
 
     <!-- 1. La promesse -->
-    <section class="hero hero-court hero-fondu parallaxe-zone sol-hero">
+    <section class="hero hero-court hero-fondu parallaxe-zone sol-hero" data-vue="metiers">
       <div class="parallaxe-media">
         <img src="solution-bureau.jpg" alt="Réceptionniste souriante portant un casque à son bureau d'accueil" width="1376" height="768" loading="eager" decoding="async" class="parallaxe-img">
       </div>
@@ -65,7 +65,7 @@
     </section>
 
     <!-- 2. Le problème, puis la réponse -->
-    <section class="section">
+    <section class="section" data-vue="probleme">
       <div class="conteneur">
         <div class="sol-entete">
           <p class="surtitre">Le problème</p>
@@ -94,7 +94,7 @@
     </section>
 
     <!-- 3. Comment ça marche -->
-    <section class="section section-claire">
+    <section class="section section-claire" data-vue="comment">
       <div class="conteneur">
         <div class="sol-entete">
           <p class="surtitre">Comment ça marche</p>
@@ -173,7 +173,7 @@
     </section>
 
     <!-- 4. Démo animée complète en 5 scènes (tous les services Allo Réception) -->
-    <section class="section" id="video-promo">
+    <section class="section" id="video-promo" data-vue="video">
       <div class="conteneur sp-wrap">
         <div class="sol-entete" style="margin-bottom:20px">
           <p class="surtitre">Présentation interactive · 1 minute</p>
@@ -278,7 +278,7 @@
     </section>
 
     <!-- 5. Ce qui est inclus -->
-    <section class="section section-claire">
+    <section class="section section-claire" data-vue="inclus metiers">
       <div class="conteneur">
         <div class="sol-entete">
           <p class="surtitre">Inclus</p>
@@ -294,7 +294,7 @@
     </section>
 
     <!-- 6. Comment démarrer -->
-    <section class="section">
+    <section class="section" data-vue="etapes">
       <div class="conteneur">
         <div class="sol-entete">
           <p class="surtitre">Pour démarrer</p>
@@ -309,7 +309,7 @@
     </section>
 
     <!-- 7. Passer à l'action -->
-    <section class="section cta-final">
+    <section class="section cta-final" data-vue="etapes metiers">
       <div class="conteneur">
         <h2>Votre réceptionniste vous attend</h2>
         <p>Forfait Gratuit : 3 appels gratuits de 3 min 20 s, sans carte<span class="promo-campagne-25j"><!-- BONUS-28-FEV -->, plus 6 appels bonus de 2 min pour les 10 premiers clients, jusqu'au 28 février 2027</span>. Ensuite, dès 33 $/mois, sans engagement en mensuel.</p>
@@ -359,7 +359,7 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=46"></script>
+  <script src="script.js?v=47"></script>
   <script src="assistant.js?v=27"></script>
   <script src="anim.js?v=28"></script>
   <script>
