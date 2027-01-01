@@ -5,24 +5,25 @@ body.pme-page {
   flex-direction: column;
   background: #070B1A;
   color: #E2E8F0;
+  font-size: 13.5px;
 }
 
 body.pme-page .entete .conteneur {
   max-width: none;
-  padding-inline: 16px;
+  padding-inline: 14px;
 }
 
 .pme-main {
   flex: 1 1 auto;
-  padding: 18px 16px 48px;
+  padding: 12px 14px 40px;
 }
 
 .pme-app {
-  max-width: 1160px;
+  max-width: 1140px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .pme-entete {
@@ -30,39 +31,86 @@ body.pme-page .entete .conteneur {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .pme-entete h1 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: 1.15rem;
+  font-weight: 700;
   color: #FFFFFF;
 }
 
 .pme-sous {
-  margin: 3px 0 0;
-  font-size: 0.84rem;
+  margin: 2px 0 0;
+  font-size: 0.78rem;
   color: #94A3B8;
 }
 
 .pme-kpis {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .pme-kpi {
-  padding: 8px 14px;
-  border-radius: 10px;
+  padding: 6px 11px;
+  border-radius: 8px;
   background: #0D142C;
   border: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   flex-direction: column;
-  min-width: 112px;
+  min-width: 96px;
 }
 
 .pme-kpi strong {
-  font-size: 1.05rem;
+  font-size: 0.94rem;
+}
+
+/* Visite guidée interactive (flèche dorée 1re ouverture) */
+.pme-tour-bulle {
+  position: fixed;
+  z-index: 9999;
+  max-width: 320px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #111B3D;
+  border: 1.5px solid #F5C542;
+  color: #F8FAFC;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.pme-tour-fleche {
+  position: absolute;
+  top: -10px;
+  left: 24px;
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-bottom: 10px solid #F5C542;
+}
+.pme-tour-titre {
+  font-weight: 800;
+  color: #F5C542;
+  margin-bottom: 4px;
+  font-size: 0.86rem;
+}
+.pme-tour-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.pme-tour-cible {
+  position: relative;
+  z-index: 9998;
+  outline: 2.5px solid #F5C542 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(245, 197, 66, 0.25) !important;
+}
   color: #F5C542;
 }
 

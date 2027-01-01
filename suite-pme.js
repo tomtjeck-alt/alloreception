@@ -557,6 +557,7 @@
         titre: $("sig-titre").value.trim(),
         signataire_nom: $("sig-nom").value.trim(),
         signataire_courriel: courrielSig,
+        expediteur_courriel: etat.courrielUser || "",
         contenu: contenuTxt,
         pdf_nom: pdfNom,
         pdf_data_url: pdfDataUrl,
@@ -598,6 +599,68 @@
       await sb.auth.signOut();
       window.location.href = "connexion.html";
     });
+    if ($("btn-guide-pme")) {
+      $("btn-guide-pme").addEventListener("click", () => lancerVisiteGuidee(true));
+    }
+  }
+
+  // ----- VISITE GUIDÉE AVEC FLÈCHE DORÉE (1re ouverture + bouton ❓ Guide) -----
+  function lancerVisiteGuidee(forcer) {
+    try {
+      if (!forcer && localStorage.getItem("allo_pme_guide_vu") === "1") return;
+    } catch (_) {}
+    const etapes = [
+      { sel: '.pme-onglet[data-onglet="crm"]', titre: "1/5 · 👥 CRM Clients", txt: "Centralisez vos clients ici et importez en 1 clic les personnes qui ont appelé votre réceptionniste IA." },
+      { sel: '.pme-onglet[data-onglet="factures"]', titre: "2/5 · 🧾 Devis & Factures Canada", txt: "Créez un devis ou une facture avec calcul automatique TPS/TVQ (Québec) ou TVH (Ontario) et téléchargez le PDF en 1 clic." },
+      { sel: '.pme-onglet[data-onglet="agenda"]', titre: "3/5 · 📅 Agenda & Rendez-vous", txt: "Planifiez vos rendez-vous clients et exportez-les dans Google Calendar, Outlook ou Apple Calendar (.ics)." },
+      { sel: '.pme-onglet[data-onglet="signatures"]', titre: "4/5 · ✍️ Signatures (façon DocuSign)", txt: "Joignez un contrat PDF, envoyez-le par courriel : le client suit la flèche jaune pour signer sur le PDF et les copies certifiées reviennent automatiquement." },
+      { sel: '.pme-onglet[data-onglet="tickets"]', titre: "5/5 · 🎫 Tickets SAV & Urgences", txt: "Suivez les urgences et demandes clients par priorité et assignez-les à votre équipe." },
+    ];
+    let idx = 0;
+    document.querySelectorAll(".pme-tour-bulle").forEach((el) => el.remove());
+    document.querySelectorAll(".pme-tour-cible").forEach((el) => el.classList.remove("pme-tour-cible"));
+
+    const bulle = document.createElement("div");
+    bulle.className = "pme-tour-bulle";
+    document.body.appendChild(bulle);
+
+    function fermer() {
+      document.querySelectorAll(".pme-tour-cible").forEach((el) => el.classList.remove("pme-tour-cible"));
+      bulle.remove();
+      try { localStorage.setItem("allo_pme_guide_vu", "1"); } catch (_) {}
+    }
+
+    function afficherEtape() {
+      document.querySelectorAll(".pme-tour-cible").forEach((el) => el.classList.remove("pme-tour-cible"));
+      const et = etapes[idx];
+      const cible = document.querySelector(et.sel);
+      if (!cible) { fermer(); return; }
+      cible.classList.add("pme-tour-cible");
+      cible.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const r = cible.getBoundingClientRect();
+      const left = Math.max(12, Math.min(window.innerWidth - 332, r.left));
+      bulle.style.top = (r.bottom + 12) + "px";
+      bulle.style.left = left + "px";
+      const flecheX = Math.max(16, Math.min(280, r.left + r.width / 2 - left - 9));
+
+      bulle.innerHTML =
+        '<div class="pme-tour-fleche" style="left:' + flecheX + 'px"></div>' +
+        '<div class="pme-tour-titre">' + et.titre + "</div>" +
+        "<div>" + et.txt + "</div>" +
+        '<div class="pme-tour-actions">' +
+        '<button type="button" id="tour-passer" class="bouton bouton-contour-clair bouton-petit">Passer</button>' +
+        '<button type="button" id="tour-suivant" class="bouton bouton-jaune bouton-petit">' + (idx === etapes.length - 1 ? "✓ C'est parti !" : "Suivant →") + "</button>" +
+        "</div>";
+
+      $("tour-passer").onclick = fermer;
+      $("tour-suivant").onclick = () => {
+        idx++;
+        if (idx >= etapes.length) fermer();
+        else afficherEtape();
+      };
+    }
+
+    afficherEtape();
   }
 
   async function init() {
@@ -619,6 +682,7 @@
       $("bloc-attente").textContent = "Aucun espace entreprise associé à ce compte.";
       return;
     }
+    etat.courrielUser = (user.email || "").toLowerCase();
     etat.entreprise = ent;
     $("pme-nom-entreprise").textContent = "Suite PME — " + ent.nom;
     $("bloc-attente").hidden = true;
@@ -626,6 +690,7 @@
     $("btn-deconnexion").hidden = false;
     brancherFormulaires();
     await toutCharger();
+    setTimeout(() => lancerVisiteGuidee(false), 350);
   }
 
   init();
