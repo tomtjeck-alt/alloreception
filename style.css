@@ -127,14 +127,13 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; background: var(--fond); font-size: 14.5px; }
+html { scroll-behavior: smooth; background: var(--fond); font-size: 16px; }
 
 body {
   margin: 0;
   font-family: var(--police-texte);
-  font-size: 14px;
-  line-height: 1.55;
-  word-spacing: 0.08em;
+  font-size: 16px;
+  line-height: 1.5;
   color: var(--texte);
   background: var(--fond);
   min-height: 100vh;
@@ -143,6 +142,37 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+/* Outils internes : densité confortable (jamais moins de 13 px) */
+body[data-page="messagerie"],
+body[data-page="courriel"],
+body[data-page="equipe"],
+body[data-page="taches"],
+body[data-page="admin"],
+body[data-page="suite-pme"],
+body[data-page="espace-client"],
+body[data-page="outils-pdf"] {
+  font-size: 14px;
+  line-height: 1.5;
+}
+main > section p:not(.surtitre):not(.mono),
+.conteneur-etroit p {
+  max-width: 70ch;
+}
+/* Blocs de code (style développeur officiel) */
+pre,
+code.bloc-code {
+  font-family: var(--mono);
+  background: #0F172A;
+  color: #FFFFFF;
+  border-radius: var(--rayon-champ);
+  padding: var(--espace-3) var(--espace-4);
+  overflow-x: auto;
+  line-height: 1.5;
+}
+pre .code-kw { color: #22D3EE; }
+pre .code-str { color: #86EFAC; }
+pre .code-num { color: #FDBA74; }
+pre .code-com { color: #CBD5E1; }
 main { flex: 1; }
 a { color: var(--bleu); }
 

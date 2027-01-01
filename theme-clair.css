@@ -54,14 +54,14 @@ html[data-theme="clair"] {
   --carte: #FFFFFF;
   --carte-2: #F3F4F6;
   --surface: #F3F4F6;
-  --bleu-fonce: #F3F4F6;
+  --bleu-fonce: #111827;
   --bleu-marque: #1E3A8A;
   --bleu: #1D4ED8;
   --titre: #111827;
   --texte: #3B2F2F;
   --texte-doux: #4B5563;
   --jaune: #FACC15;
-  --jaune-fonce: #F97316;
+  --jaune-fonce: #FACC15;
   --vert: #14532D;
   --bordure: rgba(30, 58, 138, 0.14);
   --bordure-forte: rgba(30, 58, 138, 0.28);
@@ -93,8 +93,49 @@ html[data-theme="clair"] #admin {
 html[data-theme="clair"] .section-claire {
   background: rgba(243, 244, 246, 0.85) !important;
 }
+/* Étape 2 : Dégradés photo/vidéo (opaque côté texte, transparent côté image ; haut->bas sur téléphone) */
 html[data-theme="clair"] .section-bureau-voile {
-  background: rgba(250, 247, 240, 0.86) !important;
+  background: linear-gradient(
+    90deg,
+    rgba(245, 235, 220, 0.94) 0%,
+    rgba(245, 235, 220, 0.72) 42%,
+    rgba(245, 235, 220, 0.08) 76%,
+    rgba(245, 235, 220, 0) 100%
+  ) !important;
+}
+html[data-theme="clair"] .hero-fondu .parallaxe-img {
+  opacity: 0.72;
+}
+html[data-theme="clair"] .hero-fondu-voile,
+html[data-theme="clair"] .sol-hero .hero-fondu-voile {
+  background: linear-gradient(
+    90deg,
+    rgba(245, 235, 220, 0.94) 0%,
+    rgba(245, 235, 220, 0.68) 48%,
+    rgba(245, 235, 220, 0.12) 100%
+  ) !important;
+}
+@media (max-width: 900px) {
+  html[data-theme="clair"] .section-bureau-voile,
+  html[data-theme="clair"] .hero-fondu-voile,
+  html[data-theme="clair"] .sol-hero .hero-fondu-voile {
+    background: linear-gradient(
+      180deg,
+      rgba(245, 235, 220, 0) 0%,
+      rgba(245, 235, 220, 0.38) 40%,
+      rgba(245, 235, 220, 0.94) 78%
+    ) !important;
+  }
+}
+/* Étape 3 : Marge intérieure 20-32px + coins 16px sur les cartes qui n'avaient pas de padding */
+html[data-theme="clair"] .section-bureau-carte {
+  padding: 28px 32px;
+  border-radius: 16px;
+}
+@media (max-width: 640px) {
+  html[data-theme="clair"] .section-bureau-carte {
+    padding: 20px;
+  }
 }
 
 /* Cartes Blanc #FFFFFF -> texte #111827, #4B5563, bleu #1D4ED8 */
@@ -355,11 +396,13 @@ html[data-theme="clair"] .pme-onglet.actif,
 html[data-theme="clair"] .admin-nav a.actif {
   background: #FACC15 !important;
   color: #111827 !important;
-  border-color: #F97316 !important;
+  border-color: #FACC15 !important;
 }
 html[data-theme="clair"] .bouton-jaune:hover {
-  background: #F97316 !important;
+  background: #FACC15 !important;
+  border-color: #FACC15 !important;
   color: #111827 !important;
+  filter: brightness(0.95);
 }
 
 /* Bulles d'exemple d'appel (index.html) : fond clair + texte foncé ultra-lisible */
