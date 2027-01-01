@@ -1055,7 +1055,7 @@ html[data-theme="clair"] body .messagerie-appel p { color: #FFFFFF !important; }
 html[data-theme="clair"] body .espace-client-page .stat-val { color: #1E3A8A !important; }
 html[data-theme="clair"] body.espace-client-page .stat-val { color: #1E3A8A !important; }
 html[data-theme="clair"] body .stat .mono { color: #4B5563 !important; }
-html[data-theme="clair"] body :is(.pme-vide, .ec-vide) { background: #F3F4F6 !important; border: 1px dashed rgba(30, 58, 138, 0.28) !important; box-shadow: none !important; }
+html[data-theme="clair"] body :is(.pme-vide, .ec-vide, .boite-vide, .liste-appels .vide) { color: #4B5563 !important; background: #F3F4F6 !important; border: 1px dashed rgba(30, 58, 138, 0.28) !important; box-shadow: none !important; }
 html[data-theme="clair"] body :is(.pme-vide, .ec-vide) * { color: #4B5563 !important; }
 .pied { padding-bottom: 96px; }
 html[data-theme="clair"] body :is(.jauge, .barre-minutes, .crm-kpi, .crm-chiffre, .ec-kpi-m) { border: 1px solid rgba(30, 58, 138, 0.16) !important; background-color: #F3F4F6 !important; }
@@ -1115,9 +1115,6 @@ html[data-theme] .noel-ruban-hero.saison-ruban-nouvel-an {
   .metier-puce, .vb-tab, .allo-tour-fab { min-height: 40px; }
   .tableau-codes { display: block; max-width: 100%; overflow-x: auto; }
 }
-/* Centre d'appels : pas de grand vide quand il n'y a aucun appel */
-.ec-grid3:has(.ec-col-liste .ec-vide) { min-height: 0 !important; }
-.ec-grid3:has(.ec-col-liste .ec-vide) > * { min-height: 260px; }
 /* Lien de parrainage : en minuscules, comme il doit être copié */
 #bloc-parrainage .mono[id] { text-transform: none; letter-spacing: 0; }
 /* Boutons d'une même rangée : même arrondi, même police */
@@ -1155,3 +1152,90 @@ html body input[type="checkbox"]:not([tabindex="-1"]) {
 }
 html:not([data-theme="clair"]) body input[type="checkbox"]:not([tabindex="-1"]) { accent-color: #FACC15 !important; }
 .formulaire label.case-condition input[type="checkbox"] { margin-top: 3px; }
+
+/* ===== 13. Textes créés par script, lisibles en mode clair ===== */
+html[data-theme="clair"] body .vb-actions-auto { background: #F3F4F6 !important; border-color: rgba(30, 58, 138, 0.16) !important; }
+html[data-theme="clair"] body .vb-actions-auto h4 { color: #1E3A8A !important; }
+html[data-theme="clair"] body .vb-action-item { background: #FFFFFF !important; border-color: rgba(20, 83, 45, 0.3) !important; color: #14532D !important; }
+html[data-theme="clair"] body .etud-etape { background: #FFFFFF !important; border-color: rgba(30, 58, 138, 0.16) !important; color: #111827 !important; }
+
+/* =========================================================
+   14. CARREAUX BIEN RANGÉS : même hauteur, même marge, mêmes coins
+   ========================================================= */
+/* Centre d'appels : trois colonnes égales en hauteur, alignées, avec la même marge */
+.ec-grid3 {
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr) minmax(220px, 1fr);
+  align-items: stretch;
+  gap: 16px;
+  min-height: 0;
+  padding: 16px;
+}
+.ec-grid3 > .ec-col-liste,
+.ec-grid3 > .ec-col-detail,
+.ec-grid3 > .ec-col-profil {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 300px;
+  padding: 16px;
+  border: 1px solid rgba(203, 213, 225, 0.18);
+  border-radius: 14px;
+}
+html[data-theme="clair"] body .ec-grid3 > :is(.ec-col-liste, .ec-col-detail, .ec-col-profil) { background: #FFFFFF !important; border: 1px solid rgba(30, 58, 138, 0.16) !important; }
+.ec-grid3 .ec-filtres { padding: 0 0 12px; }
+.ec-grid3 .ec-items { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.ec-etat-vide {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px 12px;
+  text-align: center;
+}
+.ec-etat-vide svg {
+  width: 48px;
+  height: 48px;
+  padding: 12px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: rgba(250, 204, 21, 0.16);
+  fill: none;
+  stroke: #FACC15;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ec-etat-vide strong { font-size: 1rem; color: var(--titre); }
+.ec-etat-vide p { margin: 0; max-width: 34ch; font-size: 0.9rem; line-height: 1.5; color: var(--texte-doux); }
+html[data-theme="clair"] body .ec-etat-vide svg { background: #FEF3C7; stroke: #1E3A8A; }
+html[data-theme="clair"] body .ec-etat-vide p { color: #4B5563 !important; }
+/* Autres blocs vides : même style sobre partout */
+.pme-vide::before, .ec-vide::before { box-shadow: none; }
+html[data-theme="clair"] :is(.pme-vide, .ec-vide)::before { background: #FEF3C7; border-color: #FACC15; color: #1E3A8A; }
+/* Rangées de cartes : toujours la même hauteur */
+.grille-stats, .grille-admin, .eq-grille-travail, .ec-kpis-mini, .crm-hub-kpis { align-items: stretch; }
+.grille-stats > .stat { box-sizing: border-box; }
+.eq-grille-travail > .eq-panneau { align-self: stretch; }
+/* Conversations : texte jamais collé au bord */
+html[data-theme="clair"] body .vb-chat { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+@media (max-width: 980px) {
+  .ec-grid3 { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+  .ec-grid3 > .ec-col-liste, .ec-grid3 > .ec-col-detail, .ec-grid3 > .ec-col-profil { min-height: 0; }
+  .ec-grid3:has(.ec-col-liste .ec-etat-vide) > :is(.ec-col-detail, .ec-col-profil) { display: none; }
+}
+.transcription .bulle { padding: 10px 14px; border-radius: 12px; }
+html[data-theme="clair"] body :is(.entete-espace, .pme-entete) { padding: 16px 20px !important; border-radius: 16px; }
+html[data-theme="clair"] body .messagerie-entete-bloc { padding-inline: 14px !important; }
+html[data-theme="clair"] body details > summary { padding-inline: 12px; border-radius: 12px; }
+.grille-admin > .stat { align-self: stretch; margin: 0; }
+.ec-grid3 .ec-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.ec-grid3 .ec-pill { flex: 1 1 auto; padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+.grille-stats.grille-admin > .stat { height: auto !important; align-self: stretch !important; }
+.ec-chart-bars { height: auto !important; min-height: 84px; align-items: flex-end; }
+.ec-items .ec-item { border-radius: 12px; margin-bottom: 8px; box-shadow: none !important; }
+html[data-theme="clair"] body .ec-grid3 .ec-av { background: #1E3A8A !important; color: #FFFFFF !important; }
+.ec-bar-col { height: auto !important; min-height: 84px; justify-content: flex-end; }
+html[data-theme="clair"] body .ec-detail-actions > * { border: 1.5px solid #1E3A8A !important; color: #1E3A8A !important; border-radius: 10px; }
+html[data-theme="clair"] body .ec-detail-actions > :first-child { border-color: #FACC15 !important; color: #111827 !important; }
+html:not([data-theme="clair"]) body .ec-detail-actions > :first-child { color: #111827 !important; }

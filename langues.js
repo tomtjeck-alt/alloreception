@@ -100,6 +100,16 @@
 
     // Menu déroulant (script.js)
     "Présentation": "Overview",
+    "Aucun résultat": "No results",
+    "Essayez un autre mot ou un autre filtre.": "Try another word or filter.",
+    "Aucun appel": "No calls",
+    "Vos appels apparaîtront ici.": "Your calls will appear here.",
+    "Résumé de l'appel": "Call summary",
+    "Choisissez un appel pour lire son résumé et sa transcription.": "Choose a call to read its summary and transcript.",
+    "Fiche client": "Client file",
+    "Le nom, le numéro et l'historique s'affichent ici.": "Name, number and history appear here.",
+    "Démo en direct": "Live demo",
+    "Voyez Allo répondre et gérer vos suivis": "See Allo answer and handle your follow-ups",
     "Votre réceptionniste virtuelle 24/7": "Your 24/7 virtual receptionist",
     "Comparatif des coûts": "Cost comparison",
     "Une fraction du coût d'un poste": "A fraction of the cost of a hire",
