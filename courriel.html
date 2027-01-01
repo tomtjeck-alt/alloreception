@@ -120,6 +120,13 @@
         <input type="text" id="comp-sujet" maxlength="200" placeholder="Objet du courriel" required>
       </label>
       <textarea id="comp-texte" rows="12" maxlength="25000" placeholder="Écrivez votre message ici…" required></textarea>
+      <div class="boite-pj-zone" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0">
+        <label class="bouton bouton-contour-clair bouton-petit" style="cursor:pointer;margin:0">
+          📎 Joindre un fichier / PDF
+          <input type="file" id="comp-fichiers" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,.txt,.csv,.zip" hidden>
+        </label>
+        <div id="comp-pj-liste" style="display:flex;gap:6px;flex-wrap:wrap;font-size:.78rem"></div>
+      </div>
       <div id="composer-signature-apercu" class="boite-sig-apercu" hidden></div>
       <p id="composer-statut" class="boite-statut" hidden></p>
       <div class="boite-composer-pied">
@@ -131,6 +138,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="courriel.js?v=4"></script>
+  <script src="courriel.js?v=5"></script>
 </body>
 </html>
