@@ -68,7 +68,7 @@
 }
 .allo-tour-fab {
   position: fixed;
-  right: 16px;
+  left: 16px;
   bottom: 16px;
   z-index: 9990;
   padding: 8px 13px;
@@ -78,8 +78,15 @@
   border: 1.5px solid rgba(245, 197, 66, 0.6);
   font-weight: 700;
   font-size: 0.8rem;
-  cursor: pointer;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+.allo-tour-fab.en-deplacement {
+  cursor: grabbing;
+  opacity: 0.92;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
 }
 .allo-tour-fab:hover {
   background: #F5C542;

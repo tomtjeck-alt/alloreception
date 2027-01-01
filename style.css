@@ -158,12 +158,13 @@ h2 { font-size: 1.85rem; margin-bottom: 1.4rem; font-weight: 700; }
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 0;
   margin: 0;
 }
 .logo span { color: var(--jaune); }
 .logo .logo-icone {
   width: 24px; height: 24px;
+  margin-right: 7px;
   border-radius: 7px;
   background: var(--jaune);
   color: var(--bleu-fonce);
