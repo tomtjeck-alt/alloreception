@@ -417,6 +417,92 @@ body[data-page="messagerie"] .messagerie-appel:not([hidden]):has(.appel-videos:n
   max-width: calc(100vw - 24px);
 }
 
+/* 9b. Appels vidéo de groupe et liens d'invitation plein écran façon WhatsApp (messagerie.html & appel.html) */
+.groupe-appel:not([hidden]) {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #000000 !important;
+  z-index: 9995 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+.groupe-appel:not([hidden]) .groupe-tete {
+  position: fixed !important;
+  top: max(12px, env(safe-area-inset-top)) !important;
+  left: 12px !important;
+  right: 12px !important;
+  margin: 0 !important;
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(7, 11, 26, 0.62) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  z-index: 9998 !important;
+}
+.groupe-appel:not([hidden]) .groupe-grille {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  gap: 2px !important;
+  grid-auto-rows: 1fr !important;
+}
+.groupe-appel:not([hidden]) .groupe-grille[data-n="1"] {
+  grid-template-columns: 1fr !important;
+  max-width: none !important;
+}
+.groupe-appel:not([hidden]) .groupe-tuile {
+  aspect-ratio: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+}
+.groupe-appel:not([hidden]) .groupe-tuile video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.groupe-appel:not([hidden]) .groupe-tuile figcaption {
+  bottom: 92px !important;
+  left: 12px !important;
+  z-index: 9997;
+}
+.groupe-appel:not([hidden]) > .groupe-barre {
+  position: fixed !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: max(20px, env(safe-area-inset-bottom)) !important;
+  margin: 0 !important;
+  padding: 10px 14px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(145deg, rgba(15, 23, 51, 0.78), rgba(7, 11, 26, 0.9)) !important;
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65) !important;
+  max-width: calc(100vw - 24px) !important;
+  z-index: 9999 !important;
+}
+@media (max-width: 700px) {
+  .groupe-appel:not([hidden]) .groupe-grille[data-n="2"] {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr 1fr !important;
+  }
+}
+
 /* 10. Tâches compactes : cases à cocher plus petites et écriture allégée */
 body.taches-page {
   font-size: 0.86rem;
