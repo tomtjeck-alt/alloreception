@@ -152,3 +152,96 @@ html:not([data-theme="clair"]) body main .vp-hero .vp-hero-val { color: #FACC15 
 html:not([data-theme="clair"]) body .vp-reglages input { background: #0B1330; color: #FFFFFF; }
 html body main .vp-alerte p { max-width: none !important; }
 html body .vp-alerte .bouton { margin-left: auto; }
+
+/* ===== Espace équipe : menu latéral et pages ===== */
+.vp-espace { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 18px; align-items: start; }
+.vp-contenu { min-width: 0; }
+html body.equipe-page .vp-contenu > .admin-page { margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+html body.equipe-page .vp-menu { position: sticky; top: 64px; display: grid; gap: 2px; margin: 0; padding: 10px; border: 1px solid var(--vp-trait); border-radius: 14px; background: var(--vp-colonne); box-shadow: none; overflow: visible; }
+html body .vp-menu .vp-menu-titre { margin: 10px 8px 4px; font-size: 0.74rem; font-weight: 600; color: var(--vp-doux); }
+html body .vp-menu .vp-menu-titre:first-child { margin-top: 2px; }
+html body.equipe-page .vp-menu a { display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--texte); font-size: 0.86rem; font-weight: 500; text-align: left; white-space: nowrap; box-shadow: none; transform: none; }
+.vp-menu svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+html body.equipe-page .vp-menu a:hover { background: var(--vp-piste); }
+html body.equipe-page .vp-menu a.actif { background: #FACC15 !important; color: #111827 !important; font-weight: 700; }
+html body.equipe-page .vp-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+html body.equipe-page .vp-entete .admin-titre { margin: 0; font-size: 1.25rem; }
+html body .vp-contenu .vp-carte + .vp-carte { margin-top: 12px; }
+html body .vp-contenu .vp-entonnoir { margin: 12px 0 0; }
+html body .vp-contenu p { max-width: none; }
+html body .vp-hero .vp-hero-titre { font-family: var(--police-titre); font-size: 1.3rem; font-weight: 700; }
+html body .vp-hero-ligne { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; padding: 16px 20px; }
+.vp-hero-ligne .vp-orbe { flex: none; margin: 0; }
+.vp-voyant { flex: none; width: 18px; height: 18px; border-radius: 50%; background: #9CA3AF; box-shadow: 0 0 0 6px rgba(156, 163, 175, 0.25); }
+.vp-voyant[data-etat="ok"] { background: #4ADE80; box-shadow: 0 0 0 6px rgba(74, 222, 128, 0.25); }
+.vp-voyant[data-etat="attention"] { background: #FACC15; box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.25); }
+.vp-voyant[data-etat="panne"] { background: #F87171; box-shadow: 0 0 0 6px rgba(248, 113, 113, 0.25); }
+.vp-tuiles, .vp-etapes, .vp-fil-temps { list-style: none; margin: 0; padding: 0; }
+.vp-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+html body .vp-contenu .vp-tuiles > .vp-carte { margin: 0; display: grid; gap: 8px; align-content: start; }
+.vp-tuiles p { margin: 0; font-size: 0.82rem; color: var(--vp-doux); }
+.vp-tuiles strong { font-size: 0.9rem; color: var(--titre); }
+.vp-membre { display: flex; align-items: center; gap: 12px; }
+.vp-avatar { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: #1E3A8A; color: #FFFFFF; font-size: 0.86rem; font-weight: 700; }
+html[data-theme] body main .vp-avatar { color: #FFFFFF !important; }
+.vp-etapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+html body .vp-contenu .vp-etape { margin: 0; }
+.vp-etape-num { display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: 10px; border-radius: 9px; background: #FACC15; color: #111827; font-weight: 800; }
+html[data-theme] body main .vp-etape-num { color: #111827 !important; }
+.vp-etape ul { margin: 0; padding-left: 16px; display: grid; gap: 6px; font-size: 0.84rem; line-height: 1.45; }
+html body .vp-etape-garde { border-color: #B45309; }
+.vp-visites { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+html body .vp-visites .vp-hero { grid-row: auto; }
+html body .vp-contenu .vp-visites > .vp-carte { margin: 0; }
+.vp-contenu .vp-jumeau:not(.vp-visites) > .vp-kpi { margin: 0; }
+html body .vp-avance { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 20px; align-items: center; margin-bottom: 12px; }
+.vp-avance p { margin: 0; font-size: 0.88rem; }
+.vp-avance .admin-barre { grid-column: 1; }
+.vp-avance .admin-filtre { grid-column: 2; grid-row: 1 / span 2; }
+html body .vp-contenu :is(.vp-avance, .vp-filtres-ligne) label { display: grid; gap: 4px; margin: 0; font-size: 0.8rem; font-weight: 600; }
+html body .vp-contenu :is(.vp-avance, .vp-filtres-ligne) select { min-height: 36px; min-width: 150px; padding: 6px 10px; border: 1px solid var(--bordure-forte); border-radius: 10px; background: var(--vp-fond); color: var(--texte); }
+.vp-filtres-ligne { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+html body .vp-colonnes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); grid-template-columns: none; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+html body .vp-colonnes .admin-colonne { padding: 10px; border: 0; border-radius: 14px; background: var(--vp-colonne) !important; }
+html body .vp-colonnes .admin-colonne h3 { margin: 0; padding: 2px 4px; font-family: var(--police-texte); font-size: 0.88rem; letter-spacing: 0; }
+html body .vp-colonnes .admin-carte { gap: 8px; padding: 12px; border: 1px solid var(--vp-trait) !important; border-radius: 12px; background: var(--vp-fond) !important; box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08); overflow-wrap: anywhere; }
+html body .vp-colonnes .admin-carte .vp-puce { font-size: 0.74rem; color: var(--texte); }
+.vp-point { width: 9px; height: 9px; border-radius: 50%; background: #9CA3AF; }
+.vp-point-vert { background: #22C55E; } .vp-point-jaune { background: #FACC15; } .vp-point-rouge { background: #EF4444; }
+.vp-vide { margin: 0; padding: 10px 4px; font-size: 0.84rem; color: var(--vp-doux); list-style: none; }
+html body .vp-contenu .admin-graphe { padding: 8px 0 0; border: 0; background: transparent !important; box-shadow: none; }
+.vp-contenu .vp-carte-haut h3 { margin: 0; }
+.vp-contenu .admin-legende { margin: 0; }
+.vp-fil-temps > li { padding: 10px 0; border-top: 1px solid var(--vp-trait); }
+.vp-fil-temps > li:first-child { border-top: 0; }
+.vp-fil-temps p { margin: 4px 0 0; font-size: 0.84rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.vp-fil-temps strong { font-size: 0.84rem; }
+
+@media (max-width: 1000px) {
+  .vp-espace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  html body.equipe-page .vp-menu { position: static; display: flex; gap: 6px; padding: 6px; overflow-x: auto; scrollbar-width: none; }
+  html body .vp-menu .vp-menu-titre { display: none; }
+  html body.equipe-page .vp-menu a { flex: none; min-height: 44px; }
+  .vp-etapes { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) {
+  html body.equipe-page .vp-kpis { grid-template-columns: 1fr 1fr; }
+  .vp-etapes, .vp-visites, html body .vp-avance { grid-template-columns: minmax(0, 1fr); }
+  .vp-avance .admin-filtre { grid-column: 1; grid-row: auto; }
+  html body .vp-contenu :is(.vp-avance, .vp-filtres-ligne) select { min-height: 44px; width: 100%; min-width: 0; }
+  .vp-filtres-ligne { display: grid; grid-template-columns: 1fr 1fr; }
+  html body .vp-colonnes { grid-auto-columns: minmax(250px, 82%); }
+}
+/* Page ouverte : une seule surface, avec une vraie marge */
+html[data-theme] body.equipe-page main .vp-contenu > .admin-page, html body.equipe-page main .vp-contenu > .admin-page { padding: 18px !important; border: 1px solid var(--vp-trait) !important; border-radius: 16px; background: var(--vp-surface) !important; box-shadow: none !important; }
+html { --vp-surface: #0B1330; }
+html[data-theme="clair"] { --vp-surface: #FFFFFF; }
+html[data-theme="clair"] body main .vp-colonnes .admin-colonne { background: #F3F4F6 !important; box-shadow: none !important; border: 0 !important; }
+html body.equipe-page .vp-menu a { justify-content: flex-start !important; }
+html[data-theme="clair"] body.equipe-page .vp-menu a { color: #111827 !important; }
+html:not([data-theme="clair"]) body .vp-colonnes .admin-colonne { background: #0F1A3B !important; }
+@media (max-width: 620px) {
+  html[data-theme] body.equipe-page main .vp-contenu > .admin-page, html body.equipe-page main .vp-contenu > .admin-page { padding: 14px 12px !important; }
+  html body.equipe-page .vp-jumeau:not(.vp-visites) { grid-template-columns: 1fr 1fr; gap: 8px; }
+}
+html body .vp-contenu :is(.vp-etapes, .vp-tuiles, .vp-jumeau) > .vp-carte { margin: 0 !important; }

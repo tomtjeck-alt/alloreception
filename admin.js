@@ -388,7 +388,7 @@
     var poser = function (id, texte) { var el = document.getElementById(id); if (el) el.textContent = texte; };
     if (!document.getElementById("vue-pr-total")) return;
     var compte = function (liste, statuts) { return liste.filter(function (p) { return statuts.indexOf(p.statut) !== -1; }).length; };
-    var envLocal = compte(PROSPECTS, ["contacte", "repondu"]), envAuto = compte(PROSPECTS_AUTO, ["envoye_j0", "relance_j5", "repondu"]);
+    var envLocal = compte(PROSPECTS, ["contacte", "repondu", "desabonne"]), envAuto = compte(PROSPECTS_AUTO, ["envoye_j0", "relance_j5", "repondu"]);
     var repLocal = compte(PROSPECTS, ["repondu"]), repAuto = compte(PROSPECTS_AUTO, ["repondu"]);
     var total = PROSPECTS.length + PROSPECTS_AUTO.length, envoyes = envLocal + envAuto, repondus = repLocal + repAuto;
     var ouverts = PROSPECTS_AUTO.filter(function (p) { return !!p.ouvert_le || (p.nb_ouvertures || 0) > 0; }).length;
