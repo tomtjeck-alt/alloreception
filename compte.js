@@ -510,7 +510,7 @@
         var item = d || {};
         var ligne = document.createElement("div");
         ligne.className = "ligne-dept";
-        ligne.style.cssText = "padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(7,11,26,.45);display:grid;gap:8px";
+        ligne.style.cssText = "padding:10px 12px;border:1px solid var(--bordure);border-radius:10px;background:var(--carte-2);display:grid;gap:8px";
         var haut = document.createElement("div");
         haut.className = "grille-2";
         haut.style.margin = "0";

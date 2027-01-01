@@ -144,20 +144,19 @@
     const libelles = { a_faire: "À faire", en_cours: "En cours", termine: "Terminé" };
     for (const t of taches) {
       const carte = document.createElement("div");
-      carte.style.cssText = "padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03)";
+      carte.className = "eq-tache";
       const titre = document.createElement("strong");
       titre.textContent = t.titre;
       carte.appendChild(titre);
       if (t.description) {
         const desc = document.createElement("p");
-        desc.style.cssText = "margin:6px 0 10px;font-size:.9rem;opacity:.85";
         desc.textContent = t.description;
         carte.appendChild(desc);
       }
       const barre = document.createElement("div");
-      barre.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap";
+      barre.className = "eq-tache-barre";
       const select = document.createElement("select");
-      select.style.cssText = "padding:6px 10px;border-radius:6px;background:#0F172A;color:#fff;border:1px solid rgba(255,255,255,.25)";
+      select.setAttribute("aria-label", "Statut de la tâche");
       for (const [val, lab] of Object.entries(libelles)) {
         const opt = document.createElement("option");
         opt.value = val;
@@ -178,7 +177,6 @@
       barre.appendChild(select);
       if (t.en_attente_approbation) {
         const att = document.createElement("span");
-        att.style.cssText = "font-size:.85rem;opacity:.9";
         att.textContent = "Terminée : en attente d'approbation du fondateur. La tâche suivante apparaîtra après. / Done: waiting for the founder's approval. The next task will appear after.";
         barre.appendChild(att);
       }
@@ -202,9 +200,9 @@
     const libType = { journal: "Avancée", vision: "Vision / Idée", tache: "Tâche", connexion: "Connexion" };
     for (const e of entrees) {
       const bloc = document.createElement("div");
-      bloc.style.cssText = "padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.02)";
+      bloc.className = "eq-entree";
       const entete = document.createElement("div");
-      entete.style.cssText = "display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.82rem;opacity:.85;margin-bottom:4px";
+      entete.className = "eq-entree-entete";
       const gauche = document.createElement("strong");
       gauche.textContent = `${e.jour} · ${libType[e.type] || e.type}`;
       const droite = document.createElement("span");
@@ -212,7 +210,6 @@
       entete.appendChild(gauche);
       entete.appendChild(droite);
       const corps = document.createElement("p");
-      corps.style.cssText = "margin:0;font-size:.92rem;white-space:pre-wrap";
       corps.textContent = e.contenu;
       bloc.appendChild(entete);
       bloc.appendChild(corps);
