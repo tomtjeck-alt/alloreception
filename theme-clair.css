@@ -575,6 +575,274 @@ html[data-theme="clair"] .btn-theme-toggle {
 }
 
 /* =========================================================
+   5. RÈGLES COMMUNES — TOUS LES ÉLÉMENTS DÉROULANTS (34 PAGES)
+      Menus en-tête, langues, trois points, infobulles, <select>,
+      date/heure et FAQ <details> — opaques, sans effet de verre
+   ========================================================= */
+
+/* --- Base commune (Thème sombre par défaut : #1E293B opaque, #FFFFFF, #CBD5E1, #22D3EE) --- */
+.nav-panneau,
+.msg-menu-plus,
+.tache-menu,
+.taches-onglet-menu,
+.allo-tour-bulle {
+  background: #1E293B !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(203, 213, 225, 0.22) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.45) !important;
+  color: #FFFFFF !important;
+  z-index: 60 !important;
+  max-width: calc(100vw - 24px);
+}
+.nav-panneau .nav-item,
+.msg-menu-plus button,
+.tache-menu button,
+.taches-onglet-menu button {
+  color: #FFFFFF !important;
+  border-radius: 10px;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.nav-panneau .nav-item-titre {
+  color: #FFFFFF !important;
+  font-weight: 600;
+}
+.nav-panneau .nav-item-sous,
+.allo-tour-bulle p {
+  color: #CBD5E1 !important;
+}
+.nav-panneau .nav-item:hover,
+.nav-panneau .nav-item:focus-visible,
+.msg-menu-plus button:hover,
+.msg-menu-plus button:focus-visible,
+.tache-menu button:hover,
+.tache-menu button:focus-visible,
+.taches-onglet-menu button:hover,
+.taches-onglet-menu button:focus-visible {
+  background: #0F172A !important;
+  color: #22D3EE !important;
+  outline: 2px solid #22D3EE;
+  outline-offset: -2px;
+}
+.nav-panneau .nav-item:hover .nav-item-titre,
+.nav-panneau .nav-item:focus-visible .nav-item-titre,
+.nav-panneau .nav-item[aria-current="page"] .nav-item-titre {
+  color: #22D3EE !important;
+}
+.nav-panneau .nav-item[aria-current="page"],
+.tache-menu button.actif,
+.taches-onglet-menu button.actif {
+  background: #0F172A !important;
+  color: #22D3EE !important;
+  font-weight: 700;
+}
+.nav-drop-chevron {
+  color: #22D3EE !important;
+}
+
+/* <select>, date/heure et <details> en thème sombre */
+select,
+.langue-select,
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="month"] {
+  background-color: #1E293B;
+  color: #FFFFFF;
+  border: 1px solid rgba(203, 213, 225, 0.25);
+  border-radius: 12px;
+}
+select option,
+.langue-select option {
+  background: #1E293B;
+  color: #FFFFFF;
+}
+select option:checked {
+  background: #0F172A;
+  color: #22D3EE;
+  font-weight: 700;
+}
+select:disabled,
+input[type="date"]:disabled,
+input[type="datetime-local"]:disabled,
+.nav-panneau [aria-disabled="true"],
+.tache-menu button:disabled,
+.msg-menu-plus button:disabled {
+  color: #CBD5E1 !important;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+details {
+  background: #1E293B;
+  border: 1px solid rgba(203, 213, 225, 0.2);
+  border-radius: 16px;
+}
+details summary {
+  color: #FFFFFF;
+  cursor: pointer;
+}
+details summary::marker,
+details summary::after {
+  color: #22D3EE;
+}
+details[open] > summary {
+  color: #22D3EE;
+  font-weight: 700;
+}
+
+/* --- Thème clair : fond blanc opaque #FFFFFF, bordure rgba(30,58,138,0.18), arrondi 12-16px --- */
+html[data-theme="clair"] .nav-panneau,
+html[data-theme="clair"] .msg-menu-plus,
+html[data-theme="clair"] .tache-menu,
+html[data-theme="clair"] .taches-onglet-menu,
+html[data-theme="clair"] .allo-tour-bulle {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(30, 58, 138, 0.18) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 28px rgba(17, 24, 39, 0.10) !important;
+  color: #111827 !important;
+}
+html[data-theme="clair"] .nav-panneau .nav-item,
+html[data-theme="clair"] .nav-panneau .nav-item-titre,
+html[data-theme="clair"] .msg-menu-plus button,
+html[data-theme="clair"] .tache-menu button,
+html[data-theme="clair"] .taches-onglet-menu button,
+html[data-theme="clair"] .allo-tour-bulle,
+html[data-theme="clair"] .allo-tour-bulle strong,
+html[data-theme="clair"] .allo-tour-bulle h3 {
+  color: #111827 !important;
+}
+html[data-theme="clair"] .nav-panneau .nav-item-sous,
+html[data-theme="clair"] .allo-tour-bulle p {
+  color: #4B5563 !important;
+}
+html[data-theme="clair"] .nav-panneau .nav-item:hover,
+html[data-theme="clair"] .nav-panneau .nav-item:focus-visible,
+html[data-theme="clair"] .msg-menu-plus button:hover,
+html[data-theme="clair"] .msg-menu-plus button:focus-visible,
+html[data-theme="clair"] .tache-menu button:hover,
+html[data-theme="clair"] .tache-menu button:focus-visible,
+html[data-theme="clair"] .taches-onglet-menu button:hover,
+html[data-theme="clair"] .taches-onglet-menu button:focus-visible {
+  background: #BAE6FD !important;
+  color: #1E3A8A !important;
+  outline: 2px solid #1D4ED8;
+  outline-offset: -2px;
+}
+html[data-theme="clair"] .nav-panneau .nav-item:hover .nav-item-titre,
+html[data-theme="clair"] .nav-panneau .nav-item:focus-visible .nav-item-titre,
+html[data-theme="clair"] .nav-panneau .nav-item:hover .nav-item-sous,
+html[data-theme="clair"] .nav-panneau .nav-item:focus-visible .nav-item-sous {
+  color: #1E3A8A !important;
+}
+html[data-theme="clair"] .nav-panneau .nav-item[aria-current="page"],
+html[data-theme="clair"] .tache-menu button.actif,
+html[data-theme="clair"] .taches-onglet-menu button.actif {
+  background: #F3F4F6 !important;
+  color: #1E3A8A !important;
+  font-weight: 700 !important;
+}
+html[data-theme="clair"] .nav-drop-chevron,
+html[data-theme="clair"] details summary::marker,
+html[data-theme="clair"] details summary::after {
+  color: #1D4ED8 !important;
+}
+
+/* <select>, langue, date/heure et <details> en thème clair */
+html[data-theme="clair"] select,
+html[data-theme="clair"] .langue-select,
+html[data-theme="clair"] input[type="date"],
+html[data-theme="clair"] input[type="time"],
+html[data-theme="clair"] input[type="datetime-local"],
+html[data-theme="clair"] input[type="month"] {
+  background-color: #FFFFFF !important;
+  color: #111827 !important;
+  border: 1px solid rgba(30, 58, 138, 0.18) !important;
+  border-radius: 12px !important;
+}
+html[data-theme="clair"] select:hover,
+html[data-theme="clair"] select:focus-visible,
+html[data-theme="clair"] .langue-select:hover,
+html[data-theme="clair"] .langue-select:focus-visible,
+html[data-theme="clair"] input[type="date"]:focus-visible,
+html[data-theme="clair"] input[type="datetime-local"]:focus-visible {
+  background-color: #BAE6FD !important;
+  color: #1E3A8A !important;
+  border-color: #1D4ED8 !important;
+}
+html[data-theme="clair"] select option,
+html[data-theme="clair"] .langue-select option {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+}
+html[data-theme="clair"] select option:checked,
+html[data-theme="clair"] .langue-select option:checked {
+  background: #F3F4F6 !important;
+  color: #1E3A8A !important;
+  font-weight: 700;
+}
+html[data-theme="clair"] select:disabled,
+html[data-theme="clair"] input[type="date"]:disabled,
+html[data-theme="clair"] input[type="datetime-local"]:disabled,
+html[data-theme="clair"] .nav-panneau [aria-disabled="true"],
+html[data-theme="clair"] .tache-menu button:disabled,
+html[data-theme="clair"] .msg-menu-plus button:disabled {
+  background: #F3F4F6 !important;
+  color: #4B5563 !important;
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+html[data-theme="clair"] details {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(30, 58, 138, 0.18) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.06) !important;
+}
+html[data-theme="clair"] details > summary {
+  color: #111827 !important;
+  border-radius: 12px;
+}
+html[data-theme="clair"] details > summary:hover,
+html[data-theme="clair"] details > summary:focus-visible {
+  background: #BAE6FD !important;
+  color: #1E3A8A !important;
+}
+html[data-theme="clair"] details[open] > summary {
+  background: #F3F4F6 !important;
+  color: #1E3A8A !important;
+  font-weight: 700 !important;
+}
+
+/* Zones à toucher >= 44 px sur téléphone pour tous les déroulants */
+@media (max-width: 768px) {
+  .nav-drop-btn,
+  .nav-panneau .nav-item,
+  .msg-menu-plus button,
+  .tache-menu button,
+  .taches-onglet-menu button,
+  select,
+  .langue-select,
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  details > summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .nav-panneau {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+  }
+}
+
    6. PAGE ÉTUDIANTS (etudiants.html) EN MODE CLAIR :
       Cartes #FFFFFF, titres #111827, textes #4B5563
    ========================================================= */
