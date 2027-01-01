@@ -17,8 +17,16 @@
     try { localStorage.setItem(CLE, t); } catch (_) {}
     const btn = document.getElementById("btn-theme-toggle");
     if (btn) {
-      btn.textContent = t === "clair" ? "🌙 Mode sombre" : "☀️ Mode clair";
-      btn.title = t === "clair" ? "Passer en mode sombre" : "Passer en mode clair";
+      // Le dessin montre le mode où l'on va : lune = sombre, soleil = clair
+      const anglais = /^en/i.test(document.documentElement.lang || "");
+      const libelle = t === "clair"
+        ? (anglais ? "Switch to dark mode" : "Passer en mode sombre")
+        : (anglais ? "Switch to light mode" : "Passer en mode clair");
+      btn.innerHTML = t === "clair"
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" fill="currentColor"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.500" fill="currentColor"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      btn.title = libelle;
+      btn.setAttribute("aria-label", libelle);
     }
   }
 

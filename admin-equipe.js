@@ -53,6 +53,16 @@
       const roles = d.roles || {};
       const parId = Object.fromEntries(collabs.map((c) => [c.id, c]));
 
+      // Ce qui attend votre accord, pour la page « Mes tâches »
+      const nomDe = (id) => parId[id]?.nom || "Collaborateur";
+      const carte = (titre, detail, priorite, extra) => ({ titre, detail, priorite, page: "equipe", domaine: "Équipe", approuver: true, ...extra });
+      const entrees = (d.historique || []).filter((x) => !x.valide && x.type !== "connexion").length;
+      window.AlloMesTaches?.definir("equipe", [
+        ...taches.filter((t) => t.statut === "termine" && !t.points).map((t) => carte(`Approuver : ${t.titre}`, `Tâche terminée par ${nomDe(t.collaborateur_id)}.`, "important")),
+        ...(d.contributions || []).filter((c) => !c.points).map((c) => carte(`Approuver : ${c.titre}`, `Contribution de ${nomDe(c.collaborateur_id)}.`, "important")),
+        ...(entrees ? [carte(`Valider ${entrees} entrée(s) de journal`, "Avancées et idées de l'équipe.", "plus-tard", { nombre: entrees })] : []),
+      ]);
+
       selCollab.textContent = "";
       if (selContrib) selContrib.textContent = "";
       for (const c of collabs) {
@@ -279,6 +289,7 @@
         }
       }
     } catch {
+      window.AlloMesTaches?.definir("equipe", null);
       // Silencieux avant connexion admin
     }
   }
@@ -352,5 +363,7 @@
   document.querySelector('.admin-nav a[data-vers="equipe"]')?.addEventListener("click", () => {
     charger();
   });
-  if (location.hash === "#equipe") setTimeout(charger, 800);
+  // Chargé dès l'ouverture : la page « Mes tâches » a besoin de ce qui attend une approbation
+  setTimeout(charger, 800);
+  document.getElementById("bouton-actualiser")?.addEventListener("click", charger);
 })();

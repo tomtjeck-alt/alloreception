@@ -913,6 +913,7 @@ if (!document.getElementById("allo-langues-script")) {
       main.querySelectorAll('[data-vue~="comparatif"] details.detail-tableau').forEach(function (d) { d.open = true; });
     }
   }
+  document.documentElement.classList.remove("volet-en-attente");
 })();
 
 // ===== Retour d'expérience : trois questions déjà écrites dans le message (contact.html?sujet=retour-experience) =====

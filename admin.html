@@ -13,15 +13,16 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
+  <script src="debut.js?v=1"></script>
   <link rel="stylesheet" href="style.css?v=81">
   <link rel="stylesheet" href="anim.css?v=18">
   <link rel="stylesheet" href="admin-ui.css?v=1">
   <link rel="stylesheet" href="liquid-glass.css?v=14">
   <link rel="stylesheet" href="guide-visite.css?v=2">
-  <link rel="stylesheet" href="theme-clair.css?v=16">
-  <link rel="stylesheet" href="vues-pro.css?v=1">
+  <link rel="stylesheet" href="theme-clair.css?v=17">
+  <link rel="stylesheet" href="vues-pro.css?v=2">
 </head>
-<body>
+<body class="page-admin">
 
   <header class="entete">
     <div class="conteneur entete-contenu">
@@ -52,9 +53,39 @@
               <button id="bouton-deconnexion" class="bouton bouton-contour-clair bouton-petit">Se déconnecter</button>
             </div>
           </div>
-          <nav class="admin-nav" aria-label="Pages du tableau de bord">
-            <a href="#systeme" data-vers="systeme">Système</a><a href="#pilote" data-vers="pilote">Agent Pilote</a><a href="#jumeau" data-vers="jumeau">Jumeau commercial</a><a href="#clients" data-vers="clients">Clients</a><a href="#prospects" data-vers="prospects">Prospects</a><a href="#equipe" data-vers="equipe">Équipe</a><a href="#visiteurs" data-vers="visiteurs">Visiteurs</a><a href="#travaux" data-vers="travaux">Travaux</a><a href="#a-realiser" data-vers="a-realiser">À réaliser</a><a href="#comptes" data-vers="comptes">Comptes à payer</a><a href="#evolution" data-vers="evolution">Évolution</a>
+          <div class="vp-espace">
+          <nav class="admin-nav vp-menu" aria-label="Pages du tableau de bord">
+            <p class="vp-menu-titre">À faire</p>
+            <a href="#mes-taches" data-vers="mes-taches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.500 6 1 1 2-2M3.500 12l1 1 2-2M3.500 18l1 1 2-2"/></svg>Mes tâches<span class="vp-pastille-n" id="mt-nav" hidden></span></a>
+            <a href="#a-realiser" data-vers="a-realiser"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>À réaliser</a>
+            <a href="#travaux" data-vers="travaux"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4" width="17" height="16" rx="2"/><path d="M9.200 4v16M14.800 4v16"/></svg>Travaux</a>
+            <a href="#evolution" data-vers="evolution"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Évolution</a>
+            <p class="vp-menu-titre">Entreprise</p>
+            <a href="#jumeau" data-vers="jumeau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Jumeau commercial</a>
+            <a href="#clients" data-vers="clients"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.500" width="14" height="17" rx="1.500"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 20.500V16h4v4.500"/></svg>Clients</a>
+            <a href="#prospects" data-vers="prospects"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m3.500 7 8.500 6.500L20.500 7"/></svg>Prospects</a>
+            <a href="#visiteurs" data-vers="visiteurs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>Visiteurs</a>
+            <a href="#comptes" data-vers="comptes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/></svg>Comptes à payer</a>
+            <p class="vp-menu-titre">Organisation</p>
+            <a href="#equipe" data-vers="equipe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.6-3.600 3-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 5.200a3.300 3.300 0 0 1 0 6M18.500 15.200c1.700.8 2.700 2.400 3 4.800"/></svg>Équipe</a>
+            <a href="#pilote" data-vers="pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.500h6L11 21l8-10.500h-6z"/></svg>Agent Pilote</a>
+            <a href="#systeme" data-vers="systeme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6 5 12 2.500-6h4"/></svg>Système</a>
           </nav>
+          <div class="vp-contenu">
+          <section class="admin-bloc admin-page" data-page="mes-taches" aria-labelledby="titre-mes-taches">
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-mes-taches">Mes tâches d'administrateur <span class="etat-direct">en direct</span></h2>
+              <p class="vp-sous">Tout ce qui attend une décision de votre part, réuni au même endroit.</p>
+            </div>
+            <div class="vp-kpis">
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.500 6 1 1 2-2M3.500 12l1 1 2-2M3.500 18l1 1 2-2"/></svg></span>À traiter</p><p class="vp-kpi-val" id="mt-total">—</p><p class="vp-kpi-detail">en tout</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.500 20h19z"/><path d="M12 10v4.500M12 17.300v.2"/></svg></span>Urgent</p><p class="vp-kpi-val" id="mt-urgent">—</p><p class="vp-kpi-detail">à faire en premier</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg></span>À approuver</p><p class="vp-kpi-val" id="mt-approuver">—</p><p class="vp-kpi-detail">équipe et prospects</p></div>
+            </div>
+            <p class="vp-sous" id="mt-etat" role="status">Chargement…</p>
+            <div class="admin-colonnes vp-colonnes" id="mt-colonnes"></div>
+          </section>
+
           <section class="admin-bloc admin-page" data-page="pilote" aria-labelledby="titre-pilote" hidden>
             <div class="etat-entete">
               <h2 class="admin-titre" id="titre-pilote">Allo Pilote <span class="etat-direct">Agent interne · données en direct</span></h2>
@@ -181,15 +212,19 @@
             </div>
           </section>
           <section class="etat-systeme admin-page" data-page="systeme" aria-labelledby="titre-etat">
-            <div class="etat-entete">
-              <h2 id="titre-etat">État du système <span class="etat-direct">en direct</span></h2>
-              <p class="note-compte" id="etat-maj">Vérification en cours…</p>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-etat">État du système <span class="etat-direct">en direct</span></h2>
+              <p class="vp-sous">Est-ce que tout fonctionne en ce moment ?</p>
             </div>
-            <div class="grille-stats grille-admin" id="etat-kpis">
-              <div class="stat"><p class="mono">Services vérifiés</p><p class="stat-val" id="sys-total">—</p></div>
-              <div class="stat"><p class="mono">Opérationnels (OK)</p><p class="stat-val" id="sys-ok" style="color:var(--vert)">—</p></div>
-              <div class="stat"><p class="mono">À surveiller</p><p class="stat-val" id="sys-attention" style="color:var(--jaune)">—</p></div>
-              <div class="stat"><p class="mono">En panne</p><p class="stat-val" id="sys-panne" style="color:#FCA5A5">—</p></div>
+            <div class="vp-hero vp-hero-ligne">
+              <span class="vp-voyant" id="sys-voyant" aria-hidden="true"></span>
+              <div><p class="vp-hero-titre" id="sys-resume">Vérification en cours…</p><p class="vp-hero-nom" id="etat-maj">—</p></div>
+            </div>
+            <div class="vp-kpis" id="etat-kpis">
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6 5 12 2.500-6h4"/></svg></span>Services vérifiés</p><p class="vp-kpi-val" id="sys-total">—</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg></span>Fonctionnent</p><p class="vp-kpi-val" id="sys-ok">—</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg></span>À surveiller</p><p class="vp-kpi-val" id="sys-attention">—</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.500 20h19z"/><path d="M12 10v4.500M12 17.300v.2"/></svg></span>En panne</p><p class="vp-kpi-val" id="sys-panne">—</p></div>
             </div>
             <div class="etat-filtres" id="etat-filtres" role="group" aria-label="Filtrer par état">
               <button type="button" class="etat-filtre-btn actif" data-filtre="tous">Tous</button>
@@ -197,16 +232,19 @@
               <button type="button" class="etat-filtre-btn" data-filtre="attention">À surveiller</button>
               <button type="button" class="etat-filtre-btn" data-filtre="ok">OK</button>
             </div>
-            <ul class="etat-liste" id="etat-liste"></ul>
+            <ul class="etat-liste vp-tuiles" id="etat-liste"></ul>
           </section>
           <section class="admin-page" data-page="clients" aria-labelledby="titre-clients">
-          <h2 class="admin-titre" id="titre-clients">Mes clients</h2>
-          <div class="grille-stats grille-admin">
-            <div class="stat"><p class="mono">Clients</p><p class="stat-val" id="a-total">0</p></div>
-            <div class="stat"><p class="mono">Actifs</p><p class="stat-val" id="a-actifs">0</p></div>
-            <div class="stat"><p class="mono">En essai</p><p class="stat-val" id="a-essais">0</p></div>
-            <div class="stat"><p class="mono">Appels ce mois-ci</p><p class="stat-val" id="a-appels">0</p></div>
-          </div>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-clients">Mes clients <span class="etat-direct">confidentiel</span></h2>
+              <p class="vp-sous">Vos entreprises inscrites. Ces données sont visibles par vous seulement.</p>
+            </div>
+            <div class="vp-kpis">
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.6-3.600 3-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 5.200a3.300 3.300 0 0 1 0 6M18.500 15.200c1.700.8 2.700 2.400 3 4.800"/></svg></span>Clients</p><p class="vp-kpi-val" id="a-total">—</p><p class="vp-kpi-detail">au total</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg></span>Actifs</p><p class="vp-kpi-val" id="a-actifs">—</p><p class="vp-kpi-detail">abonnement payé</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6 5 12 2.500-6h4"/></svg></span>En essai</p><p class="vp-kpi-val" id="a-essais">—</p><p class="vp-kpi-detail">à accompagner</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 4h3l1.500 4-2 1.500a11 11 0 0 0 5.500 5.500l1.500-2 4 1.500v3A2 2 0 0 1 18 20 14.500 14.500 0 0 1 4 6a2 2 0 0 1 2.500-2z"/></svg></span>Appels</p><p class="vp-kpi-val" id="a-appels">—</p><p class="vp-kpi-detail">ce mois-ci</p></div>
+            </div>
           <div class="tableau-conteneur tableau-admin">
             <table class="comparatif tableau-texte">
               <thead><tr><th scope="col">Entreprise</th><th scope="col">Courriel</th><th scope="col">Forfait</th><th scope="col">Statut</th><th scope="col">Inscrit le</th><th scope="col">Numéro</th><th scope="col">Appels ce mois</th><th scope="col">Stripe</th></tr></thead>
@@ -224,16 +262,14 @@
           </section>
 
           <section class="admin-page" data-page="visiteurs" aria-labelledby="titre-visiteurs">
-            <h2 class="admin-titre" id="titre-visiteurs">Visiteurs du site</h2>
-            <div class="grille-stats grille-admin">
-              <div class="stat"><p class="mono">Visites totales</p><p class="stat-val" id="v-total">—</p></div>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-visiteurs">Visiteurs du site <span class="etat-direct">GoatCounter</span></h2>
+              <p class="vp-sous">Quelles pages les gens regardent le plus.</p>
             </div>
             <p class="message message-info" id="v-info" hidden></p>
-            <div class="tableau-conteneur tableau-admin">
-              <table class="comparatif tableau-texte">
-                <thead><tr><th scope="col">Page</th><th scope="col">Visites</th></tr></thead>
-                <tbody id="liste-visiteurs"></tbody>
-              </table>
+            <div class="vp-jumeau vp-visites">
+              <div class="vp-hero"><p class="vp-hero-nom">Visites totales</p><p class="vp-hero-val" id="v-total">—</p><p class="vp-hero-detail" id="v-premiere">—</p></div>
+              <div class="vp-carte"><h3>Visites par page</h3><div class="vp-barres" id="liste-visiteurs"></div></div>
             </div>
             <p class="note-compte">Compteur GoatCounter (visiteurs ayant accepté les témoins) · <a href="https://alloreception.goatcounter.com/" target="_blank" rel="noopener">Ouvrir les graphiques détaillés</a></p>
           </section>
@@ -241,23 +277,31 @@
           <p class="message message-erreur" id="tb-erreur" hidden></p>
 
           <section class="admin-bloc admin-page" data-page="travaux" aria-labelledby="titre-travaux">
-            <h2 class="admin-titre" id="titre-travaux">Historique des travaux</h2>
-            <p class="admin-intro" id="tb-avancement">Chargement…</p>
-            <div class="admin-barre" id="tb-barre" role="img" aria-label="Part des travaux réalisés, en cours, à faire et non réalisés"></div>
-            <label class="admin-filtre" for="tb-domaine">Domaine
-              <select id="tb-domaine"><option value="">Tous</option></select>
-            </label>
-            <div class="admin-colonnes">
-              <div class="admin-colonne"><h3><span class="etat-pastille pastille-ok">Réalisés</span> <span class="admin-compte" id="tb-n-realise"></span></h3><ol class="admin-cartes" id="tb-col-realise"></ol></div>
-              <div class="admin-colonne"><h3><span class="etat-pastille pastille-attention">En cours de réalisation</span> <span class="admin-compte" id="tb-n-en-cours"></span></h3><ol class="admin-cartes" id="tb-col-en-cours"></ol></div>
-              <div class="admin-colonne"><h3><span class="etat-pastille pastille-inconnu">À faire</span> <span class="admin-compte" id="tb-n-a-faire"></span></h3><ol class="admin-cartes" id="tb-col-a-faire"></ol></div>
-              <div class="admin-colonne"><h3><span class="etat-pastille pastille-panne">Non réalisés</span> <span class="admin-compte" id="tb-n-non-realise"></span></h3><ol class="admin-cartes" id="tb-col-non-realise"></ol></div>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-travaux">Travaux <span class="etat-direct">journal du projet</span></h2>
+              <p class="vp-sous">Ce qui est fait, ce qui avance et ce qui attend.</p>
+            </div>
+            <div class="vp-carte vp-avance">
+              <p id="tb-avancement">Chargement…</p>
+              <div class="admin-barre" id="tb-barre" role="img" aria-label="Part des travaux réalisés, en cours, à faire et non réalisés"></div>
+              <label class="admin-filtre" for="tb-domaine">Domaine
+                <select id="tb-domaine"><option value="">Tous</option></select>
+              </label>
+            </div>
+            <div class="admin-colonnes vp-colonnes">
+              <div class="admin-colonne"><h3><span class="vp-point vp-point-gris" aria-hidden="true"></span>À faire <span class="admin-compte" id="tb-n-a-faire"></span></h3><ol class="admin-cartes" id="tb-col-a-faire"></ol></div>
+              <div class="admin-colonne"><h3><span class="vp-point vp-point-jaune" aria-hidden="true"></span>En cours <span class="admin-compte" id="tb-n-en-cours"></span></h3><ol class="admin-cartes" id="tb-col-en-cours"></ol></div>
+              <div class="admin-colonne"><h3><span class="vp-point vp-point-vert" aria-hidden="true"></span>Réalisés <span class="admin-compte" id="tb-n-realise"></span></h3><ol class="admin-cartes" id="tb-col-realise"></ol></div>
+              <div class="admin-colonne"><h3><span class="vp-point vp-point-rouge" aria-hidden="true"></span>Non réalisés <span class="admin-compte" id="tb-n-non-realise"></span></h3><ol class="admin-cartes" id="tb-col-non-realise"></ol></div>
             </div>
           </section>
 
           <section class="admin-bloc admin-page" data-page="a-realiser" aria-labelledby="titre-taches">
-            <h2 class="admin-titre" id="titre-taches">Mises à jour à réaliser</h2>
-            <div class="admin-filtres">
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-taches">À réaliser <span class="etat-direct">feuille de route</span></h2>
+              <p class="vp-sous">Les prochaines mises à jour, rangées par priorité.</p>
+            </div>
+            <div class="admin-filtres vp-filtres-ligne">
               <label class="admin-filtre" for="tb-priorite">Priorité
                 <select id="tb-priorite"><option value="">Toutes</option><option>Urgent</option><option>Important</option><option>Plus tard</option></select>
               </label>
@@ -265,12 +309,7 @@
                 <select id="tb-qui"><option value="">Tout le monde</option><option>Vous</option><option>Claude</option></select>
               </label>
             </div>
-            <div class="tableau-conteneur tableau-admin">
-              <table class="comparatif tableau-texte">
-                <thead><tr><th scope="col">Priorité</th><th scope="col">Tâche</th><th scope="col">Pourquoi</th><th scope="col">Qui</th><th scope="col">Échéance</th><th scope="col">État</th></tr></thead>
-                <tbody id="tb-taches"></tbody>
-              </table>
-            </div>
+            <div class="admin-colonnes vp-colonnes" id="tb-taches"></div>
           </section>
 
           <section class="admin-bloc admin-page" data-page="prospects" aria-labelledby="titre-prospects">
@@ -385,31 +424,36 @@
           </section>
 
           <section class="admin-bloc admin-page" data-page="comptes" aria-labelledby="titre-couts">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px">
-              <h2 class="admin-titre" id="titre-couts" style="margin:0">Comptes à payer &amp; suivi fiscal</h2>
-              <button type="button" id="btn-export-t2125" class="bouton bouton-jaune bouton-petit">Exporter bilan T2125 (CSV)</button>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-couts">Comptes à payer et suivi fiscal <span class="etat-direct">confidentiel</span></h2>
+              <p class="vp-sous">Prix en dollars américains. Le fichier CSV réunit vos revenus estimés, votre seuil TPS/TVH (30 000 $) et vos frais pour votre comptable.</p>
             </div>
-            <p class="admin-intro">Prix en dollars américains. L'export CSV rassemble vos revenus mensuels estimés, votre progression vers le seuil TPS/TVH (30 000 $) et vos frais pour votre comptable ou Wealthsimple Tax.</p>
-            <div class="tableau-conteneur tableau-admin">
-              <table class="comparatif tableau-texte">
-                <thead><tr><th scope="col">Fournisseur</th><th scope="col">Pour quoi</th><th scope="col">Facturé</th><th scope="col">Prix (US)</th><th scope="col">Statut</th><th scope="col">Note</th></tr></thead>
-                <tbody id="tb-couts"></tbody>
-              </table>
+            <div class="vp-kpis">
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/></svg></span>Fournisseurs</p><p class="vp-kpi-val" id="ct-total">—</p><p class="vp-kpi-detail">suivis</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg></span>Gratuits</p><p class="vp-kpi-val" id="ct-gratuits">—</p><p class="vp-kpi-detail">aucun frais</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.500 20h19z"/><path d="M12 10v4.500M12 17.300v.2"/></svg></span>À activer</p><p class="vp-kpi-val" id="ct-activer">—</p><p class="vp-kpi-detail">décision à prendre</p></div>
             </div>
+            <div class="vp-actions" style="margin-bottom:12px"><button type="button" id="btn-export-t2125" class="bouton bouton-jaune bouton-petit">Exporter bilan T2125 (CSV)</button></div>
+            <ul class="vp-tuiles" id="tb-couts"></ul>
           </section>
 
           <section class="admin-bloc admin-page" data-page="evolution" aria-labelledby="titre-evolution">
-            <h2 class="admin-titre" id="titre-evolution">Évolution : changements publiés par jour</h2>
-            <div class="admin-legende"><span><i class="leg-site"></i>Site</span><span><i class="leg-serveur"></i>Serveur</span></div>
-            <div class="admin-graphe" id="tb-graphe"></div>
-            <details class="admin-details">
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-evolution">Évolution <span class="etat-direct">site et serveur</span></h2>
+              <p class="vp-sous">Combien de changements sont publiés chaque jour.</p>
+            </div>
+            <div class="vp-kpis">
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span>Changements</p><p class="vp-kpi-val" id="ev-total">—</p><p class="vp-kpi-detail">depuis le début</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.500" width="14" height="17" rx="1.500"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 20.500V16h4v4.500"/></svg></span>Site</p><p class="vp-kpi-val" id="ev-site">—</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6 5 12 2.500-6h4"/></svg></span>Serveur</p><p class="vp-kpi-val" id="ev-serveur">—</p></div>
+            </div>
+            <div class="vp-carte">
+              <div class="vp-carte-haut"><h3>Changements par jour</h3><div class="admin-legende"><span><i class="leg-site"></i>Site</span><span><i class="leg-serveur"></i>Serveur</span></div></div>
+              <div class="admin-graphe" id="tb-graphe"></div>
+            </div>
+            <details class="vp-carte vp-plus vp-deplie">
               <summary>Voir chaque changement publié</summary>
-              <div class="tableau-conteneur tableau-admin">
-                <table class="comparatif tableau-texte">
-                  <thead><tr><th scope="col">Date</th><th scope="col">Heure</th><th scope="col">Partie</th><th scope="col">Changement</th></tr></thead>
-                  <tbody id="tb-historique"></tbody>
-                </table>
-              </div>
+              <ol class="vp-fil-temps" id="tb-historique"></ol>
             </details>
           </section>
 
@@ -419,7 +463,7 @@
             <p id="eq-admin-msg" class="message" hidden></p>
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-bottom:22px">
-              <form id="form-admin-creer-collab" class="formulaire" style="padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03)">
+              <form id="form-admin-creer-collab" class="formulaire vp-carte">
                 <h3 style="margin:0 0 10px">1. Créer / activer un collaborateur</h3>
                 <label>Courriel professionnel (@alloreception.ca)
                   <input type="email" name="courriel" placeholder="prenom@alloreception.ca" required>
@@ -441,7 +485,7 @@
                 <button type="submit" class="bouton bouton-jaune bouton-petit">Créer l'accès + mot de passe temporaire</button>
               </form>
 
-              <form id="form-admin-creer-tache" class="formulaire" style="padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03)">
+              <form id="form-admin-creer-tache" class="formulaire vp-carte">
                 <h3 style="margin:0 0 10px">2. Assigner une tâche</h3>
                 <label>Collaborateur
                   <select name="collaborateur_id" id="eq-admin-select-collab" required></select>
@@ -506,6 +550,8 @@
             </div>
           </section>
           <p class="note-compte" id="tb-maj"></p>
+          </div>
+          </div>
         </div>
       </div>
     </section>
@@ -550,12 +596,13 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=49"></script>
+  <script src="script.js?v=50"></script>
   <script src="anim.js?v=29"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="admin.js?v=32"></script>
-  <script src="admin-equipe.js?v=7"></script>
-  <script src="guide-visite.js?v=3"></script>
-  <script src="theme-clair.js?v=4"></script>
+  <script src="admin-taches.js?v=1"></script>
+  <script src="admin.js?v=33"></script>
+  <script src="admin-equipe.js?v=8"></script>
+  <script src="guide-visite.js?v=4"></script>
+  <script src="theme-clair.js?v=5"></script>
 </body>
 </html>

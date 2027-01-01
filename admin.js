@@ -18,6 +18,8 @@
     var m = String(n || "").match(/^\+1(\d{3})(\d{3})(\d{4})$/);
     return m ? "+1 " + m[1] + " " + m[2] + "-" + m[3] : (n || "—");
   }
+  function mesTaches(source, liste) { if (window.AlloMesTaches) window.AlloMesTaches.definir(source, liste); }
+  function poser(id, texte) { var n = document.getElementById(id); if (n) n.textContent = texte; }
   function versConnexion() { location.replace("connexion.html?retour=admin.html"); }
 
   if (!window.supabase || !C.supabaseUrl) { versConnexion(); return; }
@@ -33,6 +35,7 @@
     if (r.error) {
       var statut = r.error.context && r.error.context.status;
       if (statut === 401 || statut === 403) { await sb.auth.signOut(); return versConnexion(); }
+      mesTaches("clients", null);
       return message("Impossible de charger les clients. Réessayez dans un instant.", "erreur");
     }
     afficher(r.data);
@@ -40,6 +43,9 @@
 
   function afficher(d) {
     var liste = d.clients || [];
+    mesTaches("clients", liste.filter(function (c) { return !c.numero && c.en_attente; }).map(function (c) {
+      return { titre: "Créer le numéro de " + c.nom, detail: c.attente_raison || "Ce client attend son numéro.", priorite: "urgent", page: "clients", domaine: "Clients" };
+    }));
     var nb = function (code) { return liste.filter(function (c) { return c.statut_code === code; }).length; };
     document.getElementById("a-total").textContent = liste.length;
     document.getElementById("a-actifs").textContent = nb("actif");
@@ -185,6 +191,8 @@
         var statut = r.error.context && r.error.context.status;
         if (statut === 401 || statut === 403) { await sb.auth.signOut(); return versConnexion(); }
         maj.textContent = "Impossible de vérifier l'état du système pour l'instant. Réessayez avec « Actualiser ».";
+        poser("sys-resume", "État inconnu");
+        mesTaches("systeme", null);
         return;
       }
       var v = ((r.data && r.data.verifications) || []).slice();
@@ -198,9 +206,17 @@
       if (document.getElementById("sys-attention")) document.getElementById("sys-attention").textContent = String(attentions);
       if (document.getElementById("sys-panne")) document.getElementById("sys-panne").textContent = String(pannes);
       rendreEtatListe();
+      poser("sys-resume", !v.length ? "Aucun service vérifié" : pannes ? pannes + " service(s) en panne" : attentions ? attentions + " service(s) à surveiller" : "Tout fonctionne");
+      var voyant = document.getElementById("sys-voyant");
+      if (voyant) voyant.dataset.etat = !v.length ? "" : pannes ? "panne" : attentions ? "attention" : "ok";
+      mesTaches("systeme", v.filter(function (x) { return x.etat === "panne" || (x.etat !== "ok" && x.action); }).map(function (x) {
+        return { titre: x.service, detail: x.action || x.resume, priorite: x.etat === "panne" ? "urgent" : "important", page: "systeme", domaine: "Système" };
+      }));
       maj.textContent = (pannes ? pannes + " service(s) en panne · " : "Aucune panne · ") +
         "vérifié le " + new Date(r.data.genere_le).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" });
     } catch (e) {
+      poser("sys-resume", "État inconnu");
+      mesTaches("systeme", null);
       maj.textContent = "Impossible de vérifier l'état du système pour l'instant. Réessayez avec « Actualiser ».";
     } finally {
       enCoursEtat = false;
@@ -219,6 +235,10 @@
   function ligneVide(n, texte) { return '<tr><td colspan="' + n + '" class="vide-admin">' + esc(texte) + "</td></tr>"; }
   var COLONNES = [["Réalisé", "realise"], ["En cours", "en-cours"], ["À faire", "a-faire"], ["Non réalisé", "non-realise"]];
 
+  function puces(valeurs) {
+    return '<div class="vp-puces">' + valeurs.filter(Boolean).map(function (v) { return '<span class="vp-puce">' + esc(v) + "</span>"; }).join("") + "</div>";
+  }
+
   function afficherTravaux() {
     var t = TB.travaux, domaine = document.getElementById("tb-domaine").value;
     var compte = function (s) { return t.filter(function (r) { return r.statut === s; }).length; };
@@ -233,24 +253,26 @@
       if (c[0] === "Réalisé" || c[0] === "Non réalisé") rows.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
       document.getElementById("tb-n-" + c[1]).textContent = compte(c[0]);
       document.getElementById("tb-col-" + c[1]).innerHTML = rows.length ? rows.map(function (x) {
-        return '<li class="admin-carte"><strong>' + esc(x.travail) + "</strong><span>" +
-          esc([x.domaine, x.date ? jour(x.date) : "", x.qui].filter(Boolean).join(" · ")) + "</span>" +
-          (x.note ? "<em>" + esc(x.note) + "</em>" : "") + "</li>";
-      }).join("") : '<li class="admin-carte"><span>Rien dans ce domaine.</span></li>';
+        return '<li class="admin-carte"><strong>' + esc(x.travail) + "</strong>" + (x.note ? "<em>" + esc(x.note) + "</em>" : "") +
+          puces([x.domaine, x.qui, x.date ? jour(x.date) : ""]) + "</li>";
+      }).join("") : '<li class="vp-vide">Rien dans ce domaine.</li>';
     });
   }
 
   function afficherTaches() {
     var p = document.getElementById("tb-priorite").value, q = document.getElementById("tb-qui").value;
-    var ordre = { "Urgent": 0, "Important": 1, "Plus tard": 2 };
-    var classe = { "Urgent": "pastille-panne", "Important": "pastille-attention", "Plus tard": "pastille-inconnu" };
-    var rows = TB.taches.filter(function (r) { return (!p || r.priorite === p) && (!q || String(r.qui).indexOf(q) !== -1); })
-      .sort(function (a, b) { return (a.priorite in ordre ? ordre[a.priorite] : 3) - (b.priorite in ordre ? ordre[b.priorite] : 3); });
-    document.getElementById("tb-taches").innerHTML = rows.length ? rows.map(function (r) {
-      return "<tr><td>" + pastille(r.priorite, classe[r.priorite] || "pastille-inconnu") + '</td><th scope="row">' + esc(r.tache) + "</th><td>" +
-        esc(r.pourquoi || "—") + "</td><td>" + esc(r.qui || "—") + "</td><td>" + esc(/^\d{4}-\d{2}-\d{2}$/.test(r.echeance || "") ? jour(r.echeance) : (r.echeance || "—")) +
-        "</td><td>" + esc(r.etat || "—") + "</td></tr>";
-    }).join("") : ligneVide(6, "Aucune tâche pour ce choix.");
+    var rows = TB.taches.filter(function (r) { return (!p || r.priorite === p) && (!q || String(r.qui).indexOf(q) !== -1); });
+    var connues = ["Urgent", "Important", "Plus tard"];
+    var colonnes = [["Urgent", "rouge"], ["Important", "jaune"], ["Plus tard", "gris"]].filter(function (c) { return !p || c[0] === p; });
+    if (!p && rows.some(function (r) { return connues.indexOf(r.priorite) === -1; })) colonnes.push(["Autres", "gris"]);
+    document.getElementById("tb-taches").innerHTML = colonnes.map(function (c) {
+      var liste = rows.filter(function (r) { return c[0] === "Autres" ? connues.indexOf(r.priorite) === -1 : r.priorite === c[0]; });
+      return '<div class="admin-colonne"><h3><span class="vp-point vp-point-' + c[1] + '" aria-hidden="true"></span>' + esc(c[0]) + ' <span class="admin-compte">' + liste.length + '</span></h3><ol class="admin-cartes">' +
+        (liste.map(function (r) {
+          var echeance = /^\d{4}-\d{2}-\d{2}$/.test(r.echeance || "") ? jour(r.echeance) : (r.echeance || "");
+          return '<li class="admin-carte"><strong>' + esc(r.tache) + "</strong>" + (r.pourquoi ? "<em>" + esc(r.pourquoi) + "</em>" : "") + puces([r.etat, r.qui, echeance && "📅 " + echeance]) + "</li>";
+        }).join("") || '<li class="vp-vide">Aucune tâche.</li>') + "</ol></div>";
+    }).join("");
   }
 
   function afficherCouts() {
@@ -259,10 +281,14 @@
       v = +v; return v === 0 ? "0 $" : v.toLocaleString("fr-CA", { maximumFractionDigits: v < 1 ? 4 : 2, minimumFractionDigits: v < 1 ? 0 : 2 }) + " $";
     };
     var classe = function (s) { return /^Gratuit/.test(s) ? "pastille-ok" : s === "À activer" ? "pastille-attention" : "pastille-inconnu"; };
-    document.getElementById("tb-couts").innerHTML = TB.couts.length ? TB.couts.map(function (r) {
-      return '<tr><th scope="row">' + esc(r.service) + "</th><td>" + esc(r.poste) + "</td><td>" + esc(r.base) + '</td><td class="mono">' +
-        esc(prix(r.prix_usd)) + "</td><td>" + pastille(r.statut, classe(r.statut)) + "</td><td>" + esc(r.note || "—") + "</td></tr>";
-    }).join("") : ligneVide(6, "Aucune donnée.");
+    var n = function (f) { return String(TB.couts.filter(f).length); };
+    poser("ct-total", String(TB.couts.length));
+    poser("ct-gratuits", n(function (r) { return /^Gratuit/.test(r.statut); }));
+    poser("ct-activer", n(function (r) { return r.statut === "À activer"; }));
+    document.getElementById("tb-couts").innerHTML = TB.couts.map(function (r) {
+      return '<li class="vp-carte"><div class="vp-carte-haut"><strong>' + esc(r.service) + "</strong>" + pastille(r.statut, classe(r.statut)) + "</div>" +
+        '<p class="vp-prix">' + esc(prix(r.prix_usd)) + " <small>" + esc(r.base) + "</small></p><p>" + esc(r.poste) + (r.note ? "<br>" + esc(r.note) : "") + "</p></li>";
+    }).join("") || '<li class="vp-vide">Aucune donnée.</li>';
   }
 
   function afficherEvolution() {
@@ -281,9 +307,11 @@
       svg += '<text class="graphe-axe" font-size="11" x="' + (x + w / 2) + '" y="' + (H - 12) + '">' + esc(jour(d).replace(/ \d{4}$/, "")) + "</text>";
     });
     document.getElementById("tb-graphe").innerHTML = jours.length ? '<div style="overflow-x:auto;padding-bottom:6px">' + svg + "</svg></div>" : '<p class="vide-admin">Aucune publication.</p>';
-    document.getElementById("tb-historique").innerHTML = h.length ? h.map(function (r) {
-      return '<tr><td class="nowrap">' + esc(jour(r.date)) + '</td><td class="nowrap">' + esc(r.heure) + "</td><td>" + esc(r.partie) + "</td><td>" + esc(r.changement) + "</td></tr>";
-    }).join("") : ligneVide(4, "Aucune publication.");
+    poser("ev-total", h.length.toLocaleString("fr-CA"));
+    ["Site", "Serveur"].forEach(function (nom) { poser("ev-" + nom.toLowerCase(), h.filter(function (r) { return r.partie === nom; }).length.toLocaleString("fr-CA")); });
+    document.getElementById("tb-historique").innerHTML = h.map(function (r) {
+      return '<li><div class="vp-carte-haut"><strong>' + esc(jour(r.date)) + " · " + esc(r.heure) + '</strong><span class="vp-puce">' + esc(r.partie) + "</span></div><p>" + esc(r.changement) + "</p></li>";
+    }).join("") || '<li class="vp-vide">Aucune publication.</li>';
   }
 
   var enCoursTb = false;
@@ -297,11 +325,20 @@
         var statut = r.error.context && r.error.context.status;
         if (statut === 401 || statut === 403) { await sb.auth.signOut(); return versConnexion(); }
         err.textContent = "Impossible de charger les travaux, tâches et comptes à payer. Réessayez avec « Actualiser »."; err.hidden = false;
+        mesTaches("projet", null);
         return;
       }
       err.hidden = true;
       var d = (r.data && r.data.documents) || {};
       ["travaux", "taches", "couts", "historique"].forEach(function (k) { TB[k] = (d[k] && d[k].rows) || []; });
+      var NIVEAUX = { "Urgent": "urgent", "Important": "important" };
+      mesTaches("projet", TB.taches.filter(function (r) {
+        return /Vous/.test(String(r.qui || "")) && !/^(fait|réalis|termin|abandonn|annul)/i.test(String(r.etat || ""));
+      }).map(function (r) {
+        return { titre: r.tache, detail: [r.pourquoi, r.echeance && "Échéance : " + (/^\d{4}-/.test(r.echeance) ? jour(r.echeance) : r.echeance)].filter(Boolean).join(" · "), priorite: NIVEAUX[r.priorite] || "plus-tard", page: "a-realiser", domaine: "Feuille de route" };
+      }).concat(TB.couts.filter(function (r) { return r.statut === "À activer"; }).map(function (r) {
+        return { titre: "Décider : " + r.service, detail: r.poste, priorite: "plus-tard", page: "comptes", domaine: "Comptes à payer" };
+      })));
       TB.historique.sort(function (a, b) { return (b.date + b.heure).localeCompare(a.date + a.heure); });
       var sel = document.getElementById("tb-domaine"), choix = sel.value;
       var domaines = TB.travaux.map(function (x) { return x.domaine; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort(function (a, b) { return a.localeCompare(b, "fr"); });
@@ -350,24 +387,30 @@
         try { return { nom: p.nom, count: await lireCompteur(p.chemin) }; }
         catch (e) { return { nom: p.nom, count: "0" }; }
       }));
-      corps.innerHTML = lignes.map(function (l) {
-        return "<tr><td>" + esc(l.nom) + "</td><td><strong>" + esc(l.count) + "</strong></td></tr>";
+      var visites = lignes.map(function (l) { return [l.nom, Number(String(l.count).replace(/\D/g, "")) || 0]; }).sort(function (a, b) { return b[1] - a[1]; });
+      var plus = Math.max(1, visites[0][1]);
+      corps.innerHTML = visites.map(function (l) {
+        return '<div class="vp-barre"><span>' + esc(l[0]) + '</span><span class="vp-piste"><span style="width:' + Math.round(l[1] / plus * 100) + '%"></span></span><strong>' + esc(l[1].toLocaleString("fr-CA")) + "</strong></div>";
       }).join("");
+      poser("v-premiere", visites[0][1] ? "Page la plus vue : " + visites[0][0] : "Aucune visite comptée pour le moment");
     } catch (e) {
       totalEl.textContent = "—";
-      corps.innerHTML = "";
+      corps.innerHTML = '<p class="vp-vide">Statistiques indisponibles pour le moment.</p>';
+      poser("v-premiere", "");
       info.textContent = "Activez « Allow adding visitor counts on your website » dans GoatCounter → Settings → Main pour afficher les chiffres ici.";
       info.hidden = false;
     }
   }
 
   // ----- Une page par titre : le menu montre une seule section à la fois (rien n'est supprimé) -----
-  var PAGES = ["systeme", "pilote", "jumeau", "clients", "prospects", "visiteurs", "travaux", "a-realiser", "comptes", "evolution", "equipe"];
+  var PAGES = ["mes-taches", "systeme", "pilote", "jumeau", "clients", "prospects", "visiteurs", "travaux", "a-realiser", "comptes", "evolution", "equipe"];
   function montrerPage(nom, garderPosition) {
-    if (PAGES.indexOf(nom) === -1) nom = "systeme";
+    if (PAGES.indexOf(nom) === -1) nom = "mes-taches";
     document.querySelectorAll(".admin-page").forEach(function (el) { el.hidden = el.getAttribute("data-page") !== nom; });
     document.querySelectorAll(".admin-nav a").forEach(function (a) {
-      if (a.getAttribute("data-vers") === nom) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      var ici = a.getAttribute("data-vers") === nom;
+      a.classList.toggle("actif", ici);
+      if (ici) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     if (location.hash !== "#" + nom) history.replaceState(null, "", "#" + nom);
     if (!garderPosition) {
@@ -711,6 +754,8 @@
       paCfgActuelle = d.config || paCfgActuelle;
       var liste = d.prospects || [];
       PROSPECTS_AUTO = liste;
+      var aApprouver = liste.filter(function (p) { return p.statut === "a_contacter" && p.approuve === false; }).length;
+      mesTaches("prospects", aApprouver ? [{ titre: "Approuver " + aApprouver + " prospect(s)", detail: "Le message part seulement après votre accord.", priorite: "important", page: "prospects", domaine: "Prospects", nombre: aApprouver, approuver: true }] : []);
       majVueProspects();
       var envoyes = liste.filter(function (p) { return p.statut === "envoye_j0" || p.statut === "relance_j5" || p.statut === "repondu"; }).length;
       var enFile = liste.filter(function (p) { return p.statut === "a_contacter"; }).length;
@@ -761,6 +806,7 @@
       });
       if (msg) msg.textContent = "Webhook Resend prêt : https://gippffybbnhbnrxqwlla.supabase.co/functions/v1/prospection-agences?webhook=resend";
     } catch (e) {
+      mesTaches("prospects", null);
       if (msg) msg.textContent = "Prospection auto : " + (e && e.message ? e.message : "erreur");
     }
   }
