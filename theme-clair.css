@@ -1055,7 +1055,7 @@ html[data-theme="clair"] body .messagerie-appel p { color: #FFFFFF !important; }
 html[data-theme="clair"] body .espace-client-page .stat-val { color: #1E3A8A !important; }
 html[data-theme="clair"] body.espace-client-page .stat-val { color: #1E3A8A !important; }
 html[data-theme="clair"] body .stat .mono { color: #4B5563 !important; }
-html[data-theme="clair"] body :is(.pme-vide, .ec-vide) { background: #F3F4F6 !important; border: 1px dashed rgba(30, 58, 138, 0.28) !important; box-shadow: none !important; }
+html[data-theme="clair"] body :is(.pme-vide, .ec-vide, .boite-vide, .liste-appels .vide) { color: #4B5563 !important; background: #F3F4F6 !important; border: 1px dashed rgba(30, 58, 138, 0.28) !important; box-shadow: none !important; }
 html[data-theme="clair"] body :is(.pme-vide, .ec-vide) * { color: #4B5563 !important; }
 .pied { padding-bottom: 96px; }
 html[data-theme="clair"] body :is(.jauge, .barre-minutes, .crm-kpi, .crm-chiffre, .ec-kpi-m) { border: 1px solid rgba(30, 58, 138, 0.16) !important; background-color: #F3F4F6 !important; }
@@ -1115,9 +1115,6 @@ html[data-theme] .noel-ruban-hero.saison-ruban-nouvel-an {
   .metier-puce, .vb-tab, .allo-tour-fab { min-height: 40px; }
   .tableau-codes { display: block; max-width: 100%; overflow-x: auto; }
 }
-/* Centre d'appels : pas de grand vide quand il n'y a aucun appel */
-.ec-grid3:has(.ec-col-liste .ec-vide) { min-height: 0 !important; }
-.ec-grid3:has(.ec-col-liste .ec-vide) > * { min-height: 260px; }
 /* Lien de parrainage : en minuscules, comme il doit être copié */
 #bloc-parrainage .mono[id] { text-transform: none; letter-spacing: 0; }
 /* Boutons d'une même rangée : même arrondi, même police */
@@ -1155,3 +1152,178 @@ html body input[type="checkbox"]:not([tabindex="-1"]) {
 }
 html:not([data-theme="clair"]) body input[type="checkbox"]:not([tabindex="-1"]) { accent-color: #FACC15 !important; }
 .formulaire label.case-condition input[type="checkbox"] { margin-top: 3px; }
+
+/* ===== 13. Textes créés par script, lisibles en mode clair ===== */
+html[data-theme="clair"] body .vb-actions-auto { background: #F3F4F6 !important; border-color: rgba(30, 58, 138, 0.16) !important; }
+html[data-theme="clair"] body .vb-actions-auto h4 { color: #1E3A8A !important; }
+html[data-theme="clair"] body .vb-action-item { background: #FFFFFF !important; border-color: rgba(20, 83, 45, 0.3) !important; color: #14532D !important; }
+html[data-theme="clair"] body .etud-etape { background: #FFFFFF !important; border-color: rgba(30, 58, 138, 0.16) !important; color: #111827 !important; }
+
+/* =========================================================
+   14. CARREAUX BIEN RANGÉS : même hauteur, même marge, mêmes coins
+   ========================================================= */
+/* Centre d'appels : trois colonnes égales en hauteur, alignées, avec la même marge */
+.ec-grid3 {
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr) minmax(220px, 1fr);
+  align-items: stretch;
+  gap: 16px;
+  min-height: 0;
+  padding: 16px;
+}
+.ec-grid3 > .ec-col-liste,
+.ec-grid3 > .ec-col-detail,
+.ec-grid3 > .ec-col-profil {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 300px;
+  padding: 16px;
+  border: 1px solid rgba(203, 213, 225, 0.18);
+  border-radius: 14px;
+}
+html[data-theme="clair"] body .ec-grid3 > :is(.ec-col-liste, .ec-col-detail, .ec-col-profil) { background: #FFFFFF !important; border: 1px solid rgba(30, 58, 138, 0.16) !important; }
+.ec-grid3 .ec-filtres { padding: 0 0 12px; }
+.ec-grid3 .ec-items { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.ec-etat-vide {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px 12px;
+  text-align: center;
+}
+.ec-etat-vide svg {
+  width: 48px;
+  height: 48px;
+  padding: 12px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: rgba(250, 204, 21, 0.16);
+  fill: none;
+  stroke: #FACC15;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ec-etat-vide strong { font-size: 1rem; color: var(--titre); }
+.ec-etat-vide p { margin: 0; max-width: 34ch; font-size: 0.9rem; line-height: 1.5; color: var(--texte-doux); }
+html[data-theme="clair"] body .ec-etat-vide svg { background: #FEF3C7; stroke: #1E3A8A; }
+html[data-theme="clair"] body .ec-etat-vide p { color: #4B5563 !important; }
+/* Autres blocs vides : même style sobre partout */
+.pme-vide::before, .ec-vide::before { box-shadow: none; }
+html[data-theme="clair"] :is(.pme-vide, .ec-vide)::before { background: #FEF3C7; border-color: #FACC15; color: #1E3A8A; }
+/* Rangées de cartes : toujours la même hauteur */
+.grille-stats, .grille-admin, .eq-grille-travail, .ec-kpis-mini, .crm-hub-kpis { align-items: stretch; }
+.grille-stats > .stat { box-sizing: border-box; }
+.eq-grille-travail > .eq-panneau { align-self: stretch; }
+/* Conversations : texte jamais collé au bord */
+html[data-theme="clair"] body .vb-chat { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+@media (max-width: 980px) {
+  .ec-grid3 { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+  .ec-grid3 > .ec-col-liste, .ec-grid3 > .ec-col-detail, .ec-grid3 > .ec-col-profil { min-height: 0; }
+  .ec-grid3:has(.ec-col-liste .ec-etat-vide) > :is(.ec-col-detail, .ec-col-profil) { display: none; }
+}
+.transcription .bulle { padding: 10px 14px; border-radius: 12px; }
+html[data-theme="clair"] body :is(.entete-espace, .pme-entete) { padding: 16px 20px !important; border-radius: 16px; }
+html[data-theme="clair"] body .messagerie-entete-bloc { padding-inline: 14px !important; }
+html[data-theme="clair"] body details > summary { padding-inline: 12px; border-radius: 12px; }
+.grille-admin > .stat { align-self: stretch; margin: 0; }
+.ec-grid3 .ec-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.ec-grid3 .ec-pill { flex: 1 1 auto; padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+.grille-stats.grille-admin > .stat { height: auto !important; align-self: stretch !important; }
+.ec-chart-bars { height: auto !important; min-height: 84px; align-items: flex-end; }
+.ec-items .ec-item { border-radius: 12px; margin-bottom: 8px; box-shadow: none !important; }
+html[data-theme="clair"] body .ec-grid3 .ec-av { background: #1E3A8A !important; color: #FFFFFF !important; }
+.ec-bar-col { height: auto !important; min-height: 84px; justify-content: flex-end; }
+html[data-theme="clair"] body .ec-detail-actions > * { border: 1.5px solid #1E3A8A !important; color: #1E3A8A !important; border-radius: 10px; }
+html[data-theme="clair"] body .ec-detail-actions > :first-child { border-color: #FACC15 !important; color: #111827 !important; }
+html:not([data-theme="clair"]) body .ec-detail-actions > :first-child { color: #111827 !important; }
+
+/* =========================================================
+   15. CONVERSATIONS : fond dessiné qui leur est propre (fixe, seul le texte défile)
+   ========================================================= */
+html { --motif-chat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22270%22 height=%22260%22 viewBox=%220 0 270 260%22%3E%3Cg fill=%22none%22 stroke=%22%2322D3EE%22 stroke-opacity=%220.13%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M28 24c0-3 2-5 5-5h4l3 8-4 3a22 22 0 0 0 10 10l3-4 8 3v4c0 3-2 5-5 5A24 24 0 0 1 28 24z%22/%3E%3Cpath d=%22M112 26h34a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7h-18l-10 8v-8h-6a7 7 0 0 1-7-7V33a7 7 0 0 1 7-7z%22/%3E%3Cpath d=%22M119 41h.1M129 41h.1M139 41h.1%22 stroke-width=%223.4%22/%3E%3Cpath d=%22M206 42l42-18-14 42-9-15zM248 24l-23 27%22/%3E%3Cpath d=%22M50 118c-8-8-20-1-16 9 3 7 16 15 16 15s13-8 16-15c4-10-8-17-16-9z%22/%3E%3Ccircle cx=%22134%22 cy=%22126%22 r=%2218%22/%3E%3Cpath d=%22M127 121h.1M141 121h.1%22 stroke-width=%223.4%22/%3E%3Cpath d=%22M125 131a10 10 0 0 0 18 0%22/%3E%3Crect x=%22214%22 y=%22106%22 width=%2214%22 height=%2226%22 rx=%227%22/%3E%3Cpath d=%22M207 122a14 14 0 0 0 28 0M221 136v8M214 144h14%22/%3E%3Cpath d=%22M30 214v-4a20 20 0 0 1 40 0v4%22/%3E%3Crect x=%2225%22 y=%22212%22 width=%2210%22 height=%2216%22 rx=%224%22/%3E%3Crect x=%2265%22 y=%22212%22 width=%2210%22 height=%2216%22 rx=%224%22/%3E%3Cpath d=%22M70 228c0 6-6 8-14 8%22/%3E%3Cpath d=%22M150 208l-18 18a7 7 0 0 1-10-10l20-20a11 11 0 0 1 16 16l-21 21%22/%3E%3Crect x=%22204%22 y=%22206%22 width=%2228%22 height=%2222%22 rx=%225%22/%3E%3Cpath d=%22M232 214l12-6v18l-12-6z%22/%3E%3Cpath d=%22M88 76l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM178 172l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM92 172h.1M180 84h.1%22 /%3E%3C/g%3E%3C/svg%3E"); --fond-chat: #0B1330; }
+html[data-theme="clair"] { --motif-chat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22270%22 height=%22260%22 viewBox=%220 0 270 260%22%3E%3Cg fill=%22none%22 stroke=%22%231E3A8A%22 stroke-opacity=%220.13%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M28 24c0-3 2-5 5-5h4l3 8-4 3a22 22 0 0 0 10 10l3-4 8 3v4c0 3-2 5-5 5A24 24 0 0 1 28 24z%22/%3E%3Cpath d=%22M112 26h34a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7h-18l-10 8v-8h-6a7 7 0 0 1-7-7V33a7 7 0 0 1 7-7z%22/%3E%3Cpath d=%22M119 41h.1M129 41h.1M139 41h.1%22 stroke-width=%223.4%22/%3E%3Cpath d=%22M206 42l42-18-14 42-9-15zM248 24l-23 27%22/%3E%3Cpath d=%22M50 118c-8-8-20-1-16 9 3 7 16 15 16 15s13-8 16-15c4-10-8-17-16-9z%22/%3E%3Ccircle cx=%22134%22 cy=%22126%22 r=%2218%22/%3E%3Cpath d=%22M127 121h.1M141 121h.1%22 stroke-width=%223.4%22/%3E%3Cpath d=%22M125 131a10 10 0 0 0 18 0%22/%3E%3Crect x=%22214%22 y=%22106%22 width=%2214%22 height=%2226%22 rx=%227%22/%3E%3Cpath d=%22M207 122a14 14 0 0 0 28 0M221 136v8M214 144h14%22/%3E%3Cpath d=%22M30 214v-4a20 20 0 0 1 40 0v4%22/%3E%3Crect x=%2225%22 y=%22212%22 width=%2210%22 height=%2216%22 rx=%224%22/%3E%3Crect x=%2265%22 y=%22212%22 width=%2210%22 height=%2216%22 rx=%224%22/%3E%3Cpath d=%22M70 228c0 6-6 8-14 8%22/%3E%3Cpath d=%22M150 208l-18 18a7 7 0 0 1-10-10l20-20a11 11 0 0 1 16 16l-21 21%22/%3E%3Crect x=%22204%22 y=%22206%22 width=%2228%22 height=%2222%22 rx=%225%22/%3E%3Cpath d=%22M232 214l12-6v18l-12-6z%22/%3E%3Cpath d=%22M88 76l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM178 172l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM92 172h.1M180 84h.1%22 /%3E%3C/g%3E%3C/svg%3E"); --fond-chat: #F8FAFC; }
+html body .messagerie-messages,
+html[data-theme="clair"] body .messagerie-messages,
+html body .assistant-messages,
+html[data-theme="clair"] body .assistant-messages {
+  background: var(--fond-chat) var(--motif-chat) 0 0 / 270px 260px repeat !important;
+}
+.messagerie-envoi textarea { font-family: var(--police-texte) !important; }
+
+/* Bouton Guide : dans la barre du haut, il ne cache plus rien */
+.menu .allo-tour-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1.5px solid #FACC15;
+  border-radius: 999px !important;
+  background: transparent;
+  color: #FACC15;
+  font-family: var(--police-texte);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+html[data-theme="clair"] body .menu .allo-tour-menu { background: #FFFFFF !important; color: #1E3A8A !important; border-color: #1E3A8A; }
+.menu .allo-tour-menu:hover, .menu .allo-tour-menu:focus-visible { background: #FACC15 !important; color: #111827 !important; }
+/* Pages internes sur téléphone : menu sur une seule ligne qui glisse, au lieu d'une haute colonne */
+@media (max-width: 900px) {
+  .entete:not(:has(.menu-bouton)) .conteneur { flex-wrap: wrap; row-gap: 4px; padding-block: 6px; height: auto; }
+  .entete:not(:has(.menu-bouton)) .menu {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    position: static !important;
+    width: 100%;
+    gap: 6px;
+    padding: 4px 2px !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .entete:not(:has(.menu-bouton)) .menu > * { flex: none; margin: 0 !important; width: auto !important; min-height: 40px; }
+}
+/* Bulles opaques : le dessin ne passe jamais derrière le texte */
+html:not([data-theme="clair"]) body .messagerie-bulle { background: #172554 !important; }
+html:not([data-theme="clair"]) body .messagerie-bulle.moi { background: #2B2A1F !important; }
+html:not([data-theme="clair"]) body .assistant-msg { background-color: #172554; }
+
+/* =========================================================
+   16. COURRIELS : fond dessiné propre à la boîte courriel (enveloppes, arobase, trombone, timbre)
+   ========================================================= */
+html { --motif-courriel: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22270%22 height=%22224%22 viewBox=%220 0 270 224%22%3E%3Cg fill=%22none%22 stroke=%22%23FACC15%22 stroke-opacity=%220.13%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 24h46v32H14zM14 26l23 17 23-17%22/%3E%3Ccircle cx=%22112%22 cy=%2240%22 r=%227%22/%3E%3Cpath d=%22M119 33v10c0 7 9 6 9-3a16 16 0 1 0-7 13%22/%3E%3Cpath d=%22M168 22h34v40h-34zM175 32h20M175 41h20M175 50h12%22/%3E%3Cpath d=%22M226 58l34-30-12 36-8-12zM240 52l20-24%22/%3E%3Cpath d=%22M30 112v-22a8 8 0 0 1 16 0v26a13 13 0 0 1-26 0V94%22/%3E%3Cpath d=%22M84 96h46v32H84zM84 126l17-15M130 126l-17-15M84 98l23 17 23-17%22/%3E%3Cpath d=%22M164 90h32v36h-32z%22/%3E%3Cpath d=%22M169 95h22v26h-22zM174 114l6-8 5 5 3-3%22/%3E%3Cpath d=%22M224 100h34v26h-34zM224 112h9l3 5h10l3-5h9M241 88v16M235 99l6 6 6-6%22/%3E%3Cpath d=%22M18 168h40v30H36l-10 9v-9h-8zM27 179h22M27 187h14%22/%3E%3Cpath d=%22M96 200l4-13 24-24 9 9-24 24zM118 169l9 9%22/%3E%3Cpath d=%22M166 196v-30l8-4 12 6 12-4v20l-12 4-12-6-8 4%22/%3E%3Cpath d=%22M230 166l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z%22/%3E%3C/g%3E%3C/svg%3E"); }
+html[data-theme="clair"] { --motif-courriel: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22270%22 height=%22224%22 viewBox=%220 0 270 224%22%3E%3Cg fill=%22none%22 stroke=%22%231E3A8A%22 stroke-opacity=%220.13%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 24h46v32H14zM14 26l23 17 23-17%22/%3E%3Ccircle cx=%22112%22 cy=%2240%22 r=%227%22/%3E%3Cpath d=%22M119 33v10c0 7 9 6 9-3a16 16 0 1 0-7 13%22/%3E%3Cpath d=%22M168 22h34v40h-34zM175 32h20M175 41h20M175 50h12%22/%3E%3Cpath d=%22M226 58l34-30-12 36-8-12zM240 52l20-24%22/%3E%3Cpath d=%22M30 112v-22a8 8 0 0 1 16 0v26a13 13 0 0 1-26 0V94%22/%3E%3Cpath d=%22M84 96h46v32H84zM84 126l17-15M130 126l-17-15M84 98l23 17 23-17%22/%3E%3Cpath d=%22M164 90h32v36h-32z%22/%3E%3Cpath d=%22M169 95h22v26h-22zM174 114l6-8 5 5 3-3%22/%3E%3Cpath d=%22M224 100h34v26h-34zM224 112h9l3 5h10l3-5h9M241 88v16M235 99l6 6 6-6%22/%3E%3Cpath d=%22M18 168h40v30H36l-10 9v-9h-8zM27 179h22M27 187h14%22/%3E%3Cpath d=%22M96 200l4-13 24-24 9 9-24 24zM118 169l9 9%22/%3E%3Cpath d=%22M166 196v-30l8-4 12 6 12-4v20l-12 4-12-6-8 4%22/%3E%3Cpath d=%22M230 166l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z%22/%3E%3C/g%3E%3C/svg%3E"); }
+html body .boite-lecture-col,
+html[data-theme="clair"] body .boite-lecture-col,
+html body .boite-liste-col,
+html[data-theme="clair"] body .boite-liste-col {
+  background: var(--fond-chat) var(--motif-courriel) 0 0 / 270px 224px repeat !important;
+}
+html body .boite-lecture-messages,
+html[data-theme="clair"] body .boite-lecture-messages { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+/* Textes posés sur une surface pleine : le dessin ne gêne jamais la lecture */
+html body .boite-lecture-sujet,
+html body .boite-carte-msg,
+html body .boite-app .boite-vide { background: #172554 !important; }
+html[data-theme="clair"] body .boite-lecture-sujet,
+html[data-theme="clair"] body .boite-carte-msg,
+html[data-theme="clair"] body .boite-app .boite-vide { background: #FFFFFF !important; border-color: rgba(30, 58, 138, 0.18) !important; }
+.boite-app .boite-vide { max-width: 340px; border: 1px solid var(--bordure); border-radius: 14px; }
+.boite-app .boite-vide p { margin: 0; }
+.boite-app .boite-vide { margin: auto 16px; align-self: center; }
+.boite-liste .boite-vide { margin: 24px auto; }
+.boite-lecture-messages { gap: 22px; }
+.boite-lecture-messages > * { width: 100%; max-width: 660px; margin-inline: auto; flex: none; }
+html:not([data-theme="clair"]) body .boite-item { background-color: #111C3D; }
+html:not([data-theme="clair"]) body .boite-item:hover { background-color: #1B2A55; }
+html:not([data-theme="clair"]) body .boite-item.non-lu { background: #1A2347 !important; }
+html:not([data-theme="clair"]) body .boite-item.selectionne { background: #2B2A1F !important; }
+html[data-theme="clair"] body .boite-item .boite-avatar { color: #FFFFFF !important; }

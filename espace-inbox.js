@@ -73,6 +73,24 @@
     if ($("ec-kpi-urg")) $("ec-kpi-urg").textContent = String(nbUrg);
   }
 
+  // Bloc vide commun aux trois colonnes : une icône, un titre, une phrase
+  const ICONES_VIDES = {
+    appel: '<path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/>',
+    resume: '<path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    client: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  };
+  function blocVide(type, titre, texte) {
+    const bloc = document.createElement("div");
+    bloc.className = "ec-etat-vide";
+    bloc.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONES_VIDES[type] + "</svg>";
+    const t = document.createElement("strong");
+    t.textContent = titre;
+    const p = document.createElement("p");
+    p.textContent = texte;
+    bloc.append(t, p);
+    return bloc;
+  }
+
   function dessinerListe() {
     const cont = $("ec-items");
     const q = ($("ec-recherche") ? $("ec-recherche").value : "").trim().toLowerCase();
@@ -84,7 +102,8 @@
     });
     cont.textContent = "";
     if (!filtres.length) {
-      cont.innerHTML = '<div class="ec-vide">Aucun appel correspondant pour le moment.</div>';
+      const cherche = Boolean(q) || filtre !== "tous";
+      cont.appendChild(blocVide("appel", cherche && appels.length ? "Aucun résultat" : "Aucun appel", cherche && appels.length ? "Essayez un autre mot ou un autre filtre." : "Vos appels apparaîtront ici."));
       dessinerDetail(null);
       return;
     }
@@ -135,8 +154,8 @@
     det.textContent = "";
     prof.textContent = "";
     if (!a) {
-      det.innerHTML = '<div class="ec-vide">Sélectionnez un appel à gauche pour voir le résumé, la transcription et la fiche client.</div>';
-      prof.innerHTML = '<div class="ec-vide">Fiche client</div>';
+      det.appendChild(blocVide("resume", "Résumé de l'appel", "Choisissez un appel pour lire son résumé et sa transcription."));
+      prof.appendChild(blocVide("client", "Fiche client", "Le nom, le numéro et l'historique s'affichent ici."));
       return;
     }
 

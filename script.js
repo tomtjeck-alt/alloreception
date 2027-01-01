@@ -614,6 +614,7 @@ if (!document.getElementById("allo-langues-script")) {
       actifs: ["index.html"],
       items: [
         { titre: "Présentation", sous: "Votre réceptionniste virtuelle 24/7", href: "index.html?vue=presentation" },
+        { titre: "Démo en direct", sous: "Voyez Allo répondre et gérer vos suivis", href: "index.html?vue=demo" },
         { titre: "Comparatif des coûts", sous: "Une fraction du coût d'un poste", href: "index.html?vue=couts" },
         { titre: "Prête en 3 étapes", sous: "Mise en route en 5 minutes sans technicien", href: "index.html?vue=etapes" },
         { titre: "Calculateur d'appels manqués", sous: "Estimer ce que vous coûtent vos absences", href: "index.html?vue=calculateur" },
@@ -868,6 +869,7 @@ if (!document.getElementById("allo-langues-script")) {
     if (!vue) {
       if (hash === "#calculateur") vue = "calculateur";
       else if (hash === "#simulateur-accueil") vue = "simulateur";
+      else if (hash === "#vitrine-bento" || hash === "#accueil-bureau") vue = "demo";
       else if (hash === "#mission-humaine" || hash === "#vos-donnees") vue = "mission";
       else vue = "presentation";
     }

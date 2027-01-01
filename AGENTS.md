@@ -20,4 +20,5 @@
 - Toute nouvelle carte utilise `var(--carte)`, `var(--texte)` et `var(--bordure)`. Aucune couleur de fond écrite directement dans le HTML.
 - Chaque changement visuel est testé en mode clair et en mode sombre, sur téléphone et sur ordinateur. Contraste du texte : 4,5 minimum.
 - Chaque `<section>` des pages à rubriques (`index.html`, `solution.html`, `forfaits.html`) porte un attribut `data-vue`.
+- Carreaux d'une même rangée : même hauteur, même marge intérieure, mêmes coins. Un bloc vide montre une icône, un titre et une phrase.
 - Une seule pull request de design à la fois, à partir de `main` à jour.
