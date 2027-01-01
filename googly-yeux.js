@@ -1,22 +1,22 @@
-/* Bonhomme jaune aux yeux qui suivent le curseur (façon Googly) + recherche rapide Messagerie */
+/* Bonhomme jaune 3D façon Googly intégré À L'INTÉRIEUR de la barre de recherche (yeux qui suivent le curseur) */
 (() => {
   if (window.__alloGooglyInit) return;
   window.__alloGooglyInit = true;
 
   const pupilles = [];
 
-  function creerBonhomme(titre, auClic) {
+  function creerBonhomme(titre, auClic, dansChamp) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "allo-googly";
-    btn.title = titre || "Je te regarde !";
+    btn.className = "allo-googly" + (dansChamp ? " allo-googly-interne" : "");
+    btn.title = titre || "Rechercher";
     btn.setAttribute("aria-label", titre || "Assistant visuel");
     btn.innerHTML =
+      '<span class="allo-googly-reflet" aria-hidden="true"></span>' +
       '<span class="allo-googly-yeux" aria-hidden="true">' +
       '<span class="allo-googly-oeil"><span class="allo-googly-pupille"></span></span>' +
       '<span class="allo-googly-oeil"><span class="allo-googly-pupille"></span></span>' +
-      "</span>" +
-      '<span class="allo-googly-sourire" aria-hidden="true"></span>';
+      "</span>";
 
     btn.querySelectorAll(".allo-googly-pupille").forEach((p) => pupilles.push(p));
     btn.addEventListener("click", () => {
@@ -28,6 +28,15 @@
     return btn;
   }
 
+  function integrerDansChamp(champ, titre) {
+    if (!champ || champ.parentElement?.classList.contains("allo-search-pill")) return;
+    const pill = document.createElement("div");
+    pill.className = "allo-search-pill";
+    champ.parentNode.insertBefore(pill, champ);
+    pill.appendChild(champ);
+    pill.appendChild(creerBonhomme(titre, () => champ.focus(), true));
+  }
+
   function suivreCurseur(clientX, clientY) {
     for (const p of pupilles) {
       const oeil = p.parentElement;
@@ -37,26 +46,28 @@
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
       const angle = Math.atan2(clientY - cy, clientX - cx);
-      const max = Math.min(r.width, r.height) * 0.24;
-      const dist = Math.min(max, Math.hypot(clientX - cx, clientY - cy) / 28);
-      p.style.transform =
-        "translate(" + (Math.cos(angle) * dist).toFixed(2) + "px," + (Math.sin(angle) * dist).toFixed(2) + "px)";
+      const maxX = r.width * 0.24;
+      const maxY = r.height * 0.24;
+      const ratio = Math.min(1, Math.hypot(clientX - cx, clientY - cy) / 140);
+      const tx = Math.cos(angle) * maxX * ratio;
+      const ty = Math.sin(angle) * maxY * ratio;
+      p.style.transform = "translate(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px)";
     }
   }
 
   window.addEventListener("pointermove", (e) => suivreCurseur(e.clientX, e.clientY), { passive: true });
 
-  // Clignement naturel des yeux toutes les ~4 secondes
+  // Clignement naturel des yeux
   setInterval(() => {
     document.querySelectorAll(".allo-googly").forEach((b) => {
       b.classList.add("cligne");
-      setTimeout(() => b.classList.remove("cligne"), 150);
+      setTimeout(() => b.classList.remove("cligne"), 140);
     });
   }, 4200);
 
   const page = document.body?.dataset?.page || "";
 
-  // 1. Messagerie : barre de recherche + bonhomme jaune sur la barre de recherche ET sur la barre de message
+  // 1. Messagerie : barre de recherche avec bonhomme jaune 3D À L'INTÉRIEUR du champ
   if (page === "messagerie") {
     const col = document.querySelector(".messagerie-colonne");
     if (col && !document.getElementById("msg-recherche-wrap")) {
@@ -70,10 +81,9 @@
       champ.placeholder = "Rechercher une conversation…";
       champ.setAttribute("aria-label", "Rechercher une conversation");
 
-      const googlySearch = creerBonhomme("Rechercher une conversation", () => champ.focus());
-      wrap.appendChild(googlySearch);
       wrap.appendChild(champ);
       col.insertBefore(wrap, col.firstChild);
+      integrerDansChamp(champ, "Rechercher une conversation");
 
       champ.addEventListener("input", () => {
         const q = champ.value.trim().toLowerCase();
@@ -83,20 +93,11 @@
         });
       });
     }
-
-    const outils = document.querySelector("#form-envoi .messagerie-outils");
-    if (outils && !outils.querySelector(".allo-googly")) {
-      const champMsg = document.getElementById("champ-message");
-      outils.insertBefore(creerBonhomme("Écrire un message", () => champMsg && champMsg.focus()), outils.firstChild);
-    }
   }
 
-  // 2. Courriel : bonhomme jaune sur la barre de recherche
+  // 2. Courriel : bonhomme jaune 3D À L'INTÉRIEUR du champ de recherche
   if (page === "courriel") {
-    const barre = document.querySelector(".boite-barre-recherche");
     const champ = document.getElementById("champ-recherche");
-    if (barre && champ && !barre.querySelector(".allo-googly")) {
-      barre.insertBefore(creerBonhomme("Rechercher un courriel", () => champ.focus()), champ);
-    }
+    if (champ) integrerDansChamp(champ, "Rechercher un courriel");
   }
 })();
