@@ -5,7 +5,7 @@
 }
 .sp-ecran {
   position: relative;
-  border-radius: 18px;
+  border-radius: 16px;
   overflow: hidden;
   background: radial-gradient(circle at 20% 15%, #162454 0%, #091026 62%, #050814 100%);
   border: 1px solid rgba(250, 204, 21, 0.32);
@@ -93,7 +93,7 @@
 .sp-visuel {
   background: rgba(15, 23, 51, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -101,7 +101,7 @@
 }
 .sp-carte-mini {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
@@ -164,7 +164,7 @@
 }
 .sp-mod {
   padding: 9px 10px;
-  border-radius: 9px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(250, 204, 21, 0.22);
   font-size: 0.78rem;

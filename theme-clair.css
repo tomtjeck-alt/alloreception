@@ -362,16 +362,61 @@ html[data-theme="clair"] .bouton-jaune:hover {
   color: #111827 !important;
 }
 
+/* Bulles d'exemple d'appel (index.html) : fond clair + texte foncé ultra-lisible */
+html[data-theme="clair"] .agent,
+html[data-theme="clair"] .maquette-animee {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(30, 58, 138, 0.14) !important;
+  box-shadow: var(--ombre) !important;
+}
+html[data-theme="clair"] .transcription .bulle {
+  background: #F3F4F6 !important;
+  color: #111827 !important;
+  border: 1px solid rgba(30, 58, 138, 0.12) !important;
+}
+html[data-theme="clair"] .transcription .bulle *,
+html[data-theme="clair"] .transcription .maquette-resume,
+html[data-theme="clair"] .transcription .maquette-resume * {
+  color: #111827 !important;
+}
+html[data-theme="clair"] .transcription .bulle.bulle-ia {
+  background: #BAE6FD !important;
+  border-color: rgba(29, 78, 216, 0.28) !important;
+}
+html[data-theme="clair"] .transcription .bulle.bulle-ia,
+html[data-theme="clair"] .transcription .bulle.bulle-ia * {
+  color: #1E3A8A !important;
+}
+html[data-theme="clair"] .transcription .maquette-resume {
+  background: #BBF7D0 !important;
+  border-color: rgba(20, 83, 45, 0.28) !important;
+  color: #14532D !important;
+}
+/* Ruban saisonnier (Bonne année, etc.) : bleu marine + blanc pur */
+html[data-theme="clair"] .noel-ruban-hero {
+  background: #1E3A8A !important;
+  color: #FFFFFF !important;
+  border-color: #1E3A8A !important;
+}
+/* Bouton assistant flottant : jaune #FACC15 + icône presque noir #111827 */
+.assistant-bulle,
+.assistant-bulle svg,
+html[data-theme="clair"] .assistant-bulle,
+html[data-theme="clair"] .assistant-bulle svg {
+  color: #111827 !important;
+  fill: #111827 !important;
+}
+
 /* Zones volontairement foncées : texte blanc pur garanti */
 html[data-theme="clair"] .pied {
-  background: #111827 !important;
+  background: #0F172A !important;
 }
 html[data-theme="clair"] .pied,
 html[data-theme="clair"] .pied * {
-  color: #F9FAFB !important;
+  color: #FFFFFF !important;
 }
 html[data-theme="clair"] .pied a {
-  color: #FDE047 !important;
+  color: #22D3EE !important;
 }
 html[data-theme="clair"] .bouton-bleu,
 html[data-theme="clair"] .bouton-bleu *,
@@ -379,8 +424,12 @@ html[data-theme="clair"] .bouton-danger,
 html[data-theme="clair"] .bouton-danger *,
 html[data-theme="clair"] .boite-avatar,
 html[data-theme="clair"] .solma-etat,
-html[data-theme="clair"] .bulle,
-html[data-theme="clair"] .bulle *,
+html[data-theme="clair"] #bulle-appel,
+html[data-theme="clair"] #bulle-appel *,
+html[data-theme="clair"] .bulle.grande,
+html[data-theme="clair"] .bulle.grande *,
+html[data-theme="clair"] .bulle.reduite,
+html[data-theme="clair"] .bulle.reduite *,
 html[data-theme="clair"] .groupe-appel,
 html[data-theme="clair"] .groupe-appel *,
 html[data-theme="clair"] .photo-cam-modale,
@@ -389,7 +438,7 @@ html[data-theme="clair"] .allo-tour-bulle,
 html[data-theme="clair"] .allo-tour-bulle *,
 html[data-theme="clair"] .msg-menu-plus,
 html[data-theme="clair"] .msg-menu-plus * {
-  color: #F9FAFB !important;
+  color: #FFFFFF !important;
 }
 html[data-theme="clair"] .bulle .bouton-jaune,
 html[data-theme="clair"] .groupe-appel .bouton-jaune,
@@ -425,7 +474,7 @@ html[data-theme="clair"] .btn-theme-toggle {
 .photo-cam-modale {
   width: min(460px, calc(100vw - 24px));
   padding: 0;
-  border-radius: 18px;
+  border-radius: 16px;
   color: #F8FAFC;
 }
 .photo-cam-boite {

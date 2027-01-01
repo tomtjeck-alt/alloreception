@@ -33,7 +33,7 @@
 }
 .ec-kpi-m {
   padding: 7px 9px;
-  border-radius: 9px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -85,7 +85,7 @@
   width: 100%;
   max-width: 26px;
   min-height: 4px;
-  border-radius: 6px 6px 2px 2px;
+  border-radius: 8px 8px 8px 8px;
   background: linear-gradient(180deg, #FACC15, #B45309);
   transition: height 0.35s ease;
 }
@@ -259,7 +259,7 @@
 }
 .ec-resume {
   padding: 11px 13px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(250, 204, 21, 0.09);
   border: 1px solid rgba(250, 204, 21, 0.25);
   font-size: 0.84rem;
@@ -273,7 +273,7 @@
 }
 .ec-bulle {
   padding: 8px 11px;
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 0.8rem;
   line-height: 1.45;
   max-width: 90%;

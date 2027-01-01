@@ -169,7 +169,7 @@ body.courriel-page .entete .conteneur {
   flex: 0 0 auto;
   width: 30px;
   height: 30px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.04);
   color: #E2E8F0;
@@ -352,7 +352,7 @@ body.courriel-page .entete .conteneur {
 
 .boite-btn-action {
   padding: 5px 10px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.05);
   color: #E2E8F0;
@@ -450,7 +450,7 @@ body.courriel-page .entete .conteneur {
   padding: 8px 12px;
   border-left: 2px solid rgba(250, 204, 21, 0.55);
   background: rgba(255, 255, 255, 0.03);
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 8px 8px 0;
   font-size: 0.76rem;
   line-height: 1.45;
   color: #94A3B8;
@@ -530,7 +530,7 @@ body.courriel-page .entete .conteneur {
   width: 100%;
   height: 26px;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.05);
   color: #FFFFFF;
@@ -565,7 +565,7 @@ body.courriel-page .entete .conteneur {
   align-items: center;
   gap: 8px;
   padding: 5px 8px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 0.68rem;

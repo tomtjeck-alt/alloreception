@@ -17,7 +17,7 @@
 .groupe-message { margin: 0 0 8px; color: #facc15; }
 .groupe-partage {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 8px 12px; margin-bottom: 8px; border-radius: 10px; font-weight: 700;
+  padding: 8px 12px; margin-bottom: 8px; border-radius: 12px; font-weight: 700;
   border: 2px solid #facc15; background: rgba(250, 204, 21, 0.14);
 }
 .groupe-ecran { width: 100%; max-height: 76dvh; margin-bottom: 8px; background: #040713; border-radius: 12px; object-fit: contain; }
@@ -79,7 +79,7 @@
 .groupe-champ { display: grid; gap: 4px; margin: 10px 0; font-weight: 700; }
 .groupe-champ small, .groupe-lien small { font-weight: 400; opacity: 0.75; }
 .groupe-boite input:not([type="checkbox"]), .groupe-boite select {
-  width: 100%; min-height: 42px; padding: 8px 12px; border-radius: 10px;
+  width: 100%; min-height: 42px; padding: 8px 12px; border-radius: 12px;
   border: 1px solid rgba(148, 163, 184, 0.4); background: #0a1026; color: #e2e8f0; font: inherit;
 }
 .groupe-invitations h3 { margin: 16px 0 6px; font-size: 0.95rem; }

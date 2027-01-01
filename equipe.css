@@ -43,7 +43,7 @@ body.equipe-page {
   max-width: 540px;
   margin: 12px auto 0;
   padding: 28px 28px 24px;
-  border-radius: 20px;
+  border-radius: 16px;
   background: linear-gradient(180deg, rgba(16, 25, 56, 0.96), rgba(9, 14, 34, 0.98));
   border: 1px solid rgba(148, 163, 184, 0.18);
   box-shadow: 0 24px 56px rgba(3, 7, 20, 0.5);
@@ -102,7 +102,7 @@ body.equipe-page {
 .equipe-page .eq-guide-connexion {
   margin-top: 22px;
   padding: 16px 18px;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid rgba(96, 165, 250, 0.25);
   background: rgba(59, 130, 246, 0.07);
   text-align: left;
@@ -151,7 +151,7 @@ body.equipe-page {
   gap: 16px;
   padding: 20px 24px;
   margin-bottom: 18px;
-  border-radius: 18px;
+  border-radius: 16px;
   background: linear-gradient(135deg, rgba(19, 31, 68, 0.94), rgba(10, 16, 38, 0.96));
   border: 1px solid rgba(148, 163, 184, 0.18);
   box-shadow: 0 14px 36px rgba(3, 7, 20, 0.36);
@@ -209,7 +209,7 @@ body.equipe-page {
   flex: none;
   white-space: nowrap;
   padding: 9px 14px;
-  border-radius: 11px;
+  border-radius: 12px;
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--texte-doux, #cbd5e1);
@@ -232,7 +232,7 @@ body.equipe-page {
 /* --- Conteneur de chaque onglet --- */
 .equipe-page .admin-page {
   padding: 24px;
-  border-radius: 20px;
+  border-radius: 16px;
   background: linear-gradient(180deg, rgba(14, 22, 50, 0.92), rgba(9, 14, 34, 0.96));
   border: 1px solid rgba(148, 163, 184, 0.16);
   box-shadow: 0 18px 44px rgba(3, 7, 20, 0.38);
@@ -270,7 +270,7 @@ body.equipe-page {
 
 .equipe-page .grille-stats .stat {
   padding: 16px 18px;
-  border-radius: 14px;
+  border-radius: 16px;
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(148, 163, 184, 0.15);
   transition: border-color 0.16s ease, transform 0.16s ease;
@@ -351,7 +351,7 @@ body.equipe-page {
 
 .equipe-page #eq-taches > div,
 .equipe-page #eq-historique > div {
-  border-radius: 14px !important;
+  border-radius: 16px !important;
   border-color: rgba(148, 163, 184, 0.18) !important;
   background: rgba(15, 23, 51, 0.72) !important;
   transition: border-color 0.16s ease;
@@ -404,7 +404,7 @@ body.equipe-page {
 }
 
 .equipe-page .eq-accordeon {
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid rgba(148, 163, 184, 0.16);
   background: rgba(255, 255, 255, 0.025);
   overflow: hidden;
@@ -463,7 +463,7 @@ body.equipe-page {
 
 /* --- Tableaux & Colonnes --- */
 .equipe-page .tableau-admin {
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid rgba(148, 163, 184, 0.16);
   background: rgba(7, 11, 26, 0.55);
   overflow-x: auto;
@@ -474,7 +474,7 @@ body.equipe-page {
 }
 
 .equipe-page .admin-colonne {
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid rgba(148, 163, 184, 0.16);
   background: rgba(7, 11, 26, 0.45);
   padding: 14px;

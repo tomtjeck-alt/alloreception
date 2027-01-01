@@ -143,7 +143,7 @@ body.pdf-page .entete .conteneur {
   align-items: flex-end;
   gap: 10px;
   padding: 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #0D142C;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -230,7 +230,7 @@ body.pdf-page .entete .conteneur {
 
 .pdf-item-btns button {
   padding: 3px 8px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.06);
   color: #E2E8F0;
@@ -294,7 +294,7 @@ body.pdf-page .entete .conteneur {
 
 .pdf-sig-zone {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #0D142C;
   border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
@@ -351,7 +351,7 @@ body.pdf-page .entete .conteneur {
 .pdf-page-canvas {
   display: block;
   background: #FFFFFF;
-  border-radius: 4px;
+  border-radius: 8px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
 }
 
@@ -389,7 +389,7 @@ body.pdf-page .entete .conteneur {
 
 .adobe-outil {
   padding: 6px 10px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.05);
   color: #E2E8F0;
@@ -417,7 +417,7 @@ body.pdf-page .entete .conteneur {
 .adobe-select {
   height: 30px;
   padding: 2px 8px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: #070B1A;
   color: #FFFFFF;
@@ -442,7 +442,7 @@ body.pdf-page .entete .conteneur {
   width: 100%;
   height: 34px;
   padding: 4px 10px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid rgba(250, 204, 21, 0.45);
   background: #070B1A;
   color: #FFFFFF;
@@ -491,7 +491,7 @@ body.pdf-page .entete .conteneur {
   width: 86px;
   height: auto;
   background: #FFFFFF;
-  border-radius: 3px;
+  border-radius: 8px;
   display: block;
 }
 
@@ -524,7 +524,7 @@ body.pdf-page .entete .conteneur {
 .adobe-boite-texte {
   position: absolute;
   border: 1px dashed transparent;
-  border-radius: 2px;
+  border-radius: 8px;
   cursor: text;
   transition: background 0.1s, border-color 0.1s;
 }
@@ -559,7 +559,7 @@ body.pdf-page .entete .conteneur {
   width: min(320px, 60vw);
   height: 30px;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: #FFFFFF;
   color: #0F172A;

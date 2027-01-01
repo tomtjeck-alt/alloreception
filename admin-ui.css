@@ -1,6 +1,6 @@
 /* Modernisation visuelle des cartes analytiques admin (façon Ronas IT Dribbble) */
 .grille-admin .stat {
-  border-radius: 14px;
+  border-radius: 16px;
   background: linear-gradient(145deg, rgba(15, 23, 51, 0.9), rgba(10, 16, 36, 0.95));
   border: 1px solid rgba(255, 255, 255, 0.1);
   transition: transform 0.18s ease, border-color 0.18s ease;

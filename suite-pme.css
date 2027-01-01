@@ -137,7 +137,7 @@ body.pme-page .entete .conteneur {
 .pme-pipe-etape {
   text-align: left;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #0D142C;
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #E2E8F0;
@@ -319,7 +319,7 @@ body.pme-page .entete .conteneur {
   justify-content: space-between;
   gap: 10px;
   padding: 11px 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #0D142C;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -373,7 +373,7 @@ body.pme-page .entete .conteneur {
 .pme-btns button,
 .pme-btns select {
   padding: 5px 9px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.05);
   color: #E2E8F0;
@@ -390,7 +390,7 @@ body.pme-page .entete .conteneur {
   text-align: center;
   color: #94A3B8;
   font-size: 0.86rem;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.02);
   border: 1px dashed rgba(255, 255, 255, 0.1);
 }
