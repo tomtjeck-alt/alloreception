@@ -149,92 +149,21 @@
     afficher();
   }
 
-  // Bouton flottant discret et déplaçable « ❓ Guide » pour relancer la visite à tout moment
-  const CLE_POS = "allo_guide_fab_pos";
-  const fab = document.createElement("button");
-  fab.type = "button";
-  fab.className = "allo-tour-fab";
-  fab.textContent = "❓ Guide";
-  fab.title = "Cliquer pour la visite guidée — Glisser pour déplacer";
-
-  function appliquerPositionFab(x, y) {
-    const w = fab.offsetWidth || 96;
-    const h = fab.offsetHeight || 36;
-    const cx = Math.max(8, Math.min(window.innerWidth - w - 8, x));
-    const cy = Math.max(8, Math.min(window.innerHeight - h - 8, y));
-    fab.style.left = cx + "px";
-    fab.style.top = cy + "px";
-    fab.style.right = "auto";
-    fab.style.bottom = "auto";
-    return { x: cx, y: cy };
+  // Bouton « ❓ Guide » dans la barre du haut : toujours visible, il ne cache aucun élément de la page
+  const bouton = document.createElement("button");
+  bouton.type = "button";
+  bouton.textContent = "❓ Guide";
+  bouton.title = "Revoir la visite guidée";
+  bouton.addEventListener("click", () => lancerVisite(true));
+  const barre = document.getElementById("menu");
+  if (barre) {
+    bouton.className = "allo-tour-menu";
+    barre.appendChild(bouton);
+  } else {
+    bouton.className = "allo-tour-fab";
+    document.body.appendChild(bouton);
   }
-
-  document.body.appendChild(fab);
-
-  try {
-    const sauve = JSON.parse(localStorage.getItem(CLE_POS) || "null");
-    if (sauve && typeof sauve.x === "number" && typeof sauve.y === "number") {
-      appliquerPositionFab(sauve.x, sauve.y);
-    }
-  } catch (_) {}
-
-  let dragActif = false;
-  let aDeplace = false;
-  let departX = 0;
-  let departY = 0;
-  let decX = 0;
-  let decY = 0;
-
-  fab.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
-    const rect = fab.getBoundingClientRect();
-    dragActif = true;
-    aDeplace = false;
-    departX = e.clientX;
-    departY = e.clientY;
-    decX = e.clientX - rect.left;
-    decY = e.clientY - rect.top;
-    try { fab.setPointerCapture(e.pointerId); } catch (_) {}
-  });
-
-  fab.addEventListener("pointermove", (e) => {
-    if (!dragActif) return;
-    const dist = Math.hypot(e.clientX - departX, e.clientY - departY);
-    if (!aDeplace && dist < 6) return;
-    aDeplace = true;
-    fab.classList.add("en-deplacement");
-    appliquerPositionFab(e.clientX - decX, e.clientY - decY);
-  });
-
-  function terminerDrag(e) {
-    if (!dragActif) return;
-    dragActif = false;
-    fab.classList.remove("en-deplacement");
-    try { fab.releasePointerCapture(e.pointerId); } catch (_) {}
-    if (aDeplace) {
-      const pos = appliquerPositionFab(e.clientX - decX, e.clientY - decY);
-      try { localStorage.setItem(CLE_POS, JSON.stringify(pos)); } catch (_) {}
-    }
-  }
-
-  fab.addEventListener("pointerup", terminerDrag);
-  fab.addEventListener("pointercancel", terminerDrag);
-
-  fab.addEventListener("click", (e) => {
-    if (aDeplace) {
-      e.preventDefault();
-      aDeplace = false;
-      return;
-    }
-    lancerVisite(true);
-  });
-
-  window.addEventListener("resize", () => {
-    if (fab.style.top && fab.style.top !== "auto") {
-      const r = fab.getBoundingClientRect();
-      appliquerPositionFab(r.left, r.top);
-    }
-  });
+  try { localStorage.removeItem("allo_guide_fab_pos"); } catch (_) {}
 
   // Attendre que la page authentifiée soit visible (après disparition du bloc-attente)
   let essais = 0;
