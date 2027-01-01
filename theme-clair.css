@@ -1060,7 +1060,7 @@ html[data-theme="clair"] body :is(.pme-vide, .ec-vide) * { color: #4B5563 !impor
 .pied { padding-bottom: 96px; }
 html[data-theme="clair"] body :is(.jauge, .barre-minutes, .crm-kpi, .crm-chiffre, .ec-kpi-m) { border: 1px solid rgba(30, 58, 138, 0.16) !important; background-color: #F3F4F6 !important; }
 
-/* Message du Nouvel An : champagne et or, identique dans les deux modes */
+/* Message du Nouvel An : champagne et or (mode sombre) ; version claire au §17 */
 html .noel-ruban-hero.saison-ruban-nouvel-an,
 html[data-theme] .noel-ruban-hero.saison-ruban-nouvel-an {
   display: flex;
@@ -1243,13 +1243,13 @@ html:not([data-theme="clair"]) body .ec-detail-actions > :first-child { color: #
 /* =========================================================
    15. CONVERSATIONS : fond dessiné qui leur est propre (fixe, seul le texte défile)
    ========================================================= */
-html { --motif-chat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22270%22 height=%22260%22 viewBox=%220 0 270 260%22%3E%3Cg fill=%22none%22 stroke=%22%2322D3EE%22 stroke-opacity=%220.13%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M28 24c0-3 2-5 5-5h4l3 8-4 3a22 22 0 0 0 10 10l3-4 8 3v4c0 3-2 5-5 5A24 24 0 0 1 28 24z%22/%3E%3Cpath d=%22M112 26h34a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7h-18l-10 8v-8h-6a7 7 0 0 1-7-7V33a7 7 0 0 1 7-7z%22/%3E%3Cpath d=%22M119 41h.1M129 41h.1M139 41h.1%22 stroke-width=%223.4%22/%3E%3Cpath d=%22M206 42l42-18-14 42-9-15zM248 24l-23 27%22/%3E%3Cpath d=%22M50 118c-8-8-20-1-16 9 3 7 16 15 16 15s13-8 16-15c4-10-8-17-16-9z%22/%3E%3Ccircle cx=%22134%22 cy=%22126%22 r=%2218%22/%3E%3Cpath d=%22M127 121h.1M141 121h.1%22 stroke-width=%223.4%22/%3E%3Cpath d=%22M125 131a10 10 0 0 0 18 0%22/%3E%3Crect x=%22214%22 y=%22106%22 width=%2214%22 height=%2226%22 rx=%227%22/%3E%3Cpath d=%22M207 122a14 14 0 0 0 28 0M221 136v8M214 144h14%22/%3E%3Cpath d=%22M30 214v-4a20 20 0 0 1 40 0v4%22/%3E%3Crect x=%2225%22 y=%22212%22 width=%2210%22 height=%2216%22 rx=%224%22/%3E%3Crect x=%2265%22 y=%22212%22 width=%2210%22 height=%2216%22 rx=%224%22/%3E%3Cpath d=%22M70 228c0 6-6 8-14 8%22/%3E%3Cpath d=%22M150 208l-18 18a7 7 0 0 1-10-10l20-20a11 11 0 0 1 16 16l-21 21%22/%3E%3Crect x=%22204%22 y=%22206%22 width=%2228%22 height=%2222%22 rx=%225%22/%3E%3Cpath d=%22M232 214l12-6v18l-12-6z%22/%3E%3Cpath d=%22M88 76l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM178 172l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM92 172h.1M180 84h.1%22 /%3E%3C/g%3E%3C/svg%3E"); --fond-chat: #0B1330; }
-html[data-theme="clair"] { --motif-chat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22270%22 height=%22260%22 viewBox=%220 0 270 260%22%3E%3Cg fill=%22none%22 stroke=%22%231E3A8A%22 stroke-opacity=%220.13%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M28 24c0-3 2-5 5-5h4l3 8-4 3a22 22 0 0 0 10 10l3-4 8 3v4c0 3-2 5-5 5A24 24 0 0 1 28 24z%22/%3E%3Cpath d=%22M112 26h34a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7h-18l-10 8v-8h-6a7 7 0 0 1-7-7V33a7 7 0 0 1 7-7z%22/%3E%3Cpath d=%22M119 41h.1M129 41h.1M139 41h.1%22 stroke-width=%223.4%22/%3E%3Cpath d=%22M206 42l42-18-14 42-9-15zM248 24l-23 27%22/%3E%3Cpath d=%22M50 118c-8-8-20-1-16 9 3 7 16 15 16 15s13-8 16-15c4-10-8-17-16-9z%22/%3E%3Ccircle cx=%22134%22 cy=%22126%22 r=%2218%22/%3E%3Cpath d=%22M127 121h.1M141 121h.1%22 stroke-width=%223.4%22/%3E%3Cpath d=%22M125 131a10 10 0 0 0 18 0%22/%3E%3Crect x=%22214%22 y=%22106%22 width=%2214%22 height=%2226%22 rx=%227%22/%3E%3Cpath d=%22M207 122a14 14 0 0 0 28 0M221 136v8M214 144h14%22/%3E%3Cpath d=%22M30 214v-4a20 20 0 0 1 40 0v4%22/%3E%3Crect x=%2225%22 y=%22212%22 width=%2210%22 height=%2216%22 rx=%224%22/%3E%3Crect x=%2265%22 y=%22212%22 width=%2210%22 height=%2216%22 rx=%224%22/%3E%3Cpath d=%22M70 228c0 6-6 8-14 8%22/%3E%3Cpath d=%22M150 208l-18 18a7 7 0 0 1-10-10l20-20a11 11 0 0 1 16 16l-21 21%22/%3E%3Crect x=%22204%22 y=%22206%22 width=%2228%22 height=%2222%22 rx=%225%22/%3E%3Cpath d=%22M232 214l12-6v18l-12-6z%22/%3E%3Cpath d=%22M88 76l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM178 172l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM92 172h.1M180 84h.1%22 /%3E%3C/g%3E%3C/svg%3E"); --fond-chat: #F8FAFC; }
+html { --motif-chat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22270%22 height=%22260%22 viewBox=%220 0 270 260%22%3E%3Cg fill=%22none%22 stroke=%22%2322D3EE%22 stroke-opacity=%220.2%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M28 24c0-3 2-5 5-5h4l3 8-4 3a22 22 0 0 0 10 10l3-4 8 3v4c0 3-2 5-5 5A24 24 0 0 1 28 24z%22/%3E%3Cpath d=%22M112 26h34a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7h-18l-10 8v-8h-6a7 7 0 0 1-7-7V33a7 7 0 0 1 7-7z%22/%3E%3Cpath d=%22M119 41h.1M129 41h.1M139 41h.1%22 stroke-width=%223.4%22/%3E%3Cpath d=%22M206 42l42-18-14 42-9-15zM248 24l-23 27%22/%3E%3Cpath d=%22M50 118c-8-8-20-1-16 9 3 7 16 15 16 15s13-8 16-15c4-10-8-17-16-9z%22/%3E%3Ccircle cx=%22134%22 cy=%22126%22 r=%2218%22/%3E%3Cpath d=%22M127 121h.1M141 121h.1%22 stroke-width=%223.4%22/%3E%3Cpath d=%22M125 131a10 10 0 0 0 18 0%22/%3E%3Crect x=%22214%22 y=%22106%22 width=%2214%22 height=%2226%22 rx=%227%22/%3E%3Cpath d=%22M207 122a14 14 0 0 0 28 0M221 136v8M214 144h14%22/%3E%3Cpath d=%22M30 214v-4a20 20 0 0 1 40 0v4%22/%3E%3Crect x=%2225%22 y=%22212%22 width=%2210%22 height=%2216%22 rx=%224%22/%3E%3Crect x=%2265%22 y=%22212%22 width=%2210%22 height=%2216%22 rx=%224%22/%3E%3Cpath d=%22M70 228c0 6-6 8-14 8%22/%3E%3Cpath d=%22M150 208l-18 18a7 7 0 0 1-10-10l20-20a11 11 0 0 1 16 16l-21 21%22/%3E%3Crect x=%22204%22 y=%22206%22 width=%2228%22 height=%2222%22 rx=%225%22/%3E%3Cpath d=%22M232 214l12-6v18l-12-6z%22/%3E%3Cpath d=%22M88 76l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM178 172l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM92 172h.1M180 84h.1%22 /%3E%3C/g%3E%3C/svg%3E"); --fond-chat: #0B1330; }
+html[data-theme="clair"] { --motif-chat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22270%22 height=%22260%22 viewBox=%220 0 270 260%22%3E%3Cg fill=%22none%22 stroke=%22%231E3A8A%22 stroke-opacity=%220.2%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M28 24c0-3 2-5 5-5h4l3 8-4 3a22 22 0 0 0 10 10l3-4 8 3v4c0 3-2 5-5 5A24 24 0 0 1 28 24z%22/%3E%3Cpath d=%22M112 26h34a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7h-18l-10 8v-8h-6a7 7 0 0 1-7-7V33a7 7 0 0 1 7-7z%22/%3E%3Cpath d=%22M119 41h.1M129 41h.1M139 41h.1%22 stroke-width=%223.4%22/%3E%3Cpath d=%22M206 42l42-18-14 42-9-15zM248 24l-23 27%22/%3E%3Cpath d=%22M50 118c-8-8-20-1-16 9 3 7 16 15 16 15s13-8 16-15c4-10-8-17-16-9z%22/%3E%3Ccircle cx=%22134%22 cy=%22126%22 r=%2218%22/%3E%3Cpath d=%22M127 121h.1M141 121h.1%22 stroke-width=%223.4%22/%3E%3Cpath d=%22M125 131a10 10 0 0 0 18 0%22/%3E%3Crect x=%22214%22 y=%22106%22 width=%2214%22 height=%2226%22 rx=%227%22/%3E%3Cpath d=%22M207 122a14 14 0 0 0 28 0M221 136v8M214 144h14%22/%3E%3Cpath d=%22M30 214v-4a20 20 0 0 1 40 0v4%22/%3E%3Crect x=%2225%22 y=%22212%22 width=%2210%22 height=%2216%22 rx=%224%22/%3E%3Crect x=%2265%22 y=%22212%22 width=%2210%22 height=%2216%22 rx=%224%22/%3E%3Cpath d=%22M70 228c0 6-6 8-14 8%22/%3E%3Cpath d=%22M150 208l-18 18a7 7 0 0 1-10-10l20-20a11 11 0 0 1 16 16l-21 21%22/%3E%3Crect x=%22204%22 y=%22206%22 width=%2228%22 height=%2222%22 rx=%225%22/%3E%3Cpath d=%22M232 214l12-6v18l-12-6z%22/%3E%3Cpath d=%22M88 76l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM178 172l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM92 172h.1M180 84h.1%22 /%3E%3C/g%3E%3C/svg%3E"); --fond-chat: #F8FAFC; }
 html body .messagerie-messages,
 html[data-theme="clair"] body .messagerie-messages,
 html body .assistant-messages,
 html[data-theme="clair"] body .assistant-messages {
-  background: var(--fond-chat) var(--motif-chat) 0 0 / 270px 260px repeat !important;
+  background: var(--fond-chat) var(--motif-chat) 0 0 / 130px 125px repeat !important;
 }
 .messagerie-envoi textarea { font-family: var(--police-texte) !important; }
 
@@ -1299,13 +1299,13 @@ html:not([data-theme="clair"]) body .assistant-msg { background-color: #172554; 
 /* =========================================================
    16. COURRIELS : fond dessiné propre à la boîte courriel (enveloppes, arobase, trombone, timbre)
    ========================================================= */
-html { --motif-courriel: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22270%22 height=%22224%22 viewBox=%220 0 270 224%22%3E%3Cg fill=%22none%22 stroke=%22%23FACC15%22 stroke-opacity=%220.13%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 24h46v32H14zM14 26l23 17 23-17%22/%3E%3Ccircle cx=%22112%22 cy=%2240%22 r=%227%22/%3E%3Cpath d=%22M119 33v10c0 7 9 6 9-3a16 16 0 1 0-7 13%22/%3E%3Cpath d=%22M168 22h34v40h-34zM175 32h20M175 41h20M175 50h12%22/%3E%3Cpath d=%22M226 58l34-30-12 36-8-12zM240 52l20-24%22/%3E%3Cpath d=%22M30 112v-22a8 8 0 0 1 16 0v26a13 13 0 0 1-26 0V94%22/%3E%3Cpath d=%22M84 96h46v32H84zM84 126l17-15M130 126l-17-15M84 98l23 17 23-17%22/%3E%3Cpath d=%22M164 90h32v36h-32z%22/%3E%3Cpath d=%22M169 95h22v26h-22zM174 114l6-8 5 5 3-3%22/%3E%3Cpath d=%22M224 100h34v26h-34zM224 112h9l3 5h10l3-5h9M241 88v16M235 99l6 6 6-6%22/%3E%3Cpath d=%22M18 168h40v30H36l-10 9v-9h-8zM27 179h22M27 187h14%22/%3E%3Cpath d=%22M96 200l4-13 24-24 9 9-24 24zM118 169l9 9%22/%3E%3Cpath d=%22M166 196v-30l8-4 12 6 12-4v20l-12 4-12-6-8 4%22/%3E%3Cpath d=%22M230 166l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z%22/%3E%3C/g%3E%3C/svg%3E"); }
-html[data-theme="clair"] { --motif-courriel: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22270%22 height=%22224%22 viewBox=%220 0 270 224%22%3E%3Cg fill=%22none%22 stroke=%22%231E3A8A%22 stroke-opacity=%220.13%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 24h46v32H14zM14 26l23 17 23-17%22/%3E%3Ccircle cx=%22112%22 cy=%2240%22 r=%227%22/%3E%3Cpath d=%22M119 33v10c0 7 9 6 9-3a16 16 0 1 0-7 13%22/%3E%3Cpath d=%22M168 22h34v40h-34zM175 32h20M175 41h20M175 50h12%22/%3E%3Cpath d=%22M226 58l34-30-12 36-8-12zM240 52l20-24%22/%3E%3Cpath d=%22M30 112v-22a8 8 0 0 1 16 0v26a13 13 0 0 1-26 0V94%22/%3E%3Cpath d=%22M84 96h46v32H84zM84 126l17-15M130 126l-17-15M84 98l23 17 23-17%22/%3E%3Cpath d=%22M164 90h32v36h-32z%22/%3E%3Cpath d=%22M169 95h22v26h-22zM174 114l6-8 5 5 3-3%22/%3E%3Cpath d=%22M224 100h34v26h-34zM224 112h9l3 5h10l3-5h9M241 88v16M235 99l6 6 6-6%22/%3E%3Cpath d=%22M18 168h40v30H36l-10 9v-9h-8zM27 179h22M27 187h14%22/%3E%3Cpath d=%22M96 200l4-13 24-24 9 9-24 24zM118 169l9 9%22/%3E%3Cpath d=%22M166 196v-30l8-4 12 6 12-4v20l-12 4-12-6-8 4%22/%3E%3Cpath d=%22M230 166l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z%22/%3E%3C/g%3E%3C/svg%3E"); }
+html { --motif-courriel: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22270%22 height=%22224%22 viewBox=%220 0 270 224%22%3E%3Cg fill=%22none%22 stroke=%22%23FACC15%22 stroke-opacity=%220.2%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 24h46v32H14zM14 26l23 17 23-17%22/%3E%3Ccircle cx=%22112%22 cy=%2240%22 r=%227%22/%3E%3Cpath d=%22M119 33v10c0 7 9 6 9-3a16 16 0 1 0-7 13%22/%3E%3Cpath d=%22M168 22h34v40h-34zM175 32h20M175 41h20M175 50h12%22/%3E%3Cpath d=%22M226 58l34-30-12 36-8-12zM240 52l20-24%22/%3E%3Cpath d=%22M30 112v-22a8 8 0 0 1 16 0v26a13 13 0 0 1-26 0V94%22/%3E%3Cpath d=%22M84 96h46v32H84zM84 126l17-15M130 126l-17-15M84 98l23 17 23-17%22/%3E%3Cpath d=%22M164 90h32v36h-32z%22/%3E%3Cpath d=%22M169 95h22v26h-22zM174 114l6-8 5 5 3-3%22/%3E%3Cpath d=%22M224 100h34v26h-34zM224 112h9l3 5h10l3-5h9M241 88v16M235 99l6 6 6-6%22/%3E%3Cpath d=%22M18 168h40v30H36l-10 9v-9h-8zM27 179h22M27 187h14%22/%3E%3Cpath d=%22M96 200l4-13 24-24 9 9-24 24zM118 169l9 9%22/%3E%3Cpath d=%22M166 196v-30l8-4 12 6 12-4v20l-12 4-12-6-8 4%22/%3E%3Cpath d=%22M230 166l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z%22/%3E%3C/g%3E%3C/svg%3E"); }
+html[data-theme="clair"] { --motif-courriel: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22270%22 height=%22224%22 viewBox=%220 0 270 224%22%3E%3Cg fill=%22none%22 stroke=%22%231E3A8A%22 stroke-opacity=%220.2%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 24h46v32H14zM14 26l23 17 23-17%22/%3E%3Ccircle cx=%22112%22 cy=%2240%22 r=%227%22/%3E%3Cpath d=%22M119 33v10c0 7 9 6 9-3a16 16 0 1 0-7 13%22/%3E%3Cpath d=%22M168 22h34v40h-34zM175 32h20M175 41h20M175 50h12%22/%3E%3Cpath d=%22M226 58l34-30-12 36-8-12zM240 52l20-24%22/%3E%3Cpath d=%22M30 112v-22a8 8 0 0 1 16 0v26a13 13 0 0 1-26 0V94%22/%3E%3Cpath d=%22M84 96h46v32H84zM84 126l17-15M130 126l-17-15M84 98l23 17 23-17%22/%3E%3Cpath d=%22M164 90h32v36h-32z%22/%3E%3Cpath d=%22M169 95h22v26h-22zM174 114l6-8 5 5 3-3%22/%3E%3Cpath d=%22M224 100h34v26h-34zM224 112h9l3 5h10l3-5h9M241 88v16M235 99l6 6 6-6%22/%3E%3Cpath d=%22M18 168h40v30H36l-10 9v-9h-8zM27 179h22M27 187h14%22/%3E%3Cpath d=%22M96 200l4-13 24-24 9 9-24 24zM118 169l9 9%22/%3E%3Cpath d=%22M166 196v-30l8-4 12 6 12-4v20l-12 4-12-6-8 4%22/%3E%3Cpath d=%22M230 166l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z%22/%3E%3C/g%3E%3C/svg%3E"); }
 html body .boite-lecture-col,
 html[data-theme="clair"] body .boite-lecture-col,
 html body .boite-liste-col,
 html[data-theme="clair"] body .boite-liste-col {
-  background: var(--fond-chat) var(--motif-courriel) 0 0 / 270px 224px repeat !important;
+  background: var(--fond-chat) var(--motif-courriel) 0 0 / 130px 108px repeat !important;
 }
 html body .boite-lecture-messages,
 html[data-theme="clair"] body .boite-lecture-messages { background: transparent !important; border: 0 !important; box-shadow: none !important; }
@@ -1327,3 +1327,128 @@ html:not([data-theme="clair"]) body .boite-item:hover { background-color: #1B2A5
 html:not([data-theme="clair"]) body .boite-item.non-lu { background: #1A2347 !important; }
 html:not([data-theme="clair"]) body .boite-item.selectionne { background: #2B2A1F !important; }
 html[data-theme="clair"] body .boite-item .boite-avatar { color: #FFFFFF !important; }
+
+/* =========================================================
+   17. TAILLES ALLÉGÉES sur tout le site (boutons, champs, cartes, titres, espaces)
+       Ordinateur : 38 px de haut. Téléphone : 44 px au doigt, champs en 16 px (pas de zoom sur iPhone).
+   ========================================================= */
+html body .section { padding-block: 60px; }
+html body .section.section-compte { padding-block: 36px 52px; min-height: 0; }
+html body .hero { padding-block: 64px 68px; }
+html body .hero.hero-court { padding-block: 48px 52px; }
+html body .hero h1 { font-size: clamp(1.95rem, 4vw, 3.1rem); }
+html body .hero.hero-court h1 { font-size: clamp(1.7rem, 3.2vw, 2.35rem); }
+html body .sous-titre { font-size: 1.04rem; margin-bottom: 1.5rem; }
+html body main :is(.texte-long, .grille-2, .contact-carte) h2 { margin-bottom: 0.5rem; }
+html body main h2 { font-size: clamp(1.35rem, 2.5vw, 1.95rem); }
+html body main .conteneur h2.revele { margin-bottom: 1.1rem; }
+html body main .cta-final h2 { font-size: clamp(1.35rem, 2.5vw, 1.95rem); }
+html body.etudiants-page main h2, html body .section-sombre h2 { font-size: 1.25rem; }
+html body main .texte-long h2, html body main .contact-carte h2, html body main .carte-compte h2 { font-size: 1.2rem; }
+html body main .texte-long h2, html body main .texte-long h2.revele { margin: 1.7rem 0 0.5rem; }
+html body .grille-forfaits-5 .forfait h3 { font-size: 1.15rem; }
+html body .grille-forfaits-5 .forfait { padding: 18px 16px; }
+html body .grille-forfaits-5 .forfait .bouton { padding: 8px; min-height: 38px; font-size: 0.86rem; }
+html body main .section-compte .grille-2 h2 { font-size: 1.2rem; }
+html body .section-compte h1, html body.courriel-page main h1, html body.pdf-page main h1 { font-size: clamp(1.35rem, 2.4vw, 1.7rem); margin-bottom: 0.9rem; }
+html body .carte-compte, html body .contact-carte { padding: 24px; }
+html body:is(.equipe-page, .taches-page) main .carte-compte:not(#a#b) { padding: 20px; }
+html body .pied { padding: 40px 0 20px; }
+html body .pied .pied-bas { margin-top: 26px; padding-top: 16px; }
+html body main .carte { padding: 20px; }
+html body .stat { padding: 13px 16px !important; }
+html body .stat .stat-val { font-size: 1.3rem !important; margin-bottom: 2px; }
+html body .bouton { padding: 9px 20px; font-size: 0.92rem; line-height: 1.3; }
+html body .bouton.bouton-petit { padding: 7px 14px; font-size: 0.84rem; }
+html body .formulaire { gap: 12px; }
+html body .formulaire label { font-size: 0.85rem; gap: 5px; }
+html body .formulaire input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]),
+html body .formulaire select:not([multiple]),
+html body .formulaire textarea { padding: 8px 12px; font-size: 0.9rem; line-height: 1.4; border-radius: 10px; }
+html body .formulaire button[type="submit"] { margin-top: 2px; }
+
+/* Espace équipe : panneaux, tâches et historique */
+html body.equipe-page .eq-grille-travail { gap: 14px; }
+html body.equipe-page .eq-panneau { padding: 14px 16px; }
+html body.equipe-page .eq-panneau h3 { font-size: 0.98rem; margin-bottom: 8px; }
+html body.equipe-page #form-eq-journal { margin: 0 0 14px; gap: 10px; }
+html body.equipe-page #form-eq-journal .bouton { justify-self: start; width: auto; }
+html body.equipe-page #eq-taches, html body.equipe-page #eq-historique { display: grid; gap: 8px; }
+html body.equipe-page #eq-taches > div.eq-tache,
+html body.equipe-page #eq-historique > div.eq-entree {
+  padding: 10px 12px;
+  border: 1px solid var(--bordure) !important;
+  border-radius: 10px !important;
+  background: var(--carte) !important;
+  color: var(--texte);
+}
+html[data-theme="clair"] body.equipe-page #eq-taches > div.eq-tache,
+html[data-theme="clair"] body.equipe-page #eq-historique > div.eq-entree { background: #F3F4F6 !important; }
+.eq-tache strong, .eq-entree strong { font-size: 0.88rem; color: var(--titre); overflow-wrap: anywhere; }
+.eq-tache p, .eq-entree p { margin: 3px 0 0; font-size: 0.82rem; line-height: 1.45; color: var(--texte); overflow-wrap: anywhere; }
+.eq-entree p { white-space: pre-wrap; }
+.eq-tache-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.8rem; }
+html body .eq-tache-barre select { padding: 4px 8px; font-size: 0.82rem; font-family: var(--police-texte); border: 1px solid var(--bordure-forte); border-radius: 8px; background: var(--fond-2); color: var(--texte); }
+.eq-entree-entete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.8rem; }
+
+/* Mode clair : textes créés par les scripts avec une couleur claire (rendez-vous, badges, états) */
+html[data-theme="clair"] body main .crm-badge-ok { color: #1E3A8A !important; background: #DBEAFE !important; border-color: #93C5FD !important; }
+html[data-theme="clair"] body main :is([style^="color:#FACC15"], [style*=";color:#FACC15"], [style^="color: rgb(250, 204, 21)"], [style*="; color: rgb(250, 204, 21)"]):not([style*="background"]) { color: #854D0E !important; }
+html[data-theme="clair"] body main :is([style^="color: rgb(126, 226, 168)"], [style*="; color: rgb(126, 226, 168)"]):not([style*="background"]) { color: #166534 !important; }
+
+/* Cartes, prix et blocs de la démo */
+html body .grille-forfaits .prix .montant, html body .grille-forfaits .prix .montant-fixe { font-size: 1.9rem; }
+html body .calc-resultat .calc-gros { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+html body #titre-bureau { font-size: clamp(1.4rem, 2.6vw, 2rem); }
+html body main .option-carte, html body main .panneau-comparaison, html body main .section-bureau-carte { padding: 20px; }
+html body main .carte.revele { padding: 20px; }
+html body .solma-carte { min-height: 0; padding-block: 9px; }
+html body #sim-nom, html body #sim-secteur { min-height: 0; height: 38px; padding: 7px 12px; font-size: 0.9rem; }
+html body .sondage-partage .bouton { min-height: 36px; }
+
+html body #solution h3, html body main section h3 { font-size: clamp(1rem, 1.4vw, 1.15rem); }
+html body main .section-bureau-carte, html body main .carte.revele { padding: 20px !important; }
+
+/* Carte « Bonne année » en mode clair : ivoire, sable et bordeaux, accordée au beige.
+   Le mode sombre garde sa version dorée. */
+html[data-theme="clair"] body .noel-ruban-hero.saison-ruban-nouvel-an {
+  background: linear-gradient(100deg, #FFFDF9 0%, #FBF3E6 100%) !important;
+  border: 1px solid #DCC7A6 !important;
+  box-shadow: 0 6px 18px rgba(91, 62, 30, 0.10) !important;
+}
+html[data-theme="clair"] body .noel-ruban-hero.saison-ruban-nouvel-an .fete-icone { background: #7A1F2B; box-shadow: none; }
+html[data-theme="clair"] body .noel-ruban-hero.saison-ruban-nouvel-an .fete-icone svg { stroke: #F8E3B8; }
+html[data-theme="clair"] body .noel-ruban-hero.saison-ruban-nouvel-an .fete-titre { color: #7A1F2B !important; }
+html[data-theme="clair"] body .noel-ruban-hero.saison-ruban-nouvel-an .fete-sous { color: #4A3B30 !important; }
+html body .noel-ruban-hero.saison-ruban-nouvel-an { padding: 9px 14px; }
+html body .noel-ruban-hero.saison-ruban-nouvel-an .fete-icone { width: 38px; height: 38px; border-radius: 10px; }
+html body .noel-ruban-hero.saison-ruban-nouvel-an .fete-icone svg { width: 22px; height: 22px; }
+html body .noel-ruban-hero.saison-ruban-nouvel-an .fete-titre { font-size: 1.02rem; }
+html body .noel-ruban-hero.saison-ruban-nouvel-an .fete-sous { font-size: 0.86rem; }
+
+@media (min-width: 901px) {
+  html body .bouton, html body .formulaire select:not([multiple]) { min-height: 38px; }
+  html body .bouton.bouton-petit { min-height: 34px; }
+}
+@media (max-width: 900px) {
+  html body .section { padding-block: 44px; }
+  html body .section.section-compte { padding-block: 22px 36px; }
+  html body .hero, html body .hero.hero-court { padding-block: 36px 40px; }
+  html body .carte-compte, html body .contact-carte { padding: 18px 16px; }
+  html body .grille-forfaits-5 .forfait .bouton { min-height: 44px; }
+  html body main .carte { padding: 16px; }
+  html body .bouton, html body .bouton.bouton-petit { min-height: 44px; }
+  html body .bouton { display: inline-flex; align-items: center; justify-content: center; }
+  html body .bouton[hidden] { display: none; }
+  html body .formulaire input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]),
+  html body .formulaire select:not([multiple]),
+  html body .formulaire textarea,
+  html body .eq-tache-barre select { font-size: 16px; min-height: 44px; }
+  /* Tous les champs : 16 px, sinon l'iPhone agrandit la page quand on écrit */
+  html body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) { font-size: 16px !important; }
+  html body #sim-nom, html body #sim-secteur { height: 44px; }
+  html body .pdf-onglet { min-height: 44px; padding: 8px 10px; white-space: normal; overflow-wrap: break-word; }
+  html body .pdf-onglets { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  html body main .option-carte, html body main .panneau-comparaison, html body main .section-bureau-carte, html body main .carte.revele { padding: 16px !important; }
+  html body .bouton.bouton-petit { padding-block: 6px; }
+}

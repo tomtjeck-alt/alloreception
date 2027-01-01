@@ -17,7 +17,8 @@
   <link rel="stylesheet" href="equipe.css?v=3">
   <link rel="stylesheet" href="guide-visite.css?v=2">
   <link rel="stylesheet" href="liquid-glass.css?v=14">
-  <link rel="stylesheet" href="theme-clair.css?v=15">
+  <link rel="stylesheet" href="theme-clair.css?v=16">
+  <link rel="stylesheet" href="vues-pro.css?v=1">
 </head>
 <body class="equipe-page" data-page="equipe">
 
@@ -158,28 +159,33 @@
             <button type="button" id="btn-intro-ok" class="bouton bouton-petit bouton-jaune">J'ai compris / Got it</button>
           </div>
 
-          <nav class="admin-nav" id="eq-nav" aria-label="Pages du tableau de bord collaborateur">
-            <a href="#mon-espace" data-vers="mon-espace" class="actif">Mon espace</a>
-            <a href="#systeme" data-vers="systeme">Système</a>
-            <a href="#pilote" data-vers="pilote">Agent Pilote</a>
-            <a href="#jumeau" data-vers="jumeau">Jumeau commercial</a>
-            <a href="#clients" data-vers="clients">Clients</a>
-            <a href="#prospects" data-vers="prospects">Prospects</a>
-            <a href="#equipe" data-vers="equipe">Équipe</a>
-            <a href="#visiteurs" data-vers="visiteurs">Visiteurs</a>
-            <a href="#travaux" data-vers="travaux">Travaux</a>
-            <a href="#a-realiser" data-vers="a-realiser">À réaliser</a>
-            <a href="#evolution" data-vers="evolution">Évolution</a>
+          <div class="vp-espace">
+          <nav class="admin-nav vp-menu" id="eq-nav" aria-label="Pages du tableau de bord collaborateur">
+            <p class="vp-menu-titre">Mon travail</p>
+            <a href="#mon-espace" data-vers="mon-espace" class="actif"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19z"/><path d="M9.500 20.500V14h5v6.500"/></svg>Mon espace</a>
+            <a href="#a-realiser" data-vers="a-realiser"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>À réaliser</a>
+            <a href="#travaux" data-vers="travaux"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4" width="17" height="16" rx="2"/><path d="M9.200 4v16M14.800 4v16"/></svg>Travaux</a>
+            <a href="#evolution" data-vers="evolution"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Évolution</a>
+            <p class="vp-menu-titre">Entreprise</p>
+            <a href="#jumeau" data-vers="jumeau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Jumeau commercial</a>
+            <a href="#clients" data-vers="clients"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.500" width="14" height="17" rx="1.500"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 20.500V16h4v4.500"/></svg>Clients</a>
+            <a href="#prospects" data-vers="prospects"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m3.500 7 8.500 6.500L20.500 7"/></svg>Prospects</a>
+            <a href="#visiteurs" data-vers="visiteurs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>Visiteurs</a>
+            <p class="vp-menu-titre">Organisation</p>
+            <a href="#equipe" data-vers="equipe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.6-3.600 3-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 5.200a3.300 3.300 0 0 1 0 6M18.500 15.200c1.700.8 2.700 2.400 3 4.800"/></svg>Équipe</a>
+            <a href="#pilote" data-vers="pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.500h6L11 21l8-10.500h-6z"/></svg>Agent Pilote</a>
+            <a href="#systeme" data-vers="systeme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6 5 12 2.500-6h4"/></svg>Système</a>
           </nav>
+          <div class="vp-contenu">
 
           <!-- 1. MON ESPACE -->
           <section class="admin-bloc admin-page" data-page="mon-espace" aria-labelledby="titre-mon-espace">
             <h2 class="admin-titre" id="titre-mon-espace">Mon espace &amp; suivi quotidien</h2>
-            <div class="grille-stats grille-admin" style="margin-bottom:20px">
-              <div class="stat"><p class="mono">Mes tâches</p><p class="stat-val" id="kpi-taches-total">0</p></div>
-              <div class="stat"><p class="mono">Terminées</p><p class="stat-val" id="kpi-taches-term" style="color:var(--vert)">0</p></div>
-              <div class="stat"><p class="mono">En cours</p><p class="stat-val" id="kpi-taches-cours" style="color:var(--jaune)">0</p></div>
-              <div class="stat"><p class="mono">Journal / Validées</p><p class="stat-val" id="kpi-journal">0</p></div>
+            <div class="vp-kpis">
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg></span>Mes tâches</p><p class="vp-kpi-val" id="kpi-taches-total">—</p><p class="vp-kpi-detail">assignées à moi</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6 5 12 2.500-6h4"/></svg></span>En cours</p><p class="vp-kpi-val" id="kpi-taches-cours">—</p><p class="vp-kpi-detail">à finir</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span>Terminées</p><p class="vp-kpi-val" id="kpi-taches-term">—</p><p class="vp-kpi-detail">depuis le début</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/></svg></span>Journal</p><p class="vp-kpi-val" id="kpi-journal">—</p><p class="vp-kpi-detail">entrées / validées</p></div>
             </div>
 
             <div id="eq-progression" class="eq-carte-progression" hidden>
@@ -269,151 +275,154 @@
           </section>
 
           <!-- 2. SYSTÈME -->
-          <section class="etat-systeme admin-page" data-page="systeme" aria-labelledby="titre-sys" hidden>
-            <div class="etat-entete">
-              <h2 id="titre-sys">État du système <span class="etat-direct">lecture seule</span></h2>
-              <p class="note-compte" id="sys-maj">Vérification en cours…</p>
+          <section class="admin-bloc admin-page" data-page="systeme" aria-labelledby="titre-sys" hidden>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-sys">État du système <span class="etat-direct">lecture seule</span></h2>
+              <p class="vp-sous">Est-ce que tout fonctionne en ce moment ?</p>
             </div>
-            <div class="grille-stats grille-admin">
-              <div class="stat"><p class="mono">Services vérifiés</p><p class="stat-val" id="sys-total">—</p></div>
-              <div class="stat"><p class="mono">Opérationnels (OK)</p><p class="stat-val" id="sys-ok" style="color:var(--vert)">—</p></div>
-              <div class="stat"><p class="mono">À surveiller</p><p class="stat-val" id="sys-attention" style="color:var(--jaune)">—</p></div>
-              <div class="stat"><p class="mono">En panne</p><p class="stat-val" id="sys-panne" style="color:#FCA5A5">—</p></div>
+            <div class="vp-hero vp-hero-ligne">
+              <span class="vp-voyant" id="sys-voyant" aria-hidden="true"></span>
+              <div><p class="vp-hero-titre" id="sys-resume">Vérification en cours…</p><p class="vp-hero-nom" id="sys-maj">—</p></div>
             </div>
-            <ul class="etat-liste" id="sys-liste" style="margin-top:14px"></ul>
+            <div class="vp-kpis">
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6 5 12 2.500-6h4"/></svg></span>Services vérifiés</p><p class="vp-kpi-val" id="sys-total">—</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg></span>Fonctionnent</p><p class="vp-kpi-val" id="sys-ok">—</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg></span>À surveiller</p><p class="vp-kpi-val" id="sys-attention">—</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.500 20h19z"/><path d="M12 10v4.500M12 17.300v.2"/></svg></span>En panne</p><p class="vp-kpi-val" id="sys-panne">—</p></div>
+            </div>
+            <ul class="vp-tuiles" id="sys-liste"></ul>
           </section>
 
-          <!-- 3. AGENT PILOTE (LECTURE SEULE) -->
+          <!-- 3. AGENT PILOTE -->
           <section class="admin-bloc admin-page" data-page="pilote" aria-labelledby="titre-pilote" hidden>
-            <h2 class="admin-titre" id="titre-pilote">Allo Pilote <span class="etat-direct">Présentation · lecture seule</span></h2>
-            <p class="admin-intro">Vue d'architecture d'Allo Pilote, l'agent interne dédié d'Allo Réception. Le chat en direct et les actions autonomes restent réservés au fondateur.</p>
-            <div style="padding:14px 16px;border:1px solid rgba(250,204,21,.28);border-radius:14px;background:rgba(10,17,38,.7);overflow-x:auto">
-              <svg viewBox="0 0 920 330" style="width:100%;min-width:680px;height:auto;display:block" role="img" aria-label="Schéma conceptuel d'Allo Pilote">
-                <defs>
-                  <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FACC15"/></marker>
-                  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#60A5FA"/></marker>
-                </defs>
-                <rect x="14" y="120" width="180" height="84" rx="14" fill="#15224A" stroke="#FACC15" stroke-width="2"/>
-                <text x="104" y="152" text-anchor="middle" fill="#FACC15" font-size="13" font-weight="700">1. FONDATEUR</text>
-                <text x="104" y="173" text-anchor="middle" fill="#E2E8F0" font-size="11.5">admin.html · Antigravity</text>
-                <text x="104" y="191" text-anchor="middle" fill="#94A3B8" font-size="10.5">Accès JWT Admin sécurisé</text>
-                <line x1="194" y1="162" x2="252" y2="162" stroke="#FACC15" stroke-width="2" marker-end="url(#arr-gold)"/>
-                <rect x="256" y="102" width="208" height="120" rx="16" fill="#1B2B5E" stroke="#FACC15" stroke-width="2.5"/>
-                <text x="360" y="132" text-anchor="middle" fill="#FACC15" font-size="14" font-weight="800">ALLO PILOTE</text>
-                <text x="360" y="152" text-anchor="middle" fill="#FFFFFF" font-size="11.5">Edge Function (Montréal · Loi 25)</text>
-                <text x="360" y="173" text-anchor="middle" fill="#7EE2A8" font-size="11">Gemini + Secours automatique</text>
-                <text x="360" y="192" text-anchor="middle" fill="#93C5FD" font-size="11">+ Recherche Web Google live</text>
-                <text x="360" y="210" text-anchor="middle" fill="#CBD5E1" font-size="10">Méthode B2B · Zéro « IA » public</text>
-                <line x1="464" y1="130" x2="538" y2="66" stroke="#60A5FA" stroke-width="2" marker-end="url(#arr-blue)"/>
-                <line x1="464" y1="162" x2="538" y2="162" stroke="#60A5FA" stroke-width="2" marker-end="url(#arr-blue)"/>
-                <line x1="464" y1="194" x2="538" y2="258" stroke="#FACC15" stroke-width="2" marker-end="url(#arr-gold)"/>
-                <rect x="542" y="20" width="360" height="86" rx="14" fill="#101B3D" stroke="#60A5FA" stroke-width="1.5"/>
-                <text x="562" y="46" fill="#93C5FD" font-size="12.5" font-weight="700">2. VISION TEMPS RÉEL (CANADA)</text>
-                <text x="562" y="68" fill="#E2E8F0" font-size="11.5">• Clients, Appels, Allo Agenda, Carnet CRM</text>
-                <text x="562" y="88" fill="#E2E8F0" font-size="11.5">• Portail Agence &amp; Prospection B2B (Resend)</text>
-                <rect x="542" y="120" width="360" height="86" rx="14" fill="#101B3D" stroke="#34D399" stroke-width="1.5"/>
-                <text x="562" y="146" fill="#7EE2A8" font-size="12.5" font-weight="700">3. MÉMOIRE CONTINUE</text>
-                <text x="562" y="168" fill="#E2E8F0" font-size="11.5">• Lit les dernières leçons avant d'agir</text>
-                <text x="562" y="188" fill="#E2E8F0" font-size="11.5">• Consigne chaque décision pour s'améliorer</text>
-                <rect x="542" y="220" width="360" height="92" rx="14" fill="#101B3D" stroke="#FACC15" stroke-width="1.5"/>
-                <text x="562" y="246" fill="#FACC15" font-size="12.5" font-weight="700">4. GARDE-FOUS STRICTS</text>
-                <text x="562" y="268" fill="#E2E8F0" font-size="11.5">• Auto-pause si rebonds &gt; 15 % · Quotas LCAP</text>
-                <text x="562" y="287" fill="#E2E8F0" font-size="11.5">• 0 dépense · 0 suppression · 0 signature légale</text>
-              </svg>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-pilote">Allo Pilote <span class="etat-direct">présentation</span></h2>
+              <p class="vp-sous">L'agent interne d'Allo Réception. Le chat en direct et les actions restent réservés au fondateur.</p>
             </div>
+            <div class="vp-hero vp-hero-ligne">
+              <span class="vp-orbe" aria-hidden="true"></span>
+              <div><p class="vp-hero-titre">Allo Pilote</p><p class="vp-hero-nom">Hébergé à Montréal (Loi 25) · Gemini avec secours automatique · recherche Web en direct</p></div>
+            </div>
+            <ol class="vp-etapes">
+              <li class="vp-carte vp-etape "><span class="vp-etape-num">1</span><h3>Le fondateur demande</h3><ul><li>Depuis la page d'administration</li><li>Accès administrateur sécurisé</li></ul></li>
+              <li class="vp-carte vp-etape "><span class="vp-etape-num">2</span><h3>Pilote regarde</h3><ul><li>Clients, appels, agenda et carnet de clients</li><li>Portail agence et prospection</li></ul></li>
+              <li class="vp-carte vp-etape "><span class="vp-etape-num">3</span><h3>Pilote se souvient</h3><ul><li>Lit les dernières leçons avant d'agir</li><li>Note chaque décision pour s'améliorer</li></ul></li>
+              <li class="vp-carte vp-etape vp-etape-garde"><span class="vp-etape-num">4</span><h3>Des limites strictes</h3><ul><li>Pause automatique si les rebonds dépassent 15 %</li><li>Limites d'envoi LCAP</li><li>0 dépense, 0 suppression, 0 signature légale</li></ul></li>
+            </ol>
           </section>
 
-          <!-- 4. JUMEAU COMMERCIAL (LECTURE SEULE) -->
+          <!-- 4. JUMEAU COMMERCIAL -->
           <section class="admin-bloc admin-page" data-page="jumeau" aria-labelledby="titre-jumeau" hidden>
-            <h2 class="admin-titre" id="titre-jumeau">Jumeau commercial <span class="etat-direct">chiffres agrégés · lecture seule</span></h2>
-            <p class="admin-intro">Indicateurs globaux en direct et objectifs de croissance d'Allo Réception (sans données personnelles clients).</p>
-            <div class="grille-stats grille-admin">
-              <div class="stat"><p class="mono">Clients actifs</p><p class="stat-val" id="jm-actifs">—</p></div>
-              <div class="stat"><p class="mono">En essai / Gratuit</p><p class="stat-val" id="jm-essais">—</p></div>
-              <div class="stat"><p class="mono">Appels ce mois-ci</p><p class="stat-val" id="jm-appels">—</p></div>
-              <div class="stat"><p class="mono">Prospects contactés</p><p class="stat-val" id="jm-contactes">—</p></div>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-jumeau">Jumeau commercial <span class="etat-direct">chiffres globaux</span></h2>
+              <p class="vp-sous">Où en est la croissance, en chiffres globaux, sans donnée personnelle de client.</p>
+            </div>
+            <div class="vp-jumeau">
+              <div class="vp-hero">
+                <p class="vp-hero-nom">Clients actifs</p>
+                <p class="vp-hero-val" id="jm-actifs">—</p>
+                <div class="vp-progres" role="progressbar" aria-label="Progression vers 10 clients actifs" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="jm-progres"><span></span></div>
+                <p class="vp-hero-detail" id="jm-progres-txt">Premier objectif : 10 clients actifs</p>
+              </div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.500" width="14" height="17" rx="1.500"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 20.500V16h4v4.500"/></svg></span>En essai ou gratuit</p><p class="vp-kpi-val" id="jm-essais">—</p><p class="vp-kpi-detail">comptes à convertir</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 4h3l1.500 4-2 1.500a11 11 0 0 0 5.500 5.500l1.500-2 4 1.500v3A2 2 0 0 1 18 20 14.500 14.500 0 0 1 4 6a2 2 0 0 1 2.500-2z"/></svg></span>Appels ce mois-ci</p><p class="vp-kpi-val" id="jm-appels">—</p><p class="vp-kpi-detail">tous les comptes</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m3.500 7 8.500 6.500L20.500 7"/></svg></span>Prospects contactés</p><p class="vp-kpi-val" id="jm-contactes">—</p><p class="vp-kpi-detail">messages envoyés</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3.500 11 10 17v-4c5 0 8 1.500 10.500 5-.5-6-4-9.500-10.500-10z"/></svg></span>Prospects qui ont répondu</p><p class="vp-kpi-val" id="jm-repondus">—</p><p class="vp-kpi-detail">à suivre en premier</p></div>
+            </div>
+            <div class="vp-carte vp-entonnoir">
+              <div><h3>Du prospect au client</h3><p class="vp-sous">Combien il en reste à chaque étape.</p></div>
+              <div class="vp-barres" id="jm-barres"></div>
             </div>
           </section>
 
-          <!-- 5. CLIENTS (COMPTEURS GLOBAUX LOI 25) -->
+          <!-- 5. CLIENTS -->
           <section class="admin-bloc admin-page" data-page="clients" aria-labelledby="titre-clients" hidden>
-            <h2 class="admin-titre" id="titre-clients">Clients <span class="etat-direct">compteurs globaux · Loi 25</span></h2>
-            <p class="admin-intro">Vue globale des abonnements. Conformément à la Loi 25, les noms, courriels, numéros et informations Stripe restent confidentiels (fondateur uniquement).</p>
-            <div class="grille-stats grille-admin">
-              <div class="stat"><p class="mono">Total comptes</p><p class="stat-val" id="cl-total">—</p></div>
-              <div class="stat"><p class="mono">Actifs</p><p class="stat-val" id="cl-actifs" style="color:var(--vert)">—</p></div>
-              <div class="stat"><p class="mono">En essai</p><p class="stat-val" id="cl-essais" style="color:var(--jaune)">—</p></div>
-              <div class="stat"><p class="mono">Forfait Gratuit</p><p class="stat-val" id="cl-gratuits">—</p></div>
-              <div class="stat"><p class="mono">Appels ce mois-ci</p><p class="stat-val" id="cl-appels">—</p></div>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-clients">Clients <span class="etat-direct">chiffres globaux · Loi 25</span></h2>
+              <p class="vp-sous">Les noms, courriels, numéros et paiements restent confidentiels : seul le fondateur les voit (Loi 25).</p>
             </div>
-            <div class="tableau-conteneur tableau-admin" style="margin-top:16px">
-              <table class="comparatif tableau-texte">
-                <thead><tr><th scope="col">Forfait</th><th scope="col">Nombre de comptes</th></tr></thead>
-                <tbody id="cl-forfaits"></tbody>
-              </table>
+            <div class="vp-kpis">
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.6-3.600 3-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 5.200a3.300 3.300 0 0 1 0 6M18.500 15.200c1.700.8 2.700 2.400 3 4.800"/></svg></span>Comptes</p><p class="vp-kpi-val" id="cl-total">—</p><p class="vp-kpi-detail">au total</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg></span>Actifs</p><p class="vp-kpi-val" id="cl-actifs">—</p><p class="vp-kpi-detail">abonnement payé</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6 5 12 2.500-6h4"/></svg></span>En essai</p><p class="vp-kpi-val" id="cl-essais">—</p><p class="vp-kpi-detail">à accompagner</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.500" width="14" height="17" rx="1.500"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 20.500V16h4v4.500"/></svg></span>Forfait Gratuit</p><p class="vp-kpi-val" id="cl-gratuits">—</p><p class="vp-kpi-detail">à convertir</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 4h3l1.500 4-2 1.500a11 11 0 0 0 5.500 5.500l1.500-2 4 1.500v3A2 2 0 0 1 18 20 14.500 14.500 0 0 1 4 6a2 2 0 0 1 2.500-2z"/></svg></span>Appels</p><p class="vp-kpi-val" id="cl-appels">—</p><p class="vp-kpi-detail">ce mois-ci</p></div>
+            </div>
+            <div class="vp-carte vp-entonnoir">
+              <div><h3>Comptes par forfait</h3><p class="vp-sous">Répartition de tous les comptes.</p></div>
+              <div class="vp-barres" id="cl-forfaits"></div>
             </div>
           </section>
 
-          <!-- 6. PROSPECTS (COMPTEURS GLOBAUX LECTURE SEULE) -->
+          <!-- 6. PROSPECTS -->
           <section class="admin-bloc admin-page" data-page="prospects" aria-labelledby="titre-prospects" hidden>
-            <h2 class="admin-titre" id="titre-prospects">Prospects B2B <span class="etat-direct">compteurs globaux · lecture seule</span></h2>
-            <p class="admin-intro">Suivi global de la prospection B2B (sans courriels privés et sans déclenchement d'envoi).</p>
-            <div class="grille-stats grille-admin">
-              <div class="stat"><p class="mono">Total prospects</p><p class="stat-val" id="pr-total">—</p></div>
-              <div class="stat"><p class="mono">Nouveaux</p><p class="stat-val" id="pr-nouveaux">—</p></div>
-              <div class="stat"><p class="mono">Contactés</p><p class="stat-val" id="pr-contactes" style="color:var(--jaune)">—</p></div>
-              <div class="stat"><p class="mono">Répondus</p><p class="stat-val" id="pr-repondus" style="color:var(--vert)">—</p></div>
-              <div class="stat"><p class="mono">Agences suivies</p><p class="stat-val" id="pr-agences">—</p></div>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-prospects">Prospects <span class="etat-direct">chiffres globaux</span></h2>
+              <p class="vp-sous">Combien on en a, combien ont reçu un message, combien ont répondu.</p>
+            </div>
+            <div class="vp-kpis">
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.6-3.600 3-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 5.200a3.300 3.300 0 0 1 0 6M18.500 15.200c1.700.8 2.700 2.400 3 4.800"/></svg></span>Prospects</p><p class="vp-kpi-val" id="pr-total">—</p><p class="vp-kpi-detail">recherche locale</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m3.500 7 8.500 6.500L20.500 7"/></svg></span>Messages envoyés</p><p class="vp-kpi-val" id="pr-contactes">—</p><p class="vp-kpi-detail" id="pr-contactes-d">—</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3.500 11 10 17v-4c5 0 8 1.500 10.500 5-.5-6-4-9.500-10.500-10z"/></svg></span>Réponses reçues</p><p class="vp-kpi-val" id="pr-repondus">—</p><p class="vp-kpi-detail">à rappeler vite</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span>Taux de réponse</p><p class="vp-kpi-val" id="pr-taux">—</p><p class="vp-kpi-detail">réponses ÷ messages envoyés</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.500" width="14" height="17" rx="1.500"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 20.500V16h4v4.500"/></svg></span>Agences suivies</p><p class="vp-kpi-val" id="pr-agences">—</p><p class="vp-kpi-detail">partenaires possibles</p></div>
+            </div>
+            <div class="vp-carte vp-entonnoir">
+              <div><h3>Parcours des prospects</h3><p class="vp-sous">De la fiche trouvée à la réponse.</p></div>
+              <div class="vp-barres" id="pr-barres"></div>
             </div>
           </section>
 
-          <!-- 7. ÉQUIPE (STRUCTURE LECTURE SEULE) -->
+          <!-- 7. ÉQUIPE -->
           <section class="admin-bloc admin-page" data-page="equipe" aria-labelledby="titre-equipe" hidden>
-            <h2 class="admin-titre" id="titre-equipe">Structure de l'équipe <span class="etat-direct">lecture seule</span></h2>
-            <p class="admin-intro">Liste consultative des membres de l'équipe. La création d'accès et l'assignation de tâches restent réservées au fondateur.</p>
-            <div class="tableau-conteneur tableau-admin">
-              <table class="comparatif tableau-texte">
-                <thead><tr><th scope="col">Nom</th><th scope="col">GitHub</th><th scope="col">Rôle</th><th scope="col">Accord</th><th scope="col">Statut</th></tr></thead>
-                <tbody id="eq-liste-equipe"></tbody>
-              </table>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-equipe">Équipe <span class="etat-direct">lecture seule</span></h2>
+              <p class="vp-sous">Qui fait quoi. Seul le fondateur crée les accès et assigne les tâches.</p>
             </div>
+            <ul class="vp-tuiles vp-membres" id="eq-liste-equipe"></ul>
           </section>
 
           <!-- 8. VISITEURS -->
           <section class="admin-bloc admin-page" data-page="visiteurs" aria-labelledby="titre-visiteurs" hidden>
-            <h2 class="admin-titre" id="titre-visiteurs">Visiteurs du site</h2>
-            <div class="grille-stats grille-admin">
-              <div class="stat"><p class="mono">Visites totales</p><p class="stat-val" id="v-total">—</p></div>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-visiteurs">Visiteurs du site <span class="etat-direct">GoatCounter</span></h2>
+              <p class="vp-sous">Quelles pages les gens regardent le plus.</p>
             </div>
             <p class="message message-info" id="v-info" hidden></p>
-            <div class="tableau-conteneur tableau-admin" style="margin-top:14px">
-              <table class="comparatif tableau-texte">
-                <thead><tr><th scope="col">Page</th><th scope="col">Visites</th></tr></thead>
-                <tbody id="liste-visiteurs"></tbody>
-              </table>
+            <div class="vp-jumeau vp-visites">
+              <div class="vp-hero"><p class="vp-hero-nom">Visites totales</p><p class="vp-hero-val" id="v-total">—</p><p class="vp-hero-detail" id="v-premiere">—</p></div>
+              <div class="vp-carte"><h3>Visites par page</h3><div class="vp-barres" id="liste-visiteurs"></div></div>
             </div>
           </section>
 
           <!-- 9. TRAVAUX -->
           <section class="admin-bloc admin-page" data-page="travaux" aria-labelledby="titre-travaux" hidden>
-            <h2 class="admin-titre" id="titre-travaux">Historique des travaux</h2>
-            <p class="admin-intro" id="tb-avancement">Chargement…</p>
-            <div class="admin-barre" id="tb-barre" role="img" aria-label="Part des travaux réalisés, en cours, à faire et non réalisés"></div>
-            <label class="admin-filtre" for="tb-domaine">Domaine
-              <select id="tb-domaine"><option value="">Tous</option></select>
-            </label>
-            <div class="admin-colonnes">
-              <div class="admin-colonne"><h3><span class="etat-pastille pastille-ok">Réalisés</span> <span class="admin-compte" id="tb-n-realise"></span></h3><ol class="admin-cartes" id="tb-col-realise"></ol></div>
-              <div class="admin-colonne"><h3><span class="etat-pastille pastille-attention">En cours de réalisation</span> <span class="admin-compte" id="tb-n-en-cours"></span></h3><ol class="admin-cartes" id="tb-col-en-cours"></ol></div>
-              <div class="admin-colonne"><h3><span class="etat-pastille pastille-inconnu">À faire</span> <span class="admin-compte" id="tb-n-a-faire"></span></h3><ol class="admin-cartes" id="tb-col-a-faire"></ol></div>
-              <div class="admin-colonne"><h3><span class="etat-pastille pastille-panne">Non réalisés</span> <span class="admin-compte" id="tb-n-non-realise"></span></h3><ol class="admin-cartes" id="tb-col-non-realise"></ol></div>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-travaux">Travaux <span class="etat-direct">journal du projet</span></h2>
+              <p class="vp-sous">Ce qui est fait, ce qui avance et ce qui attend.</p>
+            </div>
+            <div class="vp-carte vp-avance">
+              <p id="tb-avancement">Chargement…</p>
+              <div class="admin-barre" id="tb-barre" role="img" aria-label="Part des travaux réalisés, en cours, à faire et non réalisés"></div>
+              <label class="admin-filtre" for="tb-domaine">Domaine
+                <select id="tb-domaine"><option value="">Tous</option></select>
+              </label>
+            </div>
+            <div class="admin-colonnes vp-colonnes">
+              <div class="admin-colonne"><h3><span class="vp-point vp-point-gris" aria-hidden="true"></span>À faire <span class="admin-compte" id="tb-n-a-faire"></span></h3><ol class="admin-cartes" id="tb-col-a-faire"></ol></div>
+              <div class="admin-colonne"><h3><span class="vp-point vp-point-jaune" aria-hidden="true"></span>En cours <span class="admin-compte" id="tb-n-en-cours"></span></h3><ol class="admin-cartes" id="tb-col-en-cours"></ol></div>
+              <div class="admin-colonne"><h3><span class="vp-point vp-point-vert" aria-hidden="true"></span>Réalisés <span class="admin-compte" id="tb-n-realise"></span></h3><ol class="admin-cartes" id="tb-col-realise"></ol></div>
+              <div class="admin-colonne"><h3><span class="vp-point vp-point-rouge" aria-hidden="true"></span>Non réalisés <span class="admin-compte" id="tb-n-non-realise"></span></h3><ol class="admin-cartes" id="tb-col-non-realise"></ol></div>
             </div>
           </section>
 
           <!-- 10. À RÉALISER -->
           <section class="admin-bloc admin-page" data-page="a-realiser" aria-labelledby="titre-taches" hidden>
-            <h2 class="admin-titre" id="titre-taches">Mises à jour à réaliser</h2>
-            <div class="admin-filtres">
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-taches">À réaliser <span class="etat-direct">feuille de route</span></h2>
+              <p class="vp-sous">Les prochaines mises à jour, rangées par priorité.</p>
+            </div>
+            <div class="admin-filtres vp-filtres-ligne">
               <label class="admin-filtre" for="tb-priorite">Priorité
                 <select id="tb-priorite"><option value="">Toutes</option><option>Urgent</option><option>Important</option><option>Plus tard</option></select>
               </label>
@@ -421,36 +430,32 @@
                 <select id="tb-qui"><option value="">Tout le monde</option><option>Vous</option><option>Claude</option></select>
               </label>
             </div>
-            <div class="tableau-conteneur tableau-admin">
-              <table class="comparatif tableau-texte">
-                <thead><tr><th scope="col">Priorité</th><th scope="col">Tâche</th><th scope="col">Pourquoi</th><th scope="col">Qui</th><th scope="col">Échéance</th><th scope="col">État</th></tr></thead>
-                <tbody id="tb-taches"></tbody>
-              </table>
-            </div>
+            <div class="admin-colonnes vp-colonnes" id="tb-taches"></div>
           </section>
 
-          <!-- 11. ÉVOLUTION (SPÉCIFIQUE AU COLLABORATEUR CONNECTÉ) -->
+          <!-- 11. ÉVOLUTION -->
           <section class="admin-bloc admin-page" data-page="evolution" aria-labelledby="titre-evolution" hidden>
-            <h2 class="admin-titre" id="titre-evolution">Mon évolution : mon activité par jour</h2>
-            <p class="admin-intro">Suivi personnel de vos tâches approuvées, points et entrées de journal (visible uniquement pour votre compte).</p>
-            <div class="grille-stats grille-admin" style="margin-bottom:16px">
-              <div class="stat"><p class="mono">Tâches approuvées</p><p class="stat-val" id="ev-taches">—</p></div>
-              <div class="stat"><p class="mono">Mes points</p><p class="stat-val" id="ev-points" style="color:var(--vert)">—</p></div>
-              <div class="stat"><p class="mono">Entrées de journal</p><p class="stat-val" id="ev-entrees">0</p></div>
-              <div class="stat"><p class="mono">Entrées validées</p><p class="stat-val" id="ev-valides" style="color:var(--jaune)">0</p></div>
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-evolution">Mon évolution <span class="etat-direct">personnel</span></h2>
+              <p class="vp-sous">Mon activité, jour après jour. Visible seulement dans mon compte.</p>
             </div>
-            <div class="admin-legende"><span><i class="leg-site"></i>Validées</span><span><i class="leg-serveur"></i>En attente de revue</span></div>
-            <div class="admin-graphe" id="tb-graphe"></div>
-            <details class="admin-details" open>
-              <summary>Voir mon historique détaillé</summary>
-              <div class="tableau-conteneur tableau-admin">
-                <table class="comparatif tableau-texte">
-                  <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Statut</th><th scope="col">Avancée / Vision</th></tr></thead>
-                  <tbody id="tb-historique"></tbody>
-                </table>
-              </div>
-            </details>
+            <div class="vp-kpis">
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg></span>Tâches approuvées</p><p class="vp-kpi-val" id="ev-taches">—</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span>Mes points</p><p class="vp-kpi-val" id="ev-points">—</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/></svg></span>Entrées de journal</p><p class="vp-kpi-val" id="ev-entrees">—</p></div>
+              <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3.500 11 10 17v-4c5 0 8 1.500 10.500 5-.5-6-4-9.500-10.500-10z"/></svg></span>Entrées validées</p><p class="vp-kpi-val" id="ev-valides">—</p></div>
+            </div>
+            <div class="vp-carte">
+              <div class="vp-carte-haut"><h3>Activité par jour</h3><div class="admin-legende"><span><i class="leg-site"></i>Validées</span><span><i class="leg-serveur"></i>En attente</span></div></div>
+              <div class="admin-graphe" id="tb-graphe"></div>
+            </div>
+            <div class="vp-carte">
+              <h3>Historique détaillé</h3>
+              <ol class="vp-fil-temps" id="tb-historique"></ol>
+            </div>
           </section>
+          </div>
+          </div>
 
         </div>
 
@@ -460,7 +465,7 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="equipe.js?v=13"></script>
+  <script src="equipe.js?v=15"></script>
   <script src="guide-visite.js?v=3"></script>
   <script src="theme-clair.js?v=4"></script>
 </body>

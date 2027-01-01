@@ -144,20 +144,19 @@
     const libelles = { a_faire: "À faire", en_cours: "En cours", termine: "Terminé" };
     for (const t of taches) {
       const carte = document.createElement("div");
-      carte.style.cssText = "padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03)";
+      carte.className = "eq-tache";
       const titre = document.createElement("strong");
       titre.textContent = t.titre;
       carte.appendChild(titre);
       if (t.description) {
         const desc = document.createElement("p");
-        desc.style.cssText = "margin:6px 0 10px;font-size:.9rem;opacity:.85";
         desc.textContent = t.description;
         carte.appendChild(desc);
       }
       const barre = document.createElement("div");
-      barre.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap";
+      barre.className = "eq-tache-barre";
       const select = document.createElement("select");
-      select.style.cssText = "padding:6px 10px;border-radius:6px;background:#0F172A;color:#fff;border:1px solid rgba(255,255,255,.25)";
+      select.setAttribute("aria-label", "Statut de la tâche");
       for (const [val, lab] of Object.entries(libelles)) {
         const opt = document.createElement("option");
         opt.value = val;
@@ -178,7 +177,6 @@
       barre.appendChild(select);
       if (t.en_attente_approbation) {
         const att = document.createElement("span");
-        att.style.cssText = "font-size:.85rem;opacity:.9";
         att.textContent = "Terminée : en attente d'approbation du fondateur. La tâche suivante apparaîtra après. / Done: waiting for the founder's approval. The next task will appear after.";
         barre.appendChild(att);
       }
@@ -202,9 +200,9 @@
     const libType = { journal: "Avancée", vision: "Vision / Idée", tache: "Tâche", connexion: "Connexion" };
     for (const e of entrees) {
       const bloc = document.createElement("div");
-      bloc.style.cssText = "padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.02)";
+      bloc.className = "eq-entree";
       const entete = document.createElement("div");
-      entete.style.cssText = "display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.82rem;opacity:.85;margin-bottom:4px";
+      entete.className = "eq-entree-entete";
       const gauche = document.createElement("strong");
       gauche.textContent = `${e.jour} · ${libType[e.type] || e.type}`;
       const droite = document.createElement("span");
@@ -212,7 +210,6 @@
       entete.appendChild(gauche);
       entete.appendChild(droite);
       const corps = document.createElement("p");
-      corps.style.cssText = "margin:0;font-size:.92rem;white-space:pre-wrap";
       corps.textContent = e.contenu;
       bloc.appendChild(entete);
       bloc.appendChild(corps);
@@ -220,7 +217,18 @@
     }
   }
 
-  // ----- Rendu des onglets lecture seule (façon admin.html) -----
+  // ----- Rendu des onglets lecture seule -----
+  // Barres horizontales : [[nom, nombre], …], comparées à « sur » ou à la plus grande valeur
+  function dessinerBarres(id, lignes, sur, vide) {
+    const zone = document.getElementById(id);
+    if (!zone) return;
+    const max = Number(sur) || Math.max(1, ...lignes.map((l) => Number(l[1]) || 0));
+    zone.innerHTML = lignes.length
+      ? lignes.map(([nom, n]) => `<div class="vp-barre"><span>${esc(nom)}</span><span class="vp-piste"><span style="width:${Math.min(100, Math.round(((Number(n) || 0) / max) * 100))}%"></span></span><strong>${esc(Number(n || 0).toLocaleString("fr-CA"))}</strong></div>`).join("")
+      : `<p class="vp-vide">${esc(vide || "Rien à afficher pour le moment.")}</p>`;
+  }
+  const initiales = (nom) => String(nom || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((m) => m[0].toUpperCase()).join("");
+
   function afficherTravaux() {
     const sel = document.getElementById("tb-domaine");
     const domaine = sel ? sel.value : "";
@@ -240,8 +248,8 @@
       const col = document.getElementById(`tb-col-${c[1]}`);
       if (col) {
         col.innerHTML = rows.length
-          ? rows.map((x) => `<li class="admin-carte"><strong>${esc(x.travail)}</strong><span>${esc([x.domaine, x.date ? jour(x.date) : "", x.qui].filter(Boolean).join(" · "))}</span>${x.note ? `<em>${esc(x.note)}</em>` : ""}</li>`).join("")
-          : '<li class="admin-carte"><span>Rien dans ce domaine.</span></li>';
+          ? rows.map((x) => `<li class="admin-carte"><strong>${esc(x.travail)}</strong>${x.note ? `<em>${esc(x.note)}</em>` : ""}<div class="vp-puces">${[x.domaine, x.qui, x.date ? jour(x.date) : ""].filter(Boolean).map((v) => `<span class="vp-puce">${esc(v)}</span>`).join("")}</div></li>`).join("")
+          : '<li class="vp-vide">Rien dans ce domaine.</li>';
       }
     });
   }
@@ -249,17 +257,20 @@
   function afficherTachesProjet() {
     const p = document.getElementById("tb-priorite")?.value || "";
     const q = document.getElementById("tb-qui")?.value || "";
-    const ordre = { Urgent: 0, Important: 1, "Plus tard": 2 };
-    const classe = { Urgent: "pastille-panne", Important: "pastille-attention", "Plus tard": "pastille-inconnu" };
-    const rows = TB.taches
-      .filter((r) => (!p || r.priorite === p) && (!q || String(r.qui).includes(q)))
-      .sort((a, b) => (a.priorite in ordre ? ordre[a.priorite] : 3) - (b.priorite in ordre ? ordre[b.priorite] : 3));
-    const tbody = document.getElementById("tb-taches");
-    if (tbody) {
-      tbody.innerHTML = rows.length
-        ? rows.map((r) => `<tr><td>${pastille(r.priorite, classe[r.priorite] || "pastille-inconnu")}</td><th scope="row">${esc(r.tache)}</th><td>${esc(r.pourquoi || "—")}</td><td>${esc(r.qui || "—")}</td><td>${esc(/^\d{4}-\d{2}-\d{2}$/.test(r.echeance || "") ? jour(r.echeance) : (r.echeance || "—"))}</td><td>${esc(r.etat || "—")}</td></tr>`).join("")
-        : ligneVide(6, "Aucune tâche pour ce choix.");
-    }
+    const rows = TB.taches.filter((r) => (!p || r.priorite === p) && (!q || String(r.qui).includes(q)));
+    const zone = document.getElementById("tb-taches");
+    if (!zone) return;
+    const connues = ["Urgent", "Important", "Plus tard"];
+    const colonnes = [["Urgent", "rouge"], ["Important", "jaune"], ["Plus tard", "gris"]].filter((c) => !p || c[0] === p);
+    if (!p && rows.some((r) => !connues.includes(r.priorite))) colonnes.push(["Autres", "gris"]);
+    zone.innerHTML = colonnes.map(([nom, point]) => {
+      const liste = rows.filter((r) => (nom === "Autres" ? !connues.includes(r.priorite) : r.priorite === nom));
+      const cartes = liste.map((r) => {
+        const echeance = /^\d{4}-\d{2}-\d{2}$/.test(r.echeance || "") ? jour(r.echeance) : (r.echeance || "");
+        return `<li class="admin-carte"><strong>${esc(r.tache)}</strong>${r.pourquoi ? `<em>${esc(r.pourquoi)}</em>` : ""}<div class="vp-puces">${[r.etat, r.qui, echeance && "📅 " + echeance].filter(Boolean).map((x) => `<span class="vp-puce">${esc(x)}</span>`).join("")}</div></li>`;
+      }).join("") || '<li class="vp-vide">Aucune tâche.</li>';
+      return `<div class="admin-colonne"><h3><span class="vp-point vp-point-${point}" aria-hidden="true"></span>${esc(nom)} <span class="admin-compte">${liste.length}</span></h3><ol class="admin-cartes">${cartes}</ol></div>`;
+    }).join("");
   }
 
   function afficherEvolutionPersonnelle(entrees) {
@@ -290,13 +301,13 @@
       svg += `<text class="graphe-axe" font-size="11" x="${x + w / 2}" y="${H - 12}">${esc(jour(d).replace(/ \d{4}$/, ""))}</text>`;
     });
     const graphe = document.getElementById("tb-graphe");
-    if (graphe) graphe.innerHTML = jours.length ? `<div style="overflow-x:auto;padding-bottom:6px">${svg}</svg></div>` : '<p class="vide-admin">Aucune activité enregistrée pour le moment.</p>';
+    if (graphe) graphe.innerHTML = jours.length ? `<div style="overflow-x:auto;padding-bottom:6px">${svg}</svg></div>` : '<p class="vp-vide">Votre activité apparaîtra ici dès votre première entrée de journal.</p>';
     const libType = { journal: "Avancée", vision: "Vision / Idée", tache: "Tâche", connexion: "Connexion" };
     const histo = document.getElementById("tb-historique");
     if (histo) {
       histo.innerHTML = liste.length
-        ? liste.map((e) => `<tr><td class="nowrap">${esc(jour(e.jour))}</td><td class="nowrap">${esc(libType[e.type] || e.type || "")}</td><td>${e.valide ? pastille("Validé", "pastille-ok") : pastille("En attente", "pastille-attention")}</td><td>${esc(e.contenu || "")}</td></tr>`).join("")
-        : ligneVide(4, "Aucune activité enregistrée pour le moment.");
+        ? liste.map((e) => `<li><div class="vp-carte-haut"><strong>${esc(jour(e.jour))} · ${esc(libType[e.type] || e.type || "")}</strong>${e.valide ? pastille("Validé", "pastille-ok") : pastille("En attente", "pastille-attention")}</div><p>${esc(e.contenu || "")}</p></li>`).join("")
+        : '<li class="vp-vide">Aucune activité enregistrée pour le moment.</li>';
     }
   }
 
@@ -328,10 +339,14 @@
         try { return { nom: p.nom, count: await lireCompteur(p.chemin) }; }
         catch (_) { return { nom: p.nom, count: "0" }; }
       }));
-      corps.innerHTML = lignes.map((l) => `<tr><td>${esc(l.nom)}</td><td><strong>${esc(l.count)}</strong></td></tr>`).join("");
+      // GoatCounter écrit « 1 234 » avec des espaces : on garde seulement les chiffres
+      const visites = lignes.map((l) => [l.nom, Number(String(l.count).replace(/\D/g, "")) || 0]).sort((a, b) => b[1] - a[1]);
+      dessinerBarres("liste-visiteurs", visites);
+      setText("v-premiere", visites[0][1] ? `Page la plus vue : ${visites[0][0]}` : "Aucune visite comptée pour le moment");
     } catch (_) {
       totalEl.textContent = "—";
-      corps.innerHTML = ligneVide(2, "Statistiques GoatCounter indisponibles pour le moment.");
+      dessinerBarres("liste-visiteurs", [], 0, "Statistiques GoatCounter indisponibles pour le moment.");
+      setText("v-premiere", "");
     }
   }
 
@@ -355,8 +370,11 @@
       if (sysListe) {
         const cls = { ok: "pastille-ok", attention: "pastille-attention", panne: "pastille-panne" };
         const lab = { ok: "OK", attention: "À surveiller", panne: "En panne" };
-        sysListe.innerHTML = services.map((s) => `<li><strong>${esc(s.nom)}</strong> ${pastille(lab[s.etat] || s.etat, cls[s.etat] || "pastille-inconnu")} <span style="opacity:.85">${esc(s.detail || "")}</span></li>`).join("");
+        sysListe.innerHTML = services.map((s) => `<li class="vp-carte"><div class="vp-carte-haut"><strong>${esc(s.nom)}</strong>${pastille(lab[s.etat] || s.etat, cls[s.etat] || "pastille-inconnu")}</div><p>${esc(s.detail || "")}</p></li>`).join("");
       }
+      setText("sys-resume", !services.length ? "Aucun service vérifié" : panne ? `${panne} service(s) en panne` : att ? `${att} service(s) à surveiller` : "Tout fonctionne");
+      const voyant = document.getElementById("sys-voyant");
+      if (voyant) voyant.dataset.etat = !services.length ? "" : panne ? "panne" : att ? "attention" : "ok";
 
       // Clients & Jumeau commercial (compteurs globaux Loi 25)
       const cl = d.clients || {};
@@ -368,30 +386,38 @@
       setText("jm-actifs", cl.actifs ?? 0);
       setText("jm-essais", (cl.essais ?? 0) + (cl.gratuits ?? 0));
       setText("jm-appels", cl.appels_mois ?? 0);
-      const clForfaits = document.getElementById("cl-forfaits");
-      if (clForfaits) {
-        const entries = Object.entries(cl.par_forfait || {});
-        clForfaits.innerHTML = entries.length
-          ? entries.map(([k, v]) => `<tr><td>${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`).join("")
-          : ligneVide(2, "Aucun compte enregistré.");
+      const nbActifs = Number(cl.actifs ?? 0);
+      const prog = document.getElementById("jm-progres");
+      if (prog) {
+        prog.setAttribute("aria-valuenow", String(Math.min(10, nbActifs)));
+        prog.firstElementChild.style.width = `${Math.min(100, nbActifs * 10)}%`;
       }
+      setText("jm-progres-txt", nbActifs >= 10 ? "Premier objectif de 10 clients atteint" : `${nbActifs} sur 10, premier objectif`);
+      dessinerBarres("cl-forfaits", Object.entries(cl.par_forfait || {}).map(([nom, n]) => [nom.charAt(0).toUpperCase() + nom.slice(1), n]).sort((a, b) => b[1] - a[1]), cl.total, "Aucun compte enregistré.");
 
       // Prospects (compteurs globaux)
       const pr = d.prospects || {};
       setText("pr-total", pr.total ?? 0);
-      setText("pr-nouveaux", pr.nouveaux ?? 0);
-      setText("pr-contactes", pr.contactes ?? 0);
-      setText("pr-repondus", pr.repondus ?? 0);
+      // Chaque prospect a un seul statut : répondu et désabonné ont aussi reçu un message
+      const reponses = Number(pr.repondus ?? 0), desabonnes = Number(pr.desabonnes ?? 0);
+      const envoyes = Number(pr.contactes ?? 0) + reponses + desabonnes;
+      setText("pr-contactes", envoyes);
+      setText("pr-contactes-d", desabonnes ? `dont ${desabonnes} désabonné(s)` : "recherche locale");
+      setText("pr-repondus", reponses);
+      setText("pr-taux", envoyes ? `${((reponses / envoyes) * 100).toLocaleString("fr-CA", { maximumFractionDigits: 1 })} %` : "—");
       setText("pr-agences", pr.agences_total ?? 0);
-      setText("jm-contactes", pr.contactes ?? 0);
+      setText("jm-contactes", envoyes);
+      setText("jm-repondus", reponses);
+      dessinerBarres("pr-barres", [["À contacter", pr.nouveaux], ["Messages envoyés", envoyes], ["Réponses reçues", reponses], ["Désabonnés", desabonnes]], pr.total);
+      dessinerBarres("jm-barres", [["Prospects contactés", envoyes], ["Prospects qui ont répondu", reponses], ["En essai ou gratuit", Number(cl.essais ?? 0) + Number(cl.gratuits ?? 0)], ["Clients actifs", nbActifs]]);
 
       // Structure de l'équipe (lecture seule)
       const eqTbody = document.getElementById("eq-liste-equipe");
       if (eqTbody) {
         const eq = d.equipe || [];
         eqTbody.innerHTML = eq.length
-          ? eq.map((m) => `<tr><th scope="row">${esc(m.nom)}</th><td>${esc(m.pseudo_github || "—")}</td><td>${esc(m.role)}</td><td>${m.entente_signee ? pastille("Signé", "pastille-ok") : pastille("En attente", "pastille-attention")}</td><td>${m.actif ? pastille("Actif", "pastille-ok") : pastille("Inactif", "pastille-inconnu")}</td></tr>`).join("")
-          : ligneVide(5, "Aucun collaborateur.");
+          ? eq.map((m) => `<li class="vp-carte"><div class="vp-membre"><span class="vp-avatar" aria-hidden="true">${esc(initiales(m.nom))}</span><div><strong>${esc(m.nom)}</strong><p>${esc(m.role)}</p></div></div><div class="vp-puces">${m.actif ? pastille("Actif", "pastille-ok") : pastille("Inactif", "pastille-inconnu")}${m.entente_signee ? pastille("Accord signé", "pastille-ok") : pastille("Accord en attente", "pastille-attention")}${m.pseudo_github ? `<span class="vp-puce">GitHub : ${esc(m.pseudo_github)}</span>` : ""}</div></li>`).join("")
+          : '<li class="vp-vide">Aucun collaborateur.</li>';
       }
 
       // Travaux, À réaliser, Évolution
