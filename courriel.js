@@ -616,12 +616,61 @@
     }
   });
 
+  let piecesJointes = [];
+
+  function dessinerPiecesJointes() {
+    const cont = $("comp-pj-liste");
+    if (!cont) return;
+    cont.textContent = "";
+    piecesJointes.forEach((pj, idx) => {
+      const pill = document.createElement("span");
+      pill.style.cssText = "display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(245,197,66,.16);border:1px solid rgba(245,197,66,.35);color:#FDE68A";
+      const lbl = document.createElement("span");
+      lbl.textContent = "📎 " + pj.nom + " (" + Math.max(1, Math.round(pj.taille / 1024)) + " Ko)";
+      const x = document.createElement("button");
+      x.type = "button";
+      x.textContent = "✕";
+      x.style.cssText = "background:none;border:0;color:#FCA5A5;cursor:pointer;font-size:.78rem;padding:0 2px";
+      x.onclick = () => { piecesJointes.splice(idx, 1); dessinerPiecesJointes(); };
+      pill.append(lbl, x);
+      cont.appendChild(pill);
+    });
+  }
+
+  if ($("comp-fichiers")) {
+    $("comp-fichiers").addEventListener("change", async (ev) => {
+      const fichiers = Array.from(ev.target.files || []);
+      for (const f of fichiers) {
+        if (piecesJointes.length >= 5) {
+          composerStatut.hidden = false;
+          composerStatut.textContent = "Maximum 5 pièces jointes par courriel.";
+          break;
+        }
+        const totalActuel = piecesJointes.reduce((s, p) => s + p.taille, 0);
+        if (totalActuel + f.size > 5 * 1024 * 1024) {
+          composerStatut.hidden = false;
+          composerStatut.textContent = "Limite de 5 Mo au total dépassée (compressez le PDF dans Outils PDF).";
+          break;
+        }
+        const b64 = await new Promise((res, rej) => {
+          const fr = new FileReader();
+          fr.onload = () => res(String(fr.result || "").split(",")[1] || "");
+          fr.onerror = () => rej(new Error("Lecture impossible"));
+          fr.readAsDataURL(f);
+        });
+        piecesJointes.push({ nom: f.name, type: f.type || "application/octet-stream", taille: f.size, base64: b64 });
+      }
+      ev.target.value = "";
+      dessinerPiecesJointes();
+    });
+  }
+
   formComposer.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const btn = $("btn-envoyer");
     btn.disabled = true;
     composerStatut.hidden = false;
-    composerStatut.textContent = "Envoi en cours…";
+    composerStatut.textContent = piecesJointes.length ? "Envoi avec pièces jointes en cours…" : "Envoi en cours…";
     try {
       await appelerServeur({
         action: "envoyer",
@@ -632,7 +681,10 @@
         cci: $("comp-cci").value,
         sujet: $("comp-sujet").value,
         texte: $("comp-texte").value,
+        pieces_jointes: piecesJointes.map((p) => ({ nom: p.nom, type: p.type, base64: p.base64 })),
       });
+      piecesJointes = [];
+      dessinerPiecesJointes();
       dialogueComposer.close();
       await chargerCourriels();
     } catch (err) {
