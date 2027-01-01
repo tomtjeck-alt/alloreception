@@ -958,3 +958,20 @@ html[data-theme="clair"] #calc-valeur-val,
 html[data-theme="clair"] #calc-ratio {
   color: #1E3A8A !important;
 }
+
+/* =========================================================
+   9. BULLE DU GUIDE DE VISITE (.allo-tour-bulle & flèche)
+   ========================================================= */
+.allo-tour-bulle .allo-tour-fleche.haut {
+  border-bottom-color: #1E293B !important;
+}
+.allo-tour-bulle .allo-tour-fleche.bas {
+  border-top-color: #1E293B !important;
+}
+html[data-theme="clair"] .allo-tour-bulle { background: #FFFFFF !important; color: #3B2F2F !important; border: 1px solid #FACC15 !important; }
+html[data-theme="clair"] .allo-tour-bulle * { color: #3B2F2F !important; }
+html[data-theme="clair"] .allo-tour-bulle .allo-tour-titre { color: #111827 !important; }
+html[data-theme="clair"] .allo-tour-bulle .allo-tour-btn-passer { color: #1E3A8A !important; border-color: #1E3A8A !important; }
+html[data-theme="clair"] .allo-tour-bulle .allo-tour-btn-suivant { background: #FACC15 !important; color: #111827 !important; }
+html[data-theme="clair"] .allo-tour-bulle .allo-tour-fleche.haut { border-bottom-color: #FFFFFF !important; }
+html[data-theme="clair"] .allo-tour-bulle .allo-tour-fleche.bas { border-top-color: #FFFFFF !important; }
