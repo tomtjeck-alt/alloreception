@@ -3962,6 +3962,10 @@ button:not(.menu-bouton):not(.btn-theme-toggle):not(.metier-puce):not(.assistant
 }
 
 /* 3. Grilles responsives : 1 col téléphone, 2 col tablette, 3-4 col ordinateur */
+.hero-grille > *, .grille-2 > *, .grille-3 > *, .grille-4 > *, .vb-bento > * {
+  min-width: 0;
+  max-width: 100%;
+}
 @media (max-width: 640px) {
   .grille-2, .grille-3, .grille-4, .grille-forfaits, .vb-bento, .hero-grille {
     grid-template-columns: minmax(0, 1fr) !important;
