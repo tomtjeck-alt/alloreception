@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#070B1A">
   <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="attente.css?v=2">
-  <link rel="stylesheet" href="suite-pme.css?v=3">
+  <link rel="stylesheet" href="suite-pme.css?v=4">
   <link rel="stylesheet" href="guide-visite.css?v=1">
 </head>
 <body data-page="suite-pme" class="pme-page">
@@ -66,6 +66,28 @@
 
       <!-- MODULE 1 : CRM CLIENTS -->
       <section id="vue-crm" class="pme-vue">
+        <div class="pme-pipeline" id="crm-pipeline" aria-label="Pipeline commercial visuel">
+          <button type="button" class="pme-pipe-etape" data-pipe="prospect">
+            <span class="pme-pipe-lbl">1 · Prospects</span>
+            <strong id="pipe-prospect">0</strong>
+            <span class="pme-pipe-bar"><i id="bar-prospect"></i></span>
+          </button>
+          <button type="button" class="pme-pipe-etape" data-pipe="devis">
+            <span class="pme-pipe-lbl">2 · Devis envoyés</span>
+            <strong id="pipe-devis">0</strong>
+            <span class="pme-pipe-bar"><i id="bar-devis"></i></span>
+          </button>
+          <button type="button" class="pme-pipe-etape ok" data-pipe="client">
+            <span class="pme-pipe-lbl">3 · Clients signés</span>
+            <strong id="pipe-client">0</strong>
+            <span class="pme-pipe-bar"><i id="bar-client"></i></span>
+          </button>
+          <button type="button" class="pme-pipe-etape or" data-pipe="">
+            <span class="pme-pipe-lbl">Taux de conversion</span>
+            <strong id="pipe-taux">0 %</strong>
+            <span class="pme-pipe-sub">Cliquez pour tout voir</span>
+          </button>
+        </div>
         <div class="pme-barre">
           <input type="search" id="crm-recherche" placeholder="Rechercher un client, téléphone, courriel…">
           <select id="crm-filtre-statut">
@@ -203,7 +225,7 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="suite-pme.js?v=4"></script>
+  <script src="suite-pme.js?v=5"></script>
   <script src="guide-visite.js?v=1"></script>
 </body>
 </html>

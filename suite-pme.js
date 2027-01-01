@@ -47,6 +47,19 @@
     $("kpi-rdv").textContent = String(rdvAVenir);
     const ouverts = etat.tickets.filter((t) => t.statut === "nouveau" || t.statut === "en_cours").length;
     $("kpi-tickets").textContent = String(ouverts);
+
+    // Pipeline commercial visuel (façon Leadora)
+    const tot = Math.max(1, etat.clients.length);
+    const nProsp = etat.clients.filter((c) => c.statut === "prospect").length;
+    const nDevis = etat.clients.filter((c) => c.statut === "devis").length;
+    const nCli = etat.clients.filter((c) => c.statut === "client").length;
+    if ($("pipe-prospect")) $("pipe-prospect").textContent = String(nProsp);
+    if ($("pipe-devis")) $("pipe-devis").textContent = String(nDevis);
+    if ($("pipe-client")) $("pipe-client").textContent = String(nCli);
+    if ($("pipe-taux")) $("pipe-taux").textContent = (etat.clients.length ? Math.round((nCli / etat.clients.length) * 100) : 0) + " %";
+    if ($("bar-prospect")) $("bar-prospect").style.width = Math.round((nProsp / tot) * 100) + "%";
+    if ($("bar-devis")) $("bar-devis").style.width = Math.round((nDevis / tot) * 100) + "%";
+    if ($("bar-client")) $("bar-client").style.width = Math.round((nCli / tot) * 100) + "%";
   }
 
   function activerOnglet(nom) {
@@ -465,6 +478,13 @@
     });
     $("crm-recherche").addEventListener("input", dessinerCrm);
     $("crm-filtre-statut").addEventListener("change", dessinerCrm);
+    document.querySelectorAll(".pme-pipe-etape").forEach((b) => {
+      b.addEventListener("click", () => {
+        $("crm-filtre-statut").value = b.dataset.pipe || "";
+        document.querySelectorAll(".pme-pipe-etape").forEach((x) => x.classList.toggle("actif", x === b));
+        dessinerCrm();
+      });
+    });
     $("btn-crm-importer").addEventListener("click", importerAppelsDansCrm);
 
     $("form-crm").addEventListener("submit", async (e) => {

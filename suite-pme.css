@@ -126,6 +126,66 @@ body.pme-page .entete .conteneur {
   stroke-linejoin: round;
   flex-shrink: 0;
 }
+
+/* Pipeline commercial visuel (façon Leadora Dribbble) */
+.pme-pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.pme-pipe-etape {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #0D142C;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #E2E8F0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.16s, border-color 0.16s;
+}
+.pme-pipe-etape:hover, .pme-pipe-etape.actif {
+  transform: translateY(-2px);
+  border-color: #F5C542;
+}
+.pme-pipe-etape.ok strong { color: #4ADE80; }
+.pme-pipe-etape.or strong { color: #F5C542; }
+.pme-pipe-lbl {
+  font-size: 0.72rem;
+  color: #94A3B8;
+  font-weight: 600;
+}
+.pme-pipe-etape strong {
+  font-size: 1.15rem;
+  color: #FFFFFF;
+}
+.pme-pipe-sub {
+  font-size: 0.68rem;
+  color: #94A3B8;
+}
+.pme-pipe-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  display: block;
+}
+.pme-pipe-bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #60A5FA, #F5C542);
+  transition: width 0.3s ease;
+}
+.pme-pipe-etape.ok .pme-pipe-bar i {
+  background: linear-gradient(90deg, #22C55E, #4ADE80);
+}
+@media (max-width: 720px) {
+  .pme-pipeline { grid-template-columns: repeat(2, 1fr); }
+}
   color: #F5C542;
 }
 
