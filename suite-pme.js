@@ -605,8 +605,13 @@
     const { data } = await sb.auth.getSession();
     const user = data && data.session && data.session.user;
     if (!user) { window.location.href = "connexion.html"; return; }
+    const estEquipe = !!(user.email && user.email.toLowerCase().endsWith("@alloreception.ca"));
+    if (estEquipe) {
+      document.querySelectorAll(".lien-equipe").forEach((el) => { el.hidden = false; });
+      document.querySelectorAll(".lien-client").forEach((el) => { el.hidden = true; });
+    }
     let { data: ent } = await sb.from("entreprises").select("id, nom").eq("user_id", user.id).maybeSingle();
-    if (!ent && user.email && user.email.toLowerCase().endsWith("@alloreception.ca")) {
+    if (!ent && estEquipe) {
       const rInt = await sb.from("entreprises").select("id, nom").ilike("courriel", "tjeck@alloreception.ca").maybeSingle();
       ent = rInt.data || null;
     }
