@@ -93,6 +93,60 @@
         });
       });
     }
+
+    // Bouton « + » en haut de Conversations (remplace le gros formulaire Nouvelle conversation en bas)
+    const btnPlus = document.getElementById("btn-plus-conv");
+    const menuPlus = document.getElementById("menu-plus-conv");
+    const selectMembre = document.getElementById("choix-membre");
+    const formNouvelle = document.getElementById("form-nouvelle");
+    if (btnPlus && menuPlus && selectMembre && formNouvelle) {
+      function remplirMenu() {
+        menuPlus.innerHTML = "";
+        const opts = Array.from(selectMembre.options).filter((o) => o.value);
+        if (!opts.length) {
+          const vide = document.createElement("p");
+          vide.className = "msg-menu-plus-vide";
+          vide.textContent = "Aucun membre disponible";
+          menuPlus.appendChild(vide);
+          return;
+        }
+        opts.forEach((o) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "msg-menu-plus-item";
+          item.textContent = o.textContent;
+          item.addEventListener("click", () => {
+            selectMembre.value = o.value;
+            menuPlus.hidden = true;
+            btnPlus.setAttribute("aria-expanded", "false");
+            formNouvelle.requestSubmit();
+          });
+          menuPlus.appendChild(item);
+        });
+      }
+
+      btnPlus.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const ouvrir = menuPlus.hidden;
+        if (ouvrir) remplirMenu();
+        menuPlus.hidden = !ouvrir;
+        btnPlus.setAttribute("aria-expanded", String(ouvrir));
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!menuPlus.hidden && !menuPlus.contains(e.target) && e.target !== btnPlus) {
+          menuPlus.hidden = true;
+          btnPlus.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !menuPlus.hidden) {
+          menuPlus.hidden = true;
+          btnPlus.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
   }
 
   // 2. Courriel : bonhomme jaune 3D À L'INTÉRIEUR du champ de recherche
