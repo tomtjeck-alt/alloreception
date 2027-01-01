@@ -1,0 +1,161 @@
+/* Palette lumineuse bleu saphir & blanc perlé aux reflets dorés + motifs graphiques discrets Allo Réception */
+
+/* 1. Mode par défaut éclairci : bleu saphir lumineux (moins sombre que #070B1A) + petits motifs graphiques discrets */
+:root {
+  --fond: #13224A;
+  --fond-2: #1A2E63;
+  --carte: rgba(25, 43, 92, 0.78);
+  --surface: rgba(30, 52, 108, 0.65);
+  --bordure: rgba(255, 255, 255, 0.16);
+}
+
+body {
+  background-color: #13224A;
+  background-image:
+    radial-gradient(900px 460px at 12% -5%, rgba(245, 197, 66, 0.14), transparent 62%),
+    radial-gradient(820px 440px at 88% 8%, rgba(96, 165, 250, 0.18), transparent 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23F5C542' stroke-opacity='0.09' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+
+.entete {
+  background: rgba(18, 34, 76, 0.88) !important;
+  border-bottom: 1px solid rgba(245, 197, 66, 0.22) !important;
+}
+
+/* 2. Mode Clair : Blanc perlé lumineux aux reflets dorés et bleu royal */
+html[data-theme="clair"] {
+  --fond: #F6F7FB;
+  --fond-2: #FFFFFF;
+  --titre: #0F1C3F;
+  --texte: #334155;
+  --texte-doux: #475569;
+  --carte: rgba(255, 255, 255, 0.92);
+  --surface: rgba(241, 245, 255, 0.9);
+  --bordure: rgba(15, 28, 63, 0.12);
+  --bordure-forte: rgba(217, 155, 22, 0.45);
+}
+
+html[data-theme="clair"] body {
+  background-color: #F6F7FB !important;
+  color: #1E293B !important;
+  background-image:
+    radial-gradient(920px 480px at 14% 0%, rgba(245, 197, 66, 0.18), transparent 62%),
+    radial-gradient(860px 460px at 88% 12%, rgba(59, 130, 246, 0.12), transparent 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23C98A0E' stroke-opacity='0.14' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E") !important;
+}
+
+html[data-theme="clair"] .entete {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-bottom: 1px solid rgba(217, 155, 22, 0.25) !important;
+  box-shadow: 0 4px 18px rgba(15, 28, 63, 0.06);
+}
+html[data-theme="clair"] .logo {
+  color: #0F1C3F !important;
+}
+html[data-theme="clair"] .logo span {
+  color: #C98A0E !important;
+}
+html[data-theme="clair"] .menu a,
+html[data-theme="clair"] .menu button:not(.bouton-jaune) {
+  color: #1E293B !important;
+}
+html[data-theme="clair"] .menu a:hover {
+  background: rgba(15, 28, 63, 0.06) !important;
+  color: #0F1C3F !important;
+}
+html[data-theme="clair"] .carte,
+html[data-theme="clair"] .carte-compte,
+html[data-theme="clair"] .vb-carte,
+html[data-theme="clair"] .vb-demo,
+html[data-theme="clair"] .pme-carte,
+html[data-theme="clair"] .pme-pipe-carte,
+html[data-theme="clair"] .tache-ligne {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #1E293B !important;
+  border-color: rgba(15, 28, 63, 0.12) !important;
+  box-shadow: 0 10px 28px rgba(15, 28, 63, 0.07) !important;
+}
+html[data-theme="clair"] h1,
+html[data-theme="clair"] h2,
+html[data-theme="clair"] h3 {
+  color: #0F1C3F !important;
+}
+html[data-theme="clair"] .section-claire {
+  background: #EEF2FA !important;
+}
+html[data-theme="clair"] .pied {
+  background: #0F1C3F !important;
+  color: #E2E8F0 !important;
+}
+
+/* 3. Bouton discret ☀️ Clair / 🌙 Saphir dans l'en-tête */
+.btn-theme-toggle {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 197, 66, 0.48);
+  background: rgba(245, 197, 66, 0.12);
+  color: #FDE047;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.btn-theme-toggle:hover {
+  transform: translateY(-1px);
+  background: rgba(245, 197, 66, 0.24);
+}
+html[data-theme="clair"] .btn-theme-toggle {
+  background: rgba(15, 28, 63, 0.08);
+  color: #0F1C3F !important;
+  border-color: rgba(15, 28, 63, 0.22);
+}
+
+/* 4. Modale Caméra Photo (messagerie.html) */
+.photo-cam-modale {
+  width: min(460px, calc(100vw - 24px));
+  padding: 0;
+  border-radius: 18px;
+  color: #F8FAFC;
+}
+.photo-cam-boite {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.photo-cam-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.photo-cam-fermer {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #F8FAFC;
+  cursor: pointer;
+}
+.photo-cam-video {
+  width: 100%;
+  max-height: 55dvh;
+  border-radius: 12px;
+  background: #040713;
+  object-fit: cover;
+}
+.photo-cam-msg {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #FDE047;
+  min-height: 1em;
+}
+.photo-cam-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
