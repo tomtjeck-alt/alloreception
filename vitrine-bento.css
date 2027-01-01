@@ -1,0 +1,173 @@
+/* Vitrine SaaS Bento + Démo interactive en direct (façon Dribbble) */
+.vb-section {
+  background: radial-gradient(circle at 80% 10%, rgba(245, 197, 66, 0.11), transparent 45%),
+              radial-gradient(circle at 10% 90%, rgba(59, 130, 246, 0.12), transparent 50%),
+              #070B1A;
+  color: #E2E8F0;
+  padding: 54px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.vb-entete {
+  text-align: center;
+  max-width: 740px;
+  margin: 0 auto 28px;
+}
+.vb-entete h2 {
+  margin: 6px 0 8px;
+  color: #FFFFFF;
+}
+.vb-entete p {
+  margin: 0;
+  color: #94A3B8;
+  font-size: 0.96rem;
+}
+
+/* Simulateur conversation en direct */
+.vb-demo {
+  max-width: 960px;
+  margin: 0 auto 28px;
+  border-radius: 18px;
+  background: rgba(13, 20, 44, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(245, 197, 66, 0.3);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.vb-demo-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(7, 11, 26, 0.7);
+}
+.vb-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.vb-tab {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #CBD5E1;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vb-tab.actif {
+  background: #F5C542;
+  color: #070B1A;
+  border-color: #F5C542;
+  font-weight: 800;
+}
+.vb-live {
+  font-size: 0.74rem;
+  color: #86EFAC;
+  font-weight: 700;
+}
+.vb-demo-corps {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px;
+  padding: 18px;
+}
+.vb-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.vb-msg {
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  max-width: 92%;
+  animation: vbPop 0.35s ease both;
+}
+.vb-msg.client {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #F8FAFC;
+}
+.vb-msg.ia {
+  align-self: flex-end;
+  background: rgba(245, 197, 66, 0.13);
+  border: 1px solid rgba(245, 197, 66, 0.35);
+  color: #FEF9C3;
+}
+@keyframes vbPop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.vb-actions-auto {
+  background: rgba(7, 11, 26, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vb-actions-auto h4 {
+  margin: 0 0 4px;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #F5C542;
+}
+.vb-action-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.28);
+  font-size: 0.79rem;
+  color: #DCFCE7;
+}
+
+/* Grille Bento 6 cartes effet verre */
+.vb-bento {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.vb-carte {
+  padding: 18px;
+  border-radius: 14px;
+  background: rgba(15, 23, 51, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.2s, border-color 0.2s;
+}
+.vb-carte:hover {
+  transform: translateY(-3px);
+  border-color: rgba(245, 197, 66, 0.45);
+}
+.vb-carte.or {
+  background: linear-gradient(135deg, rgba(245, 197, 66, 0.16), rgba(15, 23, 51, 0.85));
+  border-color: rgba(245, 197, 66, 0.4);
+}
+.vb-icone {
+  font-size: 1.3rem;
+  margin-bottom: 6px;
+}
+.vb-carte h3 {
+  margin: 0 0 5px;
+  font-size: 0.98rem;
+  color: #FFFFFF;
+}
+.vb-carte p {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: #CBD5E1;
+}
+
+@media (max-width: 860px) {
+  .vb-demo-corps { grid-template-columns: 1fr; }
+  .vb-bento { grid-template-columns: 1fr; }
+}

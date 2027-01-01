@@ -71,6 +71,7 @@
   <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="assistant.css?v=19">
   <link rel="stylesheet" href="anim.css?v=18">
+  <link rel="stylesheet" href="vitrine-bento.css?v=1">
 </head>
 <body>
 
@@ -146,6 +147,65 @@
             </div>
             <audio id="lecteur-demo-metier" preload="none" style="width:100%;height:34px;margin-top:10px" controls hidden></audio>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vitrine SaaS interactive + Grille Bento (façon Dribbble) -->
+    <section class="vb-section" id="vitrine-bento" aria-labelledby="titre-vitrine-bento">
+      <div class="conteneur">
+        <div class="vb-entete">
+          <p class="surtitre">En direct · Tout-en-un</p>
+          <h2 id="titre-vitrine-bento">Voyez votre réceptionniste et votre Suite PME travailler ensemble</h2>
+          <p>Choisissez un scénario ci-dessous pour voir comment Allo Réception répond en 2 secondes et automatise tout le suivi client.</p>
+        </div>
+
+        <div id="vb-demo" class="vb-demo">
+          <div class="vb-demo-top">
+            <div class="vb-tabs" role="tablist">
+              <button type="button" class="vb-tab actif" data-sc="garage">🔧 Garage automobile</button>
+              <button type="button" class="vb-tab" data-sc="clinique">🩺 Clinique (Bilingue EN)</button>
+              <button type="button" class="vb-tab" data-sc="urgence">🚰 Plombier · Urgence</button>
+            </div>
+            <span class="vb-live">● Actif 24 h/24 · &lt; 2 secondes</span>
+          </div>
+          <div class="vb-demo-corps">
+            <div id="vb-chat" class="vb-chat"></div>
+            <div id="vb-actions" class="vb-actions-auto"></div>
+          </div>
+        </div>
+
+        <div class="vb-bento">
+          <article class="vb-carte">
+            <div class="vb-icone">⚡</div>
+            <h3>Décroche en &lt; 2 s, 24/7</h3>
+            <p>Zéro boîte vocale, même quand vous êtes occupé : plusieurs appels traités en même temps sans jamais sonner occupé.</p>
+          </article>
+          <article class="vb-carte">
+            <div class="vb-icone">🌍</div>
+            <h3>Bilingue FR / EN naturel</h3>
+            <p>Comprend les expressions d'ici (Québec &amp; Canada) et bascule instantanément en anglais selon la langue du client.</p>
+          </article>
+          <article class="vb-carte or">
+            <div class="vb-icone">🧰</div>
+            <h3>Suite PME incluse (5 modules)</h3>
+            <p>CRM Clients, Devis &amp; Factures Canada (TPS/TVQ/TVH + PDF), Agenda, Signatures façon DocuSign et Tickets SAV.</p>
+          </article>
+          <article class="vb-carte">
+            <div class="vb-icone">💬</div>
+            <h3>Anti-no-show &amp; Devis MMS</h3>
+            <p>Rappels SMS 24 h et 2 h avant le rendez-vous, réception de photos par texto pour vos devis et avis Google auto.</p>
+          </article>
+          <article class="vb-carte">
+            <div class="vb-icone">🇨🇦</div>
+            <h3>100 % Montréal · Loi 25</h3>
+            <p>Vos données et vos enregistrements restent hébergés au Canada avec chiffrement et isolation stricte par entreprise.</p>
+          </article>
+          <article class="vb-carte or">
+            <div class="vb-icone">🎁</div>
+            <h3>3 appels gratuits sans carte</h3>
+            <p>Testez sur votre vraie entreprise en 5 minutes. <a href="forfaits.html?commencer=1#gratuit" style="color:#F5C542;font-weight:700">Commencer gratuitement →</a></p>
+          </article>
         </div>
       </div>
     </section>
@@ -487,5 +547,6 @@
     var pages = { "#solution": "solution.html", "#videos": "videos.html", "#forfaits": "forfaits.html", "#faq": "faq.html", "#contact": "contact.html" };
     if (pages[location.hash]) location.replace(pages[location.hash]);
   </script>
+  <script src="vitrine-bento.js?v=1"></script>
 </body>
 </html>
