@@ -2146,6 +2146,7 @@
   const btnDeconnexion = document.getElementById("btn-deconnexion");
   const btnActualiser = document.getElementById("btn-actualiser");
   const formCreer = document.getElementById("form-creer-tache");
+  const dialogueTache = document.getElementById("dialogue-tache");
   const formMembre = document.getElementById("form-creer-membre");
   const champMembreType = document.getElementById("membre-type");
   const champMembreRole = document.getElementById("membre-role");
@@ -4241,9 +4242,7 @@
         ouvrirCreationInlineBacklog(zone);
         return;
       }
-      const champ = formCreer && formCreer.querySelector("[name=titre]");
-      if (formCreer && peutModifierRole(etat.role)) formCreer.hidden = false;
-      if (champ) champ.focus();
+      ouvrirCreation();
     });
     return creer;
   }
@@ -4453,9 +4452,7 @@
     creer.textContent = "+ Créer";
     creer.hidden = !peutModifierRole(etat.role);
     creer.addEventListener("click", () => {
-      const champ = formCreer && formCreer.querySelector("[name=titre]");
-      if (formCreer && peutModifierRole(etat.role)) formCreer.hidden = false;
-      if (champ) champ.focus();
+      ouvrirCreation();
     });
     const compte = document.createElement("span");
     compte.textContent = taches.length + " sur " + etat.taches.length;
@@ -4902,6 +4899,64 @@
     };
   }
 
+  function erreurCreation(texte) {
+    const p = document.getElementById("dialogue-tache-erreur");
+    if (!p) return;
+    p.textContent = texte || "";
+    p.hidden = !texte;
+  }
+
+  // Fenêtre « Nouvelle tâche », ouverte depuis n'importe quelle vue
+  function ouvrirCreation() {
+    if (!formCreer || !dialogueTache || !peutModifierRole(etat.role)) return;
+    erreurCreation("");
+    const choix = document.getElementById("taches-projet-choix");
+    const puce = document.getElementById("dialogue-tache-projet");
+    const option = choix && choix.selectedOptions && choix.selectedOptions[0];
+    if (puce) puce.textContent = (option && option.textContent) || "Projet";
+    if (!dialogueTache.open) dialogueTache.showModal();
+    formCreer.titre.focus();
+  }
+
+  function fermerCreation() {
+    if (dialogueTache && dialogueTache.open) dialogueTache.close();
+  }
+
+  document.getElementById("btn-nouvelle-tache")?.addEventListener("click", ouvrirCreation);
+  document.getElementById("dialogue-tache-fermer")?.addEventListener("click", fermerCreation);
+  document.getElementById("dialogue-tache-annuler")?.addEventListener("click", fermerCreation);
+
+  // Bandeau : signale la tâche la plus en retard, seulement s'il y en a une
+  function rendreAlerteRetard(taches) {
+    const zone = document.getElementById("taches-alerte");
+    if (!zone) return;
+    zone.textContent = "";
+    const retard = vue === "toutes"
+      ? taches.filter((t) => estEnRetard(t)).sort((a, b) => String(a.echeance).localeCompare(String(b.echeance)))
+      : [];
+    zone.hidden = !retard.length;
+    if (!retard.length) return;
+    const icone = document.createElement("span");
+    icone.className = "vp-alerte-icone";
+    icone.setAttribute("aria-hidden", "true");
+    icone.textContent = "!";
+    const texte = document.createElement("p");
+    const fort = document.createElement("strong");
+    fort.textContent = retard.length > 1 ? retard.length + " tâches en retard. " : "1 tâche en retard. ";
+    texte.appendChild(fort);
+    texte.appendChild(document.createTextNode(
+      "La plus ancienne : « " + (retard[0].titre || "Tâche") + " », prévue le " + formaterDateCourte(retard[0].echeance).replace(/\.$/, "") + "."
+    ));
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "bouton bouton-contour bouton-petit";
+    btn.textContent = "Voir la tâche";
+    btn.addEventListener("click", () => ouvrirDetail(retard[0]));
+    zone.appendChild(icone);
+    zone.appendChild(texte);
+    zone.appendChild(btn);
+  }
+
   function rendreTableauKanban(taches) {
     const zone = document.createElement("div");
     zone.className = "taches-kanban";
@@ -4913,8 +4968,24 @@
       col.setAttribute("aria-label", colonne.libelle);
       const h = document.createElement("h2");
       const liste = taches.filter((t) => statutNormalise(t) === statut);
-      h.textContent = colonne.libelle + " (" + liste.length + ")";
-      col.appendChild(h);
+      h.textContent = colonne.libelle + " ";
+      const nombre = document.createElement("span");
+      nombre.className = "vp-nombre";
+      nombre.textContent = String(liste.length);
+      h.appendChild(nombre);
+      const tete = document.createElement("div");
+      tete.className = "vp-colonne-tete";
+      tete.appendChild(h);
+      if (statut === "a_faire" && peutModifierRole(etat.role)) {
+        const ajout = document.createElement("button");
+        ajout.type = "button";
+        ajout.className = "vp-ajout";
+        ajout.textContent = "+";
+        ajout.setAttribute("aria-label", "Nouvelle tâche");
+        ajout.addEventListener("click", ouvrirCreation);
+        tete.appendChild(ajout);
+      }
+      col.appendChild(tete);
       if (!liste.length) {
         const vide = document.createElement("p");
         vide.className = "taches-vide";
@@ -4956,7 +5027,25 @@
           const titre = document.createElement("p");
           titre.className = "tache-titre";
           titre.textContent = t.titre || "";
-          carte.appendChild(cle);
+          const haut = document.createElement("div");
+          haut.className = "vp-carte-haut";
+          haut.appendChild(cle);
+          haut.appendChild(creerPastilles(t));
+          carte.appendChild(haut);
+          const puces = document.createElement("div");
+          puces.className = "vp-puces";
+          const prio = document.createElement("span");
+          const niveau = ["haute", "basse"].includes(t.priorite) ? t.priorite : "normale";
+          prio.className = "vp-prio vp-prio-" + niveau;
+          prio.textContent = { haute: "Haute", normale: "Normale", basse: "Basse" }[niveau];
+          puces.appendChild(prio);
+          (t.etiquettes || []).slice(0, 2).forEach((e) => {
+            const puce = document.createElement("span");
+            puce.className = "vp-puce";
+            puce.textContent = e;
+            puces.appendChild(puce);
+          });
+          carte.appendChild(puces);
           carte.appendChild(titre);
           if (estBloquee(t, etat.tachesParId)) {
             const b = document.createElement("p");
@@ -4964,8 +5053,28 @@
             b.textContent = "Bloquée · " + texteBlocage(t, etat.tachesParId);
             carte.appendChild(b);
           }
-          carte.appendChild(creerPastilles(t));
-          carte.appendChild(creerActions(t));
+          const bas = document.createElement("div");
+          bas.className = "vp-carte-bas";
+          const quand = document.createElement("span");
+          if (statut === "terminee" || statut === "approuvee") {
+            quand.className = "vp-fait";
+            quand.textContent = "✓ Terminée";
+          } else {
+            quand.textContent = t.echeance ? "📅 " + formaterDateCourte(t.echeance) : "Sans échéance";
+            if (estEnRetard(t)) quand.className = "vp-retard";
+          }
+          bas.appendChild(quand);
+          const nbCom = commentairesDeTache(etat.commentaires, t.id).length;
+          const nbPieces = piecesDeTache(etat.pieces, t.id).length;
+          if (nbCom || nbPieces) {
+            const infos = document.createElement("span");
+            infos.textContent = [nbCom ? "💬 " + nbCom : "", nbPieces ? "📎 " + nbPieces : ""].filter(Boolean).join("  ");
+            infos.setAttribute("aria-label", nbCom + " commentaire(s), " + nbPieces + " pièce(s) jointe(s)");
+            bas.appendChild(infos);
+          }
+          carte.appendChild(bas);
+          const actions = creerActions(t);
+          if (actions.childNodes.length) carte.appendChild(actions);
           col.appendChild(carte);
         });
       }
@@ -5174,9 +5283,7 @@
     creer.textContent = "+ Créer";
     creer.hidden = !peutModifierRole(etat.role);
     creer.addEventListener("click", () => {
-      if (formCreer && peutModifierRole(etat.role)) formCreer.hidden = false;
-      const champ = formCreer && formCreer.querySelector("[name=titre]");
-      if (champ) champ.focus();
+      ouvrirCreation();
     });
     pied.appendChild(creer);
     const compteur = document.createElement("span");
@@ -6184,12 +6291,7 @@
     creer.className = "bouton bouton-bleu taches-formulaire-creer";
     creer.textContent = "+ Créer un formulaire";
     creer.addEventListener("click", () => {
-      if (formCreer && peutModifierRole(etat.role)) {
-        formCreer.hidden = false;
-        const champ = formCreer.querySelector("[name=titre]");
-        if (champ) champ.focus();
-      }
-      afficherMsg(msgTaches, "Formulaire prêt : décrivez la demande, puis assignez la tâche.", false);
+      ouvrirCreation();
     });
     zone.appendChild(creer);
     return zone;
@@ -7065,7 +7167,7 @@
       const more = document.createElement("button");
       more.type = "button";
       more.className = "taches-onglet-more-btn" + (extras.some((o) => o.id === filtres.vueAffichee) ? " actif" : "");
-      more.textContent = "More " + extras.length;
+      more.textContent = "Plus (" + extras.length + ")";
       more.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -7415,6 +7517,7 @@
       }
     }
 
+    rendreAlerteRetard(visibles);
     remplirFiltresPersonnes();
     remplirFiltresAvances();
     rendreNotifications();
@@ -7456,12 +7559,8 @@
     }
 
     if (formCreer) {
-      formCreer.hidden =
-        vue !== "toutes" ||
-        filtres.vueAffichee === "developpement" ||
-        filtres.vueAffichee === "formulaire" ||
-        filtres.vueAffichee === "chronologie" ||
-        !peutModifierRole(etat.role);
+      const btnNouvelle = document.getElementById("btn-nouvelle-tache");
+      if (btnNouvelle) btnNouvelle.hidden = vue !== "toutes" || !peutModifierRole(etat.role);
       if (formMembre) {
         const autorise = vue === "toutes" && peutGererMembres(etat.role, etat.moi);
         formMembre.hidden = !autorise;
@@ -7856,6 +7955,7 @@
       await noterEvenement(creee, "creation", "creation", "", creee.titre);
       await noterEvenement(creee, "assignation", "assignation", "", (creee.assigne_ids || assignes).join(", "));
       formCreer.reset();
+      fermerCreation();
       await demarrerEspace();
       afficherMsg(msgTaches, "Tâche assignée dans l’aperçu local.", false);
       return;
@@ -7863,9 +7963,11 @@
     try {
       await creerTacheDepuisFormulaire();
       formCreer.reset();
+      fermerCreation();
       afficherMsg(msgTaches, "Tâche assignée.", false);
       await demarrerEspace();
     } catch (err) {
+      erreurCreation(err.message);
       afficherMsg(msgTaches, err.message, true);
       await demarrerEspace();
     }

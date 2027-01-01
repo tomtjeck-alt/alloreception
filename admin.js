@@ -382,6 +382,39 @@
   montrerPage(location.hash.slice(1), true);
 
   var PROSPECTS = [];
+  var PROSPECTS_AUTO = [];
+  // Vue d'ensemble : additionne les deux listes de prospection (recherche locale + agences et PME)
+  function majVueProspects() {
+    var poser = function (id, texte) { var el = document.getElementById(id); if (el) el.textContent = texte; };
+    if (!document.getElementById("vue-pr-total")) return;
+    var compte = function (liste, statuts) { return liste.filter(function (p) { return statuts.indexOf(p.statut) !== -1; }).length; };
+    var envLocal = compte(PROSPECTS, ["contacte", "repondu"]), envAuto = compte(PROSPECTS_AUTO, ["envoye_j0", "relance_j5", "repondu"]);
+    var repLocal = compte(PROSPECTS, ["repondu"]), repAuto = compte(PROSPECTS_AUTO, ["repondu"]);
+    var total = PROSPECTS.length + PROSPECTS_AUTO.length, envoyes = envLocal + envAuto, repondus = repLocal + repAuto;
+    var ouverts = PROSPECTS_AUTO.filter(function (p) { return !!p.ouvert_le || (p.nb_ouvertures || 0) > 0; }).length;
+    var pct = function (n, sur) { return sur ? (n / sur * 100).toLocaleString("fr-CA", { maximumFractionDigits: 1 }) + " %" : "—"; };
+    poser("vue-pr-total", total.toLocaleString("fr-CA"));
+    poser("vue-pr-total-d", PROSPECTS.length + " recherche locale · " + PROSPECTS_AUTO.length + " agences et PME");
+    poser("vue-pr-envoyes", envoyes.toLocaleString("fr-CA"));
+    poser("vue-pr-envoyes-d", envLocal + " recherche locale · " + envAuto + " agences et PME");
+    poser("vue-pr-repondus", repondus.toLocaleString("fr-CA"));
+    poser("vue-pr-repondus-d", repLocal + " recherche locale · " + repAuto + " agences et PME");
+    poser("vue-pr-taux", pct(repondus, envoyes));
+    var puce = document.getElementById("vue-pr-envoyes-t");
+    if (puce) { puce.hidden = !total; puce.textContent = pct(envoyes, total) + " contactés"; }
+    var zone = document.getElementById("vue-pr-barres");
+    if (!zone) return;
+    zone.textContent = "";
+    [["À contacter", compte(PROSPECTS, ["nouveau"]) + compte(PROSPECTS_AUTO, ["a_contacter"])], ["Messages envoyés", envoyes], ["Ouverts (agences et PME)", ouverts], ["Réponses reçues", repondus]].forEach(function (l, i) {
+      var ligne = document.createElement("div"); ligne.className = "vp-barre vp-barre-" + (i + 1);
+      var nom = document.createElement("span"); nom.textContent = l[0];
+      var piste = document.createElement("span"); piste.className = "vp-piste";
+      var plein = document.createElement("span"); plein.style.width = (total ? Math.round(l[1] / total * 100) : 0) + "%";
+      piste.appendChild(plein);
+      var val = document.createElement("strong"); val.textContent = l[1].toLocaleString("fr-CA");
+      ligne.appendChild(nom); ligne.appendChild(piste); ligne.appendChild(val); zone.appendChild(ligne);
+    });
+  }
   var prospectionActive = true;
   function majBoutonProspectionAuto() {
     var btn = document.getElementById("pr-toggle-auto");
@@ -397,6 +430,7 @@
       + "Allo Réception · Ottawa-Gatineau · contact@alloreception.ca (répondez « non » pour ne plus être contacté).";
   }
   function afficherProspects() {
+    majVueProspects();
     var corps = document.getElementById("tb-prospects");
     if (!corps) return;
     var elFiltre = document.getElementById("pr-statut");
@@ -564,13 +598,22 @@
       dernierJumeauData = d;
       var revAnnuelEstime = (reel.mrr_actuel || 0) * 12;
       var pctSeuilTps = Math.min(100, Math.round((revAnnuelEstime / 30000) * 100));
-      document.getElementById("jm-reel").textContent = String(reel.clients_payants || 0) + " (" + String(reel.clients_gratuits_essai || 0) + " essais)";
-      document.getElementById("jm-mrr-reel").textContent = "MRR : " + (reel.mrr_actuel || 0) + " $/mois · Anti-Churn : " + (churn.clients_a_risque || 0) + " à risque · Seuil TPS 30 k$ : " + pctSeuilTps + " %";
+      var nbPayants = Number(reel.clients_payants || 0), proba = Math.max(0, Math.min(100, Number(mc.probabilite_10_clients || 0)));
+      document.getElementById("jm-mrr-gros").textContent = Number(reel.mrr_actuel || 0).toLocaleString("fr-CA") + " $";
+      document.getElementById("jm-reel").textContent = String(nbPayants);
+      var prog = document.getElementById("jm-progres");
+      prog.setAttribute("aria-valuenow", String(Math.min(10, nbPayants)));
+      prog.firstElementChild.style.width = Math.min(100, nbPayants * 10) + "%";
+      document.getElementById("jm-progres-txt").textContent = nbPayants + " sur 10 clients payants · " + String(reel.clients_gratuits_essai || 0) + " en essai";
+      document.getElementById("jm-jauge").style.setProperty("--p", String(proba));
+      var faille = (d.failles || []).filter(function (f) { return f.severite !== "ok"; }).sort(function (x, y) { return (x.severite === "alerte" ? 1 : 0) - (y.severite === "alerte" ? 1 : 0); })[0];
+      document.getElementById("jm-conseil").textContent = faille ? faille.titre + " : " + faille.action : "Aucune faille détectée pour le moment.";
+      document.getElementById("jm-mrr-reel").textContent = "Anti-Churn : " + (churn.clients_a_risque || 0) + " à risque · Seuil TPS 30 k$ : " + pctSeuilTps + " %";
       document.getElementById("jm-prob").textContent = String(mc.probabilite_10_clients || 0) + " %";
       document.getElementById("jm-p50").textContent = "P10 : " + mc.clients_p10 + " · Médiane : " + mc.clients_p50 + " · P90 : " + mc.clients_p90 + " clients";
       document.getElementById("jm-jours").textContent = (mc.jour_1er_client ? "J" + mc.jour_1er_client : "—") + " / " + (mc.jour_10e_client ? "J" + mc.jour_10e_client : ">60 j");
       document.getElementById("jm-mrr-proj").textContent = "MRR projeté : " + (mc.mrr_p50 || 0) + " $/mois · ROI clients 30 j : " + (reel.valeur_roi_estimee_cad || 0) + " $";
-      document.getElementById("jm-appels").textContent = String(reel.appels_30j || 0) + " (" + String(sat.taux_satisfaction_pct != null ? sat.taux_satisfaction_pct : 100) + " % sat.)";
+      document.getElementById("jm-appels").textContent = String(reel.appels_30j || 0) + (sat.taux_satisfaction_pct != null ? " (" + sat.taux_satisfaction_pct + " % satisfaits)" : "");
       document.getElementById("jm-chauds").textContent = String(reel.rdv_30j || 0) + " RDV · " + String(reel.urgences_30j || 0) + " urgence(s) · " + String(reel.prospects_chauds_demo || 0) + " chaud(s)";
       var ulA = document.getElementById("jm-audits");
       if (ulA) {
@@ -588,7 +631,7 @@
       }).join("");
       var tbB = document.getElementById("jm-bandit");
       tbB.innerHTML = (d.bandit_secteurs || []).map(function (b) {
-        return "<tr><td><strong>" + esc(b.secteur) + "</strong></td><td>" + esc(b.audience) + "</td><td>" + esc(String(b.score_thompson)) + " / 100</td><td>" + esc(b.mode) + "</td><td><strong>" + esc(b.poids_recommande) + "</strong></td></tr>";
+        return "<tr><td><strong>" + esc(b.secteur) + "</strong></td><td>" + esc(b.audience) + "</td><td><span class='vp-score'><span class='vp-piste'><span style='width:" + Math.max(0, Math.min(100, Number(b.score_thompson) || 0)) + "%'></span></span>" + esc(String(b.score_thompson)) + " / 100</span></td><td>" + esc(b.mode) + "</td><td><strong>" + esc(b.poids_recommande) + "</strong></td></tr>";
       }).join("");
       var tbV = document.getElementById("jm-veille");
       if (tbV) {
@@ -667,6 +710,8 @@
       var d = await appelProspection({ action: "etat" });
       paCfgActuelle = d.config || paCfgActuelle;
       var liste = d.prospects || [];
+      PROSPECTS_AUTO = liste;
+      majVueProspects();
       var envoyes = liste.filter(function (p) { return p.statut === "envoye_j0" || p.statut === "relance_j5" || p.statut === "repondu"; }).length;
       var enFile = liste.filter(function (p) { return p.statut === "a_contacter"; }).length;
       var ouverts = liste.filter(function (p) { return !!p.ouvert_le || (p.nb_ouvertures || 0) > 0; }).length;
