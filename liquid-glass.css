@@ -392,167 +392,133 @@ body[data-page="taches"] .carte-tache:hover {
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* 9. Appel vidéo plein écran façon WhatsApp sur téléphone et ordinateur (messagerie.html) */
-body[data-page="messagerie"] .messagerie-appel:not([hidden]):has(.appel-videos:not([hidden])) {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100dvh !important;
-  max-width: none !important;
-  max-height: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: #000000 !important;
-  z-index: 9995 !important;
-  overflow: hidden !important;
-}
-body[data-page="messagerie"] .messagerie-appel:not([hidden]):has(.appel-videos:not([hidden])) .appel-videos {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100dvh !important;
-  max-height: none !important;
-  aspect-ratio: auto !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: #000000 !important;
-  z-index: 9995 !important;
-}
-body[data-page="messagerie"] .messagerie-appel:not([hidden]):has(.appel-videos:not([hidden])) #video-distante {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-body[data-page="messagerie"] .messagerie-appel:not([hidden]):has(.appel-videos:not([hidden])) #video-locale {
-  position: fixed !important;
-  top: max(16px, env(safe-area-inset-top)) !important;
-  right: 14px !important;
-  bottom: auto !important;
-  width: 108px !important;
-  height: 152px !important;
-  max-width: 30vw !important;
-  aspect-ratio: auto !important;
-  object-fit: cover !important;
-  border-radius: 14px !important;
-  border: 2px solid #F5C542 !important;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65) !important;
-  z-index: 9997 !important;
-}
-body[data-page="messagerie"] .messagerie-appel:not([hidden]):has(.appel-videos:not([hidden])) .appel-entete {
-  position: fixed !important;
-  top: max(16px, env(safe-area-inset-top)) !important;
-  left: 14px !important;
-  z-index: 9998 !important;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: rgba(7, 11, 26, 0.62);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-}
-body[data-page="messagerie"] .messagerie-appel:not([hidden]):has(.appel-videos:not([hidden])) .appel-controles {
-  position: fixed !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  bottom: max(22px, env(safe-area-inset-bottom)) !important;
-  z-index: 9999 !important;
-  padding: 10px 14px !important;
-  border-radius: 999px !important;
-  justify-content: center;
-  max-width: calc(100vw - 24px);
-}
-
-/* 9b. Appels vidéo de groupe et liens d'invitation plein écran façon WhatsApp (messagerie.html & appel.html) */
-.groupe-appel:not([hidden]) {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100dvh !important;
-  max-width: none !important;
-  max-height: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: #000000 !important;
-  z-index: 9995 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-}
-.groupe-appel:not([hidden]) .groupe-tete {
-  position: fixed !important;
-  top: max(12px, env(safe-area-inset-top)) !important;
-  left: 12px !important;
-  right: 12px !important;
-  margin: 0 !important;
-  padding: 6px 12px !important;
-  border-radius: 999px !important;
-  background: rgba(7, 11, 26, 0.62) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  z-index: 9998 !important;
-}
-.groupe-appel:not([hidden]) .groupe-grille {
-  flex: 1 1 auto !important;
-  width: 100% !important;
-  height: 100dvh !important;
-  gap: 2px !important;
-  grid-auto-rows: 1fr !important;
-}
-.groupe-appel:not([hidden]) .groupe-grille[data-n="1"] {
-  grid-template-columns: 1fr !important;
-  max-width: none !important;
-}
-.groupe-appel:not([hidden]) .groupe-tuile {
-  aspect-ratio: auto !important;
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: 0 !important;
-  border: 0 !important;
-}
-.groupe-appel:not([hidden]) .groupe-tuile video {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  border-radius: 0 !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-.groupe-appel:not([hidden]) .groupe-tuile figcaption {
-  bottom: 92px !important;
-  left: 12px !important;
-  z-index: 9997;
-}
-.groupe-appel:not([hidden]) > .groupe-barre {
-  position: fixed !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  bottom: max(20px, env(safe-area-inset-bottom)) !important;
-  margin: 0 !important;
-  padding: 10px 14px !important;
-  border-radius: 999px !important;
-  background: linear-gradient(145deg, rgba(15, 23, 51, 0.78), rgba(7, 11, 26, 0.9)) !important;
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65) !important;
-  max-width: calc(100vw - 24px) !important;
-  z-index: 9999 !important;
-}
-@media (max-width: 700px) {
-  .groupe-appel:not([hidden]) .groupe-grille[data-n="2"] {
+/* 9. Appel vidéo plein écran façon WhatsApp UNIQUEMENT sur téléphone (<= 800px) — ordinateur inchangé */
+@media (max-width: 800px) {
+  .bulle:not([hidden]) {
+    position: fixed !important;
+    inset: 0 !important;
+    left: 0 !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #000000 !important;
+    z-index: 9995 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .bulle:not([hidden]) .bulle-corps {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .bulle:not([hidden]) .messagerie-appel,
+  .bulle:not([hidden]) .groupe-appel {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 8px 10px max(14px, env(safe-area-inset-bottom)) !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #000000 !important;
+  }
+  .bulle:not([hidden]) .appel-videos {
+    position: relative !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    margin: 6px 0 0 !important;
+    border-radius: 14px !important;
+  }
+  .bulle:not([hidden]) #video-distante {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  .bulle:not([hidden]) #video-locale {
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+    bottom: auto !important;
+    width: 104px !important;
+    height: 146px !important;
+    max-width: 30vw !important;
+    aspect-ratio: auto !important;
+    object-fit: cover !important;
+    border-radius: 12px !important;
+    z-index: 4 !important;
+  }
+  .bulle:not([hidden]) .groupe-grille[data-n] {
+    position: relative !important;
+    flex: 1 1 auto !important;
+    display: grid !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    gap: 4px !important;
+    grid-auto-rows: 1fr !important;
+  }
+  .bulle:not([hidden]) .groupe-grille[data-n="1"] {
     grid-template-columns: 1fr !important;
-    grid-template-rows: 1fr 1fr !important;
+  }
+  .bulle:not([hidden]) .groupe-grille[data-n="2"]:not(.avec-epingle) {
+    display: block !important;
+  }
+  .bulle:not([hidden]) .groupe-grille[data-n="2"]:not(.avec-epingle) .groupe-tuile:not(.moi) {
+    display: flex !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 1 !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+  }
+  .bulle:not([hidden]) .groupe-grille[data-n="2"]:not(.avec-epingle) .groupe-tuile.moi {
+    display: flex !important;
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+    bottom: auto !important;
+    width: 104px !important;
+    height: 146px !important;
+    z-index: 3 !important;
+    border: 2px solid #F5C542 !important;
+    border-radius: 12px !important;
+  }
+  .bulle:not([hidden]) .groupe-tuile {
+    display: flex !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+  }
+  .bulle:not([hidden]) .groupe-tuile video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  .bulle:not([hidden]) .groupe-appel > .groupe-barre {
+    margin-top: 10px !important;
+    padding: 8px 10px !important;
+    border-radius: 999px !important;
+    flex-shrink: 0 !important;
   }
 }
 
