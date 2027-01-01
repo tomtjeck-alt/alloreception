@@ -98,19 +98,29 @@
       const champ = document.createElement("input");
       champ.type = "search";
       champ.id = "msg-champ-recherche";
-      champ.placeholder = "Rechercher une conversation…";
-      champ.setAttribute("aria-label", "Rechercher une conversation");
+      champ.placeholder = "Nom ou mot dans un message…";
+      champ.setAttribute("aria-label", "Rechercher une conversation ou un message");
 
       wrap.appendChild(champ);
       col.insertBefore(wrap, col.firstChild);
-      integrerDansChamp(champ, "Rechercher une conversation");
+      integrerDansChamp(champ, "Rechercher une conversation ou un message");
 
       champ.addEventListener("input", () => {
         const q = champ.value.trim().toLowerCase();
+        // 1. Filtrer les canaux et conversations par nom
         document.querySelectorAll("#liste-canaux > *, #liste-conversations > *").forEach((el) => {
           const txt = (el.textContent || "").toLowerCase();
           el.style.display = !q || txt.includes(q) ? "" : "none";
         });
+        // 2. Chercher aussi un mot dans les messages de la discussion ouverte
+        let premierMsg = null;
+        document.querySelectorAll("#liste-messages .messagerie-bulle").forEach((m) => {
+          const match = q && (m.textContent || "").toLowerCase().includes(q);
+          m.style.outline = match ? "2px solid #F5C542" : "";
+          m.style.outlineOffset = match ? "2px" : "";
+          if (match && !premierMsg) premierMsg = m;
+        });
+        if (premierMsg) premierMsg.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     }
 
