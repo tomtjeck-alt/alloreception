@@ -1,53 +1,162 @@
-/* Harmonisation Web Designer Allo Réception : Ivoire Perlé Chaleureux, Or Solaire & Encre Profonde (WCAG AAA) */
+/* Harmonisation Web Designer Allo Réception (2 tons parfaits : Ivoire Chaleureux & Saphir Lumineux) */
 
-/* 1. Mode Saphir lumineux (option secondaire au clic sur 🌙 Saphir) */
+/* =========================================================
+   1. MODE SAPHIR LUMINEUX (option sombre — texte blanc pur sur bleu saphir)
+   ========================================================= */
 :root {
   --fond: #13224A;
   --fond-2: #1A2E63;
-  --carte: rgba(25, 43, 92, 0.82);
-  --surface: rgba(30, 52, 108, 0.68);
+  --carte: #192B5C;
+  --carte-2: #203670;
+  --surface: rgba(30, 52, 108, 0.78);
   --bordure: rgba(255, 255, 255, 0.16);
+  --titre: #FFFFFF;
+  --texte: #F1F5F9;
+  --texte-doux: #CBD5E1;
 }
 
 body {
   background-color: #13224A;
   background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23F5C542' stroke-opacity='0.16' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E"),
     radial-gradient(900px 460px at 12% -5%, rgba(245, 197, 66, 0.16), transparent 62%),
-    radial-gradient(820px 440px at 88% 8%, rgba(96, 165, 250, 0.18), transparent 62%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23F5C542' stroke-opacity='0.09' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E");
+    radial-gradient(820px 440px at 88% 8%, rgba(96, 165, 250, 0.18), transparent 62%);
   background-attachment: fixed;
 }
 
 .entete {
-  background: rgba(18, 34, 76, 0.9) !important;
+  background: rgba(18, 34, 76, 0.92) !important;
   border-bottom: 1px solid rgba(245, 197, 66, 0.24) !important;
 }
 
-/* 2. Mode Chaleureux Ivoire Perlé & Or Solaire (ACTIF PAR DÉFAUT sur les 34 pages — Visiteurs, Équipe, Admin) */
+/* =========================================================
+   2. MODE IVOIRE PERLÉ CHALEUREUX (ACTIF PAR DÉFAUT — ZÉRO NOIR SUR BLEU)
+   ========================================================= */
 html[data-theme="clair"] {
+  color-scheme: light;
   --fond: #FAF6F0;
-  --fond-2: #FFFFFF;
+  --fond-2: #F3ECE1;
+  --carte: #FFFFFF;
+  --carte-2: #F5EFE6;
+  --surface: #F5EFE6;
+  --bleu-fonce: #F5EFE6;
+  --bleu-marque: #1E3A8A;
+  --bleu: #1D4ED8;
   --titre: #111827;
   --texte: #1F2937;
   --texte-doux: #4B5563;
   --jaune: #D98A00;
-  --carte: #FFFFFF;
-  --surface: #F5EFE6;
+  --jaune-fonce: #B45309;
+  --vert: #047857;
   --bordure: rgba(180, 125, 45, 0.22);
-  --bordure-forte: rgba(180, 125, 45, 0.48);
+  --bordure-forte: rgba(180, 125, 45, 0.45);
+  --ombre: 0 10px 28px rgba(38, 28, 14, 0.07);
+  --ombre-forte: 0 18px 42px rgba(38, 28, 14, 0.11);
 }
 
 html[data-theme="clair"] body {
   background-color: #FAF6F0 !important;
   color: #1F2937 !important;
   background-image:
-    radial-gradient(980px 520px at 14% 0%, rgba(245, 185, 66, 0.22), transparent 60%),
-    radial-gradient(860px 480px at 88% 8%, rgba(56, 152, 236, 0.12), transparent 60%),
-    linear-gradient(180deg, #FDF9F2 0%, #F7F1E8 55%, #FAF6F0 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23B47D2D' stroke-opacity='0.12' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E") !important;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23B47D2D' stroke-opacity='0.2' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(980px 520px at 14% 0%, rgba(245, 185, 66, 0.2), transparent 60%),
+    radial-gradient(860px 480px at 88% 8%, rgba(56, 152, 236, 0.1), transparent 60%),
+    linear-gradient(180deg, #FDF9F2 0%, #F7F1E8 55%, #FAF6F0 100%) !important;
 }
 
-/* Règle globale anti-texte-invisible : garantit un contraste maximal sur TOUS les éléments */
+/* Conversion de TOUTES les sections et boîtes sombres vers des fonds clairs (élimine tout noir-sur-bleu) */
+html[data-theme="clair"] main > section,
+html[data-theme="clair"] .hero,
+html[data-theme="clair"] .section,
+html[data-theme="clair"] .vb-section,
+html[data-theme="clair"] .sp-section,
+html[data-theme="clair"] .bandeau,
+html[data-theme="clair"] .pme-main,
+html[data-theme="clair"] .pme-app,
+html[data-theme="clair"] #admin {
+  background: transparent !important;
+}
+html[data-theme="clair"] .section-claire {
+  background: rgba(243, 236, 225, 0.72) !important;
+}
+html[data-theme="clair"] .section-bureau-voile {
+  background: rgba(250, 246, 240, 0.82) !important;
+}
+
+html[data-theme="clair"] .carte,
+html[data-theme="clair"] .carte-compte,
+html[data-theme="clair"] .forfait,
+html[data-theme="clair"] .forfait-vedette,
+html[data-theme="clair"] .apercu,
+html[data-theme="clair"] .comparatif,
+html[data-theme="clair"] .faq details,
+html[data-theme="clair"] .vb-carte,
+html[data-theme="clair"] .vb-demo,
+html[data-theme="clair"] .vb-chat,
+html[data-theme="clair"] .vb-action,
+html[data-theme="clair"] .solma-zone,
+html[data-theme="clair"] .solma-scene,
+html[data-theme="clair"] .solma-kpi,
+html[data-theme="clair"] .sp-lecteur,
+html[data-theme="clair"] .sp-ecran,
+html[data-theme="clair"] .sp-carte,
+html[data-theme="clair"] .ec-bandeau,
+html[data-theme="clair"] .ec-kpi,
+html[data-theme="clair"] .ec-col,
+html[data-theme="clair"] .ec-item,
+html[data-theme="clair"] .ec-bulle,
+html[data-theme="clair"] .pme-entete,
+html[data-theme="clair"] .pme-barre,
+html[data-theme="clair"] .pme-carte,
+html[data-theme="clair"] .pme-pipe-carte,
+html[data-theme="clair"] .pme-table,
+html[data-theme="clair"] .tache-ligne,
+html[data-theme="clair"] .taches-onglet-menu,
+html[data-theme="clair"] .taches-ajout-nav,
+html[data-theme="clair"] .tache-menu,
+html[data-theme="clair"] .eq-panneau,
+html[data-theme="clair"] .eq-carte-progression,
+html[data-theme="clair"] .grille-admin .stat,
+html[data-theme="clair"] #admin .stat,
+html[data-theme="clair"] .section-bureau-carte,
+html[data-theme="clair"] .video-carte,
+html[data-theme="clair"] .grille-videos article,
+html[data-theme="clair"] .boite-msg,
+html[data-theme="clair"] .boite-lecture-messages,
+html[data-theme="clair"] .messagerie-cadre,
+html[data-theme="clair"] .messagerie-entete-bloc {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid rgba(180, 125, 45, 0.24) !important;
+  box-shadow: 0 8px 24px rgba(38, 28, 14, 0.06) !important;
+}
+html[data-theme="clair"] .forfait-vedette {
+  border: 2px solid #D98A00 !important;
+  background: #FFFDF7 !important;
+}
+html[data-theme="clair"] .vb-demo-top,
+html[data-theme="clair"] .vb-msg,
+html[data-theme="clair"] .comparatif thead th,
+html[data-theme="clair"] table thead th {
+  background: #F5EFE6 !important;
+}
+html[data-theme="clair"] .solma-carte {
+  background: #FAF6F0 !important;
+  border: 1px solid rgba(180, 125, 45, 0.25) !important;
+}
+html[data-theme="clair"] .solma-carte.actif,
+html[data-theme="clair"] .solma-carte:hover {
+  background: #FEF3C7 !important;
+  border-color: #D97706 !important;
+}
+html[data-theme="clair"] .pme-vide,
+html[data-theme="clair"] .ec-vide,
+html[data-theme="clair"] .boite-vide {
+  background: #FDF8EE !important;
+  border: 1px dashed rgba(180, 125, 45, 0.45) !important;
+}
+
+/* Textes toujours nets et foncés sur fonds clairs */
 html[data-theme="clair"] main,
 html[data-theme="clair"] main p,
 html[data-theme="clair"] main li,
@@ -85,9 +194,9 @@ html[data-theme="clair"] main a:not(.bouton) {
   color: #B45309 !important;
 }
 
-/* En-tête chaleureux & lisible */
+/* En-tête */
 html[data-theme="clair"] .entete {
-  background: rgba(253, 249, 242, 0.94) !important;
+  background: rgba(253, 249, 242, 0.96) !important;
   border-bottom: 1px solid rgba(180, 125, 45, 0.24) !important;
   box-shadow: 0 4px 18px rgba(38, 28, 14, 0.06);
 }
@@ -109,47 +218,6 @@ html[data-theme="clair"] .menu a:hover,
 html[data-theme="clair"] .menu a.actif {
   background: rgba(217, 138, 0, 0.14) !important;
   color: #92400E !important;
-}
-
-/* Cartes, sections, vitrine, Suite PME, Tâches, Équipe, Admin, Espace client */
-html[data-theme="clair"] .carte,
-html[data-theme="clair"] .carte-compte,
-html[data-theme="clair"] .vb-carte,
-html[data-theme="clair"] .vb-demo,
-html[data-theme="clair"] .solma-zone,
-html[data-theme="clair"] .solma-scene,
-html[data-theme="clair"] .pme-carte,
-html[data-theme="clair"] .pme-pipe-carte,
-html[data-theme="clair"] .tache-ligne,
-html[data-theme="clair"] .eq-panneau,
-html[data-theme="clair"] .eq-carte-progression,
-html[data-theme="clair"] .grille-admin .stat,
-html[data-theme="clair"] #admin .stat,
-html[data-theme="clair"] .ec-col,
-html[data-theme="clair"] .section-bureau-carte,
-html[data-theme="clair"] .video-carte,
-html[data-theme="clair"] .grille-videos article {
-  background: #FFFFFF !important;
-  border: 1px solid rgba(180, 125, 45, 0.22) !important;
-  box-shadow: 0 10px 28px rgba(38, 28, 14, 0.07) !important;
-}
-html[data-theme="clair"] .section-claire {
-  background: #F3ECE1 !important;
-}
-html[data-theme="clair"] .solma-carte {
-  background: #FAF6F0 !important;
-  border-color: rgba(180, 125, 45, 0.25) !important;
-}
-html[data-theme="clair"] .solma-carte.actif,
-html[data-theme="clair"] .solma-carte:hover {
-  background: #FEF3C7 !important;
-  border-color: #D97706 !important;
-}
-html[data-theme="clair"] .pme-vide,
-html[data-theme="clair"] .ec-vide,
-html[data-theme="clair"] .boite-vide {
-  background: #FDF8EE !important;
-  border: 1px dashed rgba(180, 125, 45, 0.45) !important;
 }
 
 /* Messagerie & Boîte Courriel en Ivoire Chaleureux */
@@ -203,7 +271,7 @@ html[data-theme="clair"] ::placeholder {
   color: #6B7280 !important;
 }
 
-/* Boutons, puces et onglets bien nets */
+/* Boutons, puces et onglets */
 html[data-theme="clair"] .bouton-contour-clair,
 html[data-theme="clair"] .boite-btn-action,
 html[data-theme="clair"] .boite-btn-icone,
@@ -226,10 +294,12 @@ html[data-theme="clair"] .admin-nav a.actif {
   border-color: #D98A00 !important;
 }
 
-/* Protection explicite des zones volontairement foncées (pied de page, appels vidéo, modales sombres, avatars) */
+/* Zones volontairement foncées : texte blanc pur garanti */
+html[data-theme="clair"] .pied {
+  background: #111827 !important;
+}
 html[data-theme="clair"] .pied,
 html[data-theme="clair"] .pied * {
-  background-color: #111827;
   color: #F9FAFB !important;
 }
 html[data-theme="clair"] .pied a {
@@ -260,7 +330,7 @@ html[data-theme="clair"] .allo-tour-btn-suivant {
   color: #111827 !important;
 }
 
-/* 3. Bouton discret ☀️ Ciel clair / 🌙 Saphir dans l'en-tête */
+/* 3. Bouton bascule thème dans l'en-tête */
 .btn-theme-toggle {
   padding: 4px 10px;
   border-radius: 999px;
