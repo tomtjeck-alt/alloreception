@@ -73,7 +73,7 @@
   <link rel="stylesheet" href="anim.css?v=18">
   <link rel="stylesheet" href="vitrine-bento.css?v=2">
   <link rel="stylesheet" href="solma-reception.css?v=1">
-  <link rel="stylesheet" href="theme-clair.css?v=9">
+  <link rel="stylesheet" href="theme-clair.css?v=10">
 </head>
 <body>
 
@@ -94,7 +94,7 @@
 
   <main>
 
-    <section class="hero">
+    <section class="hero" data-vue="presentation">
       <div class="conteneur hero-grille">
         <div>
           <p class="surtitre surtitre-hero surtitre-une-ligne">Accueil téléphonique 24/7 · Ottawa, Gatineau et partout au Canada</p>
@@ -154,7 +154,7 @@
     </section>
 
     <!-- Vitrine SaaS interactive + Grille Bento (façon Dribbble) -->
-    <section class="vb-section" id="vitrine-bento" aria-labelledby="titre-vitrine-bento">
+    <section class="vb-section" id="vitrine-bento" aria-labelledby="titre-vitrine-bento" data-vue="presentation">
       <div class="conteneur">
         <div class="vb-entete">
           <p class="surtitre">En direct · Tout-en-un</p>
@@ -258,7 +258,7 @@
       </div>
     </section>
 
-    <section class="section-bureau parallaxe-zone" id="accueil-bureau" aria-labelledby="titre-bureau">
+    <section class="section-bureau parallaxe-zone" id="accueil-bureau" aria-labelledby="titre-bureau" data-vue="presentation">
       <div class="parallaxe-media bureau-carrousel" aria-hidden="true">
         <div class="bureau-carrousel-piste">
           <img src="accueil-bureau.jpg" alt="Réceptionniste virtuelle souriante au bureau avec casque" width="1376" height="768" decoding="async" class="bureau-slide">
@@ -283,7 +283,7 @@
     </section>
 
 
-    <section class="section">
+    <section class="section" data-vue="couts">
       <div class="conteneur">
         <div class="panneau-comparaison">
           <div class="graphe-entete">
@@ -311,7 +311,7 @@
       </div>
     </section>
 
-    <section class="section section-claire">
+    <section class="section section-claire" data-vue="couts">
       <div class="conteneur">
         <p class="surtitre">Le quotidien en un coup d'œil</p>
         <h2>Pourquoi vos appels vous échappent</h2>
@@ -377,7 +377,7 @@
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" data-vue="etapes">
       <div class="conteneur">
         <p class="surtitre">Mise en route</p>
         <h2>Prête en 3 étapes, sans technicien</h2>
@@ -389,7 +389,7 @@
       </div>
     </section>
 
-    <section class="section section-claire" id="calculateur">
+    <section class="section section-claire" id="calculateur" data-vue="calculateur">
       <div class="conteneur">
         <p class="surtitre">Calculateur</p>
         <h2>Combien vous coûtent vos appels manqués ?</h2>
@@ -415,7 +415,7 @@
       </div>
     </section>
 
-    <section class="section-bento" aria-label="Points forts Alloreception.ca">
+    <section class="section-bento" aria-label="Points forts Alloreception.ca" data-vue="etapes">
       <div class="conteneur">
         <div class="bento-preuves">
           <div class="bento-carte bento-large">
@@ -442,7 +442,7 @@
       </div>
     </section>
 
-    <section class="section section-claire" id="simulateur-accueil">
+    <section class="section section-claire" id="simulateur-accueil" data-vue="simulateur">
       <div class="conteneur">
         <p class="surtitre">Essai instantané · 10 secondes</p>
         <h2>Écoutez l'accueil de votre propre entreprise</h2>
@@ -477,7 +477,7 @@
       </div>
     </section>
 
-    <section class="section" id="mission-humaine">
+    <section class="section" id="mission-humaine" data-vue="mission">
       <div class="conteneur">
         <p class="surtitre">Fait à Ottawa et Gatineau</p>
         <h2>Construit ici pour vous rendre vos soirées</h2>
@@ -511,7 +511,7 @@
       </div>
     </section>
 
-    <section class="section section-claire" id="vos-donnees">
+    <section class="section section-claire" id="vos-donnees" data-vue="mission">
       <div class="conteneur">
         <p class="surtitre">Vos données</p>
         <h2>Ce qu'on fait de vos données, sans détour</h2>
@@ -528,14 +528,14 @@
          Jamais de faux témoignage, de texte inventé, de faux chiffre ni de note chiffrée. Ne pas ajouter de balisage « Review »
          (schema.org) sans de vrais avis vérifiables. Pour publier : retirer l'attribut hidden et ajouter un <li class="carte"> par avis :
          <li class="carte"><blockquote>« Texte exact approuvé par le client »</blockquote><p><strong>Prénom Nom</strong>, Entreprise, Ville</p></li> -->
-    <section class="section section-claire" id="temoignages" aria-labelledby="titre-temoignages" hidden>
+    <section class="section section-claire" id="temoignages" aria-labelledby="titre-temoignages" hidden data-vue="">
       <div class="conteneur">
         <h2 id="titre-temoignages">Ce que disent nos clients</h2>
         <ul class="cartes" id="liste-temoignages"></ul>
       </div>
     </section>
 
-    <section class="section cta-final">
+    <section class="section cta-final" data-vue="presentation couts etapes calculateur simulateur mission">
       <div class="conteneur">
         <h2>Prêt à ne plus perdre un seul client ?</h2>
         <div class="boutons-centre">
@@ -589,7 +589,7 @@
   </div>
 
   <script src="config.js?v=18"></script>
-  <script src="script.js?v=46"></script>
+  <script src="script.js?v=47"></script>
   <script src="assistant.js?v=27"></script>
   <script src="anim.js?v=28"></script>
   <script>

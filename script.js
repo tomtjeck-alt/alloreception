@@ -641,7 +641,7 @@ if (!document.getElementById("allo-langues-script")) {
         { titre: "Cliniques & santé", sous: "Accueil patients et rappels anti-absence", href: "clinique.html" },
         { titre: "Plombiers & chantiers", sous: "Triage d'urgences et prise de messages", href: "plombier.html" },
         { titre: "Portail Agences", sous: "Partenaires & marque blanche dès 0 $", href: "agence.html" },
-        { titre: "Autre métier", sous: "Tout secteur : commerces, bureaux, services, OSBL", href: "solution.html" },
+        { titre: "Autre métier", sous: "Tout secteur : commerces, bureaux, services, OSBL", href: "solution.html?vue=metiers" },
       ],
     },
     {
@@ -654,7 +654,7 @@ if (!document.getElementById("allo-langues-script")) {
         { titre: "Tableau comparatif", sous: "Comparer toutes les fonctions en détail", href: "forfaits.html?vue=comparatif" },
         { titre: "Installation par forfait", sous: "Guides pas à pas et vidéos", href: "forfaits.html?vue=installation" },
         { titre: "Questions facturation", sous: "Annulation, changement et dépassement", href: "forfaits.html?vue=questions" },
-        { titre: "Renvoi d'appel", sous: "Gardez votre numéro actuel en 5 minutes", href: "renvoi-appels.html" },
+        { titre: "Renvoi d'appel", sous: "Gardez votre numéro actuel en 2 minutes", href: "renvoi-appels.html" },
       ],
     },
     {
@@ -680,13 +680,20 @@ if (!document.getElementById("allo-langues-script")) {
   var frag = document.createDocumentFragment();
   var drops = [];
 
+  var vueUrl = (new URLSearchParams(location.search).get("vue") || "").toLowerCase();
+  var estVueMetiers = page === "solution.html" && vueUrl === "metiers";
+
   groupes.forEach(function (g) {
     var wrap = document.createElement("div");
     wrap.className = "nav-drop";
 
+    var estActif = estVueMetiers
+      ? g.label === "Métiers"
+      : g.actifs.indexOf(page) >= 0;
+
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "nav-drop-btn" + (g.actifs.indexOf(page) >= 0 ? " actif" : "");
+    btn.className = "nav-drop-btn" + (estActif ? " actif" : "");
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-haspopup", "menu");
     btn.appendChild(document.createTextNode(g.label));
@@ -828,7 +835,7 @@ if (!document.getElementById("allo-langues-script")) {
   var vue = (params.get("vue") || "").toLowerCase();
   var hash = (location.hash || "").toLowerCase();
 
-  var cartes = null;
+  var cartes = false;
   if (page === "index.html") {
     if (!vue) {
       if (hash === "#calculateur") vue = "calculateur";
@@ -836,26 +843,13 @@ if (!document.getElementById("allo-langues-script")) {
       else if (hash === "#mission-humaine" || hash === "#vos-donnees") vue = "mission";
       else vue = "presentation";
     }
-    cartes = {
-      presentation: [0, 1],
-      couts: [2, 3],
-      etapes: [4, 6],
-      calculateur: [5],
-      simulateur: [7],
-      mission: [8, 9],
-    };
+    cartes = true;
   } else if (page === "solution.html") {
     if (!vue) {
       if (hash === "#video-promo") vue = "video";
       else vue = "comment";
     }
-    cartes = {
-      probleme: [1],
-      comment: [2],
-      video: [3],
-      inclus: [4],
-      etapes: [5, 6],
-    };
+    cartes = true;
   } else if (page === "forfaits.html") {
     if (!vue) {
       if (hash === "#depassement") vue = "options";
@@ -863,24 +857,21 @@ if (!document.getElementById("allo-langues-script")) {
       else if (hash === "#essai" || hash === "#annuler") vue = "questions";
       else vue = "grille";
     }
-    cartes = {
-      grille: [0, 1],
-      options: [2],
-      comparatif: [3],
-      installation: [4],
-      questions: [5, 6],
-    };
+    cartes = true;
   }
 
-  if (cartes && cartes[vue]) {
-    var visibles = cartes[vue];
-    sections.forEach(function (sec, idx) {
-      if (visibles.indexOf(idx) === -1) sec.classList.add("vue-masquee");
-      else sec.classList.remove("vue-masquee");
+  if (cartes) {
+    var nomme = function (sec, nom) {
+      return (sec.getAttribute("data-vue") || "").split(" ").indexOf(nom) !== -1;
+    };
+    if (!sections.some(function (sec) { return nomme(sec, vue); })) {
+      vue = { "index.html": "presentation", "solution.html": "comment", "forfaits.html": "grille" }[page];
+    }
+    sections.forEach(function (sec) {
+      sec.classList.toggle("vue-masquee", !nomme(sec, vue));
     });
-    // Ouvrir les tableaux comparatifs automatiquement quand on choisit « Tableau comparatif »
     if (page === "forfaits.html" && vue === "comparatif") {
-      sections[3] && sections[3].querySelectorAll("details.detail-tableau").forEach(function (d) { d.open = true; });
+      main.querySelectorAll('[data-vue~="comparatif"] details.detail-tableau').forEach(function (d) { d.open = true; });
     }
   }
 })();
