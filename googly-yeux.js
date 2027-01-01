@@ -34,7 +34,23 @@
     pill.className = "allo-search-pill";
     champ.parentNode.insertBefore(pill, champ);
     pill.appendChild(champ);
-    pill.appendChild(creerBonhomme(titre, () => champ.focus(), true));
+    pill.appendChild(
+      creerBonhomme(
+        titre,
+        () => {
+          champ.focus();
+          champ.dispatchEvent(new Event("input", { bubbles: true }));
+          champ.dispatchEvent(new Event("search", { bubbles: true }));
+          if (champ.id === "msg-champ-recherche" && champ.value.trim()) {
+            const premier = document.querySelector(
+              '#liste-canaux > *:not([style*="display: none"]), #liste-conversations > *:not([style*="display: none"])'
+            );
+            if (premier && typeof premier.click === "function") premier.click();
+          }
+        },
+        true
+      )
+    );
   }
 
   function suivreCurseur(clientX, clientY) {
