@@ -527,6 +527,16 @@ body[data-page="appel"] .groupe-appel:not([hidden]) > .groupe-barre {
   z-index: 9999 !important;
 }
 
+/* 9c. Ordinateur (>= 701px) : afficher 100 % de la personne sans la couper ni zoomer les grains */
+@media (min-width: 701px) {
+  body[data-page="messagerie"] #video-distante,
+  body[data-page="messagerie"] .groupe-tuile video,
+  body[data-page="appel"] .groupe-tuile video {
+    object-fit: contain !important;
+    background: #040713 !important;
+  }
+}
+
 /* 9b. Bouton « + » compact en haut de Conversations (messagerie.html) */
 body[data-page="messagerie"] .messagerie-tete-conv {
   position: relative;
