@@ -250,47 +250,109 @@ body[data-page="taches"] .carte-tache:hover {
   }
 }
 
-/* 8. Bonhomme jaune aux yeux mobiles (façon Googly) + barre de recherche Messagerie */
+/* 8. Bonhomme jaune 3D façon Googly intégré À L'INTÉRIEUR de la barre de recherche */
+.allo-search-pill {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.allo-search-pill input {
+  width: 100% !important;
+  padding: 8px 50px 8px 14px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: rgba(9, 14, 34, 0.78) !important;
+  color: #F8FAFC !important;
+  font-size: 0.82rem !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.allo-search-pill input:focus {
+  outline: none;
+  border-color: rgba(245, 197, 66, 0.78) !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(245, 197, 66, 0.18) !important;
+}
 .allo-googly {
   position: relative;
   flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 26px;
   padding: 0;
   border-radius: 999px;
-  border: 1.5px solid #FEF08A;
-  background: radial-gradient(circle at 35% 30%, #FDE047, #F5C542 68%, #D99B16);
-  box-shadow: 0 4px 14px rgba(245, 197, 66, 0.42), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 250, 210, 0.75);
+  background:
+    radial-gradient(120% 90% at 32% 18%, #FFF7AE 0%, #FDE047 28%, #F5C542 64%, #C98A0E 100%);
+  box-shadow:
+    0 5px 14px rgba(245, 197, 66, 0.45),
+    0 2px 4px rgba(0, 0, 0, 0.45),
+    inset 0 2px 3px rgba(255, 255, 255, 0.78),
+    inset 0 -3px 5px rgba(146, 86, 4, 0.55);
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  overflow: hidden;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+}
+.allo-googly-interne {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
 }
 .allo-googly:hover {
-  transform: scale(1.08);
-  box-shadow: 0 6px 18px rgba(245, 197, 66, 0.62), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+  transform: scale(1.07);
+  box-shadow:
+    0 7px 18px rgba(245, 197, 66, 0.65),
+    0 2px 5px rgba(0, 0, 0, 0.5),
+    inset 0 2px 4px rgba(255, 255, 255, 0.88),
+    inset 0 -3px 5px rgba(146, 86, 4, 0.5);
+}
+.allo-googly-interne:hover {
+  transform: translateY(-50%) scale(1.07);
 }
 .allo-googly.saut {
-  animation: alloGooglySaut 0.36s ease;
+  animation: alloGooglySaut 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.allo-googly-interne.saut {
+  animation: alloGooglySautInterne 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @keyframes alloGooglySaut {
-  0%, 100% { transform: translateY(0) scale(1); }
-  45% { transform: translateY(-4px) scale(1.12); }
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.14, 0.9); }
+}
+@keyframes alloGooglySautInterne {
+  0%, 100% { transform: translateY(-50%) scale(1); }
+  45% { transform: translateY(-50%) scale(1.14, 0.9); }
+}
+.allo-googly-reflet {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  right: 6px;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0));
+  pointer-events: none;
 }
 .allo-googly-yeux {
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 3px;
 }
 .allo-googly-oeil {
-  width: 10px;
-  height: 11px;
+  width: 12px;
+  height: 15px;
   border-radius: 999px;
-  background: #FFFFFF;
-  border: 1px solid rgba(7, 11, 26, 0.25);
+  background: radial-gradient(circle at 40% 35%, #FFFFFF 65%, #DCE3F0 100%);
+  box-shadow:
+    inset 0 1.5px 2.5px rgba(15, 23, 51, 0.28),
+    0 1px 1.5px rgba(120, 72, 4, 0.45);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -298,20 +360,26 @@ body[data-page="taches"] .carte-tache:hover {
   transition: transform 0.1s ease;
 }
 .allo-googly.cligne .allo-googly-oeil {
-  transform: scaleY(0.12);
+  transform: scaleY(0.1);
 }
 .allo-googly-pupille {
-  width: 4.5px;
-  height: 4.5px;
+  position: relative;
+  width: 6px;
+  height: 6.5px;
   border-radius: 999px;
-  background: #070B1A;
+  background: radial-gradient(circle at 35% 35%, #1E293B, #020617 75%);
   will-change: transform;
+  transition: transform 0.05s linear;
 }
-.allo-googly-sourire {
-  width: 9px;
-  height: 4px;
-  border-bottom: 1.8px solid #070B1A;
-  border-radius: 0 0 999px 999px;
+.allo-googly-pupille::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1.2px;
+  width: 2.2px;
+  height: 2.2px;
+  border-radius: 999px;
+  background: #FFFFFF;
 }
 .msg-recherche-barre {
   display: flex;
@@ -322,21 +390,6 @@ body[data-page="taches"] .carte-tache:hover {
   background: rgba(15, 23, 51, 0.65);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-}
-.msg-recherche-barre input {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 7px 11px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: #F8FAFC;
-  font-size: 0.82rem;
-}
-.msg-recherche-barre input:focus {
-  outline: none;
-  border-color: rgba(245, 197, 66, 0.7);
-  box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.16);
 }
 
 /* 9. Appel vidéo plein écran façon WhatsApp sur téléphone et ordinateur (messagerie.html) */
