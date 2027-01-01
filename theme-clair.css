@@ -213,8 +213,28 @@ html[data-theme="clair"] main a:not(.bouton) {
 }
 html[data-theme="clair"] .badge-ok,
 html[data-theme="clair"] .statut-ok,
+html[data-theme="clair"] .ec-statut-ok,
 html[data-theme="clair"] .solma-point {
+  background: #BBF7D0 !important;
   color: #14532D !important;
+  border-color: rgba(20, 83, 45, 0.3) !important;
+}
+/* Lavande #EDE9FE -> Violet foncé #5B21B6 & Presque noir #111827 pour étiquettes / rôles */
+html[data-theme="clair"] .etiquette,
+html[data-theme="clair"] .badge,
+html[data-theme="clair"] .tag,
+html[data-theme="clair"] .pme-badge,
+html[data-theme="clair"] .eq-role {
+  background: #EDE9FE !important;
+  color: #5B21B6 !important;
+  border-color: rgba(91, 33, 182, 0.28) !important;
+}
+/* Règles "À éviter" bloquées partout : jamais de blanc sur jaune/orange, ni jaune/gris clair sur blanc */
+.bouton-jaune,
+.bouton-jaune *,
+.bouton-orange,
+.bouton-orange * {
+  color: #111827 !important;
 }
 
 /* En-tête Blanc #FFFFFF -> texte #111827 & bleu #1D4ED8 */
