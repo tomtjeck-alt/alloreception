@@ -1127,3 +1127,31 @@ html[data-theme] .noel-ruban-hero.saison-ruban-nouvel-an {
   html[data-theme="clair"] body .sol-hero .hero-fondu-voile { background: rgba(245, 235, 220, 0.9) !important; }
   html[data-theme="clair"] body .sol-hero .surtitre, html[data-theme="clair"] body .sol-hero .surtitre-hero { color: #1E3A8A !important; }
 }
+
+/* =========================================================
+   12. BOUTONS ET FORMULAIRES : contours visibles, champs à la bonne hauteur
+   ========================================================= */
+html[data-theme="clair"] body .bouton-contour {
+  background: #FFFFFF !important;
+  color: #1E3A8A !important;
+  border: 1.5px solid #1E3A8A !important;
+}
+html[data-theme="clair"] body .bouton-contour:hover,
+html[data-theme="clair"] body .bouton-contour:focus-visible { background: #BAE6FD !important; }
+button, .bouton { font-family: var(--police-texte); }
+/* Une liste ou un champ ne s'étire plus à la hauteur de la case voisine */
+.grille-2 > label { align-content: start; align-self: start; }
+.grille-2 > label.case-condition { align-self: center; }
+select:not([multiple]) { align-self: start; max-height: 56px; }
+/* Cases à cocher : toutes petites et identiques, 16 px (le champ anti-robot caché n'est pas touché) */
+html body input[type="checkbox"]:not([tabindex="-1"]) {
+  flex: none;
+  width: 16px !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  min-height: 16px !important;
+  padding: 0;
+  accent-color: #1E3A8A !important;
+}
+html:not([data-theme="clair"]) body input[type="checkbox"]:not([tabindex="-1"]) { accent-color: #FACC15 !important; }
+.formulaire label.case-condition input[type="checkbox"] { margin-top: 3px; }
