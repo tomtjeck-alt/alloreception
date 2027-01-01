@@ -111,6 +111,21 @@ body.pme-page .entete .conteneur {
   outline-offset: 3px;
   box-shadow: 0 0 0 6px rgba(245, 197, 66, 0.25) !important;
 }
+.pme-onglet {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.pme-ico {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
   color: #F5C542;
 }
 
