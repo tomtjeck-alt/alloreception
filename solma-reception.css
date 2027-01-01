@@ -1,0 +1,206 @@
+/* Animation tableau de bord Réceptionniste Virtuelle inspirée de Solma */
+.solma-zone {
+  margin: 0 0 28px;
+  padding: 24px;
+  border-radius: 24px;
+  background:
+    radial-gradient(600px 320px at 20% 0%, rgba(245, 197, 66, 0.14), transparent 65%),
+    radial-gradient(520px 300px at 85% 100%, rgba(59, 130, 246, 0.16), transparent 65%),
+    linear-gradient(145deg, rgba(15, 23, 51, 0.88), rgba(7, 11, 26, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+.solma-grille {
+  display: grid;
+  grid-template-columns: 1.05fr 1.2fr;
+  gap: 24px;
+  align-items: center;
+}
+.solma-scene {
+  position: relative;
+  min-height: 270px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 14px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 45%, rgba(245, 197, 66, 0.12), rgba(7, 11, 26, 0.6) 72%);
+  border: 1px solid rgba(245, 197, 66, 0.22);
+}
+.solma-orbe-wrap {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  display: grid;
+  place-items: center;
+}
+.solma-anneau {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(245, 197, 66, 0.35);
+  animation: solmaOnde 3.4s ease-out infinite;
+}
+.solma-anneau.a2 {
+  inset: -24px;
+  border-color: rgba(96, 165, 250, 0.28);
+  animation-delay: 1.2s;
+}
+@keyframes solmaOnde {
+  0% { transform: scale(0.86); opacity: 0.85; }
+  100% { transform: scale(1.24); opacity: 0; }
+}
+.solma-orbe {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  border-radius: 44% 56% 52% 48% / 48% 44% 56% 52%;
+  background:
+    radial-gradient(circle at 32% 28%, #FFF7AE 0%, #FDE047 26%, #F5C542 56%, #1D4ED8 100%);
+  box-shadow:
+    0 0 42px rgba(245, 197, 66, 0.45),
+    inset 0 8px 18px rgba(255, 255, 255, 0.65),
+    inset 0 -12px 24px rgba(15, 23, 51, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  animation: solmaRespire 6.5s ease-in-out infinite;
+}
+@keyframes solmaRespire {
+  0%, 100% {
+    border-radius: 44% 56% 52% 48% / 48% 44% 56% 52%;
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    border-radius: 55% 45% 46% 54% / 54% 56% 44% 46%;
+    transform: scale(1.06) rotate(4deg);
+  }
+}
+.solma-voix {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+}
+.solma-voix span {
+  width: 4px;
+  height: 10px;
+  border-radius: 999px;
+  background: #070B1A;
+  animation: solmaBarre 1.15s ease-in-out infinite;
+}
+.solma-voix span:nth-child(2) { animation-delay: 0.15s; height: 20px; }
+.solma-voix span:nth-child(3) { animation-delay: 0.3s; height: 26px; }
+.solma-voix span:nth-child(4) { animation-delay: 0.45s; height: 18px; }
+.solma-voix span:nth-child(5) { animation-delay: 0.6s; height: 11px; }
+@keyframes solmaBarre {
+  0%, 100% { transform: scaleY(0.45); opacity: 0.72; }
+  50% { transform: scaleY(1.05); opacity: 1; }
+}
+.solma-etat {
+  margin-top: 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 51, 0.85);
+  border: 1px solid rgba(245, 197, 66, 0.42);
+  color: #FDE047;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.solma-bulle-phrase {
+  margin: 10px 0 0;
+  max-width: 310px;
+  text-align: center;
+  color: #E2E8F0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  min-height: 2.5em;
+  transition: opacity 0.28s ease;
+}
+.solma-col-droite {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.solma-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.solma-kpi {
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.solma-kpi strong {
+  font-size: 1.15rem;
+  color: #F5C542;
+}
+.solma-kpi span {
+  font-size: 0.74rem;
+  color: #94A3B8;
+}
+.solma-cartes {
+  display: grid;
+  gap: 10px;
+}
+.solma-carte {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #E2E8F0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+.solma-carte:hover,
+.solma-carte.actif {
+  transform: translateX(4px);
+  background: linear-gradient(90deg, rgba(245, 197, 66, 0.14), rgba(30, 58, 138, 0.16));
+  border-color: rgba(245, 197, 66, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+}
+.solma-puce {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  background: linear-gradient(145deg, rgba(245, 197, 66, 0.22), rgba(30, 58, 138, 0.35));
+  border: 1px solid rgba(245, 197, 66, 0.45);
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+}
+.solma-carte-txt strong {
+  display: block;
+  font-size: 0.86rem;
+  color: #F8FAFC;
+}
+.solma-carte-txt small {
+  display: block;
+  font-size: 0.77rem;
+  color: #CBD5E1;
+  margin-top: 2px;
+}
+@media (max-width: 820px) {
+  .solma-zone { padding: 16px; }
+  .solma-grille { grid-template-columns: 1fr; }
+  .solma-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .solma-orbe, .solma-anneau, .solma-voix span { animation: none !important; }
+}

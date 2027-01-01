@@ -72,6 +72,7 @@
   <link rel="stylesheet" href="assistant.css?v=19">
   <link rel="stylesheet" href="anim.css?v=18">
   <link rel="stylesheet" href="vitrine-bento.css?v=2">
+  <link rel="stylesheet" href="solma-reception.css?v=1">
 </head>
 <body>
 
@@ -158,6 +159,52 @@
           <p class="surtitre">En direct · Tout-en-un</p>
           <h2 id="titre-vitrine-bento">Voyez votre réceptionniste et votre Suite PME travailler ensemble</h2>
           <p>Choisissez un scénario ci-dessous pour voir comment Allo Réception répond en 2 secondes et automatise tout le suivi client.</p>
+        </div>
+
+        <div class="solma-zone" aria-label="Animation en direct de votre réceptionniste virtuelle">
+          <div class="solma-grille">
+            <div class="solma-scene">
+              <div class="solma-orbe-wrap" aria-hidden="true">
+                <span class="solma-anneau"></span>
+                <span class="solma-anneau a2"></span>
+                <div class="solma-orbe">
+                  <div class="solma-voix"><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+              </div>
+              <span id="solma-etat" class="solma-etat">● Appel entrant · Décroché en 1,8 s</span>
+              <p id="solma-phrase" class="solma-bulle-phrase">« Bonjour, ici votre réceptionniste Allo Réception ! Comment puis-je vous aider aujourd'hui ? »</p>
+            </div>
+            <div class="solma-col-droite">
+              <div class="solma-kpis">
+                <div class="solma-kpi"><strong>99,4 %</strong><span>Appels répondus</span></div>
+                <div class="solma-kpi"><strong>&lt; 1,8 s</strong><span>Temps de réponse</span></div>
+                <div class="solma-kpi"><strong>24/7</strong><span>Bilingue FR / EN</span></div>
+              </div>
+              <div class="solma-cartes">
+                <button type="button" class="solma-carte actif">
+                  <span class="solma-puce" aria-hidden="true">📞</span>
+                  <span class="solma-carte-txt">
+                    <strong>Accueil vocal fluide 24 h/24</strong>
+                    <small>Voix naturelle bilingue, zéro attente, zéro boîte vocale.</small>
+                  </span>
+                </button>
+                <button type="button" class="solma-carte">
+                  <span class="solma-puce" aria-hidden="true">📅</span>
+                  <span class="solma-carte-txt">
+                    <strong>Rendez-vous &amp; rappels automatiques</strong>
+                    <small>Synchronisé avec votre agenda et confirmé par SMS au client.</small>
+                  </span>
+                </button>
+                <button type="button" class="solma-carte">
+                  <span class="solma-puce" aria-hidden="true">⚡</span>
+                  <span class="solma-carte-txt">
+                    <strong>Suivi complet dans votre Suite PME</strong>
+                    <small>Fiche CRM, devis canadien, signature en ligne et ticket SAV créés sans effort.</small>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div id="vb-demo" class="vb-demo">
@@ -548,5 +595,6 @@
     if (pages[location.hash]) location.replace(pages[location.hash]);
   </script>
   <script src="vitrine-bento.js?v=1"></script>
+  <script src="solma-reception.js?v=1"></script>
 </body>
 </html>
