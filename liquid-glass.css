@@ -260,7 +260,7 @@ body[data-page="taches"] .carte-tache:hover {
 }
 .allo-search-pill input {
   width: 100% !important;
-  padding: 8px 50px 8px 14px !important;
+  padding: 7px 38px 7px 12px !important;
   border-radius: 999px !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   background: rgba(9, 14, 34, 0.78) !important;
@@ -277,18 +277,18 @@ body[data-page="taches"] .carte-tache:hover {
 .allo-googly {
   position: relative;
   flex: 0 0 auto;
-  width: 40px;
-  height: 26px;
+  width: 28px;
+  height: 18px;
   padding: 0;
   border-radius: 999px;
   border: 1px solid rgba(255, 250, 210, 0.75);
   background:
     radial-gradient(120% 90% at 32% 18%, #FFF7AE 0%, #FDE047 28%, #F5C542 64%, #C98A0E 100%);
   box-shadow:
-    0 5px 14px rgba(245, 197, 66, 0.45),
-    0 2px 4px rgba(0, 0, 0, 0.45),
-    inset 0 2px 3px rgba(255, 255, 255, 0.78),
-    inset 0 -3px 5px rgba(146, 86, 4, 0.55);
+    0 3px 10px rgba(245, 197, 66, 0.4),
+    0 1px 3px rgba(0, 0, 0, 0.45),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.78),
+    inset 0 -2px 4px rgba(146, 86, 4, 0.55);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -298,21 +298,21 @@ body[data-page="taches"] .carte-tache:hover {
 }
 .allo-googly-interne {
   position: absolute;
-  right: 4px;
+  right: 5px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 3;
 }
 .allo-googly:hover {
-  transform: scale(1.07);
+  transform: scale(1.08);
   box-shadow:
-    0 7px 18px rgba(245, 197, 66, 0.65),
-    0 2px 5px rgba(0, 0, 0, 0.5),
-    inset 0 2px 4px rgba(255, 255, 255, 0.88),
-    inset 0 -3px 5px rgba(146, 86, 4, 0.5);
+    0 5px 14px rgba(245, 197, 66, 0.62),
+    0 2px 4px rgba(0, 0, 0, 0.5),
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.88),
+    inset 0 -2px 4px rgba(146, 86, 4, 0.5);
 }
 .allo-googly-interne:hover {
-  transform: translateY(-50%) scale(1.07);
+  transform: translateY(-50%) scale(1.08);
 }
 .allo-googly.saut {
   animation: alloGooglySaut 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -330,10 +330,10 @@ body[data-page="taches"] .carte-tache:hover {
 }
 .allo-googly-reflet {
   position: absolute;
-  top: 2px;
-  left: 6px;
-  right: 6px;
-  height: 7px;
+  top: 1.5px;
+  left: 4px;
+  right: 4px;
+  height: 5px;
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0));
   pointer-events: none;
@@ -343,16 +343,16 @@ body[data-page="taches"] .carte-tache:hover {
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 .allo-googly-oeil {
-  width: 12px;
-  height: 15px;
+  width: 8px;
+  height: 10px;
   border-radius: 999px;
   background: radial-gradient(circle at 40% 35%, #FFFFFF 65%, #DCE3F0 100%);
   box-shadow:
-    inset 0 1.5px 2.5px rgba(15, 23, 51, 0.28),
-    0 1px 1.5px rgba(120, 72, 4, 0.45);
+    inset 0 1px 2px rgba(15, 23, 51, 0.28),
+    0 1px 1px rgba(120, 72, 4, 0.45);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -364,8 +364,8 @@ body[data-page="taches"] .carte-tache:hover {
 }
 .allo-googly-pupille {
   position: relative;
-  width: 6px;
-  height: 6.5px;
+  width: 4px;
+  height: 4.5px;
   border-radius: 999px;
   background: radial-gradient(circle at 35% 35%, #1E293B, #020617 75%);
   will-change: transform;
@@ -374,10 +374,10 @@ body[data-page="taches"] .carte-tache:hover {
 .allo-googly-pupille::after {
   content: "";
   position: absolute;
-  top: 1px;
-  left: 1.2px;
-  width: 2.2px;
-  height: 2.2px;
+  top: 0.8px;
+  left: 0.8px;
+  width: 1.5px;
+  height: 1.5px;
   border-radius: 999px;
   background: #FFFFFF;
 }
@@ -392,135 +392,7 @@ body[data-page="taches"] .carte-tache:hover {
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* 9. Appel vidéo plein écran façon WhatsApp UNIQUEMENT sur téléphone (<= 800px) — ordinateur inchangé */
-@media (max-width: 800px) {
-  .bulle:not([hidden]) {
-    position: fixed !important;
-    inset: 0 !important;
-    left: 0 !important;
-    top: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    max-width: none !important;
-    max-height: 100dvh !important;
-    margin: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    background: #000000 !important;
-    z-index: 9995 !important;
-    display: flex !important;
-    flex-direction: column !important;
-  }
-  .bulle:not([hidden]) .bulle-corps {
-    flex: 1 1 auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
-  }
-  .bulle:not([hidden]) .messagerie-appel,
-  .bulle:not([hidden]) .groupe-appel {
-    flex: 1 1 auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    min-height: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    padding: 8px 10px max(14px, env(safe-area-inset-bottom)) !important;
-    margin: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: #000000 !important;
-  }
-  .bulle:not([hidden]) .appel-videos {
-    position: relative !important;
-    flex: 1 1 auto !important;
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    aspect-ratio: auto !important;
-    margin: 6px 0 0 !important;
-    border-radius: 14px !important;
-  }
-  .bulle:not([hidden]) #video-distante {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
-  }
-  .bulle:not([hidden]) #video-locale {
-    position: absolute !important;
-    top: 10px !important;
-    right: 10px !important;
-    bottom: auto !important;
-    width: 104px !important;
-    height: 146px !important;
-    max-width: 30vw !important;
-    aspect-ratio: auto !important;
-    object-fit: cover !important;
-    border-radius: 12px !important;
-    z-index: 4 !important;
-  }
-  .bulle:not([hidden]) .groupe-grille[data-n] {
-    position: relative !important;
-    flex: 1 1 auto !important;
-    display: grid !important;
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    gap: 4px !important;
-    grid-auto-rows: 1fr !important;
-  }
-  .bulle:not([hidden]) .groupe-grille[data-n="1"] {
-    grid-template-columns: 1fr !important;
-  }
-  .bulle:not([hidden]) .groupe-grille[data-n="2"]:not(.avec-epingle) {
-    display: block !important;
-  }
-  .bulle:not([hidden]) .groupe-grille[data-n="2"]:not(.avec-epingle) .groupe-tuile:not(.moi) {
-    display: flex !important;
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    z-index: 1 !important;
-    border: 0 !important;
-    border-radius: 12px !important;
-  }
-  .bulle:not([hidden]) .groupe-grille[data-n="2"]:not(.avec-epingle) .groupe-tuile.moi {
-    display: flex !important;
-    position: absolute !important;
-    top: 10px !important;
-    right: 10px !important;
-    bottom: auto !important;
-    width: 104px !important;
-    height: 146px !important;
-    z-index: 3 !important;
-    border: 2px solid #F5C542 !important;
-    border-radius: 12px !important;
-  }
-  .bulle:not([hidden]) .groupe-tuile {
-    display: flex !important;
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    aspect-ratio: auto !important;
-  }
-  .bulle:not([hidden]) .groupe-tuile video {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
-  }
-  .bulle:not([hidden]) .groupe-appel > .groupe-barre {
-    margin-top: 10px !important;
-    padding: 8px 10px !important;
-    border-radius: 999px !important;
-    flex-shrink: 0 !important;
-  }
-}
+/* 9. Appel vidéo plein écran & inversion au clic : géré nativement par messagerie-bulle.css?v=5 (.bulle.grande) */
 
 /* 10. Tâches compactes : cases à cocher plus petites et écriture allégée */
 body.taches-page {
