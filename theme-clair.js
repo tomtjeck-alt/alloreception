@@ -1,10 +1,10 @@
-/* Bascule thème Clair (blanc perlé doré) / Saphir lumineux — mémorisé dans localStorage */
+/* Thème Bleu Ciel & Blanc Perlé Doré par défaut partout + bascule vers Saphir (mémorisé dans localStorage) */
 (() => {
   if (window.__alloThemeInit) return;
   window.__alloThemeInit = true;
 
-  const CLE = "allo_theme";
-  let theme = "saphir";
+  const CLE = "allo_theme_v2";
+  let theme = "clair";
   try {
     const sauve = localStorage.getItem(CLE);
     if (sauve === "clair" || sauve === "saphir") theme = sauve;
@@ -17,8 +17,8 @@
     try { localStorage.setItem(CLE, t); } catch (_) {}
     const btn = document.getElementById("btn-theme-toggle");
     if (btn) {
-      btn.textContent = t === "clair" ? "🌙 Saphir" : "☀️ Clair";
-      btn.title = t === "clair" ? "Passer en thème bleu saphir lumineux" : "Passer en thème blanc perlé clair";
+      btn.textContent = t === "clair" ? "🌙 Saphir" : "☀️ Ciel clair";
+      btn.title = t === "clair" ? "Passer en thème bleu saphir" : "Passer en thème bleu ciel clair";
     }
   }
 
