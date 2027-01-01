@@ -16,6 +16,15 @@
   --lien: #22D3EE;
 }
 
+html {
+  --motif-fond:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23FDE047' stroke-opacity='0.18' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(900px 460px at 12% -5%, rgba(253, 224, 71, 0.12), transparent 62%),
+    radial-gradient(820px 440px at 88% 8%, rgba(34, 211, 238, 0.12), transparent 62%);
+  --marque-fond: url("marque-fond-sombre.svg");
+  background-color: #0F172A;
+}
+
 html:not([data-theme="clair"]) main a:not(.bouton) {
   color: #22D3EE;
 }
@@ -27,28 +36,37 @@ html:not([data-theme="clair"]) .bouton-bleu * {
 }
 
 body {
-  background-color: #0F172A;
   color: #FFFFFF;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23FDE047' stroke-opacity='0.18' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E"),
-    radial-gradient(900px 460px at 12% -5%, rgba(253, 224, 71, 0.12), transparent 62%),
-    radial-gradient(820px 440px at 88% 8%, rgba(34, 211, 238, 0.12), transparent 62%);
-  background-attachment: fixed;
 }
 
 .entete {
-  background: rgba(18, 34, 76, 0.92) !important;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(18, 34, 76, 0.94) !important;
   border-bottom: 1px solid rgba(250, 204, 21, 0.24) !important;
+}
+.logo .drapeau-ca {
+  margin-left: 6px;
+  vertical-align: middle;
+  flex-shrink: 0;
+  border-radius: 2px;
 }
 
 /* =========================================================
    2. MODE CLAIR — PALETTE OFFICIELLE FONDS CLAIRS (ZÉRO NOIR SUR BLEU)
       Beige #F5EBDC (#3B2F2F / #14532D) · Blanc #FFFFFF (#111827 / #4B5563 / #1D4ED8)
       Gris clair #F3F4F6 (#111827 / #1E3A8A) · Bleu ciel #BAE6FD (#1E3A8A / #111827)
-      Rose pâle #FCE7F3 (#831843) · Jaune #FACC15 (#111827) · Orange #F97316 (#111827)
+      Rose pâle #FCE7F3 (#831843) · Jaune #FACC15 (#111827)
    ========================================================= */
 html[data-theme="clair"] {
   color-scheme: light;
+  --motif-fond:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%233B2F2F' stroke-opacity='0.14' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(920px 480px at 14% 0%, rgba(186, 230, 253, 0.42), transparent 60%),
+    radial-gradient(840px 460px at 88% 8%, rgba(250, 204, 21, 0.16), transparent 60%);
+  --marque-fond: url("marque-fond-clair.svg");
+  background-color: #F5EBDC;
   --fond: #F5EBDC;
   --fond-2: #F3F4F6;
   --carte: #FFFFFF;
@@ -70,12 +88,7 @@ html[data-theme="clair"] {
 }
 
 html[data-theme="clair"] body {
-  background-color: #F5EBDC !important;
   color: #3B2F2F !important;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%233B2F2F' stroke-opacity='0.14' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E"),
-    radial-gradient(920px 480px at 14% 0%, rgba(186, 230, 253, 0.42), transparent 60%),
-    radial-gradient(840px 460px at 88% 8%, rgba(250, 204, 21, 0.16), transparent 60%) !important;
 }
 
 /* Conversion de TOUTES les sections et boîtes sombres vers des fonds clairs (élimine tout noir-sur-bleu) */
@@ -560,3 +573,86 @@ html[data-theme="clair"] .btn-theme-toggle {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* =========================================================
+   6. PAGE ÉTUDIANTS (etudiants.html) EN MODE CLAIR :
+      Cartes #FFFFFF, titres #111827, textes #4B5563
+   ========================================================= */
+html[data-theme="clair"] .etud-hero,
+html[data-theme="clair"] .etudiants-page .crm-hub,
+html[data-theme="clair"] .etudiants-page .crm-onglets,
+html[data-theme="clair"] .etud-etape,
+html[data-theme="clair"] .etud-hebdo,
+html[data-theme="clair"] .etud-accordeon,
+html[data-theme="clair"] .etud-ressources .bouton {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid rgba(30, 58, 138, 0.16) !important;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.06) !important;
+}
+html[data-theme="clair"] .etud-hero h1,
+html[data-theme="clair"] .etudiants-page .crm-hub h2,
+html[data-theme="clair"] .etudiants-page .crm-hub h3,
+html[data-theme="clair"] .etud-hebdo h3,
+html[data-theme="clair"] .etud-accordeon > summary,
+html[data-theme="clair"] .etud-ressources .bouton {
+  color: #111827 !important;
+}
+html[data-theme="clair"] .etud-hero .intro,
+html[data-theme="clair"] .etudiants-page .crm-hub p,
+html[data-theme="clair"] .etud-etape span,
+html[data-theme="clair"] .etud-hebdo p,
+html[data-theme="clair"] .etud-accordeon-corps,
+html[data-theme="clair"] .etud-accordeon-corps p {
+  color: #4B5563 !important;
+}
+html[data-theme="clair"] .etud-plan-badge {
+  background: #BAE6FD !important;
+  color: #1E3A8A !important;
+  border-color: rgba(29, 78, 216, 0.3) !important;
+}
+html[data-theme="clair"] .etud-securite-note {
+  background: #BBF7D0 !important;
+  color: #14532D !important;
+  border-color: rgba(20, 83, 45, 0.3) !important;
+}
+html[data-theme="clair"] .etudiants-page .crm-onglet:not(.actif) {
+  background: #F3F4F6 !important;
+  color: #111827 !important;
+}
+
+/* =========================================================
+   7. FOND FIXE + FILIGRANE DE MARQUE SUR TOUT LE SITE (34 PAGES)
+      Compatible iPhone/Safari : body::before & body::after en fixed
+   ========================================================= */
+html body[class],
+html body,
+html[data-theme="clair"] body[class],
+html[data-theme="clair"] body {
+  background: transparent !important;
+}
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before { background-image: var(--motif-fond); }
+body::after {
+  background: var(--marque-fond) 0 0 repeat;
+  opacity: 0.3;
+}
+html:not([data-theme="clair"]) main > section:not(.section-bureau),
+html:not([data-theme="clair"]) .hero,
+html:not([data-theme="clair"]) .vb-section,
+html[data-theme="clair"] .section-claire,
+html:not([data-theme="clair"]) .section-claire,
+.boite-app,
+.pme-app,
+.pme-main,
+.etudiants-page .section-sombre {
+  background: transparent !important;
+}
+@media print { body::before, body::after { display: none; } }
