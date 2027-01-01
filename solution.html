@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
+  <link rel="stylesheet" href="solution-promo.css?v=1">
 </head>
 <body>
 
@@ -170,19 +171,107 @@
       </div>
     </section>
 
-    <!-- 4. La vidéo (chargée seulement au clic) -->
+    <!-- 4. Démo animée complète en 5 scènes (tous les services Allo Réception) -->
     <section class="section" id="video-promo">
-      <div class="conteneur sol-video">
-        <div class="sol-video-texte">
-          <p class="surtitre">En vidéo</p>
-          <h2>Tout comprendre en 1 minute</h2>
-          <p>De votre inscription jusqu'au premier rendez-vous pris par votre réceptionniste.</p>
+      <div class="conteneur sp-wrap">
+        <div class="sol-entete" style="margin-bottom:20px">
+          <p class="surtitre">Présentation interactive · 1 minute</p>
+          <h2>Découvrez tous les services d'Allo Réception en action</h2>
+          <p>Du premier appel décroché 24/7 jusqu'à la Suite PME complète (CRM, Factures Canada, Agenda, Signatures DocuSign et SAV).</p>
         </div>
-        <div class="sol-video-cadre">
-          <video preload="none" playsinline poster="solution-video-poster.jpg?v=20261219m" aria-label="Vidéo de présentation d'Allo Réception">
-            <source src="videos/solution-promo.mp4?v=20261224a" type="video/mp4">
-          </video>
-          <button type="button" class="sol-video-play" aria-label="Lire la vidéo de présentation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+
+        <div id="sp-promo-player" class="sp-ecran" aria-label="Présentation animée des services Allo Réception">
+          <div class="sp-barre-haut">
+            <span class="sp-badge-live"><span class="sp-point"></span> ALLO RÉCEPTION · DÉMO PRODUIT</span>
+            <span id="sp-chrono">Scène 1 / 5</span>
+          </div>
+
+          <div class="sp-scene-zone">
+            <!-- Scène 1 : Le problème -->
+            <div class="sp-scene active">
+              <div>
+                <span class="sp-etape">01 · Le problème</span>
+                <h3>Chaque appel manqué part chez votre concurrent</h3>
+                <p>En plein travail, sur la route ou après 17 h, vos clients tombent sur la boîte vocale et raccrochent sans laisser de message.</p>
+              </div>
+              <div class="sp-visuel">
+                <div class="sp-carte-mini danger"><span>📞 Appel manqué — Nouveau client</span><span class="sp-tag rouge">Boîte vocale</span></div>
+                <div class="sp-carte-mini danger"><span>📞 Urgence plomberie · 18 h 42</span><span class="sp-tag rouge">Client perdu</span></div>
+                <div class="sp-carte-mini"><span>⏱️ Rappel le lendemain matin</span><span class="sp-tag">Trop tard</span></div>
+              </div>
+            </div>
+
+            <!-- Scène 2 : Réceptionniste 24/7 bilingue -->
+            <div class="sp-scene">
+              <div>
+                <span class="sp-etape">02 · La solution 24/7</span>
+                <h3>Votre réceptionniste répond en moins de 2 secondes</h3>
+                <p>Voix naturelle en français d'ici et en anglais, capable de répondre à plusieurs appels en même temps, de renseigner vos tarifs et de transférer les vraies urgences.</p>
+              </div>
+              <div class="sp-visuel">
+                <div class="sp-ondes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="sp-carte-mini ok"><span>« Bonjour ! Garage Tremblay, comment puis-je vous aider ? »</span><span class="sp-tag vert">FR / EN</span></div>
+                <div class="sp-carte-mini or"><span>⚡ 100 % des appels décrochés · 24 h/24, 7 j/7</span><span class="sp-tag jaune">&lt; 2 s</span></div>
+              </div>
+            </div>
+
+            <!-- Scène 3 : Prise de RDV + Résumé + SMS -->
+            <div class="sp-scene">
+              <div>
+                <span class="sp-etape">03 · Agenda &amp; Suivi auto</span>
+                <h3>Rendez-vous réservé et résumé envoyé sur-le-champ</h3>
+                <p>Synchronisation directe avec Google Agenda, rappels anti-no-show 24 h et 2 h par SMS, devis photo MMS, avis Google automatiques et résumé complet par courriel.</p>
+              </div>
+              <div class="sp-visuel">
+                <div class="sp-carte-mini ok"><span>📅 RDV confirmé — Mardi 10 h 30 (Changement pneus)</span><span class="sp-tag vert">Agenda synchro</span></div>
+                <div class="sp-carte-mini or"><span>💬 SMS anti-no-show envoyé (répondre 1 pour confirmer)</span><span class="sp-tag jaune">Auto</span></div>
+                <div class="sp-carte-mini"><span>✉️ Résumé + transcription + fiche CRM créés</span><span class="sp-tag vert">Reçu</span></div>
+              </div>
+            </div>
+
+            <!-- Scène 4 : Suite PME tout-en-un -->
+            <div class="sp-scene">
+              <div>
+                <span class="sp-etape">04 · Suite PME incluse</span>
+                <h3>Tout votre bureau de gestion au même endroit</h3>
+                <p>Plus besoin de payer 5 logiciels différents : chaque entreprise dispose de sa Suite PME privée reliée directement à ses appels.</p>
+              </div>
+              <div class="sp-visuel">
+                <div class="sp-grille-modules">
+                  <div class="sp-mod">👥 CRM Clients<br><small style="opacity:.75">Import auto des appels</small></div>
+                  <div class="sp-mod">🧾 Factures Canada<br><small style="opacity:.75">TPS/TVQ/TVH + PDF 1 clic</small></div>
+                  <div class="sp-mod">✍️ Signatures DocuSign<br><small style="opacity:.75">Flèche + Certificat PDF</small></div>
+                  <div class="sp-mod">🎫 Tickets SAV &amp; Agenda<br><small style="opacity:.75">Urgences + export .ics</small></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scène 5 : Loi 25 & Démarrage gratuit -->
+            <div class="sp-scene">
+              <div>
+                <span class="sp-etape">05 · Confiance &amp; Loi 25</span>
+                <h3>Hébergé à Montréal, prêt en 5 minutes sans carte</h3>
+                <p>Données 100 % au Canada (Loi 25), application mobile, Portail Agence marque blanche et 3 appels gratuits pour essayer sans risque.</p>
+              </div>
+              <div class="sp-visuel" style="align-items:flex-start">
+                <div class="sp-carte-mini ok" style="width:100%"><span>🇨🇦 Serveurs à Montréal · Conformité Loi 25</span><span class="sp-tag vert">Sécurisé</span></div>
+                <div class="sp-carte-mini or" style="width:100%"><span>🎁 3 appels gratuits · Aucune carte requise</span><span class="sp-tag jaune">0 $</span></div>
+                <a href="forfaits.html?commencer=1#gratuit" class="bouton bouton-jaune bouton-petit" style="margin-top:4px">Commencer gratuitement →</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="sp-controles">
+            <div class="sp-progres-piste"><div id="sp-progres" class="sp-progres-barre"></div></div>
+            <div class="sp-chapitres" role="tablist">
+              <button type="button" class="sp-chap actif" role="tab" aria-selected="true">1. Problème</button>
+              <button type="button" class="sp-chap" role="tab" aria-selected="false">2. Réception 24/7</button>
+              <button type="button" class="sp-chap" role="tab" aria-selected="false">3. Agenda &amp; SMS</button>
+              <button type="button" class="sp-chap" role="tab" aria-selected="false">4. Suite PME</button>
+              <button type="button" class="sp-chap" role="tab" aria-selected="false">5. Essai gratuit</button>
+              <button type="button" id="sp-toggle-play" class="sp-play-btn">⏸ Pause</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -294,5 +383,6 @@
       if (location.hash === '#video-promo') lire();
     })();
   </script>
+  <script src="solution-promo.js?v=1"></script>
 </body>
 </html>
