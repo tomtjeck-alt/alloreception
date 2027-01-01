@@ -86,21 +86,94 @@ html[data-theme="clair"] .ec-col {
 html[data-theme="clair"] h1,
 html[data-theme="clair"] h2,
 html[data-theme="clair"] h3,
+html[data-theme="clair"] h4,
+html[data-theme="clair"] strong,
+html[data-theme="clair"] label,
 html[data-theme="clair"] .solma-bulle-phrase,
 html[data-theme="clair"] .solma-carte-txt strong {
+  color: #0F1C3F !important;
+}
+html[data-theme="clair"] main p,
+html[data-theme="clair"] main li,
+html[data-theme="clair"] main td,
+html[data-theme="clair"] main th,
+html[data-theme="clair"] main dd,
+html[data-theme="clair"] main dt,
+html[data-theme="clair"] main summary,
+html[data-theme="clair"] .sous-titre,
+html[data-theme="clair"] .intro-compte,
+html[data-theme="clair"] .vb-entete p,
+html[data-theme="clair"] .vb-carte p,
+html[data-theme="clair"] .pme-vide,
+html[data-theme="clair"] .ec-vide {
+  color: #1E293B !important;
+}
+html[data-theme="clair"] main small,
+html[data-theme="clair"] .boite-adresse,
+html[data-theme="clair"] .solma-carte-txt small,
+html[data-theme="clair"] .solma-kpi span {
+  color: #475569 !important;
+}
+html[data-theme="clair"] .surtitre,
+html[data-theme="clair"] .vb-live,
+html[data-theme="clair"] .solma-kpi strong,
+html[data-theme="clair"] main a:not(.bouton) {
+  color: #9A6700 !important;
+}
+html[data-theme="clair"] .bouton-jaune,
+html[data-theme="clair"] .bouton-jaune * {
+  color: #070B1A !important;
+}
+html[data-theme="clair"] .bouton-bleu,
+html[data-theme="clair"] .bouton-danger,
+html[data-theme="clair"] .bouton-bleu *,
+html[data-theme="clair"] .bouton-danger *,
+html[data-theme="clair"] .pied,
+html[data-theme="clair"] .pied p,
+html[data-theme="clair"] .pied li,
+html[data-theme="clair"] .pied a,
+html[data-theme="clair"] .pied strong,
+html[data-theme="clair"] .solma-etat {
+  color: #F8FAFC !important;
+}
+html[data-theme="clair"] .bulle,
+html[data-theme="clair"] .bulle *,
+html[data-theme="clair"] .groupe-appel,
+html[data-theme="clair"] .groupe-appel *,
+html[data-theme="clair"] .photo-cam-modale,
+html[data-theme="clair"] .photo-cam-modale *,
+html[data-theme="clair"] .allo-tour-bulle,
+html[data-theme="clair"] .allo-tour-bulle * {
+  color: #F8FAFC !important;
+}
+html[data-theme="clair"] .bulle .bouton-jaune,
+html[data-theme="clair"] .groupe-appel .bouton-jaune,
+html[data-theme="clair"] .photo-cam-modale .bouton-jaune,
+html[data-theme="clair"] .allo-tour-btn-suivant {
+  color: #070B1A !important;
+}
+html[data-theme="clair"] .metier-puce,
+html[data-theme="clair"] .vb-tab,
+html[data-theme="clair"] .pme-onglet {
+  background: rgba(255, 255, 255, 0.86) !important;
+  color: #0F1C3F !important;
+  border-color: rgba(37, 99, 235, 0.22) !important;
+}
+html[data-theme="clair"] .metier-puce.actif,
+html[data-theme="clair"] .vb-tab.actif,
+html[data-theme="clair"] .pme-onglet.actif {
+  background: #F5C542 !important;
+  color: #070B1A !important;
+  border-color: #D99B16 !important;
+}
+html[data-theme="clair"] .section-bureau-carte {
+  background: rgba(255, 255, 255, 0.92) !important;
   color: #0F1C3F !important;
 }
 html[data-theme="clair"] .solma-carte {
   background: rgba(234, 243, 255, 0.72) !important;
   color: #0F1C3F !important;
   border-color: rgba(37, 99, 235, 0.16) !important;
-}
-html[data-theme="clair"] .solma-carte-txt small,
-html[data-theme="clair"] .solma-kpi span {
-  color: #475569 !important;
-}
-html[data-theme="clair"] .solma-kpi strong {
-  color: #B45309 !important;
 }
 html[data-theme="clair"] .section-claire {
   background: rgba(224, 240, 255, 0.55) !important;
@@ -128,9 +201,26 @@ html[data-theme="clair"] .messagerie-fil {
 }
 html[data-theme="clair"] .boite-dossier,
 html[data-theme="clair"] .boite-item,
+html[data-theme="clair"] .boite-item *,
 html[data-theme="clair"] .messagerie-tete,
-html[data-theme="clair"] .messagerie-messages {
-  color: #0F1C3F !important;
+html[data-theme="clair"] .messagerie-messages,
+html[data-theme="clair"] .messagerie-liste,
+html[data-theme="clair"] .messagerie-liste button,
+html[data-theme="clair"] .messagerie-bulle,
+html[data-theme="clair"] .messagerie-bulle p,
+html[data-theme="clair"] .messagerie-bulle span,
+html[data-theme="clair"] .hero p,
+html[data-theme="clair"] .hero li,
+html[data-theme="clair"] .hero span:not(.logo-icone):not(.logo span) {
+  color: #0A132C !important;
+}
+html[data-theme="clair"] .messagerie-bulle {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(37, 99, 235, 0.18) !important;
+}
+html[data-theme="clair"] .messagerie-bulle.moi {
+  background: #DBEAFE !important;
+  border-color: rgba(37, 99, 235, 0.35) !important;
 }
 html[data-theme="clair"] .boite-item {
   background: rgba(238, 246, 255, 0.65) !important;
