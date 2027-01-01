@@ -975,3 +975,155 @@ html[data-theme="clair"] .allo-tour-bulle .allo-tour-btn-passer { color: #1E3A8A
 html[data-theme="clair"] .allo-tour-bulle .allo-tour-btn-suivant { background: #FACC15 !important; color: #111827 !important; }
 html[data-theme="clair"] .allo-tour-bulle .allo-tour-fleche.haut { border-bottom-color: #FFFFFF !important; }
 html[data-theme="clair"] .allo-tour-bulle .allo-tour-fleche.bas { border-top-color: #FFFFFF !important; }
+
+/* =========================================================
+   10. MODE CLAIR : couverture complète (audit du 1er janvier 2027)
+   ========================================================= */
+/* MODE CLAIR : aucune carte foncée, sur tout le site */
+
+/* 1. Grandes cartes : blanc */
+html[data-theme="clair"] body :is(
+  .espace-client-page .grille-stats .stat.stat-large,
+  .stat, .entete-espace, .crm-hub, .bienvenue, .alerte-minutes, div.promo-campagne-25j, .zone-2fa,
+  .ec-inbox, .facture-modale, .contact-carte, .panneau-comparaison, .cmp-wrap, .tableau-conteneur,
+  .pdf-options, .pdf-depot, .adobe-studio, .pme-kpi, .pme-carte-form, .pme-pipe-etape,
+  .admin-bloc, .admin-colonne, .admin-nav, .etat-systeme, .etud-hero, .sig-boite, .boite-dialogue, .ds-modale,
+  .etapes li, .fonctions li, .sol-fonctions li,
+  #bloc-prevision-appels, #bloc-qr, #bloc-relance-auto, #bloc-parrainage, #bloc-app-mobile, #pilote-fil
+) {
+  background: #FFFFFF !important;
+  border-color: rgba(30, 58, 138, 0.16) !important;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.07) !important;
+}
+
+/* 2. Petits blocs à l'intérieur des cartes : gris très clair */
+html[data-theme="clair"] body :is(
+  .ec-inbox-haut, .ec-chart-box, .ec-kpi-m, .crm-onglets, .crm-hub .stat, .crm-hub .crm-stat,
+  .pdf-apercu-barre, .adobe-ruban, .adobe-plan, .pdf-sig-zone, .adobe-editeur-inline,
+  .sig-guide-barre, .sig-pdf-wrap, .sig-pdf-bar, .messagerie-envoi,
+  .sp-barre-haut, .sp-visuel, .sp-controles, .solma-etat, .facture-badge-num
+) {
+  background: #F3F4F6 !important;
+  border-color: rgba(30, 58, 138, 0.14) !important;
+}
+html[data-theme="clair"] body .admin-page div[style*="rgba(10,17,38"] { background: #F3F4F6 !important; }
+html[data-theme="clair"] body :is(.ec-col, .ec-col-liste, .ec-col-centre, .ec-col-fiche, .ec-grid3 > *) {
+  background: #FFFFFF !important;
+  border-color: rgba(30, 58, 138, 0.14) !important;
+}
+
+/* 3. Textes trop pâles */
+html[data-theme="clair"] body :is(.lien-danger, .statut-suspendu, .statut-annule) { color: #B91C1C !important; }
+html[data-theme="clair"] body .statut-actif { background: #BBF7D0 !important; color: #14532D !important; }
+html[data-theme="clair"] body .calculateur output { color: #1E3A8A !important; }
+
+/* 4. Pied de page : il reste foncé, le logo passe en jaune */
+html[data-theme="clair"] body .pied .logo > span { color: #FACC15 !important; }
+
+/* 5. Boutons foncés : texte blanc */
+html[data-theme="clair"] body .bouton-bleu,
+html[data-theme="clair"] body .bouton-bleu * { background-color: #1E3A8A !important; color: #FFFFFF !important; }
+
+/* Mode sombre : le seul texte trop pâle */
+html:not([data-theme="clair"]) body .cmp-non { color: #CBD5E1 !important; }
+
+/* 6. Boutons et onglets à l'intérieur des blocs clairs */
+html[data-theme="clair"] body :is(.adobe-outil, .sp-chap, .sp-play-btn, .ec-pill, .crm-onglet, .pdf-onglet, .pme-onglet) {
+  background: #FFFFFF !important;
+  color: #1E3A8A !important;
+  border-color: rgba(30, 58, 138, 0.22) !important;
+}
+html[data-theme="clair"] body :is(.adobe-outil, .sp-chap, .sp-play-btn, .ec-pill, .crm-onglet, .pdf-onglet, .pme-onglet):is(.actif, .active, [aria-selected="true"], [aria-pressed="true"]) {
+  background: #FACC15 !important;
+  color: #111827 !important;
+  border-color: #FACC15 !important;
+}
+html[data-theme="clair"] body :is(.adobe-outil, .sp-chap, .sp-play-btn, .ec-pill, .crm-onglet, .pdf-onglet, .pme-onglet) * { color: inherit !important; }
+html[data-theme="clair"] body .sol-hero li { background: #FFFFFF !important; color: #111827 !important; border-color: rgba(30, 58, 138, 0.16) !important; }
+html[data-theme="clair"] body :is(.solma-etat, .facture-badge-num) { color: #1E3A8A !important; }
+html[data-theme="clair"] body .facture-feedback { color: #14532D !important; }
+html[data-theme="clair"] body .carte-compte pre { background: #F3F4F6 !important; color: #111827 !important; }
+
+/* 7. Zone d'appel vidéo : elle reste foncée, avec un texte blanc */
+html[data-theme="clair"] body .messagerie-appel,
+html[data-theme="clair"] body .messagerie-appel span,
+html[data-theme="clair"] body .messagerie-appel p { color: #FFFFFF !important; }
+
+/* 8. Style : tableau de bord plus net, dans les deux modes */
+.espace-client-page .stat .pastille-statut { align-self: flex-start; width: auto !important; border-radius: 999px; padding: 4px 12px; font-weight: 700; }
+.espace-client-page .stat-val { font-size: 1.9rem; line-height: 1.15; }
+html[data-theme="clair"] body .espace-client-page .stat-val { color: #1E3A8A !important; }
+html[data-theme="clair"] body.espace-client-page .stat-val { color: #1E3A8A !important; }
+html[data-theme="clair"] body .stat .mono { color: #4B5563 !important; }
+html[data-theme="clair"] body :is(.pme-vide, .ec-vide) { background: #F3F4F6 !important; border: 1px dashed rgba(30, 58, 138, 0.28) !important; box-shadow: none !important; }
+html[data-theme="clair"] body :is(.pme-vide, .ec-vide) * { color: #4B5563 !important; }
+.pied { padding-bottom: 96px; }
+html[data-theme="clair"] body :is(.jauge, .barre-minutes, .crm-kpi, .crm-chiffre, .ec-kpi-m) { border: 1px solid rgba(30, 58, 138, 0.16) !important; background-color: #F3F4F6 !important; }
+
+/* Message du Nouvel An : champagne et or, identique dans les deux modes */
+html .noel-ruban-hero.saison-ruban-nouvel-an,
+html[data-theme] .noel-ruban-hero.saison-ruban-nouvel-an {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 18px;
+  padding: 10px 24px 10px 10px;
+  border: 1.5px solid #FACC15 !important;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 96% 20%, #F59E0B 0 2.5px, transparent 3px),
+    radial-gradient(circle at 95% 84%, #B91C1C 0 2px, transparent 2.5px),
+    radial-gradient(circle at 98% 62%, #FACC15 0 3px, transparent 3.5px),
+    linear-gradient(120deg, #FFFBEB 0%, #FEF3C7 55%, #FDE68A 100%) !important;
+  box-shadow: 0 8px 26px rgba(250, 204, 21, 0.28);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.fete-icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #111827;
+}
+.fete-icone svg { width: 28px; height: 28px; stroke: #FACC15; stroke-width: 2; stroke-linecap: round; fill: none; }
+.fete-textes { display: grid; gap: 1px; min-width: 0; padding-right: 22px; }
+.noel-ruban-hero .fete-titre { font-family: var(--police-titre); font-size: 1.15rem; font-weight: 700; line-height: 1.25; color: #111827 !important; }
+.noel-ruban-hero .fete-sous { font-size: 0.92rem; font-weight: 500; line-height: 1.4; color: #3B2F2F !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .fete-icone svg { animation: fete-eclat 1.6s ease-out 2; }
+}
+@keyframes fete-eclat {
+  0% { transform: scale(0.4); opacity: 0; }
+  55% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+
+/* ===== 11. Finitions : lisibilité, téléphone, menus ===== */
+.nav-panneau a.nav-item[hidden] { display: none !important; }
+.surtitre, .mono, .economie, .vb-live, .chrono, .pastille { font-size: max(12px, 0.75rem); }
+.mono .chrono, .mono .mono { font-size: inherit; }
+.h1-discret { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 700px) {
+  button.lien { display: inline-flex; align-items: center; min-height: 44px; }
+  .metier-puce, .vb-tab, .allo-tour-fab { min-height: 40px; }
+  .tableau-codes { display: block; max-width: 100%; overflow-x: auto; }
+}
+/* Centre d'appels : pas de grand vide quand il n'y a aucun appel */
+.ec-grid3:has(.ec-col-liste .ec-vide) { min-height: 0 !important; }
+.ec-grid3:has(.ec-col-liste .ec-vide) > * { min-height: 260px; }
+/* Lien de parrainage : en minuscules, comme il doit être copié */
+#bloc-parrainage .mono[id] { text-transform: none; letter-spacing: 0; }
+/* Boutons d'une même rangée : même arrondi, même police */
+.espace-client-page .entete-espace .bouton { border-radius: 12px; font-family: var(--police-texte); min-height: 44px; display: inline-flex; align-items: center; }
+/* Téléphone, mode clair : texte toujours lisible sur la photo de Solution */
+@media (max-width: 900px) {
+  html[data-theme="clair"] body .sol-hero .hero-fondu-voile { background: rgba(245, 235, 220, 0.9) !important; }
+  html[data-theme="clair"] body .sol-hero .surtitre, html[data-theme="clair"] body .sol-hero .surtitre-hero { color: #1E3A8A !important; }
+}

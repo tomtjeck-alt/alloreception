@@ -299,7 +299,15 @@
     if (accueil && h1Hero && h1Hero.parentNode && !pagePriv && !document.querySelector(".noel-ruban-hero")) {
       var ruban = document.createElement("div");
       ruban.className = "noel-ruban-hero saison-ruban-" + cle;
-      ruban.textContent = estEn ? SAISONS[cle].en : SAISONS[cle].fr;
+      if (cle === "nouvel-an") {
+        var an = now.getFullYear() + (m === 12 ? 1 : 0);
+        ruban.innerHTML = '<span class="fete-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8.5V3M12 21v-5.5M8.5 12H3M21 12h-5.5M9.5 9.5 5.6 5.6M18.4 18.4l-3.9-3.9M14.5 9.5l3.9-3.9M5.6 18.4l3.9-3.9"/></svg></span>' +
+          '<span class="fete-textes"><strong class="fete-titre"></strong><span class="fete-sous"></span></span>';
+        ruban.querySelector(".fete-titre").textContent = estEn ? "Happy New Year " + an + "!" : "Bonne année " + an + " !";
+        ruban.querySelector(".fete-sous").textContent = estEn ? "May every one of your calls find an answer." : "Que chacun de vos appels trouve une réponse.";
+      } else {
+        ruban.textContent = estEn ? SAISONS[cle].en : SAISONS[cle].fr;
+      }
       h1Hero.parentNode.insertBefore(ruban, h1Hero);
     }
 

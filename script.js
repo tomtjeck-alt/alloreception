@@ -596,7 +596,7 @@ if ("serviceWorker" in navigator) {
 if (!document.getElementById("allo-langues-script")) {
   var sLang = document.createElement("script");
   sLang.id = "allo-langues-script";
-  sLang.src = "langues.js?v=16";
+  sLang.src = "langues.js?v=17";
   document.body.appendChild(sLang);
 }
 
@@ -670,9 +670,9 @@ if (!document.getElementById("allo-langues-script")) {
       label: "Espace client",
       actifs: ["espace-client.html", "installation.html", "connexion.html"],
       items: [
-        { titre: "Mon espace client", sous: "Appels, agenda, carnet clients et factures", href: "espace-client.html" },
-        { titre: "Mes réglages & installation", sous: "Horaires, consignes, Google Agenda et numéro", href: "installation.html" },
-        { titre: "Se connecter", sous: "Accès sécurisé par lien ou mot de passe", href: "connexion.html" },
+        { titre: "Mon espace client", sous: "Appels, agenda, carnet clients et factures", href: "espace-client.html", acces: "connecte" },
+        { titre: "Mes réglages & installation", sous: "Horaires, consignes, Google Agenda et numéro", href: "installation.html", acces: "connecte" },
+        { titre: "Se connecter", sous: "Accès sécurisé par lien ou mot de passe", href: "connexion.html", acces: "visiteur" },
       ],
     },
   ];
@@ -711,6 +711,7 @@ if (!document.getElementById("allo-langues-script")) {
       a.className = "nav-item";
       a.setAttribute("role", "menuitem");
       a.href = it.href;
+      if (it.acces) a.setAttribute("data-acces", it.acces);
       if (it.href === page || (page === "index.html" && it.href === "/")) {
         a.setAttribute("aria-current", "page");
       }
@@ -808,6 +809,33 @@ if (!document.getElementById("allo-langues-script")) {
   nav.textContent = "";
   nav.appendChild(frag);
 
+  // Espace client : « Se connecter » pour un visiteur, les pages du compte pour une personne connectée.
+  // Sert seulement à l'affichage du menu : chaque page du compte vérifie elle-même la connexion.
+  function estConnecte() {
+    try {
+      var ref = ((window.ALLO_CONFIG || {}).supabaseUrl || "").replace(/^https?:\/\//, "").split(".")[0];
+      for (var i = 0; i < localStorage.length; i++) {
+        var nom = localStorage.key(i) || "";
+        if (!/^sb-.+-auth-token$/.test(nom) || (ref && nom.indexOf("sb-" + ref + "-") !== 0)) continue;
+        var s = JSON.parse(localStorage.getItem(nom) || "null");
+        if (s && s.refresh_token) return true;
+      }
+    } catch (e) { /* stockage bloqué : on affiche le menu visiteur */ }
+    return false;
+  }
+  function majMenuCompte() {
+    var connecte = estConnecte();
+    nav.querySelectorAll("[data-acces]").forEach(function (lien) {
+      lien.hidden = (lien.getAttribute("data-acces") === "connecte") !== connecte;
+    });
+  }
+  majMenuCompte();
+  window.addEventListener("storage", majMenuCompte);
+  window.addEventListener("pageshow", majMenuCompte);
+  nav.addEventListener("pointerenter", majMenuCompte);
+  nav.addEventListener("focusin", majMenuCompte);
+  nav.addEventListener("click", majMenuCompte);
+
   document.addEventListener("click", function (e) {
     if (!nav.contains(e.target)) {
       drops.forEach(function (d) {
@@ -870,6 +898,15 @@ if (!document.getElementById("allo-langues-script")) {
     sections.forEach(function (sec) {
       sec.classList.toggle("vue-masquee", !nomme(sec, vue));
     });
+    // Chaque vue garde un titre principal (h1) pour Google et les lecteurs d'écran
+    var h1Visible = sections.some(function (sec) { return nomme(sec, vue) && sec.querySelector("h1"); });
+    var choix = document.querySelector('.nav-item[href^="' + page + '?vue=' + vue + '"] .nav-item-titre');
+    if (!h1Visible && choix && !main.querySelector(".h1-discret")) {
+      var h1 = document.createElement("h1");
+      h1.className = "h1-discret";
+      h1.textContent = choix.textContent;
+      main.insertBefore(h1, main.firstChild);
+    }
     if (page === "forfaits.html" && vue === "comparatif") {
       main.querySelectorAll('[data-vue~="comparatif"] details.detail-tableau').forEach(function (d) { d.open = true; });
     }
@@ -893,4 +930,13 @@ if (!document.getElementById("allo-langues-script")) {
     "2. Les messages reçus étaient-ils clairs et utiles ?\n\n\n" +
     "3. Qu'est-ce qui vous ferait passer à un forfait payant ?\n\n";
   champ.rows = 12;
+})();
+
+// ===== Année du pied de page, toujours à jour =====
+(function () {
+  var an = new Date().getFullYear();
+  document.querySelectorAll(".pied-bas").forEach(function (p) {
+    var t = p.firstChild;
+    if (t && t.nodeType === 3) t.data = t.data.replace(/© \d{4}/, "© " + an);
+  });
 })();

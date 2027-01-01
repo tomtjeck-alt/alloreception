@@ -17,8 +17,8 @@
     try { localStorage.setItem(CLE, t); } catch (_) {}
     const btn = document.getElementById("btn-theme-toggle");
     if (btn) {
-      btn.textContent = t === "clair" ? "🌙 Saphir" : "☀️ Ciel clair";
-      btn.title = t === "clair" ? "Passer en thème bleu saphir" : "Passer en thème bleu ciel clair";
+      btn.textContent = t === "clair" ? "🌙 Mode sombre" : "☀️ Mode clair";
+      btn.title = t === "clair" ? "Passer en mode sombre" : "Passer en mode clair";
     }
   }
 
