@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="messagerie-groupe.css?v=3">
   <link rel="stylesheet" href="messagerie-bulle.css?v=5">
   <link rel="stylesheet" href="messagerie-reunion.css?v=1">
-  <link rel="stylesheet" href="liquid-glass.css?v=8">
+  <link rel="stylesheet" href="liquid-glass.css?v=9">
   <link rel="stylesheet" href="guide-visite.css?v=2">
 </head>
 <body data-page="messagerie" class="messagerie-page">
@@ -102,12 +102,14 @@
                 <h2>Équipes</h2>
               </div>
               <div id="liste-canaux" class="messagerie-liste canaux"></div>
-              <div class="messagerie-tete">
+              <div class="messagerie-tete messagerie-tete-conv">
                 <h2>Conversations</h2>
+                <button type="button" id="btn-plus-conv" class="msg-btn-plus" title="Nouvelle conversation" aria-label="Nouvelle conversation" aria-expanded="false">+</button>
+                <div id="menu-plus-conv" class="msg-menu-plus" hidden></div>
               </div>
               <div id="liste-conversations" class="messagerie-liste"></div>
               <div class="messagerie-nouveau">
-                <form id="form-nouvelle" class="formulaire" style="margin-top:0">
+                <form id="form-nouvelle" class="formulaire" style="margin-top:0" hidden>
                   <label>Nouvelle conversation
                     <select id="choix-membre" required>
                       <option value="">Choisir une personne</option>
@@ -176,6 +178,6 @@
   <script src="messagerie.js?v=20"></script>
   <script src="messagerie-reunion.js?v=1"></script>
   <script src="guide-visite.js?v=2"></script>
-  <script src="googly-yeux.js?v=2"></script>
+  <script src="googly-yeux.js?v=3"></script>
 </body>
 </html>
