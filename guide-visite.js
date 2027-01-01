@@ -64,6 +64,8 @@
 
   const etapesPage = SCENARIOS[PAGE];
   if (!etapesPage) return;
+  // La Suite PME a déjà sa propre visite et son propre bouton
+  if (document.getElementById("btn-guide-pme")) return;
 
   function estVisible(el) {
     if (!el) return false;
@@ -102,6 +104,7 @@
     const bulle = document.createElement("div");
     bulle.className = "allo-tour-bulle";
     bulle.setAttribute("role", "dialog");
+    bulle.style.visibility = "hidden";
     document.body.appendChild(bulle);
 
     function fermer() {
@@ -128,6 +131,7 @@
 
         bulle.style.left = left + "px";
         bulle.style.top = top + "px";
+        bulle.style.visibility = "";
         bulle.innerHTML =
           '<div class="allo-tour-fleche ' + (enHaut ? "bas" : "haut") + '" style="left:' + fx + 'px"></div>' +
           '<div class="allo-tour-titre">' + et.titre + " (" + (idx + 1) + "/" + etapes.length + ")</div>" +

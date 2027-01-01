@@ -156,16 +156,16 @@ html body .vp-alerte .bouton { margin-left: auto; }
 /* ===== Espace équipe : menu latéral et pages ===== */
 .vp-espace { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 18px; align-items: start; }
 .vp-contenu { min-width: 0; }
-html body.equipe-page .vp-contenu > .admin-page { margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
-html body.equipe-page .vp-menu { position: sticky; top: 64px; display: grid; gap: 2px; margin: 0; padding: 10px; border: 1px solid var(--vp-trait); border-radius: 14px; background: var(--vp-colonne); box-shadow: none; overflow: visible; }
+html body:is(.equipe-page, .page-admin) .vp-contenu > .admin-page { margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+html body:is(.equipe-page, .page-admin) .vp-menu { position: sticky; top: 64px; display: grid; gap: 2px; margin: 0; padding: 10px; border: 1px solid var(--vp-trait); border-radius: 14px; background: var(--vp-colonne); box-shadow: none; overflow: visible; }
 html body .vp-menu .vp-menu-titre { margin: 10px 8px 4px; font-size: 0.74rem; font-weight: 600; color: var(--vp-doux); }
 html body .vp-menu .vp-menu-titre:first-child { margin-top: 2px; }
-html body.equipe-page .vp-menu a { display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--texte); font-size: 0.86rem; font-weight: 500; text-align: left; white-space: nowrap; box-shadow: none; transform: none; }
+html body:is(.equipe-page, .page-admin) .vp-menu a { display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--texte); font-size: 0.86rem; font-weight: 500; text-align: left; white-space: nowrap; box-shadow: none; transform: none; }
 .vp-menu svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
-html body.equipe-page .vp-menu a:hover { background: var(--vp-piste); }
-html body.equipe-page .vp-menu a.actif { background: #FACC15 !important; color: #111827 !important; font-weight: 700; }
-html body.equipe-page .vp-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-html body.equipe-page .vp-entete .admin-titre { margin: 0; font-size: 1.25rem; }
+html body:is(.equipe-page, .page-admin) .vp-menu a:hover { background: var(--vp-piste); }
+html body:is(.equipe-page, .page-admin) .vp-menu a.actif { background: #FACC15 !important; color: #111827 !important; font-weight: 700; }
+html body:is(.equipe-page, .page-admin) .vp-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+html body:is(.equipe-page, .page-admin) .vp-entete .admin-titre { margin: 0; font-size: 1.25rem; }
 html body .vp-contenu .vp-carte + .vp-carte { margin-top: 12px; }
 html body .vp-contenu .vp-entonnoir { margin: 12px 0 0; }
 html body .vp-contenu p { max-width: none; }
@@ -219,13 +219,13 @@ html body .vp-contenu .admin-graphe { padding: 8px 0 0; border: 0; background: t
 
 @media (max-width: 1000px) {
   .vp-espace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  html body.equipe-page .vp-menu { position: static; display: flex; gap: 6px; padding: 6px; overflow-x: auto; scrollbar-width: none; }
+  html body:is(.equipe-page, .page-admin) .vp-menu { position: static; display: flex; gap: 6px; padding: 6px; overflow-x: auto; scrollbar-width: none; }
   html body .vp-menu .vp-menu-titre { display: none; }
-  html body.equipe-page .vp-menu a { flex: none; min-height: 44px; }
+  html body:is(.equipe-page, .page-admin) .vp-menu a { flex: none; min-height: 44px; }
   .vp-etapes { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 620px) {
-  html body.equipe-page .vp-kpis { grid-template-columns: 1fr 1fr; }
+  html body:is(.equipe-page, .page-admin) .vp-kpis { grid-template-columns: 1fr 1fr; }
   .vp-etapes, .vp-visites, html body .vp-avance { grid-template-columns: minmax(0, 1fr); }
   .vp-avance .admin-filtre { grid-column: 1; grid-row: auto; }
   html body .vp-contenu :is(.vp-avance, .vp-filtres-ligne) select { min-height: 44px; width: 100%; min-width: 0; }
@@ -233,15 +233,52 @@ html body .vp-contenu .admin-graphe { padding: 8px 0 0; border: 0; background: t
   html body .vp-colonnes { grid-auto-columns: minmax(250px, 82%); }
 }
 /* Page ouverte : une seule surface, avec une vraie marge */
-html[data-theme] body.equipe-page main .vp-contenu > .admin-page, html body.equipe-page main .vp-contenu > .admin-page { padding: 18px !important; border: 1px solid var(--vp-trait) !important; border-radius: 16px; background: var(--vp-surface) !important; box-shadow: none !important; }
+html[data-theme] body:is(.equipe-page, .page-admin) main .vp-contenu > .admin-page, html body:is(.equipe-page, .page-admin) main .vp-contenu > .admin-page { padding: 18px !important; border: 1px solid var(--vp-trait) !important; border-radius: 16px; background: var(--vp-surface) !important; box-shadow: none !important; }
 html { --vp-surface: #0B1330; }
 html[data-theme="clair"] { --vp-surface: #FFFFFF; }
 html[data-theme="clair"] body main .vp-colonnes .admin-colonne { background: #F3F4F6 !important; box-shadow: none !important; border: 0 !important; }
-html body.equipe-page .vp-menu a { justify-content: flex-start !important; }
-html[data-theme="clair"] body.equipe-page .vp-menu a { color: #111827 !important; }
+html body:is(.equipe-page, .page-admin) .vp-menu a { justify-content: flex-start !important; }
+html[data-theme="clair"] body:is(.equipe-page, .page-admin) .vp-menu a { color: #111827 !important; }
 html:not([data-theme="clair"]) body .vp-colonnes .admin-colonne { background: #0F1A3B !important; }
 @media (max-width: 620px) {
-  html[data-theme] body.equipe-page main .vp-contenu > .admin-page, html body.equipe-page main .vp-contenu > .admin-page { padding: 14px 12px !important; }
-  html body.equipe-page .vp-jumeau:not(.vp-visites) { grid-template-columns: 1fr 1fr; gap: 8px; }
+  html[data-theme] body:is(.equipe-page, .page-admin) main .vp-contenu > .admin-page, html body:is(.equipe-page, .page-admin) main .vp-contenu > .admin-page { padding: 14px 12px !important; }
+  html body:is(.equipe-page, .page-admin) .vp-jumeau:not(.vp-visites) { grid-template-columns: 1fr 1fr; gap: 8px; }
 }
 html body .vp-contenu :is(.vp-etapes, .vp-tuiles, .vp-jumeau) > .vp-carte { margin: 0 !important; }
+
+/* ===== Administration, Suite PME, espace client et portail agence ===== */
+.vp-pastille-n { margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 99px; background: #B91C1C; color: #FFFFFF; font-size: 0.72rem; font-weight: 700; text-align: center; }
+html[data-theme] body .vp-menu a .vp-pastille-n { color: #FFFFFF !important; }
+.vp-lien { font-size: 0.82rem; font-weight: 700; color: var(--vp-accent); text-underline-offset: 3px; }
+html body .vp-tuiles .vp-prix { font-family: var(--police-titre); font-size: 1.15rem; font-weight: 700; color: var(--titre); }
+.vp-prix small { font-family: var(--police-texte); font-size: 0.76rem; font-weight: 500; color: var(--vp-doux); }
+html body .vp-contenu .vp-deplie { padding: 10px 16px !important; border: 1px solid var(--vp-trait) !important; background: var(--vp-fond) !important; }
+html body.page-admin .etat-liste.vp-tuiles > li { margin: 0; padding: 14px 16px; border: 1px solid var(--vp-trait); border-radius: 14px; background: var(--vp-fond); }
+html body.page-admin .vp-contenu .tableau-admin { border: 1px solid var(--vp-trait); border-radius: 14px; background: var(--vp-fond); box-shadow: none; }
+html body.page-admin .vp-contenu .tableau-admin table { font-size: 0.84rem; }
+html body.page-admin .vp-contenu .tableau-admin :is(th, td) { padding: 9px 12px; }
+html body.page-admin .vp-contenu .note-compte { text-align: left; }
+html body :is(.pme-page, .espace-client-page) :is(.pme-kpi, .crm-kpi, .stat), html body .pme-page .pme-pipe-etape {
+  border: 1px solid var(--vp-trait) !important; border-radius: 14px; background: var(--vp-fond) !important; box-shadow: none !important; text-align: left;
+}
+html body.pme-page .pme-entete { align-items: flex-end; }
+html body.pme-page .pme-kpis { display: grid; grid-template-columns: repeat(4, minmax(120px, 1fr)); gap: 10px; }
+html body.pme-page .pme-kpi { display: flex; flex-direction: column-reverse; gap: 6px; padding: 12px 14px; }
+html body :is(.pme-page, .espace-client-page) :is(.pme-kpi, .crm-kpi) span { font-family: var(--police-texte); font-size: 0.8rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--vp-doux); }
+html body :is(.pme-page, .espace-client-page) :is(.pme-kpi, .crm-kpi) strong { font-family: var(--police-titre); font-size: 1.35rem; line-height: 1.15; color: var(--titre); }
+html body.espace-client-page .stat .mono { font-family: var(--police-texte); font-size: 0.8rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--vp-doux); }
+html body.pme-page .pme-onglets { gap: 4px; padding: 4px; border: 0; border-radius: 12px; background: var(--vp-colonne) !important; }
+html body.pme-page .pme-onglet { min-height: 36px; border: 0 !important; border-radius: 9px; background: transparent !important; color: var(--texte) !important; box-shadow: none !important; }
+html body.pme-page .pme-onglet.actif { background: #FACC15 !important; color: #111827 !important; font-weight: 700; }
+html body.pme-page .pme-carte-form, html body.pme-page .pme-item, html body.espace-client-page .crm-hub { border: 1px solid var(--vp-trait) !important; border-radius: 14px; background: var(--vp-fond) !important; box-shadow: none !important; }
+html body.taches-page :is(.taches-resume-carte, .taches-resume-compteur, .taches-dev-metrique, .taches-dev-connexion, .taches-dev-demande, .taches-dev-cote, .taches-vue-carte, .tache-ligne, .taches-sprint-bandeau, .taches-sprint-actif, .taches-sprint-ligne) { border: 1px solid var(--vp-trait) !important; border-radius: 14px; background: var(--vp-fond) !important; box-shadow: none !important; }
+
+html[data-theme="clair"] body .etat-texte em { color: #854D0E !important; background: #FEF9C3; }
+@media (max-width: 1000px) {
+  html body:is(.equipe-page, .page-admin) .vp-menu { flex-wrap: nowrap !important; }
+}
+@media (max-width: 760px) {
+  html body.pme-page .pme-entete { display: grid; gap: 12px; }
+  html body.pme-page .pme-kpis { grid-template-columns: 1fr 1fr; width: 100%; }
+  html body.page-admin .vp-contenu .note-compte { overflow-wrap: anywhere; }
+}

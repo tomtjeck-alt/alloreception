@@ -1333,7 +1333,8 @@ html[data-theme="clair"] body .boite-item .boite-avatar { color: #FFFFFF !import
        Ordinateur : 38 px de haut. Téléphone : 44 px au doigt, champs en 16 px (pas de zoom sur iPhone).
    ========================================================= */
 html body .section { padding-block: 60px; }
-html body .section.section-compte { padding-block: 36px 52px; min-height: 0; }
+html body .section.section-compte { padding-block: 36px 52px; min-height: calc(100dvh - 60px); }
+html body .section-compte .bloc-attente { margin: 0 auto; min-height: 260px; }
 html body .hero { padding-block: 64px 68px; }
 html body .hero.hero-court { padding-block: 48px 52px; }
 html body .hero h1 { font-size: clamp(1.95rem, 4vw, 3.1rem); }
@@ -1366,6 +1367,12 @@ html body .formulaire input:not([type="checkbox"]):not([type="radio"]):not([type
 html body .formulaire select:not([multiple]),
 html body .formulaire textarea { padding: 8px 12px; font-size: 0.9rem; line-height: 1.4; border-radius: 10px; }
 html body .formulaire button[type="submit"] { margin-top: 2px; }
+
+/* Le volet s'affiche une seule fois, déjà à sa place (voir debut.js) */
+html.volet-en-attente main > [data-vue] { visibility: hidden; }
+/* Bouton de mode : un dessin seul (lune ou soleil) */
+html body .btn-theme-toggle { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50% !important; }
+.btn-theme-toggle svg { width: 19px; height: 19px; }
 
 /* Espace équipe : panneaux, tâches et historique */
 html body.equipe-page .eq-grille-travail { gap: 14px; }
@@ -1444,6 +1451,9 @@ html body .noel-ruban-hero.saison-ruban-nouvel-an .fete-sous { font-size: 0.86re
   html body .formulaire select:not([multiple]),
   html body .formulaire textarea,
   html body .eq-tache-barre select { font-size: 16px; min-height: 44px; }
+  html body .btn-theme-toggle { width: 44px !important; height: 44px; min-height: 44px; }
+  /* Le mot qui change garde toujours deux lignes : le reste de la page ne bouge plus */
+  html body .hero .rotatif { min-height: 3.1em; }
   /* Tous les champs : 16 px, sinon l'iPhone agrandit la page quand on écrit */
   html body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) { font-size: 16px !important; }
   html body #sim-nom, html body #sim-secteur { height: 44px; }
