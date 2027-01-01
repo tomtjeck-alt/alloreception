@@ -249,3 +249,225 @@ body[data-page="taches"] .carte-tache:hover {
     animation: none !important;
   }
 }
+
+/* 8. Bonhomme jaune aux yeux mobiles (façon Googly) + barre de recherche Messagerie */
+.allo-googly {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid #FEF08A;
+  background: radial-gradient(circle at 35% 30%, #FDE047, #F5C542 68%, #D99B16);
+  box-shadow: 0 4px 14px rgba(245, 197, 66, 0.42), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.allo-googly:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 18px rgba(245, 197, 66, 0.62), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+}
+.allo-googly.saut {
+  animation: alloGooglySaut 0.36s ease;
+}
+@keyframes alloGooglySaut {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-4px) scale(1.12); }
+}
+.allo-googly-yeux {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.allo-googly-oeil {
+  width: 10px;
+  height: 11px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(7, 11, 26, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.1s ease;
+}
+.allo-googly.cligne .allo-googly-oeil {
+  transform: scaleY(0.12);
+}
+.allo-googly-pupille {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: #070B1A;
+  will-change: transform;
+}
+.allo-googly-sourire {
+  width: 9px;
+  height: 4px;
+  border-bottom: 1.8px solid #070B1A;
+  border-radius: 0 0 999px 999px;
+}
+.msg-recherche-barre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 51, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.msg-recherche-barre input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #F8FAFC;
+  font-size: 0.82rem;
+}
+.msg-recherche-barre input:focus {
+  outline: none;
+  border-color: rgba(245, 197, 66, 0.7);
+  box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.16);
+}
+
+/* 9. Appel vidéo plein écran façon WhatsApp sur téléphone et ordinateur (messagerie.html) */
+body[data-page="messagerie"] .messagerie-appel:not([hidden]):has(.appel-videos:not([hidden])) {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #000000 !important;
+  z-index: 9995 !important;
+  overflow: hidden !important;
+}
+body[data-page="messagerie"] .messagerie-appel:not([hidden]):has(.appel-videos:not([hidden])) .appel-videos {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #000000 !important;
+  z-index: 9995 !important;
+}
+body[data-page="messagerie"] .messagerie-appel:not([hidden]):has(.appel-videos:not([hidden])) #video-distante {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body[data-page="messagerie"] .messagerie-appel:not([hidden]):has(.appel-videos:not([hidden])) #video-locale {
+  position: fixed !important;
+  top: max(16px, env(safe-area-inset-top)) !important;
+  right: 14px !important;
+  bottom: auto !important;
+  width: 108px !important;
+  height: 152px !important;
+  max-width: 30vw !important;
+  aspect-ratio: auto !important;
+  object-fit: cover !important;
+  border-radius: 14px !important;
+  border: 2px solid #F5C542 !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65) !important;
+  z-index: 9997 !important;
+}
+body[data-page="messagerie"] .messagerie-appel:not([hidden]):has(.appel-videos:not([hidden])) .appel-entete {
+  position: fixed !important;
+  top: max(16px, env(safe-area-inset-top)) !important;
+  left: 14px !important;
+  z-index: 9998 !important;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(7, 11, 26, 0.62);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+body[data-page="messagerie"] .messagerie-appel:not([hidden]):has(.appel-videos:not([hidden])) .appel-controles {
+  position: fixed !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: max(22px, env(safe-area-inset-bottom)) !important;
+  z-index: 9999 !important;
+  padding: 10px 14px !important;
+  border-radius: 999px !important;
+  justify-content: center;
+  max-width: calc(100vw - 24px);
+}
+
+/* 10. Tâches compactes : cases à cocher plus petites et écriture allégée */
+body.taches-page {
+  font-size: 0.86rem;
+}
+body.taches-page .taches-onglets a,
+body.taches-page .taches-nav a {
+  font-size: 0.8rem !important;
+  padding: 6px 10px !important;
+}
+body.taches-page .tache-ligne {
+  padding: 7px 10px !important;
+  gap: 4px !important;
+  border-radius: 10px !important;
+}
+body.taches-page .tache-ligne-principale {
+  gap: 6px !important;
+  font-size: 0.82rem !important;
+}
+body.taches-page .tache-outil,
+body.taches-page .tache-outil.est-case {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  font-size: 0.65rem !important;
+  border-radius: 4px !important;
+}
+body.taches-page input[type="checkbox"] {
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
+  accent-color: #F5C542;
+}
+body.taches-page .tache-titre,
+body.taches-page .tache-nom,
+body.taches-page .tache-ligne h3,
+body.taches-page .tache-ligne strong {
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+body.taches-page .tache-ligne p,
+body.taches-page .tache-ligne span,
+body.taches-page .tache-ligne select,
+body.taches-page .tache-ligne input:not([type="checkbox"]) {
+  font-size: 0.78rem !important;
+}
+body.taches-page h1 {
+  font-size: 1.25rem !important;
+}
+body.taches-page h2 {
+  font-size: 0.98rem !important;
+}
