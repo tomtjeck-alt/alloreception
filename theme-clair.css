@@ -1143,14 +1143,15 @@ button, .bouton { font-family: var(--police-texte); }
 .grille-2 > label { align-content: start; align-self: start; }
 .grille-2 > label.case-condition { align-self: center; }
 select:not([multiple]) { align-self: start; max-height: 56px; }
-/* Cases à cocher : même taille partout (le champ anti-robot caché n'est pas touché) */
-input[type="checkbox"]:not([tabindex="-1"]) {
+/* Cases à cocher : toutes petites et identiques, 16 px (le champ anti-robot caché n'est pas touché) */
+html body input[type="checkbox"]:not([tabindex="-1"]) {
   flex: none;
-  width: 20px !important;
-  height: 20px !important;
-  min-height: 0 !important;
+  width: 16px !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  min-height: 16px !important;
   padding: 0;
-  accent-color: #1E3A8A;
+  accent-color: #1E3A8A !important;
 }
-html:not([data-theme="clair"]) input[type="checkbox"]:not([tabindex="-1"]) { accent-color: #FACC15; }
-#accepte-accord { width: 28px !important; height: 28px !important; }
+html:not([data-theme="clair"]) body input[type="checkbox"]:not([tabindex="-1"]) { accent-color: #FACC15 !important; }
+.formulaire label.case-condition input[type="checkbox"] { margin-top: 3px; }
