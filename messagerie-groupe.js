@@ -111,7 +111,23 @@
     const bCam = bouton("bouton bouton-contour-clair bouton-petit", "", () => basculerImage("video"));
     const bEcran = bouton("bouton bouton-contour-clair bouton-petit", "", () => basculerImage("ecran"));
     const bMain = bouton("bouton bouton-contour-clair bouton-petit", "", () => basculerMain());
-    barre.append(bMicro, bCam, bEcran, bMain);
+    const bPip = bouton("bouton bouton-contour-clair bouton-petit", "⧉ Bulle", async () => {
+      try {
+        if (document.pictureInPictureElement) {
+          await document.exitPictureInPicture();
+          return;
+        }
+        const v = grille.querySelector(".groupe-tuile:not(.moi) video") || grille.querySelector("video");
+        if (v && typeof v.requestPictureInPicture === "function") {
+          v.autoPictureInPicture = true;
+          await v.requestPictureInPicture();
+        }
+      } catch (_) {}
+    });
+    bPip.id = "groupe-pip";
+    bPip.title = "Garder la vidéo en mini-bulle flottante sur l'écran";
+    if (!document.pictureInPictureEnabled) bPip.hidden = true;
+    barre.append(bMicro, bCam, bEcran, bMain, bPip);
     // Jamais créé pour un étudiant : il ne peut ajouter personne.
     if (!etudiant()) {
       const bAjout = bouton("bouton bouton-bleu bouton-petit", "➕ Ajouter", () => ajouter());
@@ -189,6 +205,8 @@
       .channel("messagerie-invitations")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messagerie_salon_membres", filter: "user_id=eq." + ctx.moi.user_id }, ({ new: l }) => invitationRecue(l))
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messagerie_salon_membres", filter: "user_id=eq." + ctx.moi.user_id }, ({ new: l }) => invitationRecue(l))
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messagerie_salon_membres", filter: "invite_par=eq." + ctx.moi.user_id }, ({ new: l }) => inviteExterneArrive(l))
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messagerie_salon_membres", filter: "invite_par=eq." + ctx.moi.user_id }, ({ new: l }) => inviteExterneArrive(l))
       .on("postgres_changes", { event: "*", schema: "public", table: "messagerie_salons" }, ({ new: s }) => salonChange(s))
       .subscribe();
     // Une invitation envoyée juste avant l'ouverture de la page sonne aussi.
@@ -198,6 +216,13 @@
       .eq("user_id", ctx.moi.user_id)
       .eq("etat", "invite")
       .then((rep) => (rep.data || []).filter((l) => Date.now() - Date.parse(l.maj_le) < VIVANT_MS).forEach(invitationRecue));
+    // Un invité externe déjà en salle d'attente prévient aussi l'auteur de l'invitation.
+    ctx.sb
+      .from("messagerie_salon_membres")
+      .select("salon_id, user_id, invite_par, etat, nom_invite, maj_le")
+      .eq("invite_par", ctx.moi.user_id)
+      .eq("etat", "attente")
+      .then((rep) => (rep.data || []).filter((l) => Date.now() - Date.parse(l.maj_le) < VIVANT_MS).forEach(inviteExterneArrive));
   }
 
   function arreter() {
@@ -222,6 +247,37 @@
   async function lireSalon(id) {
     const rep = await ctx.sb.from("messagerie_salons").select("id, conversation_id, video, termine_le").eq("id", id).maybeSingle();
     return rep.data && !rep.data.termine_le ? rep.data : null;
+  }
+
+  // Alerte ciblée : prévient UNIQUEMENT la personne qui a créé le lien d'invitation quand son invité arrive (même sans appel vidéo ouvert).
+  async function inviteExterneArrive(ligne) {
+    if (!ctx || !ui || !ligne || ligne.etat !== "attente") return;
+    if (ligne.invite_par !== ctx.moi.user_id) return;
+    if (appel && appel.salonId === ligne.salon_id) return;
+    const salon = await lireSalon(ligne.salon_id);
+    if (!ctx || !salon) return;
+    const nomInv = ligne.nom_invite || "Un invité";
+    if (typeof Notification === "function" && Notification.permission === "granted") {
+      try {
+        new Notification("Invité en attente — Alloreception.ca", { body: nomInv + " demande à entrer dans votre appel vidéo." });
+      } catch (_) {}
+    }
+    arreterSonner();
+    sonnerie = { salonId: salon.id, convId: salon.conversation_id, video: true, par: ligne.user_id };
+    const s = sonnerie;
+    ui.invitation.textContent = "";
+    ui.invitation.append(
+      creer("span", "", "👋 " + nomInv + " attend dans votre salle vidéo"),
+      bouton("bouton bouton-jaune bouton-petit", "🎥 Ouvrir l'appel", () => {
+        arreterSonner();
+        if (ctx.appelDeux()) ctx.raccrocherDeux();
+        rejoindre(s.salonId, s.convId, true);
+      }),
+      bouton("bouton bouton-contour-clair bouton-petit", "✕ Ignorer", () => arreterSonner())
+    );
+    ui.invitation.hidden = false;
+    ctx.sonner(true);
+    s.minuteur = setTimeout(arreterSonner, VIVANT_MS);
   }
 
   async function invitationRecue(ligne) {
@@ -800,7 +856,12 @@
     const pc = a.pc;
     const options = { direction: "sendonly" };
     if (type === "video") {
-      options.sendEncodings = [{ rid: "f" }, { rid: "h", scaleResolutionDownBy: 2 }, { rid: "q", scaleResolutionDownBy: 4 }];
+      try { piste.contentHint = "motion"; } catch (_) {}
+      options.sendEncodings = [
+        { rid: "f", maxBitrate: 2500000, maxFramerate: 30 },
+        { rid: "h", scaleResolutionDownBy: 2, maxBitrate: 900000, maxFramerate: 30 },
+        { rid: "q", scaleResolutionDownBy: 4, maxBitrate: 250000, maxFramerate: 20 },
+      ];
     }
     const t = pc.addTransceiver(piste, options);
     await pc.setLocalDescription(await pc.createOffer());
