@@ -5,14 +5,25 @@
    ========================================================= */
 :root {
   --fond: #0F172A;
-  --fond-2: #1E3A8A;
-  --carte: #1E3A8A;
+  --fond-2: #1E293B;
+  --carte: #1E293B;
   --carte-2: #172554;
-  --surface: rgba(30, 58, 138, 0.78);
-  --bordure: rgba(254, 243, 199, 0.22);
+  --surface: rgba(30, 41, 59, 0.86);
+  --bordure: rgba(203, 213, 225, 0.18);
   --titre: #FFFFFF;
-  --texte: #FEF3C7;
+  --texte: #FFFFFF;
   --texte-doux: #CBD5E1;
+  --lien: #22D3EE;
+}
+
+html:not([data-theme="clair"]) main a:not(.bouton) {
+  color: #22D3EE;
+}
+html:not([data-theme="clair"]) .bouton-bleu,
+html:not([data-theme="clair"]) .bouton-bleu * {
+  background: #22D3EE;
+  color: #0F172A !important;
+  border-color: #22D3EE;
 }
 
 body {
@@ -38,7 +49,7 @@ body {
    ========================================================= */
 html[data-theme="clair"] {
   color-scheme: light;
-  --fond: #FAF7F0;
+  --fond: #F5EBDC;
   --fond-2: #F3F4F6;
   --carte: #FFFFFF;
   --carte-2: #F3F4F6;
@@ -59,7 +70,7 @@ html[data-theme="clair"] {
 }
 
 html[data-theme="clair"] body {
-  background-color: #FAF7F0 !important;
+  background-color: #F5EBDC !important;
   color: #3B2F2F !important;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%233B2F2F' stroke-opacity='0.14' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E"),
