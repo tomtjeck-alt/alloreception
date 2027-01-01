@@ -121,9 +121,25 @@
     if (demarre) return;
     demarre = true;
     const icone = window.AlloBulle.icone;
-    // Pas de bulle flottante ici : l'appel est la page.
+    // Pas de bulle flottante ici : l'appel est plein écran façon WhatsApp avec inversion au clic.
     window.AlloBulle = {
-      installer: (panneau) => $("bloc-messagerie").prepend(panneau),
+      installer: (panneau) => {
+        $("bloc-messagerie").prepend(panneau);
+        panneau.addEventListener("click", (e) => {
+          if (e.target.closest && e.target.closest("button")) return;
+          const tuile = e.target.closest && e.target.closest(".groupe-tuile");
+          if (!tuile || !tuile.parentElement) return;
+          const grille = tuile.parentElement;
+          const deja = tuile.classList.contains("epinglee");
+          grille.querySelectorAll(".groupe-tuile.epinglee").forEach((t) => t.classList.remove("epinglee"));
+          if (!deja) {
+            tuile.classList.add("epinglee");
+            grille.classList.add("avec-epingle");
+          } else {
+            grille.classList.remove("avec-epingle");
+          }
+        });
+      },
       icone: icone,
       replacer: () => {},
       partagePossible: () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia),

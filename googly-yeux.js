@@ -16,7 +16,8 @@
       '<span class="allo-googly-yeux" aria-hidden="true">' +
       '<span class="allo-googly-oeil"><span class="allo-googly-pupille"></span></span>' +
       '<span class="allo-googly-oeil"><span class="allo-googly-pupille"></span></span>' +
-      "</span>";
+      "</span>" +
+      '<span class="allo-googly-fleche" aria-hidden="true">→</span>';
 
     btn.querySelectorAll(".allo-googly-pupille").forEach((p) => pupilles.push(p));
     btn.addEventListener("click", () => {
@@ -34,7 +35,26 @@
     pill.className = "allo-search-pill";
     champ.parentNode.insertBefore(pill, champ);
     pill.appendChild(champ);
-    pill.appendChild(creerBonhomme(titre, () => champ.focus(), true));
+    const btn = creerBonhomme(
+      titre,
+      () => {
+        champ.focus();
+        champ.dispatchEvent(new Event("input", { bubbles: true }));
+        champ.dispatchEvent(new Event("search", { bubbles: true }));
+        if (champ.id === "msg-champ-recherche" && champ.value.trim()) {
+          const premier = document.querySelector(
+            '#liste-canaux > *:not([style*="display: none"]), #liste-conversations > *:not([style*="display: none"])'
+          );
+          if (premier && typeof premier.click === "function") premier.click();
+        }
+      },
+      true
+    );
+    pill.appendChild(btn);
+    const majMorph = () => btn.classList.toggle("est-actif", champ.value.trim().length > 0);
+    champ.addEventListener("input", majMorph);
+    champ.addEventListener("change", majMorph);
+    majMorph();
   }
 
   function suivreCurseur(clientX, clientY) {
