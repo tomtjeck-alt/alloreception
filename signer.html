@@ -10,24 +10,43 @@
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="stylesheet" href="style.css?v=79">
   <style>
-    body{background:#070B1A;color:#E2E8F0;min-height:100dvh;padding:24px 14px;font-family:system-ui,-apple-system,sans-serif}
-    .sig-boite{max-width:860px;margin:0 auto;padding:24px;border-radius:14px;background:#0D142C;border:1px solid rgba(255,255,255,.12)}
+    body{background:#070B1A;color:#E2E8F0;min-height:100dvh;padding:18px 14px 48px;font-family:system-ui,-apple-system,sans-serif}
+    .sig-boite{max-width:880px;margin:0 auto;padding:22px;border-radius:14px;background:#0D142C;border:1px solid rgba(255,255,255,.12)}
+    .sig-guide-barre{position:sticky;top:8px;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:10px 0 14px;border-radius:10px;background:#111B3D;border:1px solid rgba(245,197,66,.45);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+    .sig-guide-txt{font-size:.84rem;color:#FDE68A;font-weight:600}
     .sig-doc{white-space:pre-wrap;padding:18px;border-radius:10px;background:#FFFFFF;color:#0F172A;line-height:1.58;margin:14px 0;font-size:.94rem}
-    .sig-pdf-wrap{margin:14px 0;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18);background:#1E293B}
+    .sig-pdf-wrap{margin:14px 0;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#0F172A}
     .sig-pdf-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#111936;color:#FDE68A;font-size:.84rem;flex-wrap:wrap}
-    .sig-pdf-aide{padding:9px 14px;background:rgba(245,197,66,.16);color:#FDE68A;font-size:.84rem;font-weight:600;border-bottom:1px solid rgba(245,197,66,.25)}
-    .sig-pdf-pages{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px;max-height:72vh;overflow-y:auto}
-    .sig-page-box{position:relative;display:inline-block;background:#FFFFFF;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:crosshair;max-width:100%}
+    .sig-pdf-pages{display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px}
+    .sig-page-box{position:relative;display:inline-block;background:#FFFFFF;box-shadow:0 10px 28px rgba(0,0,0,.45);cursor:crosshair;max-width:100%}
     .sig-page-box canvas{display:block;max-width:100%;height:auto}
-    .sig-page-num{position:absolute;top:6px;right:8px;background:rgba(7,11,26,.72);color:#CBD5E1;font-size:.7rem;padding:2px 7px;border-radius:999px;pointer-events:none}
-    .sig-tampon{position:absolute;border:2px dashed #2563EB;background:rgba(255,255,255,.9);border-radius:6px;padding:4px 6px;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(37,99,235,.25);max-width:42%}
-    .sig-tampon img{display:block;max-height:48px;max-width:180px;margin:0 auto}
-    .sig-tampon-meta{font-size:10px;color:#1E293B;text-align:center;line-height:1.25;margin-top:2px;white-space:nowrap}
-    .sig-pad{width:100%;max-width:480px;height:140px;background:#FFFFFF;border-radius:8px;border:2px solid #F5C542;touch-action:none;cursor:crosshair;display:block;margin:8px 0}
-    .sig-input{width:100%;max-width:360px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#070B1A;color:#FFFFFF;font-size:.9rem;margin:6px 0 12px}
+    .sig-page-num{position:absolute;top:8px;right:10px;background:rgba(7,11,26,.72);color:#CBD5E1;font-size:.7rem;padding:2px 8px;border-radius:999px;pointer-events:none}
+
+    /* Flèche jaune officielle façon DocuSign */
+    .ds-fleche{position:absolute;transform:translate(-50%,-50%);z-index:10;display:inline-flex;align-items:center;gap:6px;padding:8px 14px 8px 12px;border-radius:6px;border:2px solid #92400E;background:linear-gradient(180deg,#FDE047,#F59E0B);color:#0F172A;font-weight:800;font-size:.84rem;cursor:pointer;box-shadow:0 6px 18px rgba(245,158,11,.5);animation:dsPulse 1.8s infinite;white-space:nowrap}
+    .ds-fleche::before{content:"▶";font-size:.9rem;color:#78350F}
+    @keyframes dsPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+
+    /* Cartouche officiel apposé directement SUR le PDF */
+    .ds-cartouche{position:absolute;transform:translate(-50%,-50%);z-index:10;background:rgba(255,255,255,.96);border:1.5px solid #1E3A8A;border-left:5px solid #1E3A8A;border-radius:6px;padding:5px 10px;cursor:pointer;box-shadow:0 6px 18px rgba(30,58,138,.25);min-width:165px;max-width:46%}
+    .ds-cartouche-haut{font-size:9px;font-weight:700;color:#1E3A8A;letter-spacing:.03em;text-transform:uppercase;margin-bottom:2px}
+    .ds-cartouche img{display:block;max-height:46px;max-width:170px}
+    .ds-cartouche-bas{font-size:9px;color:#334155;margin-top:2px;white-space:nowrap}
+
     .sig-statut{padding:10px 12px;border-radius:8px;background:rgba(245,197,66,.15);color:#FDE68A;font-size:.88rem;line-height:1.45}
-    .sig-cert{margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);font-size:.82rem;color:#BBF7D0;line-height:1.55}
-    @media print { body{background:#FFF;color:#0F172A;padding:0} .sig-boite{border:0;background:#FFF;color:#0F172A} #btn-imprimer,.sig-pdf-bar a,.sig-pdf-aide{display:none} .sig-pdf-pages{max-height:none;overflow:visible} .sig-cert{color:#0F172A;background:#F8FAFC;border-color:#CBD5E1} }
+    .sig-cert{margin-top:12px;padding:14px 16px;border-radius:10px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);font-size:.84rem;color:#BBF7D0;line-height:1.6}
+
+    /* Modale de signature façon DocuSign */
+    dialog.ds-modale{background:#0D142C;color:#E2E8F0;border:1px solid rgba(245,197,66,.4);border-radius:14px;padding:20px;max-width:520px;width:calc(100% - 24px);box-shadow:0 24px 60px rgba(0,0,0,.7)}
+    dialog.ds-modale::backdrop{background:rgba(7,11,26,.78)}
+    .ds-onglets{display:flex;gap:8px;margin:10px 0 12px}
+    .ds-onglets button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#CBD5E1;cursor:pointer;font-size:.82rem}
+    .ds-onglets button.actif{background:#F5C542;color:#070B1A;border-color:#F5C542;font-weight:700}
+    .sig-pad{width:100%;height:140px;background:#FFFFFF;border-radius:8px;border:2px solid #F5C542;touch-action:none;cursor:crosshair;display:block;margin:6px 0}
+    .sig-input{width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:#070B1A;color:#FFFFFF;font-size:.9rem;margin:6px 0 10px;box-sizing:border-box}
+    .ds-apercu-type{background:#FFFFFF;color:#0F172A;border-radius:8px;border:2px solid #F5C542;padding:22px 14px;text-align:center;font-family:"Brush Script MT","Segoe Script","Snell Roundhand",cursive,serif;font-style:italic;font-size:2rem;min-height:46px}
+
+    @media print { body{background:#FFF;color:#0F172A;padding:0} .sig-boite{border:0;background:#FFF;color:#0F172A} .sig-guide-barre,#btn-imprimer,.sig-pdf-bar a{display:none!important} }
   </style>
 </head>
 <body>
@@ -36,39 +55,65 @@
     <h1 id="sig-titre" style="margin:6px 0 10px;font-size:1.35rem;color:#FFFFFF">Chargement du document…</h1>
     <p id="sig-statut" class="sig-statut" hidden></p>
 
+    <div id="ds-guide-barre" class="sig-guide-barre" hidden>
+      <span id="ds-guide-txt" class="sig-guide-txt">🟡 Cliquez sur la flèche jaune « Signer ici » directement sur le document.</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="btn-aller-fleche" class="bouton bouton-jaune bouton-petit">🟡 Commencer — Aller à la signature ↓</button>
+        <button type="button" id="btn-terminer" class="bouton bouton-jaune bouton-petit" hidden>✓ Terminer et envoyer le document signé</button>
+      </div>
+    </div>
+
     <div id="sig-pdf-wrap" class="sig-pdf-wrap" hidden>
       <div class="sig-pdf-bar">
         <span id="sig-pdf-nom">📎 Contrat PDF joint</span>
-        <a id="sig-pdf-dl" href="#" download class="bouton bouton-jaune bouton-petit">📥 Télécharger le PDF</a>
+        <a id="sig-pdf-dl" href="#" download class="bouton bouton-contour-clair bouton-petit">📥 Télécharger le PDF</a>
       </div>
-      <div id="sig-pdf-aide" class="sig-pdf-aide" hidden>👇 Dessinez votre signature ci-dessous, puis cliquez directement SUR la page du PDF à l'endroit exact où la poser !</div>
       <div id="sig-pdf-pages" class="sig-pdf-pages"></div>
     </div>
 
     <div id="sig-doc" class="sig-doc" hidden></div>
 
-    <div id="sig-zone-signer" hidden>
-      <label style="display:block;font-size:.84rem;color:#CBD5E1">Votre nom complet *<br>
-        <input type="text" id="sig-nom" class="sig-input" maxlength="140" required>
-      </label>
-      <div style="font-size:.84rem;color:#CBD5E1">Dessinez votre signature ci-dessous (doigt ou souris) :</div>
-      <canvas id="sig-canvas" width="480" height="140" class="sig-pad"></canvas>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
-        <button type="button" id="btn-signer" class="bouton bouton-jaune bouton-petit">✓ Approuver et signer sur le document</button>
-        <button type="button" id="btn-effacer" class="bouton bouton-contour-clair bouton-petit">Effacer</button>
-        <span id="sig-pos-info" style="font-size:.8rem;color:#93C5FD" hidden></span>
-      </div>
+    <!-- Fallback si le document est uniquement en texte (sans PDF joint) -->
+    <div id="sig-texte-cta" hidden style="margin-top:14px">
+      <button type="button" id="btn-ouvrir-modale-texte" class="bouton bouton-jaune">▶ Signer ici ce document</button>
     </div>
 
-    <div id="sig-preuve" hidden style="margin-top:14px">
+    <div id="sig-preuve" hidden style="margin-top:16px">
       <img id="sig-img" alt="Signature enregistrée" style="max-width:260px;background:#FFF;border-radius:6px;padding:6px">
       <div id="sig-cert" class="sig-cert"></div>
-      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-        <a id="btn-dl-pdf-signe" href="#" download class="bouton bouton-jaune bouton-petit" hidden>📥 Télécharger le PDF signé</a>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <a id="btn-dl-pdf-signe" href="#" download class="bouton bouton-jaune bouton-petit" hidden>📥 Télécharger le PDF signé (+ Certificat)</a>
         <button type="button" id="btn-imprimer" class="bouton bouton-contour-clair bouton-petit">🖨️ Imprimer la preuve</button>
       </div>
     </div>
   </main>
+
+  <dialog id="ds-modale" class="ds-modale">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0;font-size:1.1rem;color:#F5C542">✍️ Adopter votre signature</h2>
+      <button type="button" id="btn-fermer-modale" style="background:none;border:0;color:#CBD5E1;font-size:1.2rem;cursor:pointer">✕</button>
+    </div>
+    <label style="display:block;font-size:.82rem;color:#CBD5E1;margin-top:10px">Votre nom complet *
+      <input type="text" id="sig-nom" class="sig-input" maxlength="140" required>
+    </label>
+    <div class="ds-onglets">
+      <button type="button" id="tab-dessiner" class="actif">✍️ Dessiner</button>
+      <button type="button" id="tab-taper">⌨️ Taper (style manuscrit)</button>
+    </div>
+    <div id="pane-dessiner">
+      <div style="font-size:.78rem;color:#94A3B8">Dessinez votre signature ci-dessous (doigt ou souris) :</div>
+      <canvas id="sig-canvas" width="460" height="140" class="sig-pad"></canvas>
+      <button type="button" id="btn-effacer" class="bouton bouton-contour-clair bouton-petit">Effacer le trait</button>
+    </div>
+    <div id="pane-taper" hidden>
+      <div style="font-size:.78rem;color:#94A3B8;margin-bottom:6px">Aperçu de votre signature manuscrite :</div>
+      <div id="ds-apercu-type" class="ds-apercu-type"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button type="button" id="btn-annuler-modale" class="bouton bouton-contour-clair bouton-petit">Annuler</button>
+      <button type="button" id="btn-adopter" class="bouton bouton-jaune bouton-petit">✓ Adopter et poser sur le document</button>
+    </div>
+  </dialog>
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" crossorigin="anonymous"></script>
@@ -83,45 +128,124 @@
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
       }
 
+      const modale = $("ds-modale");
       const c = $("sig-canvas"), ctx = c.getContext("2d");
       ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.strokeStyle = "#0F172A";
-      let dessin = false, trace = false;
+      let dessin = false, trace = false, modeSig = "dessiner";
+      let sigAdoptee = ""; // data:image/png;base64,...
+      let docInfo = null;
       let pdfBytesOriginal = null;
       let pdfNom = "contrat.pdf";
       let nbPagesPdf = 0;
-      let placement = null; // { pageIdx: 0..n-1, xRatio: 0..1, yRatio: 0..1 }
+      let placement = null; // { pageIdx, xRatio, yRatio }
       let estEnAttente = false;
 
       const msg = (t) => { $("sig-statut").textContent = t; $("sig-statut").hidden = !t; };
+      const sansAccents = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, " ");
 
-      function majApercuTampon() {
-        document.querySelectorAll(".sig-tampon").forEach((el) => el.remove());
-        if (!estEnAttente || !nbPagesPdf || !trace) return;
-        const pos = placement || { pageIdx: nbPagesPdf - 1, xRatio: 0.76, yRatio: 0.88 };
-        const box = document.querySelector('.sig-page-box[data-page="' + pos.pageIdx + '"]');
-        if (!box) return;
-        const div = document.createElement("div");
-        div.className = "sig-tampon";
-        div.style.left = (pos.xRatio * 100) + "%";
-        div.style.top = (pos.yRatio * 100) + "%";
-        const img = document.createElement("img");
-        img.src = c.toDataURL("image/png");
-        const meta = document.createElement("div");
-        meta.className = "sig-tampon-meta";
-        meta.textContent = ($("sig-nom").value.trim() || "Signataire") + " · " + new Date().toLocaleDateString("fr-CA");
-        div.append(img, meta);
-        box.appendChild(div);
-        $("sig-pos-info").textContent = "Signature placée sur la page " + (pos.pageIdx + 1) + " (cliquez ailleurs sur le PDF pour la déplacer)";
-        $("sig-pos-info").hidden = false;
-      }
+      // Onglets Dessiner / Taper
+      $("tab-dessiner").addEventListener("click", () => {
+        modeSig = "dessiner";
+        $("tab-dessiner").classList.add("actif"); $("tab-taper").classList.remove("actif");
+        $("pane-dessiner").hidden = false; $("pane-taper").hidden = true;
+      });
+      $("tab-taper").addEventListener("click", () => {
+        modeSig = "taper";
+        $("tab-taper").classList.add("actif"); $("tab-dessiner").classList.remove("actif");
+        $("pane-taper").hidden = false; $("pane-dessiner").hidden = true;
+        $("ds-apercu-type").textContent = $("sig-nom").value.trim() || "Votre signature";
+      });
+      $("sig-nom").addEventListener("input", () => {
+        $("ds-apercu-type").textContent = $("sig-nom").value.trim() || "Votre signature";
+      });
 
       const posCanvas = (e) => { const r = c.getBoundingClientRect(); return { x: ((e.clientX - r.left) * c.width) / r.width, y: ((e.clientY - r.top) * c.height) / r.height }; };
       c.addEventListener("pointerdown", (e) => { dessin = true; trace = true; c.setPointerCapture(e.pointerId); const p = posCanvas(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
       c.addEventListener("pointermove", (e) => { if (!dessin) return; const p = posCanvas(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
-      c.addEventListener("pointerup", () => { dessin = false; majApercuTampon(); });
-      $("sig-nom").addEventListener("input", majApercuTampon);
-      $("btn-effacer").addEventListener("click", () => { ctx.clearRect(0, 0, c.width, c.height); trace = false; majApercuTampon(); $("sig-pos-info").hidden = true; });
+      c.addEventListener("pointerup", () => { dessin = false; });
+      $("btn-effacer").addEventListener("click", () => { ctx.clearRect(0, 0, c.width, c.height); trace = false; });
+      $("btn-fermer-modale").addEventListener("click", () => modale.close());
+      $("btn-annuler-modale").addEventListener("click", () => modale.close());
       $("btn-imprimer").addEventListener("click", () => window.print());
+
+      function genererSignatureTapee(nom) {
+        const tmp = document.createElement("canvas");
+        tmp.width = 460; tmp.height = 130;
+        const g = tmp.getContext("2d");
+        g.fillStyle = "#0F172A";
+        g.font = 'italic 54px "Brush Script MT","Segoe Script","Snell Roundhand",Georgia,serif';
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(nom, tmp.width / 2, tmp.height / 2);
+        return tmp.toDataURL("image/png");
+      }
+
+      function dessinerMarqueurSurPdf() {
+        document.querySelectorAll(".ds-fleche, .ds-cartouche").forEach((el) => el.remove());
+        if (!estEnAttente || !nbPagesPdf) return;
+        const pos = placement || { pageIdx: nbPagesPdf - 1, xRatio: 0.74, yRatio: 0.87 };
+        placement = pos;
+        const box = document.querySelector('.sig-page-box[data-page="' + pos.pageIdx + '"]');
+        if (!box) return;
+
+        if (!sigAdoptee) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ds-fleche";
+          btn.id = "ds-fleche-active";
+          btn.textContent = "Signer ici";
+          btn.style.left = (pos.xRatio * 100) + "%";
+          btn.style.top = (pos.yRatio * 100) + "%";
+          btn.addEventListener("click", (ev) => { ev.stopPropagation(); modale.showModal(); });
+          box.appendChild(btn);
+        } else {
+          const cart = document.createElement("div");
+          cart.className = "ds-cartouche";
+          cart.id = "ds-fleche-active";
+          cart.title = "Cliquez pour modifier la signature, ou cliquez ailleurs sur le PDF pour la déplacer";
+          cart.style.left = (pos.xRatio * 100) + "%";
+          cart.style.top = (pos.yRatio * 100) + "%";
+          const h = document.createElement("div");
+          h.className = "ds-cartouche-haut";
+          h.textContent = "✓ Signé via Allo Réception";
+          const img = document.createElement("img");
+          img.src = sigAdoptee;
+          const b = document.createElement("div");
+          b.className = "ds-cartouche-bas";
+          b.textContent = ($("sig-nom").value.trim() || "Signataire") + " · " + new Date().toLocaleDateString("fr-CA");
+          cart.append(h, img, b);
+          cart.addEventListener("click", (ev) => { ev.stopPropagation(); modale.showModal(); });
+          box.appendChild(cart);
+        }
+      }
+
+      $("btn-aller-fleche").addEventListener("click", () => {
+        const el = $("ds-fleche-active");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (!sigAdoptee) setTimeout(() => modale.showModal(), 450);
+        } else {
+          modale.showModal();
+        }
+      });
+
+      $("btn-ouvrir-modale-texte").addEventListener("click", () => modale.showModal());
+
+      $("btn-adopter").addEventListener("click", () => {
+        const nom = $("sig-nom").value.trim();
+        if (!nom) { alert("Veuillez saisir votre nom complet."); return; }
+        if (modeSig === "dessiner") {
+          if (!trace) { alert("Veuillez dessiner votre signature dans le cadre blanc (ou choisissez l'onglet Taper)."); return; }
+          sigAdoptee = c.toDataURL("image/png");
+        } else {
+          sigAdoptee = genererSignatureTapee(nom);
+        }
+        modale.close();
+        dessinerMarqueurSurPdf();
+        $("ds-guide-txt").textContent = "✅ Signature posée sur le document ! Cliquez sur « Terminer et envoyer » pour finaliser (ou cliquez ailleurs sur le PDF pour la déplacer).";
+        $("btn-aller-fleche").hidden = true;
+        $("btn-terminer").hidden = false;
+        $("sig-texte-cta").hidden = true;
+      });
 
       function b64VersBytes(dataUrl) {
         const b64 = (dataUrl.split(",")[1] || "");
@@ -147,7 +271,6 @@
         $("sig-pdf-dl").href = blobUrl;
         $("sig-pdf-dl").download = nomDl;
         $("sig-pdf-wrap").hidden = false;
-        $("sig-pdf-aide").hidden = dejaSigne;
 
         if (dejaSigne) {
           $("btn-dl-pdf-signe").href = blobUrl;
@@ -160,9 +283,25 @@
         if (!window.pdfjsLib) return;
         const pdf = await window.pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
         nbPagesPdf = pdf.numPages;
+        let spotDetecte = null;
         for (let i = 1; i <= pdf.numPages; i++) {
           const page = await pdf.getPage(i);
           const vp = page.getViewport({ scale: 1.35 });
+          // Détection automatique de l'endroit où il est écrit « Signature » ou « Signer » sur le PDF
+          if (!dejaSigne && !placement) {
+            try {
+              const tc = await page.getTextContent();
+              for (const item of tc.items || []) {
+                const str = sansAccents(item.str || "").toLowerCase();
+                if (/\b(signature|signer|signe|paraphe|lu et approuve)\b/.test(str)) {
+                  const tx = window.pdfjsLib.Util.transform(vp.transform, item.transform);
+                  const xr = Math.min(0.82, Math.max(0.18, (tx[4] + 85) / vp.width));
+                  const yr = Math.min(0.90, Math.max(0.10, (tx[5] + 22) / vp.height));
+                  spotDetecte = { pageIdx: i - 1, xRatio: xr, yRatio: yr };
+                }
+              }
+            } catch (_) {}
+          }
           const box = document.createElement("div");
           box.className = "sig-page-box";
           box.dataset.page = String(i - 1);
@@ -177,48 +316,92 @@
           box.addEventListener("click", (ev) => {
             if (!estEnAttente) return;
             const r = cv.getBoundingClientRect();
-            const xr = Math.min(0.88, Math.max(0.12, (ev.clientX - r.left) / r.width));
-            const yr = Math.min(0.92, Math.max(0.08, (ev.clientY - r.top) / r.height));
-            placement = { pageIdx: i - 1, xRatio: xr, yRatio: yr };
-            if (!trace) {
-              msg("Position choisie sur la page " + i + " ! Dessinez maintenant votre signature dans le cadre blanc ci-dessous.");
-            }
-            majApercuTampon();
+            placement = {
+              pageIdx: i - 1,
+              xRatio: Math.min(0.84, Math.max(0.16, (ev.clientX - r.left) / r.width)),
+              yRatio: Math.min(0.92, Math.max(0.08, (ev.clientY - r.top) / r.height)),
+            };
+            dessinerMarqueurSurPdf();
           });
           cont.appendChild(box);
         }
+        if (!dejaSigne && !placement && spotDetecte) {
+          placement = spotDetecte;
+          $("ds-guide-txt").textContent = "🎯 Zone « Signature » détectée automatiquement sur la page " + (spotDetecte.pageIdx + 1) + " ! Cliquez sur la flèche jaune « Signer ici ».";
+        }
+        dessinerMarqueurSurPdf();
       }
 
-      async function incrusterSignatureDansPdf(bytesOriginaux, nomSignataire, sigDataUrl) {
+      async function incrusterCartoucheEtCertificatPdf(bytesOriginaux, nomSignataire, sigDataUrl, dateIso) {
         if (!window.PDFLib || !bytesOriginaux) return null;
-        const pdfDoc = await window.PDFLib.PDFDocument.load(bytesOriginaux.slice(0));
+        const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+        const pdfDoc = await PDFDocument.load(bytesOriginaux.slice(0));
+        const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+        const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+        const pngImg = await pdfDoc.embedPng(sigDataUrl);
+
+        // 1. Cartouche officiel façon DocuSign directement SUR la page choisie
         const pages = pdfDoc.getPages();
-        const pos = placement || { pageIdx: pages.length - 1, xRatio: 0.76, yRatio: 0.88 };
+        const pos = placement || { pageIdx: pages.length - 1, xRatio: 0.74, yRatio: 0.87 };
         const page = pages[Math.min(pos.pageIdx, pages.length - 1)];
         const { width, height } = page.getSize();
-        const pngImg = await pdfDoc.embedPng(sigDataUrl);
-        const wSig = Math.min(180, width * 0.30);
-        const hSig = (pngImg.height / pngImg.width) * wSig;
-        const x = Math.max(18, Math.min(width - wSig - 18, pos.xRatio * width - wSig / 2));
-        const y = Math.max(26, Math.min(height - hSig - 18, height - pos.yRatio * height - hSig / 2));
+        const boxW = Math.min(205, width * 0.36);
+        const boxH = 68;
+        const bx = Math.max(16, Math.min(width - boxW - 16, pos.xRatio * width - boxW / 2));
+        const by = Math.max(16, Math.min(height - boxH - 16, height - pos.yRatio * height - boxH / 2));
 
-        page.drawImage(pngImg, { x, y, width: wSig, height: hSig });
-        const font = await pdfDoc.embedFont(window.PDFLib.StandardFonts.Helvetica);
-        const legende = "Signe par " + nomSignataire.normalize("NFD").replace(/[\u0300-\u036f]/g, "") + " le " + new Date().toISOString().slice(0, 10);
-        page.drawText(legende, {
-          x,
-          y: Math.max(10, y - 11),
-          size: 8,
-          font,
-          color: window.PDFLib.rgb(0.12, 0.16, 0.23),
-        });
+        page.drawRectangle({ x: bx, y: by, width: boxW, height: boxH, color: rgb(1, 1, 1), borderColor: rgb(0.12, 0.23, 0.54), borderWidth: 1.2 });
+        page.drawRectangle({ x: bx, y: by, width: 4, height: boxH, color: rgb(0.12, 0.23, 0.54) });
+        page.drawText("SIGNE ELECTRONIQUEMENT · ALLO RECEPTION", { x: bx + 9, y: by + boxH - 11, size: 6.5, font: fontBold, color: rgb(0.12, 0.23, 0.54) });
+
+        const maxSigW = boxW - 20;
+        const maxSigH = 34;
+        const ratio = Math.min(maxSigW / pngImg.width, maxSigH / pngImg.height);
+        page.drawImage(pngImg, { x: bx + 10, y: by + 18, width: pngImg.width * ratio, height: pngImg.height * ratio });
+
+        const dateLisible = dateIso.slice(0, 16).replace("T", " ") + " UTC";
+        page.drawText(sansAccents(nomSignataire).slice(0, 34), { x: bx + 9, y: by + 9, size: 7.5, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
+        page.drawText(dateLisible + " · ID " + jeton.slice(0, 10).toUpperCase(), { x: bx + 9, y: by + 2.5, size: 6.3, font, color: rgb(0.35, 0.42, 0.52) });
+
+        // 2. Page officielle « Certificat de complétion » annexée à la fin du PDF (façon DocuSign)
+        const cert = pdfDoc.addPage([595.28, 841.89]);
+        const cw = 595.28, ch = 841.89;
+        cert.drawRectangle({ x: 0, y: ch - 92, width: cw, height: 92, color: rgb(0.03, 0.05, 0.11) });
+        cert.drawRectangle({ x: 0, y: ch - 96, width: cw, height: 4, color: rgb(0.96, 0.77, 0.26) });
+        cert.drawText("CERTIFICAT DE COMPLETION", { x: 44, y: ch - 46, size: 19, font: fontBold, color: rgb(0.96, 0.77, 0.26) });
+        cert.drawText("Signature electronique securisee · Allo Reception (Montreal, Canada · Loi 25)", { x: 44, y: ch - 70, size: 10, font, color: rgb(0.88, 0.91, 0.96) });
+
+        let y = ch - 135;
+        const ligne = (lbl, val) => {
+          cert.drawText(lbl, { x: 44, y, size: 9.5, font: fontBold, color: rgb(0.35, 0.42, 0.52) });
+          cert.drawText(sansAccents(val).slice(0, 74), { x: 195, y, size: 10.5, font, color: rgb(0.06, 0.09, 0.16) });
+          y -= 26;
+        };
+        ligne("Statut :", "COMPLETE — SIGNE ELECTRONIQUEMENT");
+        ligne("Document :", (docInfo && docInfo.titre) || pdfNom);
+        ligne("Organisme emetteur :", (docInfo && docInfo.entreprise_nom) || "Allo Reception");
+        ligne("Identifiant enveloppe :", jeton.toUpperCase());
+        ligne("Signataire :", nomSignataire);
+        ligne("Date et heure (UTC) :", dateIso);
+        ligne("Emplacement signature :", "Page " + (pos.pageIdx + 1) + " sur " + pages.length);
+
+        y -= 10;
+        cert.drawRectangle({ x: 44, y: y - 105, width: cw - 88, height: 105, color: rgb(0.97, 0.98, 0.99), borderColor: rgb(0.8, 0.84, 0.89), borderWidth: 1 });
+        cert.drawText("SIGNATURE ADOPTEE", { x: 60, y: y - 22, size: 9, font: fontBold, color: rgb(0.12, 0.23, 0.54) });
+        const rCert = Math.min(220 / pngImg.width, 62 / pngImg.height);
+        cert.drawImage(pngImg, { x: 60, y: y - 92, width: pngImg.width * rCert, height: pngImg.height * rCert });
+        cert.drawText(sansAccents(nomSignataire), { x: 310, y: y - 55, size: 11, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
+        cert.drawText("Signe le " + dateLisible, { x: 310, y: y - 73, size: 9, font, color: rgb(0.35, 0.42, 0.52) });
+
+        cert.drawText("Document scelle et horodate sur infrastructure canadienne (Montreal, QC) — conforme a la Loi 25.", { x: 44, y: 44, size: 8.5, font, color: rgb(0.42, 0.48, 0.56) });
+
         return await pdfDoc.save();
       }
 
       function afficherCertificat(nom, signeLe, sha) {
         const dateFr = signeLe ? new Date(signeLe).toLocaleString("fr-CA") : "";
         $("sig-cert").innerHTML =
-          "<strong>Certificat de signature électronique (Allo Réception · Montréal, Loi 25)</strong><br>" +
+          "<strong>Certificat de complétion — Signature électronique (Allo Réception · Montréal, Loi 25)</strong><br>" +
           "Signataire : " + nom.replace(/</g, "&lt;") + "<br>" +
           "Date et heure : " + dateFr +
           (sha ? "<br>Empreinte d'intégrité SHA-256 : <code>" + sha.slice(0, 32) + "…</code>" : "");
@@ -230,9 +413,12 @@
         const d = await r.json().catch(() => ({}));
         if (!r.ok || !d.ok) { msg(d.erreur || "Document introuvable."); return; }
         const doc = d.document;
+        docInfo = doc;
         estEnAttente = doc.statut === "en_attente";
         $("sig-ent").textContent = doc.entreprise_nom + " · Signature électronique";
         $("sig-titre").textContent = doc.titre;
+        $("sig-nom").value = doc.signataire_nom || "";
+
         if (doc.pdf_data_url && doc.pdf_data_url.startsWith("data:application/pdf;base64,")) {
           pdfNom = doc.pdf_nom || "contrat.pdf";
           pdfBytesOriginal = b64VersBytes(doc.pdf_data_url);
@@ -242,34 +428,33 @@
           $("sig-doc").textContent = doc.contenu;
           $("sig-doc").hidden = false;
         }
-        $("sig-nom").value = doc.signataire_nom || "";
         if (doc.statut === "signe") {
           msg("✓ Document signé par " + doc.signataire_nom + " le " + new Date(doc.signe_le).toLocaleString("fr-CA") + ".");
           $("sig-img").src = doc.signature_data_url;
           afficherCertificat(doc.signataire_nom, doc.signe_le, doc.preuve_sha256);
           $("sig-preuve").hidden = false;
         } else if (estEnAttente) {
-          $("sig-zone-signer").hidden = false;
+          $("ds-guide-barre").hidden = false;
+          if (!pdfBytesOriginal) $("sig-texte-cta").hidden = false;
         } else {
           msg("Ce lien n'est plus actif.");
         }
       }
 
-      $("btn-signer").addEventListener("click", async () => {
+      $("btn-terminer").addEventListener("click", async () => {
         const nom = $("sig-nom").value.trim();
-        if (!nom) { msg("Veuillez indiquer votre nom complet."); return; }
-        if (!trace) { msg("Veuillez dessiner votre signature dans le cadre blanc."); return; }
-        $("btn-signer").disabled = true;
-        msg("Incrustation de votre signature sur le PDF et envoi des copies par courriel…");
-        const sig = c.toDataURL("image/png");
+        if (!nom || !sigAdoptee) { modale.showModal(); return; }
+        $("btn-terminer").disabled = true;
+        msg("Scellement du PDF avec votre cartouche de signature et le Certificat de complétion…");
+        const dateIso = new Date().toISOString();
         let pdfSigneBytes = null;
         let pdfSigneDataUrl = "";
         if (pdfBytesOriginal) {
           try {
-            pdfSigneBytes = await incrusterSignatureDansPdf(pdfBytesOriginal, nom, sig);
+            pdfSigneBytes = await incrusterCartoucheEtCertificatPdf(pdfBytesOriginal, nom, sigAdoptee, dateIso);
             if (pdfSigneBytes) pdfSigneDataUrl = bytesVersB64Pdf(pdfSigneBytes);
           } catch (err) {
-            console.error("Incrustation PDF", err);
+            console.error("Scellement PDF", err);
           }
         }
         const r = await fetch(urlFn, {
@@ -278,21 +463,21 @@
           body: JSON.stringify({
             jeton,
             signataire_nom: nom,
-            signature_data_url: sig,
+            signature_data_url: sigAdoptee,
             pdf_signe_data_url: pdfSigneDataUrl,
           }),
         });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.ok) { $("btn-signer").disabled = false; msg(d.erreur || "Erreur d'enregistrement."); return; }
+        if (!r.ok || !d.ok) { $("btn-terminer").disabled = false; msg(d.erreur || "Erreur d'enregistrement."); return; }
         estEnAttente = false;
-        $("sig-zone-signer").hidden = true;
-        $("sig-img").src = sig;
+        $("ds-guide-barre").hidden = true;
+        $("sig-img").src = sigAdoptee;
         if (pdfSigneBytes) {
           await afficherPdfSurPages(pdfSigneBytes, pdfNom, true);
         }
         afficherCertificat(nom, d.signe_le, d.preuve_sha256);
         $("sig-preuve").hidden = false;
-        msg("✓ Merci ! Signature incrustée dans le PDF et horodatée — une copie certifiée a été envoyée par courriel à vous et à l'expéditeur.");
+        msg("✓ Document scellé et complété ! Une copie certifiée a été envoyée par courriel au signataire et à l'expéditeur.");
       });
 
       charger();

@@ -1,0 +1,90 @@
+/* Visite guidée universelle Allo Réception (Clients, Équipe, Administrateur) */
+.allo-tour-bulle {
+  position: fixed;
+  z-index: 10000;
+  max-width: 330px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: #111B3D;
+  border: 1.5px solid #F5C542;
+  color: #F8FAFC;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.83rem;
+  line-height: 1.48;
+}
+.allo-tour-fleche {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+}
+.allo-tour-fleche.haut {
+  top: -10px;
+  border-bottom: 10px solid #F5C542;
+}
+.allo-tour-fleche.bas {
+  bottom: -10px;
+  border-top: 10px solid #F5C542;
+}
+.allo-tour-titre {
+  font-weight: 800;
+  color: #F5C542;
+  margin-bottom: 5px;
+  font-size: 0.87rem;
+}
+.allo-tour-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 11px;
+}
+.allo-tour-actions button {
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.allo-tour-btn-passer {
+  background: transparent;
+  color: #CBD5E1;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.allo-tour-btn-suivant {
+  background: #F5C542;
+  color: #070B1A;
+  border: 1px solid #F5C542;
+}
+.allo-tour-cible {
+  position: relative;
+  z-index: 9999;
+  outline: 2.5px solid #F5C542 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(245, 197, 66, 0.28) !important;
+  border-radius: 8px;
+}
+.allo-tour-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9990;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: #111B3D;
+  color: #F5C542;
+  border: 1.5px solid rgba(245, 197, 66, 0.6);
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+.allo-tour-fab:hover {
+  background: #F5C542;
+  color: #070B1A;
+}
+@media print {
+  .allo-tour-bulle, .allo-tour-fab { display: none !important; }
+}
