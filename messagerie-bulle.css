@@ -152,7 +152,7 @@
   .bulle.grande { inset: 0 !important; width: 100vw !important; height: 100dvh !important; max-height: 100dvh; }
   .bulle.grande .messagerie-appel, .bulle.grande .groupe-appel { padding: 4px 6px 8px; }
   .bulle.grande .appel-videos { margin-top: 2px; border-radius: 8px; }
-  .bulle.grande #video-locale,
+  .bulle.grande .appel-videos:not(.local-grand) #video-locale,
   .bulle.grande .appel-videos.local-grand #video-distante,
   .bulle.grande .groupe-grille[data-n="2"]:not(.avec-epingle) .groupe-tuile.moi,
   .bulle.grande .groupe-grille.avec-epingle .groupe-tuile:not(.epinglee) {
