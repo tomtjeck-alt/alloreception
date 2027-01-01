@@ -48,6 +48,15 @@
 .bulle:not(.grande) #groupe-main, .bulle:not(.grande) .groupe-absents { display: none !important; }
 .bulle:not(.grande) .groupe-grille[data-n] { display: block; }
 .bulle:not(.grande) .groupe-tuile:not(.vedette) { display: none; }
+/* En mode réduit à 2 personnes : on garde les DEUX interlocuteurs visibles côte à côte ! */
+.bulle:not(.grande) .groupe-grille[data-n="2"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.bulle:not(.grande) .groupe-grille[data-n="2"] .groupe-tuile {
+  display: flex;
+}
 .bulle:not(.grande) .groupe-appel.avec-ecran .groupe-grille { display: none; }
 .bulle:not(.grande) .groupe-ecran { max-height: none; aspect-ratio: 16 / 9; margin-bottom: 0; }
 .bulle:not(.grande) .groupe-partage { padding: 4px 8px; margin-bottom: 6px; font-size: 0.78rem; }
