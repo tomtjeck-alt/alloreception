@@ -24,7 +24,21 @@
 
   appliquer(theme);
 
+  function ajouterDrapeauLogo() {
+    const svgDrapeau =
+      '<svg class="drapeau-ca" viewBox="0 0 28 16" width="22" height="13" aria-label="Canada" role="img">' +
+      '<rect width="28" height="16" fill="#FFFFFF"/>' +
+      '<rect width="7" height="16" fill="#D80621"/>' +
+      '<rect x="21" width="7" height="16" fill="#D80621"/>' +
+      '<path d="M14 2.6l1 2.7 1.9-.7-.6 2.1 2.2.4-1.4 1.5.6 1.3-2.3-.2.2 2.4h-1.2l-.4 1.3-.4-1.3h-1.2l.2-2.4-2.3.2.6-1.3-1.4-1.5 2.2-.4-.6-2.1 1.9.7z" fill="#D80621"/>' +
+      '</svg>';
+    document.querySelectorAll("header .logo, .entete .logo").forEach((el) => {
+      if (!el.querySelector(".drapeau-ca")) el.insertAdjacentHTML("beforeend", svgDrapeau);
+    });
+  }
+
   function monterBouton() {
+    ajouterDrapeauLogo();
     const menu = document.getElementById("menu");
     if (!menu || document.getElementById("btn-theme-toggle")) return;
     const btn = document.createElement("button");
