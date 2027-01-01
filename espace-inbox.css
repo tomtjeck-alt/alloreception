@@ -13,7 +13,7 @@
   gap: 14px;
   padding: 16px 18px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(135deg, rgba(245, 197, 66, 0.08), rgba(15, 23, 51, 0.6));
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.08), rgba(15, 23, 51, 0.6));
   align-items: center;
 }
 .ec-inbox-titre {
@@ -33,7 +33,7 @@
 }
 .ec-kpi-m {
   padding: 7px 9px;
-  border-radius: 9px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -44,7 +44,7 @@
 }
 .ec-kpi-m strong {
   font-size: 0.96rem;
-  color: #F5C542;
+  color: #FACC15;
 }
 
 /* Graphique 7 jours */
@@ -85,8 +85,8 @@
   width: 100%;
   max-width: 26px;
   min-height: 4px;
-  border-radius: 6px 6px 2px 2px;
-  background: linear-gradient(180deg, #F5C542, #B45309);
+  border-radius: 8px 8px 8px 8px;
+  background: linear-gradient(180deg, #FACC15, #B45309);
   transition: height 0.35s ease;
 }
 .ec-bar-lbl {
@@ -138,9 +138,9 @@
   cursor: pointer;
 }
 .ec-pill.actif {
-  background: #F5C542;
+  background: #FACC15;
   color: #070B1A;
-  border-color: #F5C542;
+  border-color: #FACC15;
   font-weight: 700;
 }
 .ec-items {
@@ -160,8 +160,8 @@
   background: rgba(255, 255, 255, 0.04);
 }
 .ec-item.actif {
-  background: rgba(245, 197, 66, 0.12);
-  border-left: 3px solid #F5C542;
+  background: rgba(250, 204, 21, 0.12);
+  border-left: 3px solid #FACC15;
 }
 .ec-av {
   width: 34px;
@@ -253,15 +253,15 @@
   cursor: pointer;
 }
 .ec-detail-actions a.principal {
-  background: #F5C542;
+  background: #FACC15;
   color: #070B1A;
-  border-color: #F5C542;
+  border-color: #FACC15;
 }
 .ec-resume {
   padding: 11px 13px;
-  border-radius: 10px;
-  background: rgba(245, 197, 66, 0.09);
-  border: 1px solid rgba(245, 197, 66, 0.25);
+  border-radius: 12px;
+  background: rgba(250, 204, 21, 0.09);
+  border: 1px solid rgba(250, 204, 21, 0.25);
   font-size: 0.84rem;
   line-height: 1.5;
   color: #F8FAFC;
@@ -273,7 +273,7 @@
 }
 .ec-bulle {
   padding: 8px 11px;
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 0.8rem;
   line-height: 1.45;
   max-width: 90%;

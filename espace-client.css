@@ -28,7 +28,7 @@ body.espace-client-page {
   gap: 16px;
   padding: 20px 24px;
   margin-bottom: 20px;
-  border-radius: 18px;
+  border-radius: 16px;
   background: linear-gradient(135deg, rgba(19, 31, 68, 0.94), rgba(10, 16, 38, 0.96));
   border: 1px solid rgba(148, 163, 184, 0.18);
   box-shadow: 0 14px 36px rgba(3, 7, 20, 0.36);
@@ -118,7 +118,7 @@ body.espace-client-page {
 .espace-client-page .promo-campagne-25j,
 .espace-client-page #bloc-app-mobile,
 .espace-client-page #zone-2fa {
-  border-radius: 18px !important;
+  border-radius: 16px !important;
   padding: 20px 24px !important;
   margin: 0 0 20px !important;
   border: 1px solid rgba(148, 163, 184, 0.18) !important;
@@ -139,13 +139,13 @@ body.espace-client-page {
   justify-content: space-between;
   min-height: 88px;
   padding: 14px 16px !important;
-  border-radius: 14px !important;
+  border-radius: 16px !important;
   background: rgba(255, 255, 255, 0.035) !important;
   border: 1px solid rgba(148, 163, 184, 0.15) !important;
 }
 
 .espace-client-page #bloc-crm-natif .crm-item {
-  border-radius: 14px !important;
+  border-radius: 16px !important;
   padding: 14px 16px !important;
   background: rgba(7, 11, 26, 0.55) !important;
   border: 1px solid rgba(148, 163, 184, 0.16) !important;
@@ -161,7 +161,7 @@ body.espace-client-page {
 
 .espace-client-page #bloc-crm-natif .crm-item-actions .bouton {
   white-space: nowrap;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 /* --- Fenêtre modale Facturer (design moderne + boutons 100 % fonctionnels) --- */
@@ -186,7 +186,7 @@ body.espace-client-page {
   max-width: 580px;
   max-height: 92vh;
   overflow-y: auto;
-  border-radius: 20px;
+  border-radius: 16px;
   background: linear-gradient(180deg, #121c3f 0%, #0a1026 100%);
   border: 1px solid rgba(250, 204, 21, 0.3);
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
@@ -229,7 +229,7 @@ body.espace-client-page {
 .facture-feuille {
   background: #ffffff;
   color: #0f172a;
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 22px 24px;
   margin-bottom: 16px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
@@ -292,7 +292,7 @@ body.espace-client-page {
   align-items: center;
   margin-top: 12px;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #f8fafc;
   border: 1px solid #cbd5e1;
   font-size: 1.05rem;

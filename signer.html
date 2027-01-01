@@ -8,12 +8,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; worker-src 'self' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob: https://gippffybbnhbnrxqwlla.supabase.co; frame-src 'self' blob:; object-src 'none'; base-uri 'self'">
   <title>Signature électronique — Alloreception.ca</title>
   <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="stylesheet" href="style.css?v=80">
-  <link rel="stylesheet" href="liquid-glass.css?v=1">
+  <link rel="stylesheet" href="style.css?v=81">
+  <link rel="stylesheet" href="liquid-glass.css?v=13">
   <style>
     body{background:#070B1A;color:#E2E8F0;min-height:100dvh;padding:18px 14px 48px;font-family:system-ui,-apple-system,sans-serif}
     .sig-boite{max-width:880px;margin:0 auto;padding:22px;border-radius:14px;background:#0D142C;border:1px solid rgba(255,255,255,.12)}
-    .sig-guide-barre{position:sticky;top:8px;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:10px 0 14px;border-radius:10px;background:#111B3D;border:1px solid rgba(245,197,66,.45);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+    .sig-guide-barre{position:sticky;top:8px;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:10px 0 14px;border-radius:10px;background:#111B3D;border:1px solid rgba(250, 204, 21,.45);box-shadow:0 8px 24px rgba(0,0,0,.45)}
     .sig-guide-txt{font-size:.84rem;color:#FDE68A;font-weight:600}
     .sig-doc{white-space:pre-wrap;padding:18px;border-radius:10px;background:#FFFFFF;color:#0F172A;line-height:1.58;margin:14px 0;font-size:.94rem}
     .sig-pdf-wrap{margin:14px 0;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#0F172A}
@@ -34,26 +34,26 @@
     .ds-cartouche img{display:block;max-height:46px;max-width:170px}
     .ds-cartouche-bas{font-size:9px;color:#334155;margin-top:2px;white-space:nowrap}
 
-    .sig-statut{padding:10px 12px;border-radius:8px;background:rgba(245,197,66,.15);color:#FDE68A;font-size:.88rem;line-height:1.45}
+    .sig-statut{padding:10px 12px;border-radius:8px;background:rgba(250, 204, 21,.15);color:#FDE68A;font-size:.88rem;line-height:1.45}
     .sig-cert{margin-top:12px;padding:14px 16px;border-radius:10px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);font-size:.84rem;color:#BBF7D0;line-height:1.6}
 
     /* Modale de signature façon DocuSign */
-    dialog.ds-modale{background:#0D142C;color:#E2E8F0;border:1px solid rgba(245,197,66,.4);border-radius:14px;padding:20px;max-width:520px;width:calc(100% - 24px);box-shadow:0 24px 60px rgba(0,0,0,.7)}
+    dialog.ds-modale{background:#0D142C;color:#E2E8F0;border:1px solid rgba(250, 204, 21,.4);border-radius:14px;padding:20px;max-width:520px;width:calc(100% - 24px);box-shadow:0 24px 60px rgba(0,0,0,.7)}
     dialog.ds-modale::backdrop{background:rgba(7,11,26,.78)}
     .ds-onglets{display:flex;gap:8px;margin:10px 0 12px}
     .ds-onglets button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#CBD5E1;cursor:pointer;font-size:.82rem}
-    .ds-onglets button.actif{background:#F5C542;color:#070B1A;border-color:#F5C542;font-weight:700}
-    .sig-pad{width:100%;height:140px;background:#FFFFFF;border-radius:8px;border:2px solid #F5C542;touch-action:none;cursor:crosshair;display:block;margin:6px 0}
+    .ds-onglets button.actif{background:#FACC15;color:#070B1A;border-color:#FACC15;font-weight:700}
+    .sig-pad{width:100%;height:140px;background:#FFFFFF;border-radius:8px;border:2px solid #FACC15;touch-action:none;cursor:crosshair;display:block;margin:6px 0}
     .sig-input{width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:#070B1A;color:#FFFFFF;font-size:.9rem;margin:6px 0 10px;box-sizing:border-box}
-    .ds-apercu-type{background:#FFFFFF;color:#0F172A;border-radius:8px;border:2px solid #F5C542;padding:22px 14px;text-align:center;font-family:"Brush Script MT","Segoe Script","Snell Roundhand",cursive,serif;font-style:italic;font-size:2rem;min-height:46px}
+    .ds-apercu-type{background:#FFFFFF;color:#0F172A;border-radius:8px;border:2px solid #FACC15;padding:22px 14px;text-align:center;font-family:"Brush Script MT","Segoe Script","Snell Roundhand",cursive,serif;font-style:italic;font-size:2rem;min-height:46px}
 
     @media print { body{background:#FFF;color:#0F172A;padding:0} .sig-boite{border:0;background:#FFF;color:#0F172A} .sig-guide-barre,#btn-imprimer,.sig-pdf-bar a{display:none!important} }
   </style>
-  <link rel="stylesheet" href="theme-clair.css?v=5">
+  <link rel="stylesheet" href="theme-clair.css?v=6">
 </head>
 <body>
   <main class="sig-boite">
-    <p id="sig-ent" style="margin:0;font-size:.8rem;color:#F5C542;font-weight:700;text-transform:uppercase">Signature électronique sécurisée</p>
+    <p id="sig-ent" style="margin:0;font-size:.8rem;color:#FACC15;font-weight:700;text-transform:uppercase">Signature électronique sécurisée</p>
     <h1 id="sig-titre" style="margin:6px 0 10px;font-size:1.35rem;color:#FFFFFF">Chargement du document…</h1>
     <p id="sig-statut" class="sig-statut" hidden></p>
 
@@ -92,7 +92,7 @@
 
   <dialog id="ds-modale" class="ds-modale">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <h2 style="margin:0;font-size:1.1rem;color:#F5C542">✍️ Adopter votre signature</h2>
+      <h2 style="margin:0;font-size:1.1rem;color:#FACC15">✍️ Adopter votre signature</h2>
       <button type="button" id="btn-fermer-modale" style="background:none;border:0;color:#CBD5E1;font-size:1.2rem;cursor:pointer">✕</button>
     </div>
     <label style="display:block;font-size:.82rem;color:#CBD5E1;margin-top:10px">Votre nom complet *

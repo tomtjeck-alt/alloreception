@@ -79,9 +79,9 @@ body.pdf-page .entete .conteneur {
 }
 
 .pdf-onglet.actif {
-  background: rgba(245, 197, 66, 0.18);
-  border-color: rgba(245, 197, 66, 0.55);
-  color: #F5C542;
+  background: rgba(250, 204, 21, 0.18);
+  border-color: rgba(250, 204, 21, 0.55);
+  color: #FACC15;
 }
 
 .pdf-panneau {
@@ -103,7 +103,7 @@ body.pdf-page .entete .conteneur {
   gap: 6px;
   padding: 28px 18px;
   border-radius: 12px;
-  border: 2px dashed rgba(245, 197, 66, 0.4);
+  border: 2px dashed rgba(250, 204, 21, 0.4);
   background: rgba(15, 23, 51, 0.75);
   text-align: center;
   cursor: pointer;
@@ -112,8 +112,8 @@ body.pdf-page .entete .conteneur {
 
 .pdf-depot:hover,
 .pdf-depot.survol {
-  border-color: #F5C542;
-  background: rgba(245, 197, 66, 0.08);
+  border-color: #FACC15;
+  background: rgba(250, 204, 21, 0.08);
 }
 
 .pdf-depot input[type="file"] {
@@ -143,7 +143,7 @@ body.pdf-page .entete .conteneur {
   align-items: flex-end;
   gap: 10px;
   padding: 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #0D142C;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -181,7 +181,7 @@ body.pdf-page .entete .conteneur {
   margin: 0;
   padding: 8px 12px;
   border-radius: 8px;
-  background: rgba(245, 197, 66, 0.14);
+  background: rgba(250, 204, 21, 0.14);
   color: #FDE68A;
   font-size: 0.84rem;
 }
@@ -230,7 +230,7 @@ body.pdf-page .entete .conteneur {
 
 .pdf-item-btns button {
   padding: 3px 8px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.06);
   color: #E2E8F0;
@@ -294,7 +294,7 @@ body.pdf-page .entete .conteneur {
 
 .pdf-sig-zone {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #0D142C;
   border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
@@ -351,7 +351,7 @@ body.pdf-page .entete .conteneur {
 .pdf-page-canvas {
   display: block;
   background: #FFFFFF;
-  border-radius: 4px;
+  border-radius: 8px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
 }
 
@@ -389,7 +389,7 @@ body.pdf-page .entete .conteneur {
 
 .adobe-outil {
   padding: 6px 10px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.05);
   color: #E2E8F0;
@@ -417,7 +417,7 @@ body.pdf-page .entete .conteneur {
 .adobe-select {
   height: 30px;
   padding: 2px 8px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: #070B1A;
   color: #FFFFFF;
@@ -442,8 +442,8 @@ body.pdf-page .entete .conteneur {
   width: 100%;
   height: 34px;
   padding: 4px 10px;
-  border-radius: 7px;
-  border: 1px solid rgba(245, 197, 66, 0.45);
+  border-radius: 8px;
+  border: 1px solid rgba(250, 204, 21, 0.45);
   background: #070B1A;
   color: #FFFFFF;
   font-size: 0.84rem;
@@ -482,8 +482,8 @@ body.pdf-page .entete .conteneur {
 }
 
 .adobe-mini.actif {
-  border-color: #F5C542;
-  color: #F5C542;
+  border-color: #FACC15;
+  color: #FACC15;
   font-weight: 700;
 }
 
@@ -491,7 +491,7 @@ body.pdf-page .entete .conteneur {
   width: 86px;
   height: auto;
   background: #FFFFFF;
-  border-radius: 3px;
+  border-radius: 8px;
   display: block;
 }
 
@@ -524,7 +524,7 @@ body.pdf-page .entete .conteneur {
 .adobe-boite-texte {
   position: absolute;
   border: 1px dashed transparent;
-  border-radius: 2px;
+  border-radius: 8px;
   cursor: text;
   transition: background 0.1s, border-color 0.1s;
 }
@@ -536,8 +536,8 @@ body.pdf-page .entete .conteneur {
 
 .adobe-selection {
   position: absolute;
-  border: 2px dashed #F5C542;
-  background: rgba(245, 197, 66, 0.2);
+  border: 2px dashed #FACC15;
+  background: rgba(250, 204, 21, 0.2);
   pointer-events: none;
 }
 
@@ -550,7 +550,7 @@ body.pdf-page .entete .conteneur {
   padding: 5px 6px;
   border-radius: 8px;
   background: #0B1126;
-  border: 2px solid #F5C542;
+  border: 2px solid #FACC15;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
   line-height: 1.2;
 }
@@ -559,7 +559,7 @@ body.pdf-page .entete .conteneur {
   width: min(320px, 60vw);
   height: 30px;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: #FFFFFF;
   color: #0F172A;

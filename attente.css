@@ -20,8 +20,8 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: 3px solid rgba(245, 197, 66, 0.22);
-  border-top-color: #F5C542;
+  border: 3px solid rgba(250, 204, 21, 0.22);
+  border-top-color: #FACC15;
   animation: attente-tourne .75s linear infinite;
 }
 .bloc-attente[hidden] { display: none !important; }

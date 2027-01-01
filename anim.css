@@ -119,14 +119,14 @@
 }
 .onglets button:hover { color: var(--titre); }
 .onglets button[aria-selected="true"] { color: var(--titre); background: var(--carte-2); border-color: var(--bordure-forte); }
-.onglets button i { position: absolute; left: 16px; right: 16px; bottom: 3px; height: 2px; border-radius: 2px; background: var(--jaune); transform: scaleX(0); transform-origin: left; }
+.onglets button i { position: absolute; left: 16px; right: 16px; bottom: 3px; height: 2px; border-radius: 8px; background: var(--jaune); transform: scaleX(0); transform-origin: left; }
 .onglets button.progresse i { animation: progression 7s linear forwards; }
 @keyframes progression { to { transform: scaleX(1); } }
 
 .demo-fenetre {
   background: var(--carte);
   border: 1px solid var(--bordure-forte);
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: hidden;
 }
 .demo-barre { display: flex; align-items: center; gap: 7px; padding: 12px 18px; border-bottom: 1px solid var(--bordure); }
@@ -148,7 +148,7 @@
   position: relative;
   background: var(--carte-2);
   border: 1px solid var(--bordure);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 14px 44px 14px 16px;
   margin-bottom: 12px;
 }

@@ -38,12 +38,12 @@ body {
 
 .entete {
   background: rgba(18, 34, 76, 0.92) !important;
-  border-bottom: 1px solid rgba(245, 197, 66, 0.24) !important;
+  border-bottom: 1px solid rgba(250, 204, 21, 0.24) !important;
 }
 
 /* =========================================================
    2. MODE CLAIR — PALETTE OFFICIELLE FONDS CLAIRS (ZÉRO NOIR SUR BLEU)
-      Beige #FAF7F0 (#3B2F2F / #14532D) · Blanc #FFFFFF (#111827 / #4B5563 / #1D4ED8)
+      Beige #F5EBDC (#3B2F2F / #14532D) · Blanc #FFFFFF (#111827 / #4B5563 / #1D4ED8)
       Gris clair #F3F4F6 (#111827 / #1E3A8A) · Bleu ciel #BAE6FD (#1E3A8A / #111827)
       Rose pâle #FCE7F3 (#831843) · Jaune #FACC15 (#111827) · Orange #F97316 (#111827)
    ========================================================= */
@@ -54,14 +54,14 @@ html[data-theme="clair"] {
   --carte: #FFFFFF;
   --carte-2: #F3F4F6;
   --surface: #F3F4F6;
-  --bleu-fonce: #F3F4F6;
+  --bleu-fonce: #111827;
   --bleu-marque: #1E3A8A;
   --bleu: #1D4ED8;
   --titre: #111827;
   --texte: #3B2F2F;
   --texte-doux: #4B5563;
   --jaune: #FACC15;
-  --jaune-fonce: #F97316;
+  --jaune-fonce: #FACC15;
   --vert: #14532D;
   --bordure: rgba(30, 58, 138, 0.14);
   --bordure-forte: rgba(30, 58, 138, 0.28);
@@ -93,8 +93,49 @@ html[data-theme="clair"] #admin {
 html[data-theme="clair"] .section-claire {
   background: rgba(243, 244, 246, 0.85) !important;
 }
+/* Étape 2 : Dégradés photo/vidéo (opaque côté texte, transparent côté image ; haut->bas sur téléphone) */
 html[data-theme="clair"] .section-bureau-voile {
-  background: rgba(250, 247, 240, 0.86) !important;
+  background: linear-gradient(
+    90deg,
+    rgba(245, 235, 220, 0.94) 0%,
+    rgba(245, 235, 220, 0.72) 42%,
+    rgba(245, 235, 220, 0.08) 76%,
+    rgba(245, 235, 220, 0) 100%
+  ) !important;
+}
+html[data-theme="clair"] .hero-fondu .parallaxe-img {
+  opacity: 0.72;
+}
+html[data-theme="clair"] .hero-fondu-voile,
+html[data-theme="clair"] .sol-hero .hero-fondu-voile {
+  background: linear-gradient(
+    90deg,
+    rgba(245, 235, 220, 0.94) 0%,
+    rgba(245, 235, 220, 0.68) 48%,
+    rgba(245, 235, 220, 0.12) 100%
+  ) !important;
+}
+@media (max-width: 900px) {
+  html[data-theme="clair"] .section-bureau-voile,
+  html[data-theme="clair"] .hero-fondu-voile,
+  html[data-theme="clair"] .sol-hero .hero-fondu-voile {
+    background: linear-gradient(
+      180deg,
+      rgba(245, 235, 220, 0) 0%,
+      rgba(245, 235, 220, 0.38) 40%,
+      rgba(245, 235, 220, 0.94) 78%
+    ) !important;
+  }
+}
+/* Étape 3 : Marge intérieure 20-32px + coins 16px sur les cartes qui n'avaient pas de padding */
+html[data-theme="clair"] .section-bureau-carte {
+  padding: 28px 32px;
+  border-radius: 16px;
+}
+@media (max-width: 640px) {
+  html[data-theme="clair"] .section-bureau-carte {
+    padding: 20px;
+  }
 }
 
 /* Cartes Blanc #FFFFFF -> texte #111827, #4B5563, bleu #1D4ED8 */
@@ -214,7 +255,7 @@ html[data-theme="clair"] main small,
 html[data-theme="clair"] .boite-adresse,
 html[data-theme="clair"] .solma-carte-txt small,
 html[data-theme="clair"] .solma-kpi span {
-  color: #374151 !important;
+  color: #4B5563 !important;
 }
 html[data-theme="clair"] .surtitre,
 html[data-theme="clair"] .vb-live,
@@ -274,10 +315,10 @@ html[data-theme="clair"] .menu a.actif {
   color: #1E3A8A !important;
 }
 
-/* Messagerie & Boîte Courriel (Beige #FAF7F0 + Blanc #FFFFFF + Gris #F3F4F6 + Bleu ciel #BAE6FD) */
+/* Messagerie & Boîte Courriel (Beige #F5EBDC + Blanc #FFFFFF + Gris #F3F4F6 + Bleu ciel #BAE6FD) */
 html[data-theme="clair"] body.courriel-page,
 html[data-theme="clair"] .boite-app {
-  background: #FAF7F0 !important;
+  background: #F5EBDC !important;
 }
 html[data-theme="clair"] .boite-gauche,
 html[data-theme="clair"] .boite-liste-col,
@@ -355,23 +396,70 @@ html[data-theme="clair"] .pme-onglet.actif,
 html[data-theme="clair"] .admin-nav a.actif {
   background: #FACC15 !important;
   color: #111827 !important;
-  border-color: #F97316 !important;
+  border-color: #FACC15 !important;
 }
 html[data-theme="clair"] .bouton-jaune:hover {
-  background: #F97316 !important;
+  background: #FACC15 !important;
+  border-color: #FACC15 !important;
   color: #111827 !important;
+  filter: brightness(0.95);
+}
+
+/* Bulles d'exemple d'appel (index.html) : fond clair + texte foncé ultra-lisible */
+html[data-theme="clair"] .agent,
+html[data-theme="clair"] .maquette-animee {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(30, 58, 138, 0.14) !important;
+  box-shadow: var(--ombre) !important;
+}
+html[data-theme="clair"] .transcription .bulle {
+  background: #F3F4F6 !important;
+  color: #111827 !important;
+  border: 1px solid rgba(30, 58, 138, 0.12) !important;
+}
+html[data-theme="clair"] .transcription .bulle *,
+html[data-theme="clair"] .transcription .maquette-resume,
+html[data-theme="clair"] .transcription .maquette-resume * {
+  color: #111827 !important;
+}
+html[data-theme="clair"] .transcription .bulle.bulle-ia {
+  background: #BAE6FD !important;
+  border-color: rgba(29, 78, 216, 0.28) !important;
+}
+html[data-theme="clair"] .transcription .bulle.bulle-ia,
+html[data-theme="clair"] .transcription .bulle.bulle-ia * {
+  color: #1E3A8A !important;
+}
+html[data-theme="clair"] .transcription .maquette-resume {
+  background: #BBF7D0 !important;
+  border-color: rgba(20, 83, 45, 0.28) !important;
+  color: #14532D !important;
+}
+/* Ruban saisonnier (Bonne année, etc.) : bleu marine + blanc pur */
+html[data-theme="clair"] .noel-ruban-hero {
+  background: #1E3A8A !important;
+  color: #FFFFFF !important;
+  border-color: #1E3A8A !important;
+}
+/* Bouton assistant flottant : jaune #FACC15 + icône presque noir #111827 */
+.assistant-bulle,
+.assistant-bulle svg,
+html[data-theme="clair"] .assistant-bulle,
+html[data-theme="clair"] .assistant-bulle svg {
+  color: #111827 !important;
+  fill: #111827 !important;
 }
 
 /* Zones volontairement foncées : texte blanc pur garanti */
 html[data-theme="clair"] .pied {
-  background: #111827 !important;
+  background: #0F172A !important;
 }
 html[data-theme="clair"] .pied,
 html[data-theme="clair"] .pied * {
-  color: #F9FAFB !important;
+  color: #FFFFFF !important;
 }
 html[data-theme="clair"] .pied a {
-  color: #FDE047 !important;
+  color: #22D3EE !important;
 }
 html[data-theme="clair"] .bouton-bleu,
 html[data-theme="clair"] .bouton-bleu *,
@@ -379,8 +467,12 @@ html[data-theme="clair"] .bouton-danger,
 html[data-theme="clair"] .bouton-danger *,
 html[data-theme="clair"] .boite-avatar,
 html[data-theme="clair"] .solma-etat,
-html[data-theme="clair"] .bulle,
-html[data-theme="clair"] .bulle *,
+html[data-theme="clair"] #bulle-appel,
+html[data-theme="clair"] #bulle-appel *,
+html[data-theme="clair"] .bulle.grande,
+html[data-theme="clair"] .bulle.grande *,
+html[data-theme="clair"] .bulle.reduite,
+html[data-theme="clair"] .bulle.reduite *,
 html[data-theme="clair"] .groupe-appel,
 html[data-theme="clair"] .groupe-appel *,
 html[data-theme="clair"] .photo-cam-modale,
@@ -389,7 +481,7 @@ html[data-theme="clair"] .allo-tour-bulle,
 html[data-theme="clair"] .allo-tour-bulle *,
 html[data-theme="clair"] .msg-menu-plus,
 html[data-theme="clair"] .msg-menu-plus * {
-  color: #F9FAFB !important;
+  color: #FFFFFF !important;
 }
 html[data-theme="clair"] .bulle .bouton-jaune,
 html[data-theme="clair"] .groupe-appel .bouton-jaune,
@@ -402,8 +494,8 @@ html[data-theme="clair"] .allo-tour-btn-suivant {
 .btn-theme-toggle {
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(245, 197, 66, 0.48);
-  background: rgba(245, 197, 66, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.48);
+  background: rgba(250, 204, 21, 0.14);
   color: #FDE047;
   font-size: 0.76rem;
   font-weight: 700;
@@ -413,7 +505,7 @@ html[data-theme="clair"] .allo-tour-btn-suivant {
 }
 .btn-theme-toggle:hover {
   transform: translateY(-1px);
-  background: rgba(245, 197, 66, 0.24);
+  background: rgba(250, 204, 21, 0.24);
 }
 html[data-theme="clair"] .btn-theme-toggle {
   background: #BAE6FD !important;
@@ -425,7 +517,7 @@ html[data-theme="clair"] .btn-theme-toggle {
 .photo-cam-modale {
   width: min(460px, calc(100vw - 24px));
   padding: 0;
-  border-radius: 18px;
+  border-radius: 16px;
   color: #F8FAFC;
 }
 .photo-cam-boite {
