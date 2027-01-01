@@ -1,53 +1,191 @@
-/* Harmonisation Web Designer Allo Réception : Ivoire Perlé Chaleureux, Or Solaire & Encre Profonde (WCAG AAA) */
+/* Harmonisation Web Designer Allo Réception (2 tons parfaits : Ivoire Chaleureux & Saphir Lumineux) */
 
-/* 1. Mode Saphir lumineux (option secondaire au clic sur 🌙 Saphir) */
+/* =========================================================
+   1. MODE SAPHIR LUMINEUX (option sombre — texte blanc pur sur bleu saphir)
+   ========================================================= */
 :root {
-  --fond: #13224A;
-  --fond-2: #1A2E63;
-  --carte: rgba(25, 43, 92, 0.82);
-  --surface: rgba(30, 52, 108, 0.68);
-  --bordure: rgba(255, 255, 255, 0.16);
+  --fond: #0F172A;
+  --fond-2: #1E293B;
+  --carte: #1E293B;
+  --carte-2: #172554;
+  --surface: rgba(30, 41, 59, 0.86);
+  --bordure: rgba(203, 213, 225, 0.18);
+  --titre: #FFFFFF;
+  --texte: #FFFFFF;
+  --texte-doux: #CBD5E1;
+  --lien: #22D3EE;
+}
+
+html:not([data-theme="clair"]) main a:not(.bouton) {
+  color: #22D3EE;
+}
+html:not([data-theme="clair"]) .bouton-bleu,
+html:not([data-theme="clair"]) .bouton-bleu * {
+  background: #22D3EE;
+  color: #0F172A !important;
+  border-color: #22D3EE;
 }
 
 body {
-  background-color: #13224A;
+  background-color: #0F172A;
+  color: #FFFFFF;
   background-image:
-    radial-gradient(900px 460px at 12% -5%, rgba(245, 197, 66, 0.16), transparent 62%),
-    radial-gradient(820px 440px at 88% 8%, rgba(96, 165, 250, 0.18), transparent 62%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23F5C542' stroke-opacity='0.09' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23FDE047' stroke-opacity='0.18' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(900px 460px at 12% -5%, rgba(253, 224, 71, 0.12), transparent 62%),
+    radial-gradient(820px 440px at 88% 8%, rgba(34, 211, 238, 0.12), transparent 62%);
   background-attachment: fixed;
 }
 
 .entete {
-  background: rgba(18, 34, 76, 0.9) !important;
+  background: rgba(18, 34, 76, 0.92) !important;
   border-bottom: 1px solid rgba(245, 197, 66, 0.24) !important;
 }
 
-/* 2. Mode Chaleureux Ivoire Perlé & Or Solaire (ACTIF PAR DÉFAUT sur les 34 pages — Visiteurs, Équipe, Admin) */
+/* =========================================================
+   2. MODE CLAIR — PALETTE OFFICIELLE FONDS CLAIRS (ZÉRO NOIR SUR BLEU)
+      Beige #FAF7F0 (#3B2F2F / #14532D) · Blanc #FFFFFF (#111827 / #4B5563 / #1D4ED8)
+      Gris clair #F3F4F6 (#111827 / #1E3A8A) · Bleu ciel #BAE6FD (#1E3A8A / #111827)
+      Rose pâle #FCE7F3 (#831843) · Jaune #FACC15 (#111827) · Orange #F97316 (#111827)
+   ========================================================= */
 html[data-theme="clair"] {
-  --fond: #FAF6F0;
-  --fond-2: #FFFFFF;
-  --titre: #111827;
-  --texte: #1F2937;
-  --texte-doux: #4B5563;
-  --jaune: #D98A00;
+  color-scheme: light;
+  --fond: #F5EBDC;
+  --fond-2: #F3F4F6;
   --carte: #FFFFFF;
-  --surface: #F5EFE6;
-  --bordure: rgba(180, 125, 45, 0.22);
-  --bordure-forte: rgba(180, 125, 45, 0.48);
+  --carte-2: #F3F4F6;
+  --surface: #F3F4F6;
+  --bleu-fonce: #F3F4F6;
+  --bleu-marque: #1E3A8A;
+  --bleu: #1D4ED8;
+  --titre: #111827;
+  --texte: #3B2F2F;
+  --texte-doux: #4B5563;
+  --jaune: #FACC15;
+  --jaune-fonce: #F97316;
+  --vert: #14532D;
+  --bordure: rgba(30, 58, 138, 0.14);
+  --bordure-forte: rgba(30, 58, 138, 0.28);
+  --ombre: 0 10px 28px rgba(17, 24, 39, 0.06);
+  --ombre-forte: 0 18px 42px rgba(17, 24, 39, 0.1);
 }
 
 html[data-theme="clair"] body {
-  background-color: #FAF6F0 !important;
-  color: #1F2937 !important;
+  background-color: #F5EBDC !important;
+  color: #3B2F2F !important;
   background-image:
-    radial-gradient(980px 520px at 14% 0%, rgba(245, 185, 66, 0.22), transparent 60%),
-    radial-gradient(860px 480px at 88% 8%, rgba(56, 152, 236, 0.12), transparent 60%),
-    linear-gradient(180deg, #FDF9F2 0%, #F7F1E8 55%, #FAF6F0 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23B47D2D' stroke-opacity='0.12' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E") !important;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%233B2F2F' stroke-opacity='0.14' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(920px 480px at 14% 0%, rgba(186, 230, 253, 0.42), transparent 60%),
+    radial-gradient(840px 460px at 88% 8%, rgba(250, 204, 21, 0.16), transparent 60%) !important;
 }
 
-/* Règle globale anti-texte-invisible : garantit un contraste maximal sur TOUS les éléments */
+/* Conversion de TOUTES les sections et boîtes sombres vers des fonds clairs (élimine tout noir-sur-bleu) */
+html[data-theme="clair"] main > section,
+html[data-theme="clair"] .hero,
+html[data-theme="clair"] .section,
+html[data-theme="clair"] .vb-section,
+html[data-theme="clair"] .sp-section,
+html[data-theme="clair"] .bandeau,
+html[data-theme="clair"] .pme-main,
+html[data-theme="clair"] .pme-app,
+html[data-theme="clair"] #admin {
+  background: transparent !important;
+}
+html[data-theme="clair"] .section-claire {
+  background: rgba(243, 244, 246, 0.85) !important;
+}
+html[data-theme="clair"] .section-bureau-voile {
+  background: rgba(250, 247, 240, 0.86) !important;
+}
+
+/* Cartes Blanc #FFFFFF -> texte #111827, #4B5563, bleu #1D4ED8 */
+html[data-theme="clair"] .carte,
+html[data-theme="clair"] .carte-compte,
+html[data-theme="clair"] .forfait,
+html[data-theme="clair"] .forfait-vedette,
+html[data-theme="clair"] .apercu,
+html[data-theme="clair"] .comparatif,
+html[data-theme="clair"] .faq details,
+html[data-theme="clair"] .vb-carte,
+html[data-theme="clair"] .vb-demo,
+html[data-theme="clair"] .vb-chat,
+html[data-theme="clair"] .vb-action,
+html[data-theme="clair"] .solma-zone,
+html[data-theme="clair"] .solma-scene,
+html[data-theme="clair"] .solma-kpi,
+html[data-theme="clair"] .sp-lecteur,
+html[data-theme="clair"] .sp-ecran,
+html[data-theme="clair"] .sp-carte,
+html[data-theme="clair"] .ec-bandeau,
+html[data-theme="clair"] .ec-kpi,
+html[data-theme="clair"] .ec-col,
+html[data-theme="clair"] .ec-item,
+html[data-theme="clair"] .ec-bulle,
+html[data-theme="clair"] .pme-entete,
+html[data-theme="clair"] .pme-barre,
+html[data-theme="clair"] .pme-carte,
+html[data-theme="clair"] .pme-pipe-carte,
+html[data-theme="clair"] .pme-table,
+html[data-theme="clair"] .tache-ligne,
+html[data-theme="clair"] .taches-onglet-menu,
+html[data-theme="clair"] .taches-ajout-nav,
+html[data-theme="clair"] .tache-menu,
+html[data-theme="clair"] .eq-panneau,
+html[data-theme="clair"] .eq-carte-progression,
+html[data-theme="clair"] .grille-admin .stat,
+html[data-theme="clair"] #admin .stat,
+html[data-theme="clair"] .section-bureau-carte,
+html[data-theme="clair"] .video-carte,
+html[data-theme="clair"] .grille-videos article,
+html[data-theme="clair"] .boite-msg,
+html[data-theme="clair"] .boite-lecture-messages,
+html[data-theme="clair"] .messagerie-cadre,
+html[data-theme="clair"] .messagerie-entete-bloc {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid rgba(30, 58, 138, 0.14) !important;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.06) !important;
+}
+html[data-theme="clair"] .forfait-vedette {
+  border: 2px solid #FACC15 !important;
+  background: #FFFFFF !important;
+}
+/* Gris très clair #F3F4F6 -> texte #111827 & bleu marine #1E3A8A */
+html[data-theme="clair"] .vb-demo-top,
+html[data-theme="clair"] .vb-msg,
+html[data-theme="clair"] .comparatif thead th,
+html[data-theme="clair"] table thead th {
+  background: #F3F4F6 !important;
+  color: #1E3A8A !important;
+}
+html[data-theme="clair"] .solma-carte {
+  background: #F3F4F6 !important;
+  border: 1px solid rgba(30, 58, 138, 0.14) !important;
+}
+/* Bleu ciel #BAE6FD -> texte bleu marine #1E3A8A & presque noir #111827 */
+html[data-theme="clair"] .solma-carte.actif,
+html[data-theme="clair"] .solma-carte:hover {
+  background: #BAE6FD !important;
+  border-color: #1D4ED8 !important;
+}
+html[data-theme="clair"] .solma-carte.actif *,
+html[data-theme="clair"] .solma-carte:hover * {
+  color: #1E3A8A !important;
+}
+/* Rose pâle #FCE7F3 -> texte Bordeaux #831843 & #111827 pour états vides / notices */
+html[data-theme="clair"] .pme-vide,
+html[data-theme="clair"] .ec-vide,
+html[data-theme="clair"] .boite-vide {
+  background: #FCE7F3 !important;
+  border: 1px dashed rgba(131, 24, 67, 0.35) !important;
+  color: #831843 !important;
+}
+html[data-theme="clair"] .pme-vide *,
+html[data-theme="clair"] .ec-vide *,
+html[data-theme="clair"] .boite-vide * {
+  color: #831843 !important;
+}
+
+/* Textes toujours nets et foncés sur fonds clairs (#111827, #3B2F2F, #4B5563, #1D4ED8, #14532D) */
 html[data-theme="clair"] main,
 html[data-theme="clair"] main p,
 html[data-theme="clair"] main li,
@@ -60,7 +198,7 @@ html[data-theme="clair"] main dt,
 html[data-theme="clair"] main summary,
 html[data-theme="clair"] main blockquote,
 html[data-theme="clair"] main figcaption {
-  color: #1F2937 !important;
+  color: #3B2F2F !important;
 }
 html[data-theme="clair"] h1,
 html[data-theme="clair"] h2,
@@ -76,29 +214,54 @@ html[data-theme="clair"] main small,
 html[data-theme="clair"] .boite-adresse,
 html[data-theme="clair"] .solma-carte-txt small,
 html[data-theme="clair"] .solma-kpi span {
-  color: #4B5563 !important;
+  color: #374151 !important;
 }
 html[data-theme="clair"] .surtitre,
 html[data-theme="clair"] .vb-live,
 html[data-theme="clair"] .solma-kpi strong,
 html[data-theme="clair"] main a:not(.bouton) {
-  color: #B45309 !important;
+  color: #1D4ED8 !important;
+}
+html[data-theme="clair"] .badge-ok,
+html[data-theme="clair"] .statut-ok,
+html[data-theme="clair"] .ec-statut-ok,
+html[data-theme="clair"] .solma-point {
+  background: #BBF7D0 !important;
+  color: #14532D !important;
+  border-color: rgba(20, 83, 45, 0.3) !important;
+}
+/* Lavande #EDE9FE -> Violet foncé #5B21B6 & Presque noir #111827 pour étiquettes / rôles */
+html[data-theme="clair"] .etiquette,
+html[data-theme="clair"] .badge,
+html[data-theme="clair"] .tag,
+html[data-theme="clair"] .pme-badge,
+html[data-theme="clair"] .eq-role {
+  background: #EDE9FE !important;
+  color: #5B21B6 !important;
+  border-color: rgba(91, 33, 182, 0.28) !important;
+}
+/* Règles "À éviter" bloquées partout : jamais de blanc sur jaune/orange, ni jaune/gris clair sur blanc */
+.bouton-jaune,
+.bouton-jaune *,
+.bouton-orange,
+.bouton-orange * {
+  color: #111827 !important;
 }
 
-/* En-tête chaleureux & lisible */
+/* En-tête Blanc #FFFFFF -> texte #111827 & bleu #1D4ED8 */
 html[data-theme="clair"] .entete {
-  background: rgba(253, 249, 242, 0.94) !important;
-  border-bottom: 1px solid rgba(180, 125, 45, 0.24) !important;
-  box-shadow: 0 4px 18px rgba(38, 28, 14, 0.06);
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid rgba(30, 58, 138, 0.14) !important;
+  box-shadow: 0 4px 18px rgba(17, 24, 39, 0.06);
 }
 html[data-theme="clair"] .logo {
   color: #111827 !important;
 }
 html[data-theme="clair"] .logo span {
-  color: #B45309 !important;
+  color: #1D4ED8 !important;
 }
 html[data-theme="clair"] .logo .logo-icone {
-  background: #F5C542 !important;
+  background: #FACC15 !important;
   color: #111827 !important;
 }
 html[data-theme="clair"] .menu a,
@@ -107,55 +270,14 @@ html[data-theme="clair"] .menu button:not(.bouton-jaune) {
 }
 html[data-theme="clair"] .menu a:hover,
 html[data-theme="clair"] .menu a.actif {
-  background: rgba(217, 138, 0, 0.14) !important;
-  color: #92400E !important;
+  background: #BAE6FD !important;
+  color: #1E3A8A !important;
 }
 
-/* Cartes, sections, vitrine, Suite PME, Tâches, Équipe, Admin, Espace client */
-html[data-theme="clair"] .carte,
-html[data-theme="clair"] .carte-compte,
-html[data-theme="clair"] .vb-carte,
-html[data-theme="clair"] .vb-demo,
-html[data-theme="clair"] .solma-zone,
-html[data-theme="clair"] .solma-scene,
-html[data-theme="clair"] .pme-carte,
-html[data-theme="clair"] .pme-pipe-carte,
-html[data-theme="clair"] .tache-ligne,
-html[data-theme="clair"] .eq-panneau,
-html[data-theme="clair"] .eq-carte-progression,
-html[data-theme="clair"] .grille-admin .stat,
-html[data-theme="clair"] #admin .stat,
-html[data-theme="clair"] .ec-col,
-html[data-theme="clair"] .section-bureau-carte,
-html[data-theme="clair"] .video-carte,
-html[data-theme="clair"] .grille-videos article {
-  background: #FFFFFF !important;
-  border: 1px solid rgba(180, 125, 45, 0.22) !important;
-  box-shadow: 0 10px 28px rgba(38, 28, 14, 0.07) !important;
-}
-html[data-theme="clair"] .section-claire {
-  background: #F3ECE1 !important;
-}
-html[data-theme="clair"] .solma-carte {
-  background: #FAF6F0 !important;
-  border-color: rgba(180, 125, 45, 0.25) !important;
-}
-html[data-theme="clair"] .solma-carte.actif,
-html[data-theme="clair"] .solma-carte:hover {
-  background: #FEF3C7 !important;
-  border-color: #D97706 !important;
-}
-html[data-theme="clair"] .pme-vide,
-html[data-theme="clair"] .ec-vide,
-html[data-theme="clair"] .boite-vide {
-  background: #FDF8EE !important;
-  border: 1px dashed rgba(180, 125, 45, 0.45) !important;
-}
-
-/* Messagerie & Boîte Courriel en Ivoire Chaleureux */
+/* Messagerie & Boîte Courriel (Beige #FAF7F0 + Blanc #FFFFFF + Gris #F3F4F6 + Bleu ciel #BAE6FD) */
 html[data-theme="clair"] body.courriel-page,
 html[data-theme="clair"] .boite-app {
-  background: #FAF6F0 !important;
+  background: #FAF7F0 !important;
 }
 html[data-theme="clair"] .boite-gauche,
 html[data-theme="clair"] .boite-liste-col,
@@ -163,31 +285,41 @@ html[data-theme="clair"] .boite-lecture-col,
 html[data-theme="clair"] .messagerie-colonne,
 html[data-theme="clair"] .messagerie-fil {
   background: #FFFFFF !important;
-  border-color: rgba(180, 125, 45, 0.2) !important;
+  border-color: rgba(30, 58, 138, 0.14) !important;
 }
 html[data-theme="clair"] .boite-item {
-  background: #FAF6F0 !important;
-  border-color: rgba(180, 125, 45, 0.16) !important;
+  background: #F3F4F6 !important;
+  border-color: rgba(30, 58, 138, 0.12) !important;
 }
 html[data-theme="clair"] .boite-item:hover,
 html[data-theme="clair"] .boite-item.selectionne,
 html[data-theme="clair"] .boite-dossier.actif {
-  background: #FEF3C7 !important;
-  border-color: rgba(217, 119, 6, 0.45) !important;
+  background: #BAE6FD !important;
+  border-color: #1D4ED8 !important;
+}
+html[data-theme="clair"] .boite-item:hover *,
+html[data-theme="clair"] .boite-item.selectionne *,
+html[data-theme="clair"] .boite-dossier.actif * {
+  color: #1E3A8A !important;
 }
 html[data-theme="clair"] .boite-barre-recherche,
 html[data-theme="clair"] .msg-recherche-barre,
 html[data-theme="clair"] .boite-lecture-outils {
-  background: #F5EFE6 !important;
-  border-color: rgba(180, 125, 45, 0.22) !important;
+  background: #F3F4F6 !important;
+  border-color: rgba(30, 58, 138, 0.14) !important;
 }
 html[data-theme="clair"] .messagerie-bulle {
-  background: #F5EFE6 !important;
-  border: 1px solid rgba(180, 125, 45, 0.22) !important;
+  background: #F3F4F6 !important;
+  border: 1px solid rgba(30, 58, 138, 0.14) !important;
+  color: #111827 !important;
 }
 html[data-theme="clair"] .messagerie-bulle.moi {
-  background: #FEF3C7 !important;
-  border-color: rgba(217, 119, 6, 0.42) !important;
+  background: #BAE6FD !important;
+  border-color: rgba(29, 78, 216, 0.35) !important;
+  color: #1E3A8A !important;
+}
+html[data-theme="clair"] .messagerie-bulle.moi * {
+  color: #111827 !important;
 }
 html[data-theme="clair"] .allo-search-pill input,
 html[data-theme="clair"] .boite-barre-recherche input,
@@ -197,13 +329,13 @@ html[data-theme="clair"] select,
 html[data-theme="clair"] textarea {
   background: #FFFFFF !important;
   color: #111827 !important;
-  border: 1px solid rgba(180, 125, 45, 0.35) !important;
+  border: 1px solid rgba(30, 58, 138, 0.24) !important;
 }
 html[data-theme="clair"] ::placeholder {
-  color: #6B7280 !important;
+  color: #4B5563 !important;
 }
 
-/* Boutons, puces et onglets bien nets */
+/* Boutons, puces et onglets (Blanc #FFFFFF, Jaune #FACC15 -> #111827, Orange #F97316 -> #111827) */
 html[data-theme="clair"] .bouton-contour-clair,
 html[data-theme="clair"] .boite-btn-action,
 html[data-theme="clair"] .boite-btn-icone,
@@ -213,7 +345,7 @@ html[data-theme="clair"] .pme-onglet,
 html[data-theme="clair"] .admin-nav a {
   background: #FFFFFF !important;
   color: #111827 !important;
-  border-color: rgba(180, 125, 45, 0.35) !important;
+  border-color: rgba(30, 58, 138, 0.24) !important;
 }
 html[data-theme="clair"] .bouton-jaune,
 html[data-theme="clair"] .bouton-jaune *,
@@ -221,15 +353,21 @@ html[data-theme="clair"] .metier-puce.actif,
 html[data-theme="clair"] .vb-tab.actif,
 html[data-theme="clair"] .pme-onglet.actif,
 html[data-theme="clair"] .admin-nav a.actif {
-  background: #F5C542 !important;
+  background: #FACC15 !important;
   color: #111827 !important;
-  border-color: #D98A00 !important;
+  border-color: #F97316 !important;
+}
+html[data-theme="clair"] .bouton-jaune:hover {
+  background: #F97316 !important;
+  color: #111827 !important;
 }
 
-/* Protection explicite des zones volontairement foncées (pied de page, appels vidéo, modales sombres, avatars) */
+/* Zones volontairement foncées : texte blanc pur garanti */
+html[data-theme="clair"] .pied {
+  background: #111827 !important;
+}
 html[data-theme="clair"] .pied,
 html[data-theme="clair"] .pied * {
-  background-color: #111827;
   color: #F9FAFB !important;
 }
 html[data-theme="clair"] .pied a {
@@ -260,7 +398,7 @@ html[data-theme="clair"] .allo-tour-btn-suivant {
   color: #111827 !important;
 }
 
-/* 3. Bouton discret ☀️ Ciel clair / 🌙 Saphir dans l'en-tête */
+/* 3. Bouton bascule thème dans l'en-tête */
 .btn-theme-toggle {
   padding: 4px 10px;
   border-radius: 999px;
@@ -278,9 +416,9 @@ html[data-theme="clair"] .allo-tour-btn-suivant {
   background: rgba(245, 197, 66, 0.24);
 }
 html[data-theme="clair"] .btn-theme-toggle {
-  background: #FEF3C7 !important;
-  color: #92400E !important;
-  border-color: rgba(217, 119, 6, 0.45) !important;
+  background: #BAE6FD !important;
+  color: #1E3A8A !important;
+  border-color: #1D4ED8 !important;
 }
 
 /* 4. Modale Caméra Photo (messagerie.html) */
