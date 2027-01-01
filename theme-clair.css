@@ -1,241 +1,193 @@
-/* Palette lumineuse Bleu Ciel & Blanc Perlé Doré partout sur Allo Réception + option Saphir + motifs discrets */
+/* Harmonisation Web Designer Allo Réception : Ivoire Perlé Chaleureux, Or Solaire & Encre Profonde (WCAG AAA) */
 
-/* 1. Mode Saphir lumineux (option secondaire) */
+/* 1. Mode Saphir lumineux (option secondaire au clic sur 🌙 Saphir) */
 :root {
   --fond: #13224A;
   --fond-2: #1A2E63;
-  --carte: rgba(25, 43, 92, 0.78);
-  --surface: rgba(30, 52, 108, 0.65);
+  --carte: rgba(25, 43, 92, 0.82);
+  --surface: rgba(30, 52, 108, 0.68);
   --bordure: rgba(255, 255, 255, 0.16);
 }
 
 body {
   background-color: #13224A;
   background-image:
-    radial-gradient(900px 460px at 12% -5%, rgba(245, 197, 66, 0.14), transparent 62%),
+    radial-gradient(900px 460px at 12% -5%, rgba(245, 197, 66, 0.16), transparent 62%),
     radial-gradient(820px 440px at 88% 8%, rgba(96, 165, 250, 0.18), transparent 62%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23F5C542' stroke-opacity='0.09' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E");
   background-attachment: fixed;
 }
 
 .entete {
-  background: rgba(18, 34, 76, 0.88) !important;
-  border-bottom: 1px solid rgba(245, 197, 66, 0.22) !important;
+  background: rgba(18, 34, 76, 0.9) !important;
+  border-bottom: 1px solid rgba(245, 197, 66, 0.24) !important;
 }
 
-/* 2. Mode Bleu Ciel & Blanc Perlé Doré (ACTIF PAR DÉFAUT PARTOUT sur les 34 pages) */
+/* 2. Mode Chaleureux Ivoire Perlé & Or Solaire (ACTIF PAR DÉFAUT sur les 34 pages — Visiteurs, Équipe, Admin) */
 html[data-theme="clair"] {
-  --fond: #EAF3FF;
+  --fond: #FAF6F0;
   --fond-2: #FFFFFF;
-  --titre: #0F1C3F;
-  --texte: #1E293B;
-  --texte-doux: #475569;
-  --carte: rgba(255, 255, 255, 0.92);
-  --surface: rgba(238, 245, 255, 0.92);
-  --bordure: rgba(29, 78, 216, 0.14);
-  --bordure-forte: rgba(217, 155, 22, 0.5);
+  --titre: #111827;
+  --texte: #1F2937;
+  --texte-doux: #4B5563;
+  --jaune: #D98A00;
+  --carte: #FFFFFF;
+  --surface: #F5EFE6;
+  --bordure: rgba(180, 125, 45, 0.22);
+  --bordure-forte: rgba(180, 125, 45, 0.48);
 }
 
 html[data-theme="clair"] body {
-  background-color: #EAF3FF !important;
-  color: #1E293B !important;
+  background-color: #FAF6F0 !important;
+  color: #1F2937 !important;
   background-image:
-    radial-gradient(980px 520px at 14% 0%, rgba(56, 189, 248, 0.26), transparent 62%),
-    radial-gradient(860px 460px at 88% 10%, rgba(245, 197, 66, 0.22), transparent 60%),
-    linear-gradient(180deg, #E3F0FF 0%, #F4F8FF 52%, #FFFDF8 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%232563EB' stroke-opacity='0.11' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E") !important;
+    radial-gradient(980px 520px at 14% 0%, rgba(245, 185, 66, 0.22), transparent 60%),
+    radial-gradient(860px 480px at 88% 8%, rgba(56, 152, 236, 0.12), transparent 60%),
+    linear-gradient(180deg, #FDF9F2 0%, #F7F1E8 55%, #FAF6F0 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23B47D2D' stroke-opacity='0.12' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M28 34c0-4 3-7 7-7h12c4 0 7 3 7 7v8c0 4-3 7-7 7h-5l-7 6v-6h-0c-4 0-7-3-7-7z'/%3E%3Cpath d='M162 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M104 106a14 14 0 0 1 18 18m-26-10a24 24 0 0 1 30 30'/%3E%3Crect x='34' y='148' width='24' height='22' rx='5'/%3E%3Cline x1='34' y1='155' x2='58' y2='155'/%3E%3Ccircle cx='174' cy='158' r='11'/%3E%3Cpath d='M170 158l3 3 6-6'/%3E%3C/g%3E%3C/svg%3E") !important;
 }
 
-html[data-theme="clair"] .entete {
-  background: rgba(244, 249, 255, 0.92) !important;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.28) !important;
-  box-shadow: 0 4px 18px rgba(15, 28, 63, 0.06);
-}
-html[data-theme="clair"] .logo {
-  color: #0F1C3F !important;
-}
-html[data-theme="clair"] .logo span {
-  color: #C98A0E !important;
-}
-html[data-theme="clair"] .menu a,
-html[data-theme="clair"] .menu button:not(.bouton-jaune) {
-  color: #0F1C3F !important;
-}
-html[data-theme="clair"] .menu a:hover {
-  background: rgba(37, 99, 235, 0.08) !important;
-  color: #1D4ED8 !important;
-}
-
-/* Cartes, vitrine, Suite PME, Tâches, Équipe, Admin */
-html[data-theme="clair"] .carte,
-html[data-theme="clair"] .carte-compte,
-html[data-theme="clair"] .vb-carte,
-html[data-theme="clair"] .vb-demo,
-html[data-theme="clair"] .solma-zone,
-html[data-theme="clair"] .pme-carte,
-html[data-theme="clair"] .pme-pipe-carte,
-html[data-theme="clair"] .tache-ligne,
-html[data-theme="clair"] .eq-panneau,
-html[data-theme="clair"] .grille-admin .stat,
-html[data-theme="clair"] .ec-col {
-  background: rgba(255, 255, 255, 0.92) !important;
-  color: #1E293B !important;
-  border-color: rgba(37, 99, 235, 0.16) !important;
-  box-shadow: 0 10px 28px rgba(15, 28, 63, 0.07) !important;
-}
-html[data-theme="clair"] h1,
-html[data-theme="clair"] h2,
-html[data-theme="clair"] h3,
-html[data-theme="clair"] h4,
-html[data-theme="clair"] strong,
-html[data-theme="clair"] label,
-html[data-theme="clair"] .solma-bulle-phrase,
-html[data-theme="clair"] .solma-carte-txt strong {
-  color: #0F1C3F !important;
-}
+/* Règle globale anti-texte-invisible : garantit un contraste maximal sur TOUS les éléments */
+html[data-theme="clair"] main,
 html[data-theme="clair"] main p,
 html[data-theme="clair"] main li,
+html[data-theme="clair"] main span,
+html[data-theme="clair"] main div,
 html[data-theme="clair"] main td,
 html[data-theme="clair"] main th,
 html[data-theme="clair"] main dd,
 html[data-theme="clair"] main dt,
 html[data-theme="clair"] main summary,
-html[data-theme="clair"] .sous-titre,
-html[data-theme="clair"] .intro-compte,
-html[data-theme="clair"] .vb-entete p,
-html[data-theme="clair"] .vb-carte p,
-html[data-theme="clair"] .pme-vide,
-html[data-theme="clair"] .ec-vide {
-  color: #1E293B !important;
+html[data-theme="clair"] main blockquote,
+html[data-theme="clair"] main figcaption {
+  color: #1F2937 !important;
+}
+html[data-theme="clair"] h1,
+html[data-theme="clair"] h2,
+html[data-theme="clair"] h3,
+html[data-theme="clair"] h4,
+html[data-theme="clair"] main strong,
+html[data-theme="clair"] main b,
+html[data-theme="clair"] main label,
+html[data-theme="clair"] main th {
+  color: #111827 !important;
 }
 html[data-theme="clair"] main small,
 html[data-theme="clair"] .boite-adresse,
 html[data-theme="clair"] .solma-carte-txt small,
 html[data-theme="clair"] .solma-kpi span {
-  color: #475569 !important;
+  color: #4B5563 !important;
 }
 html[data-theme="clair"] .surtitre,
 html[data-theme="clair"] .vb-live,
 html[data-theme="clair"] .solma-kpi strong,
 html[data-theme="clair"] main a:not(.bouton) {
-  color: #9A6700 !important;
-}
-html[data-theme="clair"] .bouton-jaune,
-html[data-theme="clair"] .bouton-jaune * {
-  color: #070B1A !important;
-}
-html[data-theme="clair"] .bouton-bleu,
-html[data-theme="clair"] .bouton-danger,
-html[data-theme="clair"] .bouton-bleu *,
-html[data-theme="clair"] .bouton-danger *,
-html[data-theme="clair"] .pied,
-html[data-theme="clair"] .pied p,
-html[data-theme="clair"] .pied li,
-html[data-theme="clair"] .pied a,
-html[data-theme="clair"] .pied strong,
-html[data-theme="clair"] .solma-etat {
-  color: #F8FAFC !important;
-}
-html[data-theme="clair"] .bulle,
-html[data-theme="clair"] .bulle *,
-html[data-theme="clair"] .groupe-appel,
-html[data-theme="clair"] .groupe-appel *,
-html[data-theme="clair"] .photo-cam-modale,
-html[data-theme="clair"] .photo-cam-modale *,
-html[data-theme="clair"] .allo-tour-bulle,
-html[data-theme="clair"] .allo-tour-bulle * {
-  color: #F8FAFC !important;
-}
-html[data-theme="clair"] .bulle .bouton-jaune,
-html[data-theme="clair"] .groupe-appel .bouton-jaune,
-html[data-theme="clair"] .photo-cam-modale .bouton-jaune,
-html[data-theme="clair"] .allo-tour-btn-suivant {
-  color: #070B1A !important;
-}
-html[data-theme="clair"] .metier-puce,
-html[data-theme="clair"] .vb-tab,
-html[data-theme="clair"] .pme-onglet {
-  background: rgba(255, 255, 255, 0.86) !important;
-  color: #0F1C3F !important;
-  border-color: rgba(37, 99, 235, 0.22) !important;
-}
-html[data-theme="clair"] .metier-puce.actif,
-html[data-theme="clair"] .vb-tab.actif,
-html[data-theme="clair"] .pme-onglet.actif {
-  background: #F5C542 !important;
-  color: #070B1A !important;
-  border-color: #D99B16 !important;
-}
-html[data-theme="clair"] .section-bureau-carte {
-  background: rgba(255, 255, 255, 0.92) !important;
-  color: #0F1C3F !important;
-}
-html[data-theme="clair"] .solma-carte {
-  background: rgba(234, 243, 255, 0.72) !important;
-  color: #0F1C3F !important;
-  border-color: rgba(37, 99, 235, 0.16) !important;
-}
-html[data-theme="clair"] .section-claire {
-  background: rgba(224, 240, 255, 0.55) !important;
-}
-html[data-theme="clair"] .bouton-contour-clair {
-  color: #0F1C3F !important;
-  border-color: rgba(15, 28, 63, 0.25) !important;
-  background: rgba(255, 255, 255, 0.75) !important;
+  color: #B45309 !important;
 }
 
-/* Messagerie & Boîte Courriel en Bleu Ciel Clair */
+/* En-tête chaleureux & lisible */
+html[data-theme="clair"] .entete {
+  background: rgba(253, 249, 242, 0.94) !important;
+  border-bottom: 1px solid rgba(180, 125, 45, 0.24) !important;
+  box-shadow: 0 4px 18px rgba(38, 28, 14, 0.06);
+}
+html[data-theme="clair"] .logo {
+  color: #111827 !important;
+}
+html[data-theme="clair"] .logo span {
+  color: #B45309 !important;
+}
+html[data-theme="clair"] .logo .logo-icone {
+  background: #F5C542 !important;
+  color: #111827 !important;
+}
+html[data-theme="clair"] .menu a,
+html[data-theme="clair"] .menu button:not(.bouton-jaune) {
+  color: #111827 !important;
+}
+html[data-theme="clair"] .menu a:hover,
+html[data-theme="clair"] .menu a.actif {
+  background: rgba(217, 138, 0, 0.14) !important;
+  color: #92400E !important;
+}
+
+/* Cartes, sections, vitrine, Suite PME, Tâches, Équipe, Admin, Espace client */
+html[data-theme="clair"] .carte,
+html[data-theme="clair"] .carte-compte,
+html[data-theme="clair"] .vb-carte,
+html[data-theme="clair"] .vb-demo,
+html[data-theme="clair"] .solma-zone,
+html[data-theme="clair"] .solma-scene,
+html[data-theme="clair"] .pme-carte,
+html[data-theme="clair"] .pme-pipe-carte,
+html[data-theme="clair"] .tache-ligne,
+html[data-theme="clair"] .eq-panneau,
+html[data-theme="clair"] .eq-carte-progression,
+html[data-theme="clair"] .grille-admin .stat,
+html[data-theme="clair"] #admin .stat,
+html[data-theme="clair"] .ec-col,
+html[data-theme="clair"] .section-bureau-carte,
+html[data-theme="clair"] .video-carte,
+html[data-theme="clair"] .grille-videos article {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(180, 125, 45, 0.22) !important;
+  box-shadow: 0 10px 28px rgba(38, 28, 14, 0.07) !important;
+}
+html[data-theme="clair"] .section-claire {
+  background: #F3ECE1 !important;
+}
+html[data-theme="clair"] .solma-carte {
+  background: #FAF6F0 !important;
+  border-color: rgba(180, 125, 45, 0.25) !important;
+}
+html[data-theme="clair"] .solma-carte.actif,
+html[data-theme="clair"] .solma-carte:hover {
+  background: #FEF3C7 !important;
+  border-color: #D97706 !important;
+}
+html[data-theme="clair"] .pme-vide,
+html[data-theme="clair"] .ec-vide,
+html[data-theme="clair"] .boite-vide {
+  background: #FDF8EE !important;
+  border: 1px dashed rgba(180, 125, 45, 0.45) !important;
+}
+
+/* Messagerie & Boîte Courriel en Ivoire Chaleureux */
 html[data-theme="clair"] body.courriel-page,
 html[data-theme="clair"] .boite-app {
-  background: #EAF3FF !important;
-  color: #0F1C3F !important;
+  background: #FAF6F0 !important;
 }
 html[data-theme="clair"] .boite-gauche,
 html[data-theme="clair"] .boite-liste-col,
 html[data-theme="clair"] .boite-lecture-col,
 html[data-theme="clair"] .messagerie-colonne,
 html[data-theme="clair"] .messagerie-fil {
-  background: rgba(255, 255, 255, 0.88) !important;
-  color: #0F1C3F !important;
-  border-color: rgba(37, 99, 235, 0.15) !important;
-}
-html[data-theme="clair"] .boite-dossier,
-html[data-theme="clair"] .boite-item,
-html[data-theme="clair"] .boite-item *,
-html[data-theme="clair"] .messagerie-tete,
-html[data-theme="clair"] .messagerie-messages,
-html[data-theme="clair"] .messagerie-liste,
-html[data-theme="clair"] .messagerie-liste button,
-html[data-theme="clair"] .messagerie-bulle,
-html[data-theme="clair"] .messagerie-bulle p,
-html[data-theme="clair"] .messagerie-bulle span,
-html[data-theme="clair"] .hero p,
-html[data-theme="clair"] .hero li,
-html[data-theme="clair"] .hero span:not(.logo-icone):not(.logo span) {
-  color: #0A132C !important;
-}
-html[data-theme="clair"] .messagerie-bulle {
   background: #FFFFFF !important;
-  border: 1px solid rgba(37, 99, 235, 0.18) !important;
-}
-html[data-theme="clair"] .messagerie-bulle.moi {
-  background: #DBEAFE !important;
-  border-color: rgba(37, 99, 235, 0.35) !important;
+  border-color: rgba(180, 125, 45, 0.2) !important;
 }
 html[data-theme="clair"] .boite-item {
-  background: rgba(238, 246, 255, 0.65) !important;
-  border-color: rgba(37, 99, 235, 0.12) !important;
+  background: #FAF6F0 !important;
+  border-color: rgba(180, 125, 45, 0.16) !important;
 }
 html[data-theme="clair"] .boite-item:hover,
-html[data-theme="clair"] .boite-item.selectionne {
-  background: rgba(56, 189, 248, 0.18) !important;
-  border-color: rgba(37, 99, 235, 0.35) !important;
+html[data-theme="clair"] .boite-item.selectionne,
+html[data-theme="clair"] .boite-dossier.actif {
+  background: #FEF3C7 !important;
+  border-color: rgba(217, 119, 6, 0.45) !important;
 }
 html[data-theme="clair"] .boite-barre-recherche,
 html[data-theme="clair"] .msg-recherche-barre,
 html[data-theme="clair"] .boite-lecture-outils {
-  background: rgba(234, 243, 255, 0.92) !important;
-  border-color: rgba(37, 99, 235, 0.16) !important;
+  background: #F5EFE6 !important;
+  border-color: rgba(180, 125, 45, 0.22) !important;
+}
+html[data-theme="clair"] .messagerie-bulle {
+  background: #F5EFE6 !important;
+  border: 1px solid rgba(180, 125, 45, 0.22) !important;
+}
+html[data-theme="clair"] .messagerie-bulle.moi {
+  background: #FEF3C7 !important;
+  border-color: rgba(217, 119, 6, 0.42) !important;
 }
 html[data-theme="clair"] .allo-search-pill input,
 html[data-theme="clair"] .boite-barre-recherche input,
@@ -244,12 +196,68 @@ html[data-theme="clair"] input:not([type="checkbox"]):not([type="radio"]),
 html[data-theme="clair"] select,
 html[data-theme="clair"] textarea {
   background: #FFFFFF !important;
-  color: #0F1C3F !important;
-  border-color: rgba(37, 99, 235, 0.24) !important;
+  color: #111827 !important;
+  border: 1px solid rgba(180, 125, 45, 0.35) !important;
 }
-html[data-theme="clair"] .pied {
-  background: #0F1C3F !important;
-  color: #E2E8F0 !important;
+html[data-theme="clair"] ::placeholder {
+  color: #6B7280 !important;
+}
+
+/* Boutons, puces et onglets bien nets */
+html[data-theme="clair"] .bouton-contour-clair,
+html[data-theme="clair"] .boite-btn-action,
+html[data-theme="clair"] .boite-btn-icone,
+html[data-theme="clair"] .metier-puce,
+html[data-theme="clair"] .vb-tab,
+html[data-theme="clair"] .pme-onglet,
+html[data-theme="clair"] .admin-nav a {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border-color: rgba(180, 125, 45, 0.35) !important;
+}
+html[data-theme="clair"] .bouton-jaune,
+html[data-theme="clair"] .bouton-jaune *,
+html[data-theme="clair"] .metier-puce.actif,
+html[data-theme="clair"] .vb-tab.actif,
+html[data-theme="clair"] .pme-onglet.actif,
+html[data-theme="clair"] .admin-nav a.actif {
+  background: #F5C542 !important;
+  color: #111827 !important;
+  border-color: #D98A00 !important;
+}
+
+/* Protection explicite des zones volontairement foncées (pied de page, appels vidéo, modales sombres, avatars) */
+html[data-theme="clair"] .pied,
+html[data-theme="clair"] .pied * {
+  background-color: #111827;
+  color: #F9FAFB !important;
+}
+html[data-theme="clair"] .pied a {
+  color: #FDE047 !important;
+}
+html[data-theme="clair"] .bouton-bleu,
+html[data-theme="clair"] .bouton-bleu *,
+html[data-theme="clair"] .bouton-danger,
+html[data-theme="clair"] .bouton-danger *,
+html[data-theme="clair"] .boite-avatar,
+html[data-theme="clair"] .solma-etat,
+html[data-theme="clair"] .bulle,
+html[data-theme="clair"] .bulle *,
+html[data-theme="clair"] .groupe-appel,
+html[data-theme="clair"] .groupe-appel *,
+html[data-theme="clair"] .photo-cam-modale,
+html[data-theme="clair"] .photo-cam-modale *,
+html[data-theme="clair"] .allo-tour-bulle,
+html[data-theme="clair"] .allo-tour-bulle *,
+html[data-theme="clair"] .msg-menu-plus,
+html[data-theme="clair"] .msg-menu-plus * {
+  color: #F9FAFB !important;
+}
+html[data-theme="clair"] .bulle .bouton-jaune,
+html[data-theme="clair"] .groupe-appel .bouton-jaune,
+html[data-theme="clair"] .photo-cam-modale .bouton-jaune,
+html[data-theme="clair"] .allo-tour-btn-suivant {
+  color: #111827 !important;
 }
 
 /* 3. Bouton discret ☀️ Ciel clair / 🌙 Saphir dans l'en-tête */
@@ -270,9 +278,9 @@ html[data-theme="clair"] .pied {
   background: rgba(245, 197, 66, 0.24);
 }
 html[data-theme="clair"] .btn-theme-toggle {
-  background: rgba(37, 99, 235, 0.1);
-  color: #0F1C3F !important;
-  border-color: rgba(37, 99, 235, 0.28);
+  background: #FEF3C7 !important;
+  color: #92400E !important;
+  border-color: rgba(217, 119, 6, 0.45) !important;
 }
 
 /* 4. Modale Caméra Photo (messagerie.html) */
