@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
   <link rel="stylesheet" href="espace-client.css?v=1">
+  <link rel="stylesheet" href="espace-inbox.css?v=1">
   <link rel="stylesheet" href="guide-visite.css?v=1">
 </head>
 <body class="espace-client-page" data-page="espace">
@@ -118,6 +119,41 @@
             <h2 style="margin:0 0 6px;font-size:1.2rem">Rendez-vous, carnet de clients, code QR et bouton d'appel</h2>
             <p style="margin:0"><strong>Disponible avec Essentiel.</strong> <a href="forfaits.html">Voir les forfaits</a></p>
           </div>
+
+          <!-- Boîte unifiée des appels 3 colonnes (façon Call Center Inbox Dashboard) -->
+          <section id="bloc-inbox-appels" class="ec-inbox" aria-label="Centre d'appels unifié" hidden>
+            <div class="ec-inbox-haut">
+              <div>
+                <h2 class="ec-inbox-titre">📞 Centre d'appels unifié</h2>
+                <p class="ec-inbox-sous">Tous vos appels, transcriptions, urgences et fiches clients au même endroit.</p>
+                <div class="ec-kpis-mini">
+                  <div class="ec-kpi-m"><span>Appels (7 j)</span><strong id="ec-kpi-7j">0</strong></div>
+                  <div class="ec-kpi-m"><span>RDV pris</span><strong id="ec-kpi-rdv">0</strong></div>
+                  <div class="ec-kpi-m"><span>Urgences</span><strong id="ec-kpi-urg">0</strong></div>
+                  <div class="ec-kpi-m"><span>Réponse 24/7</span><strong>100 %</strong></div>
+                </div>
+              </div>
+              <div class="ec-chart-box">
+                <div class="ec-chart-head"><span>Volume d'appels — 7 derniers jours</span><span>Temps réel</span></div>
+                <div id="ec-chart-bars" class="ec-chart-bars"></div>
+              </div>
+            </div>
+            <div class="ec-grid3">
+              <aside class="ec-col-liste">
+                <div class="ec-filtres">
+                  <input type="search" id="ec-recherche" placeholder="Rechercher un appelant ou motif…">
+                  <div class="ec-pills">
+                    <button type="button" class="ec-pill actif" data-filtre="tous">Tous</button>
+                    <button type="button" class="ec-pill" data-filtre="urg">🔴 Urgences</button>
+                    <button type="button" class="ec-pill" data-filtre="rdv">📅 RDV</button>
+                  </div>
+                </div>
+                <div id="ec-items" class="ec-items"></div>
+              </aside>
+              <div id="ec-col-detail" class="ec-col-detail"></div>
+              <aside id="ec-col-profil" class="ec-col-profil"></aside>
+            </div>
+          </section>
 
           <section id="bloc-crm-natif" class="crm-hub" aria-label="Rendez-vous et carnet de clients">
             <div class="crm-hub-entete">
@@ -359,6 +395,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="qrcode.js?v=1"></script>
   <script src="compte.js?v=64"></script>
+  <script src="espace-inbox.js?v=1"></script>
   <script src="guide-visite.js?v=1"></script>
 </body>
 </html>
