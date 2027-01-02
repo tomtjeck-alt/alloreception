@@ -1092,6 +1092,50 @@ html[data-theme="clair"] body .messagerie-fil-identite #statut-fil {
   color: #475569 !important;
 }
 
+/* 7c. Colonne de gauche messagerie (lisibilité mode clair) */
+html[data-theme="clair"] body .messagerie-item:hover {
+  background: rgba(30, 58, 138, 0.06) !important;
+}
+html[data-theme="clair"] body .messagerie-item.actif {
+  background: rgba(250, 204, 21, 0.18) !important;
+  box-shadow: inset 3px 0 0 #eab308 !important;
+}
+html[data-theme="clair"] body .msg-avatar:not(.msg-avatar-equipe) {
+  color: #ffffff !important;
+}
+html[data-theme="clair"] body .msg-avatar-equipe {
+  background: #eff4ff !important;
+  color: #1e3a8a !important;
+  border-color: rgba(30, 58, 138, 0.18) !important;
+}
+html[data-theme="clair"] body .msg-avatar-statut {
+  background: #94a3b8 !important;
+  border-color: #ffffff !important;
+  box-shadow: none !important;
+}
+html[data-theme="clair"] body .msg-avatar-statut.en-ligne {
+  background: #22c55e !important;
+}
+html[data-theme="clair"] body .messagerie-item .msg-item-nom {
+  color: #0f172a !important;
+}
+html[data-theme="clair"] body .messagerie-item .msg-item-apercu {
+  color: #475569 !important;
+}
+html[data-theme="clair"] body .messagerie-item.non-lu .msg-item-apercu {
+  color: #0f172a !important;
+}
+html[data-theme="clair"] body .messagerie-item .msg-item-heure {
+  color: #64748b !important;
+}
+html[data-theme="clair"] body .messagerie-item.non-lu .msg-item-heure {
+  color: #1e3a8a !important;
+}
+html[data-theme="clair"] body .msg-item-meta .pastille {
+  background: #facc15 !important;
+  color: #0f172a !important;
+}
+
 /* 8. Style : tableau de bord plus net, dans les deux modes */
 .espace-client-page .stat .pastille-statut { align-self: flex-start; width: auto !important; border-radius: 999px; padding: 4px 12px; font-weight: 700; }
 .espace-client-page .stat-val { font-size: 1.9rem; line-height: 1.15; }
