@@ -10,7 +10,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <script src="debut.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=82">
+  <link rel="stylesheet" href="style.css?v=83">
   <link rel="stylesheet" href="etudiants.css?v=1">
   <link rel="stylesheet" href="theme-clair.css?v=26">
 </head>
@@ -44,12 +44,12 @@
             </div>
           </div>
           <div class="etud-ressources">
-            <a href="/" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">🌐 Site public &amp; extraits audio</a>
-            <a href="solution.html#video-promo" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">🎬 Vidéo présentation (50 s)</a>
-            <a href="forfaits.html" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">💳 Forfaits &amp; comparatif ($ CAD)</a>
-            <a href="agence.html" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">🏢 Portail Agence Marque Blanche</a>
-            <a href="securite.html" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">🔒 Fiche Sécurité &amp; Loi 25</a>
-            <a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" class="bouton bouton-contour-clair bouton-petit" download>📱 APK Android</a>
+            <a href="/" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="lien" data-allo-regle="B">Site public &amp; extraits audio</a>
+            <a href="solution.html#video-promo" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="lecture" data-allo-regle="B">Vidéo présentation (50 s)</a>
+            <a href="forfaits.html" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="gestion" data-allo-regle="B">Forfaits &amp; comparatif ($ CAD)</a>
+            <a href="agence.html" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="equipe" data-allo-regle="B">Portail Agence Marque Blanche</a>
+            <a href="securite.html" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="verrou" data-allo-regle="B">Fiche Sécurité &amp; Loi 25</a>
+            <a href="https://github.com/tomtjeck-alt/alloreception/releases/latest/download/AlloReception.apk" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="telecharger" data-allo-regle="B" download>APK Android</a>
           </div>
           <p class="etud-securite-note"><strong>Sécurité &amp; confidentialité :</strong> travaillez uniquement sur les pages publiques et le compte test qui vous sera fourni au lancement. Aucune donnée client réelle ni clé d'API n'est partagée. Les échanges directs avec l'équipe se font via la messagerie <strong>Riipen</strong>.</p>
         </div>
@@ -61,10 +61,10 @@
               <h2 style="margin:0;font-size:1.25rem">Choisissez votre filière</h2>
             </div>
             <div class="crm-onglets" role="tablist" aria-label="Filières Riipen">
-              <button type="button" class="crm-onglet actif" data-filiere="info" role="tab">💻 Informatique</button>
-              <button type="button" class="crm-onglet" data-filiere="mkt" role="tab">📣 Marketing</button>
-              <button type="button" class="crm-onglet" data-filiere="gestion" role="tab">📊 Gestion</button>
-              <button type="button" class="crm-onglet" data-filiere="juridique" role="tab">⚖️ Juridique</button>
+              <button type="button" class="crm-onglet actif" data-filiere="info" role="tab" data-allo-ico="reglages" data-allo-regle="B">Informatique</button>
+              <button type="button" class="crm-onglet" data-filiere="mkt" role="tab" data-allo-ico="partager" data-allo-regle="B">Marketing</button>
+              <button type="button" class="crm-onglet" data-filiere="gestion" role="tab" data-allo-ico="gestion" data-allo-regle="B">Gestion</button>
+              <button type="button" class="crm-onglet" data-filiere="juridique" role="tab" data-allo-ico="pdf" data-allo-regle="B">Juridique</button>
             </div>
           </div>
 
@@ -73,7 +73,7 @@
           <div class="etud-hebdo">
             <p class="mono" style="margin:0 0 6px;color:#93C5FD">Point hebdomadaire (20 min avec Thomas · Inspection · Avancement · Apprentissage)</p>
             <p style="margin:0 0 12px;font-size:.9rem">Cochez vos tâches terminées ci-dessus, puis cliquez sur le bouton pour copier votre bilan prêt à coller dans la messagerie <strong>Riipen</strong> chaque vendredi.</p>
-            <button type="button" id="btn-copier-bilan" class="bouton bouton-jaune bouton-petit">📋 Copier mon bilan hebdomadaire pour Riipen</button>
+            <button type="button" id="btn-copier-bilan" class="bouton bouton-jaune bouton-petit" data-allo-ico="copier" data-allo-regle="B">Copier mon bilan hebdomadaire pour Riipen</button>
             <span id="etat-copie" style="margin-left:10px;color:#7ee2a8;font-size:.88rem" hidden>Bilan copié ✔</span>
           </div>
 
@@ -206,5 +206,6 @@
     })();
   </script>
   <script src="theme-clair.js?v=5"></script>
+  <script src="icones.js?v=1"></script>
 </body>
 </html>
