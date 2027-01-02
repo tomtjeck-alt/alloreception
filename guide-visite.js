@@ -1,71 +1,66 @@
-// Visite guidée interactive avec flèche dorée — fonctionne pour TOUS les profils (Clients, Équipe/Collaborateurs, Administrateur).
+// Visite guidée courte, avec l’élément éclairé — fonctionne pour TOUS les profils (Clients, Équipe/Collaborateurs, Administrateur).
 (function () {
   "use strict";
 
   const PAGE = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   const CLE_LS = "allo_guide_v2_" + PAGE;
 
+  // Trois étapes au plus par page (sauf Tâches), une seule phrase courte par étape, et seulement ce que la page permet de faire.
   const SCENARIOS = {
     "espace-client.html": [
-      { sel: 'a[href="suite-pme.html"]', titre: "Allo Gestion", txt: "Ouvrez votre espace Allo Gestion : clients, devis et factures Canada (TPS/TVQ/TVH), agenda, signatures et demandes." },
-      { sel: 'a[href="installation.html"]', titre: "Mes réglages", txt: "Modifiez les horaires, services, consignes de votre réceptionniste, votre agenda Google et vos transferts d'appels." },
-      { sel: "#bouton-portail", titre: "Abonnement et factures", txt: "Consultez votre forfait actif, vos factures Stripe ou changez de forfait à tout moment." },
-      { sel: "#liste-appels, #tableau", titre: "Vos appels reçus", txt: "Retrouvez ici chaque appel répondu par votre réceptionniste, avec résumé, motif, coordonnées du client et suivi." },
+      { sel: "#liste-appels, #tableau", titre: "Vos appels", txt: "Lisez ici le résumé de chaque appel reçu." },
+      { sel: 'a[href="installation.html"]', titre: "Vos réglages", txt: "Changez vos heures, vos services et vos consignes." },
+      { sel: "#bouton-portail", titre: "Votre forfait", txt: "Voyez vos factures ou changez de forfait." },
     ],
     "installation.html": [
-      { sel: "form, main h1", titre: "Configuration de votre réceptionniste", txt: "Renseignez le nom de votre entreprise, votre métier, vos horaires et vos consignes : votre réceptionniste s'adapte immédiatement." },
-      { sel: 'button[type="submit"]', titre: "Enregistrer", txt: "Cliquez ici après vos modifications pour mettre à jour votre réceptionniste en temps réel." },
+      { sel: "form, main h1", titre: "Votre commerce", txt: "Remplissez vos heures, vos services et vos consignes." },
+      { sel: 'button[type="submit"]', titre: "Enregistrer", txt: "Cliquez ici pour garder vos changements." },
     ],
     "equipe.html": [
-      { sel: 'a[href="suite-pme.html"]', titre: "Allo Gestion", txt: "Accédez aux clients, devis et factures, agenda, signatures et demandes d'Allo Réception." },
-      { sel: 'a[href="outils-pdf.html"]', titre: "Outils PDF", txt: "Convertissez Word/images en PDF, modifiez un PDF, ajoutez des filigranes ou fusionnez des fichiers." },
-      { sel: '#eq-nav a[data-vers="mon-espace"]', titre: "Mon espace", txt: "Consultez vos tâches assignées, votre progression et enregistrez votre avancée du jour." },
-      { sel: '#eq-nav a[data-vers="clients"], #eq-nav a[data-vers="prospects"]', titre: "Clients & Prospects", txt: "Suivez les entreprises clientes et les prospects B2B en cours." },
-      { sel: '#eq-nav a[data-vers="a-realiser"]', titre: "À réaliser", txt: "Consultez la feuille de route et les prochaines priorités de l'équipe." },
+      { sel: '#eq-nav a[data-vers="mon-espace"]', titre: "Mon espace", txt: "Voyez vos tâches et votre progression." },
+      { sel: '#eq-nav a[data-vers="clients"], #eq-nav a[data-vers="prospects"]', titre: "Clients", txt: "Suivez les clients et les prospects." },
+      { sel: '#eq-nav a[data-vers="a-realiser"]', titre: "À réaliser", txt: "Voyez ce qui vient ensuite pour l’équipe." },
     ],
+    // La page Tâches a beaucoup de boutons : une étape par bouton, à la demande du propriétaire.
     "taches.html": [
-      { sel: 'a[href="messagerie.html"]', titre: "Messagerie", txt: "Discutez avec l'équipe et lancez des appels audio/vidéo avec prise de notes automatique." },
-      { sel: 'a[href="courriel.html"]', titre: "Courriel", txt: "Ouvrez votre boîte professionnelle @alloreception.ca pour écrire aux clients et collègues avec pièces jointes." },
-      { sel: 'a[href="suite-pme.html"]', titre: "Allo Gestion", txt: "Gérez les clients, factures, rendez-vous et signatures électroniques." },
-      { sel: "#form-tache, #liste-taches, main h1", titre: "Comment fonctionnent les Tâches ?", txt: "Chaque tâche représente une action précise à accomplir. Ouvrez-la pour lire les instructions, marquer votre avancement et soumettre votre travail pour validation." },
+      { sel: "#btn-nouvelle-tache", titre: "Nouvelle tâche", txt: "Notez un travail à faire et choisissez qui le fait." },
+      { sel: '[data-vue-onglet="resume"]', titre: "Résumé", txt: "L’équipe en un coup d’œil : ce qui est fait et ce qui reste." },
+      { sel: '[data-vue-onglet="liste"]', titre: "Liste", txt: "Toutes les tâches, une par ligne." },
+      { sel: '[data-vue-onglet="tableau"]', titre: "Tableau", txt: "Les tâches en colonnes : à faire, en cours, en revue, approuvées." },
+      { sel: '[data-vue-onglet="backlog"]', titre: "Backlog", txt: "La réserve : les tâches qui attendent leur tour." },
+      { sel: '[data-vue-onglet="sprints"]', titre: "Sprints", txt: "Un sprint, c’est une courte période avec des tâches à finir." },
+      { sel: ".taches-onglet-more-btn", titre: "Plus", txt: "D’autres vues, comme le calendrier et les rapports." },
+      { sel: ".taches-onglet-ajout-btn", titre: "Le bouton +", txt: "Ajoutez une autre vue dans cette barre." },
+      { sel: "#taches-recherche", titre: "Rechercher", txt: "Tapez un nom ou un mot, par exemple « hors liste »." },
     ],
     "messagerie.html": [
-      { sel: 'a[href="courriel.html"]', titre: "Courriel", txt: "Passez directement à votre boîte courriel @alloreception.ca." },
-      { sel: 'a[href="suite-pme.html"]', titre: "Allo Gestion", txt: "Ouvrez vos clients, factures, rendez-vous, signatures et demandes." },
-      { sel: "#btn-appel-audio, #btn-appel-video, .msg-entete-actions", titre: "Appels, Notes auto & Vidéo HD", txt: "Lancez un appel audio ou vidéo : pendant l'appel, cliquez sur « Notes » pour transcrire automatiquement et générer un compte-rendu PDF/Word, ou « Enregistrer » pour filmer en HD." },
-      { sel: "#msg-liste-canaux, #liste-conversations", titre: "Équipes & Conversations", txt: "Choisissez une équipe ou cliquez sur un collègue pour démarrer une discussion directe." },
+      { sel: "#liste-conversations", titre: "Vos discussions", txt: "Choisissez une personne ou un groupe pour écrire." },
+      { sel: "#btn-appel-audio, #btn-appel-video", titre: "Appeler", txt: "Lancez un appel, avec ou sans vidéo." },
     ],
     "courriel.html": [
-      { sel: "#btn-nouveau", titre: "Nouveau message + Pièces jointes", txt: "Cliquez ici pour écrire un courriel depuis votre adresse @alloreception.ca avec votre signature officielle et joindre un fichier." },
-      { sel: ".boite-dossiers, #liste-dossiers", titre: "Dossiers", txt: "Naviguez entre Boîte de réception, Envoyés, Brouillons, Favoris, Archives et Corbeille." },
-      { sel: "#btn-repondre", titre: "Répondre & Transférer", txt: "Répondez directement à un client (les réponses reviennent automatiquement dans ce fil) ou transférez le message." },
-      { sel: 'a[href="suite-pme.html"]', titre: "Allo Gestion", txt: "Ouvrez vos 5 modules (clients, factures, rendez-vous, signatures et demandes)." },
+      { sel: "#btn-nouveau", titre: "Écrire", txt: "Envoyez un courriel avec l’adresse de l’entreprise." },
+      { sel: "#boite-dossiers, #btn-toggle-dossiers", titre: "Vos dossiers", txt: "Retrouvez vos messages reçus, envoyés et archivés." },
+      { sel: "#champ-recherche", titre: "Chercher", txt: "Tapez un nom ou un mot pour trouver un courriel." },
     ],
     "outils-pdf.html": [
-      { sel: '.pdf-onglet[data-mode="word"], .pdf-onglets', titre: "Convertir & Fusionner", txt: "Transformez vos fichiers Word (.docx), images ou textes en PDF, ou fusionnez plusieurs PDF en 100 % privé (dans votre navigateur)." },
-      { sel: '.pdf-onglet[data-mode="editer"]', titre: "Éditeur PDF", txt: "Cliquez sur n'importe quel texte d'un PDF pour le modifier, surligner, masquer, signer ou ajouter un texte avec la police de votre choix." },
-      { sel: '.pdf-onglet[data-mode="filigrane"]', titre: "Filigranes avancés", txt: "Ajoutez des filigranes répétés (1 à 200 fois), à tous les angles et dans toutes les zones de la page." },
-      { sel: 'a[href="suite-pme.html"]', titre: "Allo Gestion", txt: "Accédez aux signatures à distance et aux autres modules d'Allo Gestion." },
+      { sel: '.pdf-onglet[data-onglet="convertir"]', titre: "Créer un PDF", txt: "Partez d’un fichier Word, d’images ou d’un texte." },
+      { sel: '.pdf-onglet[data-onglet="modifier"]', titre: "Signer ou modifier", txt: "Ouvrez un PDF, puis cliquez sur le texte à changer." },
+      { sel: '.pdf-onglet[data-onglet="fusionner"]', titre: "Fusionner", txt: "Réunissez plusieurs PDF en un seul." },
     ],
     "suite-pme.html": [
-      { sel: '.pme-onglet[data-onglet="crm"]', titre: "1/5 · Clients", txt: "Centralisez vos clients et importez en 1 clic les appelants de votre réceptionniste." },
-      { sel: '.pme-onglet[data-onglet="factures"]', titre: "2/5 · Devis & Factures Canada", txt: "Créez devis et factures avec calcul automatique TPS/TVQ (QC) ou TVH (ON) et export PDF en 1 clic." },
-      { sel: '.pme-onglet[data-onglet="agenda"]', titre: "3/5 · Agenda & RDV", txt: "Planifiez vos rendez-vous et exportez-les vers Google Calendar, Outlook ou Apple (.ics)." },
-      { sel: '.pme-onglet[data-onglet="signatures"]', titre: "4/5 · Signatures", txt: "Joignez un contrat PDF : la flèche jaune guide votre client pour signer directement sur le PDF, et les copies certifiées reviennent par courriel." },
-      { sel: '.pme-onglet[data-onglet="tickets"]', titre: "5/5 · Demandes & Urgences", txt: "Suivez les urgences clients par priorité et assignez-les à votre équipe." },
+      { sel: '.pme-onglet[data-onglet="crm"]', titre: "Clients", txt: "Gardez ici les coordonnées de vos clients." },
+      { sel: '.pme-onglet[data-onglet="factures"]', titre: "Factures", txt: "Créez un devis ou une facture, taxes calculées." },
+      { sel: '.pme-onglet[data-onglet="signatures"]', titre: "Signatures", txt: "Envoyez un contrat à signer par courriel." },
     ],
     "admin.html": [
-      { sel: '.admin-nav a[data-vers="pilote"]', titre: "Agent Pilote", txt: "Votre assistant de direction connecté en temps réel aux chiffres d'Allo Réception." },
-      { sel: '.admin-nav a[data-vers="clients"]', titre: "Clients", txt: "Gérez les entreprises inscrites, les numéros de téléphone et les campagnes bonus." },
-      { sel: '.admin-nav a[data-vers="equipe"]', titre: "Équipe", txt: "Ajoutez de nouveaux collaborateurs @alloreception.ca, suivez leurs accès et leurs tâches." },
-      { sel: '.admin-nav a[data-vers="comptes"]', titre: "Comptes à payer", txt: "Suivez vos fournisseurs, dépenses et obligations administratives." },
+      { sel: '.admin-nav a[data-vers="clients"]', titre: "Clients", txt: "Voyez les entreprises inscrites." },
+      { sel: '.admin-nav a[data-vers="equipe"]', titre: "Équipe", txt: "Ajoutez un membre ou gérez ses accès." },
+      { sel: '.admin-nav a[data-vers="comptes"]', titre: "Dépenses", txt: "Suivez ce que l’entreprise doit payer." },
     ],
   };
 
   const etapesPage = SCENARIOS[PAGE];
   if (!etapesPage) return;
-  // Allo Gestion a déjà sa propre visite et son propre bouton
-  if (document.getElementById("btn-guide-pme")) return;
 
   function estVisible(el) {
     if (!el) return false;
@@ -75,81 +70,116 @@
     return r.width > 0 && r.height > 0;
   }
 
-  function trouverEtapesVisibles() {
-    const out = [];
-    for (const et of etapesPage) {
-      const candidats = et.sel.split(",").map((s) => s.trim());
-      let el = null;
-      for (const s of candidats) {
-        const found = document.querySelector(s);
-        if (estVisible(found)) { el = found; break; }
-      }
-      if (el) out.push({ el, titre: et.titre, txt: et.txt });
+  function trouverElement(sel) {
+    for (const s of sel.split(",")) {
+      const el = document.querySelector(s.trim());
+      if (estVisible(el)) return el;
     }
-    return out;
+    return null;
   }
 
+  function trouverEtapesVisibles() {
+    return etapesPage.filter((et) => trouverElement(et.sel));
+  }
+
+  let fermerVisite = null;
   function lancerVisite(forcer) {
     try {
-      if (!forcer && localStorage.getItem(CLE_LS) === "1") return;
+      if (!forcer && (localStorage.getItem(CLE_LS) === "1" || (PAGE === "suite-pme.html" && localStorage.getItem("allo_pme_guide_vu") === "1"))) return;
     } catch (_) {}
-
     const etapes = trouverEtapesVisibles();
     if (!etapes.length) return;
+    if (fermerVisite) fermerVisite();
 
-    document.querySelectorAll(".allo-tour-bulle").forEach((x) => x.remove());
-    document.querySelectorAll(".allo-tour-cible").forEach((x) => x.classList.remove("allo-tour-cible"));
-
+    const avant = document.activeElement;
+    const creer = (nom, classe, parent, texte) => {
+      const el = document.createElement(nom);
+      el.className = classe;
+      if (texte) el.textContent = texte;
+      if (nom === "button") el.type = "button";
+      parent.appendChild(el);
+      return el;
+    };
     let idx = 0;
-    const bulle = document.createElement("div");
-    bulle.className = "allo-tour-bulle";
-    bulle.setAttribute("role", "dialog");
-    bulle.style.visibility = "hidden";
-    document.body.appendChild(bulle);
+    const fond = creer("div", "guide-fond", document.body);
+    const lumiere = creer("div", "guide-lumiere", fond);
+    const carte = creer("div", "guide-carte", fond);
+    carte.setAttribute("role", "dialog");
+    carte.setAttribute("aria-modal", "true");
+    carte.setAttribute("aria-labelledby", "guide-titre");
+    carte.setAttribute("aria-describedby", "guide-texte");
+    const titre = creer("h2", "guide-titre", carte);
+    titre.id = "guide-titre";
+    const texte = creer("p", "guide-texte", carte);
+    texte.id = "guide-texte";
+    const pied = creer("div", "guide-pied", carte);
+    const points = creer("div", "guide-points", pied);
+    const passer = creer("button", "guide-passer", pied, "Fermer");
+    const suivant = creer("button", "guide-suivant", pied);
 
-    function fermer() {
-      document.querySelectorAll(".allo-tour-cible").forEach((x) => x.classList.remove("allo-tour-cible"));
-      bulle.remove();
-      try { localStorage.setItem(CLE_LS, "1"); } catch (_) {}
+    function placer() {
+      // La page peut se redessiner pendant le guide : on retrouve l’élément à chaque fois.
+      const el = etapes[idx] && trouverElement(etapes[idx].sel);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const marge = 6;
+      lumiere.style.left = r.left - marge + "px";
+      lumiere.style.top = r.top - marge + "px";
+      lumiere.style.width = r.width + marge * 2 + "px";
+      lumiere.style.height = Math.min(r.height, window.innerHeight * 0.5) + marge * 2 + "px";
+      const bas = r.top + Math.min(r.height, window.innerHeight * 0.5);
+      const h = carte.offsetHeight;
+      const l = carte.offsetWidth;
+      // Sous l'élément s'il y a la place, sinon au-dessus.
+      const top = bas + 18 + h < window.innerHeight ? bas + 18 : r.top - h - 18;
+      carte.style.top = Math.max(12, Math.min(window.innerHeight - h - 12, top)) + "px";
+      carte.style.left = Math.max(12, Math.min(window.innerWidth - l - 12, r.left + r.width / 2 - l / 2)) + "px";
     }
-
     function afficher() {
-      document.querySelectorAll(".allo-tour-cible").forEach((x) => x.classList.remove("allo-tour-cible"));
       const et = etapes[idx];
-      if (!et || !estVisible(et.el)) { fermer(); return; }
-      et.el.classList.add("allo-tour-cible");
-      et.el.scrollIntoView({ behavior: "smooth", block: "center" });
-
-      setTimeout(() => {
-        const r = et.el.getBoundingClientRect();
-        const w = 325;
-        const left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left));
-        const espaceBas = window.innerHeight - r.bottom;
-        const enHaut = espaceBas < 170 && r.top > 170;
-        const top = enHaut ? Math.max(12, r.top - 155) : Math.min(window.innerHeight - 160, r.bottom + 12);
-        const fx = Math.max(18, Math.min(w - 30, r.left + r.width / 2 - left - 9));
-
-        bulle.style.left = left + "px";
-        bulle.style.top = top + "px";
-        bulle.style.visibility = "";
-        bulle.innerHTML =
-          '<div class="allo-tour-fleche ' + (enHaut ? "bas" : "haut") + '" style="left:' + fx + 'px"></div>' +
-          '<div class="allo-tour-titre">' + et.titre + " (" + (idx + 1) + "/" + etapes.length + ")</div>" +
-          "<div>" + et.txt + "</div>" +
-          '<div class="allo-tour-actions">' +
-          '<button type="button" class="allo-tour-btn-passer">Passer</button>' +
-          '<button type="button" class="allo-tour-btn-suivant">' + (idx === etapes.length - 1 ? "✓ C'est parti !" : "Suivant →") + "</button>" +
-          "</div>";
-
-        bulle.querySelector(".allo-tour-btn-passer").onclick = fermer;
-        bulle.querySelector(".allo-tour-btn-suivant").onclick = () => {
-          idx++;
-          if (idx >= etapes.length) fermer();
-          else afficher();
-        };
-      }, 120);
+      const el = et && trouverElement(et.sel);
+      if (!el) return fermer();
+      titre.textContent = et.titre;
+      texte.textContent = et.txt;
+      suivant.textContent = idx === etapes.length - 1 ? "Terminer" : "Suivant";
+      passer.hidden = idx === etapes.length - 1;
+      points.textContent = idx + 1 + " sur " + etapes.length;
+      el.scrollIntoView({ behavior: "instant", block: "center" });
+      placer();
+      suivant.focus({ preventScroll: true });
     }
-
+    function avancer(pas) {
+      idx = Math.max(0, idx + pas);
+      if (idx >= etapes.length) fermer();
+      else afficher();
+    }
+    function clavier(e) {
+      if (e.key === "Escape") fermer();
+      else if (e.key === "ArrowRight") avancer(1);
+      else if (e.key === "ArrowLeft") avancer(-1);
+      else if (e.key === "Tab") {
+        // Le clavier reste dans la carte tant que le guide est ouvert.
+        e.preventDefault();
+        (document.activeElement === suivant && !passer.hidden ? passer : suivant).focus();
+      } else return;
+      if (e.key === "Escape") e.stopPropagation();
+    }
+    function fermer() {
+      document.removeEventListener("keydown", clavier, true);
+      window.removeEventListener("resize", placer);
+      window.removeEventListener("scroll", placer, true);
+      fond.remove();
+      fermerVisite = null;
+      try { localStorage.setItem(CLE_LS, "1"); } catch (_) {}
+      if (avant && avant.focus) avant.focus({ preventScroll: true });
+    }
+    fermerVisite = fermer;
+    passer.addEventListener("click", fermer);
+    suivant.addEventListener("click", () => avancer(1));
+    fond.addEventListener("click", (e) => { if (e.target === fond) fermer(); });
+    document.addEventListener("keydown", clavier, true);
+    window.addEventListener("resize", placer);
+    window.addEventListener("scroll", placer, true);
     afficher();
   }
 
@@ -161,7 +191,10 @@
   bouton.setAttribute("data-tip", "Guide");
   bouton.addEventListener("click", () => lancerVisite(true));
   const barre = document.getElementById("menu");
-  if (barre) {
+  const boutonExistant = document.getElementById("btn-guide-pme");
+  if (boutonExistant) {
+    boutonExistant.addEventListener("click", () => lancerVisite(true));
+  } else if (barre) {
     bouton.className = "allo-tour-menu";
     barre.appendChild(bouton);
   } else {
