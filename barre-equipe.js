@@ -80,6 +80,8 @@
     document.body.classList.add("barre-equipe-active");
 
     const estSuitePme = PAGE === "suite-pme.html";
+    // suite-pme.js peut avoir déjà affiché les liens de l'équipe avant nous : on garde son choix.
+    const equipeDejaAffichee = !!menu.querySelector("a.lien-equipe:not([hidden])");
     const liensClients = estSuitePme ? [...menu.querySelectorAll("a.lien-client")] : [];
     const btnDeconnexion = document.getElementById("btn-deconnexion");
     const btnGuideExistant = document.getElementById("btn-guide-pme") || menu.querySelector(".allo-tour-menu");
@@ -94,7 +96,7 @@
       const a = document.createElement("a");
       a.href = item.href;
       a.className = "barre-equipe-lien" + (estSuitePme ? " lien-equipe" : "");
-      if (estSuitePme) a.hidden = true;
+      if (estSuitePme) a.hidden = !equipeDejaAffichee;
       if (item.pages.includes(PAGE)) {
         a.classList.add("actif");
         a.setAttribute("aria-current", "page");
