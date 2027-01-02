@@ -385,7 +385,70 @@
     return n;
   }
 
+  const ICO_MODALE = {
+    fermer: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    info: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+    lien: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    agenda: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    copier: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    coche: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+  };
+
+  function piegerFocus(fond, boite, declencheur, surFermer) {
+    const fermer = () => {
+      document.removeEventListener("keydown", surTouche, true);
+      fond.remove();
+      if (surFermer) surFermer();
+      if (declencheur && typeof declencheur.focus === "function" && document.contains(declencheur)) {
+        declencheur.focus();
+      }
+    };
+    const surTouche = (e) => {
+      if (!document.contains(fond)) {
+        document.removeEventListener("keydown", surTouche, true);
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        fermer();
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusables = [...boite.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])')]
+          .filter((el) => el.offsetParent !== null);
+        if (!focusables.length) return;
+        const premier = focusables[0];
+        const dernier = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === premier || !boite.contains(document.activeElement))) {
+          e.preventDefault();
+          dernier.focus();
+        } else if (!e.shiftKey && (document.activeElement === dernier || !boite.contains(document.activeElement))) {
+          e.preventDefault();
+          premier.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", surTouche, true);
+    fond.addEventListener("click", (e) => { if (e.target === fond) fermer(); });
+    return fermer;
+  }
+
+  function creerTeteModale(titreTexte, fermer) {
+    const tete = creer("div", "groupe-modale-tete");
+    const h2 = creer("h2", "", titreTexte);
+    const btnX = document.createElement("button");
+    btnX.type = "button";
+    btnX.className = "bouton appel-btn-rond msg-btn-rond groupe-modale-fermer";
+    btnX.setAttribute("aria-label", "Fermer la fenêtre");
+    btnX.setAttribute("data-tip", "Fermer");
+    btnX.innerHTML = ICO_MODALE.fermer;
+    btnX.addEventListener("click", fermer);
+    tete.append(h2, btnX);
+    return tete;
+  }
+
   function choisir(titre, exclus, prises, confirmer, exterieur) {
+    const declencheur = document.activeElement;
     const ancien = document.getElementById("groupe-choix");
     if (ancien) ancien.remove();
     const places = MAX - prises;
@@ -393,7 +456,9 @@
     fond.id = "groupe-choix";
     const boite = creer("div", "groupe-boite");
     boite.setAttribute("role", "dialog");
+    boite.setAttribute("aria-modal", "true");
     boite.setAttribute("aria-label", titre);
+    const fermer = piegerFocus(fond, boite, declencheur);
     const reste = creer("p", "groupe-reste");
     reste.id = "groupe-reste";
     const alerte = creer("p", "groupe-alerte");
@@ -414,7 +479,7 @@
     if (!libres.length) liste.append(creer("p", "", "Personne d'autre à inviter."));
     const ok = bouton("bouton bouton-jaune bouton-petit", "", () => {
       const ids = cases.filter((c) => c.checked).map((c) => c.value);
-      fond.remove();
+      fermer();
       confirmer(ids);
     });
     ok.id = "groupe-confirmer";
@@ -448,20 +513,28 @@
     });
     tous.id = "groupe-tous";
     tous.hidden = !etudiants.length;
-    const pied = creer("div", "groupe-barre");
-    pied.append(ok, bouton("bouton bouton-contour-clair bouton-petit", "Annuler", () => fond.remove()));
+    const corps = creer("div", "groupe-modale-corps");
+    corps.append(tous, reste, alerte, liste);
+    const pied = creer("div", "groupe-modale-pied");
+    pied.append(ok, bouton("bouton bouton-contour-clair bouton-petit", "Annuler", fermer));
     if (inviteur && exterieur && places > 0) {
-      const b = bouton("bouton bouton-contour-clair bouton-petit", "🔗 Une personne de l'extérieur", () => {
-        fond.remove();
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bouton bouton-contour-clair bouton-petit groupe-btn-ico";
+      b.id = "groupe-exterieur";
+      b.innerHTML = ICO_MODALE.lien + "<span>Une personne de l'extérieur</span>";
+      b.addEventListener("click", () => {
+        fermer();
         exterieur();
       });
-      b.id = "groupe-exterieur";
       pied.append(b);
     }
-    boite.append(creer("h2", "", titre), tous, reste, alerte, liste, pied);
+    boite.append(creerTeteModale(titre, fermer), corps, pied);
     fond.append(boite);
     document.body.append(fond);
     maj();
+    const premier = boite.querySelector("input, button");
+    if (premier) premier.focus();
   }
 
   // Nouvel appel depuis un canal.
@@ -535,37 +608,44 @@
   // Pendant un appel, le lien vaut 5 heures au plus et seulement pour cet appel (règle du serveur).
   function ouvrirInvitation(convId, salonId) {
     if (!inviteur) return;
+    const declencheur = document.activeElement;
     const ancien = document.getElementById("groupe-choix");
     if (ancien) ancien.remove();
     const fond = creer("div", "groupe-choix");
     fond.id = "groupe-choix";
-    const boite = creer("div", "groupe-boite");
+    const boite = creer("div", "groupe-boite groupe-boite-invite");
     boite.setAttribute("role", "dialog");
+    boite.setAttribute("aria-modal", "true");
     boite.setAttribute("aria-label", "Inviter quelqu'un de l'extérieur");
-    const fermer = () => fond.remove();
-    fond.addEventListener("keydown", (e) => e.key === "Escape" && fermer());
+    const fermer = piegerFocus(fond, boite, declencheur);
+
     const champ = (texte, el, aide) => {
       const l = creer("label", "groupe-champ", texte);
       l.append(el);
       if (aide) l.append(creer("small", "", aide));
       return l;
     };
+
     const cNom = creer("input", "");
     cNom.id = "invite-nom";
     cNom.maxLength = 60;
     cNom.autocomplete = "off";
+    cNom.placeholder = "Prénom et nom";
+
     const cCourriel = creer("input", "");
     cCourriel.id = "invite-courriel";
     cCourriel.type = "email";
     cCourriel.maxLength = 200;
     cCourriel.autocomplete = "off";
     cCourriel.placeholder = "exemple@gmail.com";
+
     const cTelephone = creer("input", "");
     cTelephone.id = "invite-telephone";
     cTelephone.type = "tel";
     cTelephone.maxLength = 20;
     cTelephone.autocomplete = "off";
     cTelephone.placeholder = "819 555-1234";
+
     const cDuree = creer("select", "");
     cDuree.id = "invite-duree";
     [[5, "5 heures"], [24, "1 jour"], [168, "7 jours"], [720, "30 jours"]].forEach(([h, t]) => {
@@ -573,9 +653,11 @@
       o.value = h;
       cDuree.append(o);
     });
+
     const cPlanifie = creer("input", "");
     cPlanifie.id = "invite-planifie";
     cPlanifie.type = "datetime-local";
+
     const cDureeRdv = creer("select", "");
     cDureeRdv.id = "invite-duree-rdv";
     [[15, "15 min"], [30, "30 min"], [45, "45 min"], [60, "1 heure"], [90, "1 h 30"], [120, "2 heures"]].forEach(([m, t]) => {
@@ -584,11 +666,13 @@
       if (m === 30) o.selected = true;
       cDureeRdv.append(o);
     });
+
     const cSujet = creer("input", "");
     cSujet.id = "invite-sujet";
     cSujet.maxLength = 80;
     cSujet.autocomplete = "off";
     cSujet.placeholder = "Ex. : Démo Allo Réception, Point projet…";
+
     const etat = creer("p", "groupe-alerte");
     etat.id = "invite-etat";
     etat.setAttribute("role", "status");
@@ -597,16 +681,19 @@
       etat.textContent = t;
       etat.hidden = !t;
     };
+
     const resultat = creer("div", "groupe-lien");
     resultat.id = "invite-resultat";
     resultat.hidden = true;
     const actives = creer("div", "groupe-invitations");
     actives.id = "invite-actives";
 
+    let modePlanifier = false;
+
     const lister = async () => {
       const r = await api({ action: "lien_liste", conversation_id: convId });
       actives.textContent = "";
-      if (!r.invitations.length) return;
+      if (!r.invitations || !r.invitations.length) return;
       actives.append(creer("h3", "", "Invitations actives"));
       r.invitations.forEach((i) => {
         const l = creer("div", "groupe-invitation");
@@ -630,7 +717,7 @@
     const creerLien = async () => {
       montrer("");
       if (cCourriel.value && !cCourriel.checkValidity()) return montrer("Vérifiez l'adresse courriel.");
-      const planifIso = (!salonId && cPlanifie.value) ? new Date(cPlanifie.value).toISOString() : undefined;
+      const planifIso = (!salonId && modePlanifier && cPlanifie.value) ? new Date(cPlanifie.value).toISOString() : undefined;
       bEnvoyer.disabled = true;
       try {
         const r = await api({
@@ -652,16 +739,20 @@
         const texteCopie = r.planifie_le
           ? "Invitation appel vidéo Allo Réception" + (r.sujet ? " — " + r.sujet : "") + "\nDate et heure : " + quand(r.planifie_le) + " (" + r.duree_min + " min)\nRejoindre (aucun compte requis) : " + r.lien
           : r.lien;
-        const copier = bouton("bouton bouton-jaune bouton-petit", r.planifie_le ? "Copier l'invitation" : "Copier le lien", async () => {
+        const copier = document.createElement("button");
+        copier.type = "button";
+        copier.id = "invite-copier";
+        copier.className = "bouton bouton-jaune bouton-petit groupe-btn-ico";
+        copier.innerHTML = ICO_MODALE.copier + "<span>" + (r.planifie_le ? "Copier l'invitation" : "Copier le lien") + "</span>";
+        copier.addEventListener("click", async () => {
           try {
             await navigator.clipboard.writeText(texteCopie);
-            copier.textContent = "✓ Copié";
+            copier.innerHTML = ICO_MODALE.coche + "<span>Copié</span>";
           } catch (_) {
             c.focus();
             montrer("Copiez le lien affiché.");
           }
         });
-        copier.id = "invite-copier";
         const envois = [];
         if (r.courriel_envoye) envois.push("courriel envoyé à " + cCourriel.value.trim());
         if (r.sms_envoye) envois.push("texto envoyé au " + cTelephone.value.trim());
@@ -669,20 +760,33 @@
         if (r.courriel_envoye === false) echecs.push("le courriel");
         if (r.sms_envoye === false) echecs.push("le texto");
         const phrase = envois.length && !echecs.length
-          ? "✓ " + envois.join(" et ") + "."
+          ? envois.join(" et ") + "."
           : echecs.length
-            ? (envois.length ? "✓ " + envois.join(" et ") + ", mais " : "") + echecs.join(" et ") + " n'a pas pu partir. Copiez le lien ci-dessous."
+            ? (envois.length ? envois.join(" et ") + ", mais " : "") + echecs.join(" et ") + " n'a pas pu partir. Copiez le lien ci-dessous."
             : (r.planifie_le ? "Rendez-vous vidéo planifié pour le " + quand(r.planifie_le) + "." : "Lien prêt. Envoyez-le par courriel, texto ou WhatsApp.");
-        const actionsRes = [creer("p", "", phrase), c, copier];
+        const pRes = creer("p", "invite-res-phrase");
+        if (envois.length && !echecs.length) pRes.innerHTML = ICO_MODALE.coche;
+        const spanPh = document.createElement("span");
+        spanPh.textContent = phrase;
+        pRes.appendChild(spanPh);
+
+        const ligneActions = creer("div", "invite-res-actions");
+        ligneActions.append(copier);
         if (r.lien_agenda) {
-          const ag = creer("a", "bouton bouton-contour-clair bouton-petit", "📅 Ajouter à Google Agenda");
+          const ag = document.createElement("a");
+          ag.className = "bouton bouton-contour-clair bouton-petit groupe-btn-ico";
           ag.href = r.lien_agenda;
           ag.target = "_blank";
-          ag.rel = "noopener";
-          actionsRes.push(ag);
+          ag.rel = "noopener noreferrer";
+          ag.innerHTML = ICO_MODALE.agenda + "<span>Ajouter à Google Agenda</span>";
+          ligneActions.append(ag);
         }
-        actionsRes.push(creer("small", "", "Une seule personne, jusqu'au " + quand(r.expire_le) + (salonId ? " ou jusqu'à la fin de l'appel." : ".")));
-        resultat.append(...actionsRes);
+        resultat.append(
+          pRes,
+          c,
+          ligneActions,
+          creer("small", "", "Une seule personne, jusqu'au " + quand(r.expire_le) + (salonId ? " ou jusqu'à la fin de l'appel." : "."))
+        );
         resultat.hidden = false;
         cNom.value = "";
         cCourriel.value = "";
@@ -697,32 +801,111 @@
         bEnvoyer.disabled = false;
       }
     };
+
     const bEnvoyer = bouton("bouton bouton-jaune bouton-petit", "", creerLien);
     bEnvoyer.id = "invite-envoyer";
     const majBouton = () => (bEnvoyer.textContent = (cCourriel.value.trim() || cTelephone.value.trim()) ? "Envoyer l'invitation" : "Créer un lien à copier");
     cCourriel.addEventListener("input", majBouton);
     cTelephone.addEventListener("input", majBouton);
     majBouton();
-    const pied = creer("div", "groupe-barre");
-    pied.append(bEnvoyer, bouton("bouton bouton-contour-clair bouton-petit", "Fermer", fermer));
-    boite.append(
-      creer("h2", "", "Inviter quelqu'un de l'extérieur"),
-      creer("p", "", "La personne entre dans l'appel vidéo avec un lien, sans compte. Vous l'acceptez à l'entrée. Elle ne voit ni les messages ni les fichiers."),
-      champ("Son courriel (facultatif)", cCourriel),
-      champ("Son numéro de téléphone — texto SMS (facultatif)", cTelephone, "Canada / États-Unis (10 chiffres). Jamais enregistré."),
-      champ("Son nom (facultatif)", cNom)
+
+    // Intro courte + petit « i » pour les détails de confidentialité
+    const introLigne = creer("div", "invite-intro");
+    const introTxt = creer("p", "", "La personne entre avec un lien, sans compte. Vous l'acceptez à l'entrée.");
+    const infoEnv = creer("div", "invite-info-env");
+    const btnInfo = document.createElement("button");
+    btnInfo.type = "button";
+    btnInfo.className = "invite-info-btn";
+    btnInfo.setAttribute("aria-label", "Plus d'informations sur la confidentialité");
+    btnInfo.setAttribute("aria-expanded", "false");
+    btnInfo.innerHTML = ICO_MODALE.info;
+    const bulleInfo = creer("div", "invite-info-bulle", "Elle ne voit ni les messages ni les fichiers.");
+    bulleInfo.setAttribute("role", "tooltip");
+    bulleInfo.hidden = true;
+    btnInfo.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const o = bulleInfo.hidden;
+      bulleInfo.hidden = !o;
+      btnInfo.setAttribute("aria-expanded", String(o));
+    });
+    infoEnv.append(btnInfo, bulleInfo);
+    introLigne.append(introTxt, infoEnv);
+
+    const corps = creer("div", "groupe-modale-corps");
+    corps.append(introLigne);
+
+    // Choix Maintenant / Planifier (hors appel en cours)
+    let blocPlanif = null;
+    if (!salonId) {
+      const seg = creer("div", "invite-mode-groupe");
+      seg.setAttribute("role", "group");
+      seg.setAttribute("aria-label", "Moment de l'appel");
+      const btnMaintenant = document.createElement("button");
+      btnMaintenant.type = "button";
+      btnMaintenant.id = "invite-mode-maintenant";
+      btnMaintenant.className = "invite-mode-btn actif";
+      btnMaintenant.setAttribute("aria-pressed", "true");
+      btnMaintenant.textContent = "Maintenant";
+      const btnPlanifier = document.createElement("button");
+      btnPlanifier.type = "button";
+      btnPlanifier.id = "invite-mode-planifier";
+      btnPlanifier.className = "invite-mode-btn";
+      btnPlanifier.setAttribute("aria-pressed", "false");
+      btnPlanifier.textContent = "Planifier";
+
+      const majMode = (planif) => {
+        modePlanifier = planif;
+        btnMaintenant.classList.toggle("actif", !planif);
+        btnMaintenant.setAttribute("aria-pressed", String(!planif));
+        btnPlanifier.classList.toggle("actif", planif);
+        btnPlanifier.setAttribute("aria-pressed", String(planif));
+        if (blocPlanif) blocPlanif.hidden = !planif;
+      };
+      btnMaintenant.addEventListener("click", () => majMode(false));
+      btnPlanifier.addEventListener("click", () => majMode(true));
+      seg.append(btnMaintenant, btnPlanifier);
+      corps.append(seg);
+    }
+
+    const noteFac = creer("p", "invite-note-facultatif", "Tout est facultatif");
+    const grilleContact = creer("div", "invite-grille-2");
+    grilleContact.append(
+      champ("Courriel", cCourriel),
+      champ("Téléphone", cTelephone, "Canada et États-Unis, 10 chiffres. Jamais enregistré.")
     );
-    if (salonId) boite.append(creer("p", "groupe-reste", "Le lien dure 5 heures et s'arrête à la fin de cet appel."));
-    else boite.append(
-      champ("Planifier une date et une heure (facultatif)", cPlanifie, "Laissez vide pour un appel immédiat. Sinon, la date s'ajoute au courriel, au texto et au lien Google Agenda."),
-      champ("Durée prévue du rendez-vous", cDureeRdv),
-      champ("Objet de la rencontre (facultatif)", cSujet),
-      champ("Durée minimale du lien", cDuree, "Prolongée automatiquement si vous planifiez une date plus loin.")
-    );
-    boite.append(etat, pied, resultat, actives);
+    corps.append(noteFac, champ("Nom", cNom), grilleContact);
+
+    if (salonId) {
+      corps.append(creer("p", "groupe-reste", "Le lien dure 5 heures et s'arrête à la fin de cet appel."));
+    } else {
+      blocPlanif = creer("div", "invite-bloc-planif");
+      blocPlanif.id = "invite-bloc-planif";
+      blocPlanif.hidden = true;
+      const grillePlanif = creer("div", "invite-grille-2");
+      grillePlanif.append(
+        champ("Date et heure", cPlanifie),
+        champ("Durée du rendez-vous", cDureeRdv)
+      );
+      blocPlanif.append(grillePlanif, champ("Objet", cSujet));
+      corps.append(blocPlanif);
+
+      const options = document.createElement("details");
+      options.className = "invite-options";
+      const sum = document.createElement("summary");
+      sum.textContent = "Plus d'options";
+      options.append(sum, champ("Durée du lien", cDuree, "Prolongée automatiquement si vous planifiez une date plus loin."));
+      corps.append(options);
+    }
+
+    corps.append(etat, resultat, actives);
+
+    const pied = creer("div", "groupe-modale-pied");
+    pied.append(bEnvoyer);
+
+    boite.append(creerTeteModale("Inviter quelqu'un de l'extérieur", fermer), corps, pied);
     fond.append(boite);
     document.body.append(fond);
-    cCourriel.focus();
+    cNom.focus();
     lister().catch(() => {});
   }
 
