@@ -54,12 +54,99 @@
 /* Micro et « Raccrocher » restent toujours sous la main. */
 .groupe-appel > .groupe-barre { position: sticky; bottom: 0; z-index: 2; padding: 8px 0; background: rgba(10, 16, 38, 0.97); }
 .groupe-fin { margin-left: auto; }
-.groupe-choix { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(4, 7, 19, 0.78); }
+.groupe-choix { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(4, 7, 19, 0.72); backdrop-filter: blur(4px); }
 .groupe-boite {
-  width: min(440px, 100%); max-height: 90vh; overflow: auto; padding: 20px; border-radius: 16px;
-  border: 1px solid rgba(250, 204, 21, 0.35); background: #0f1733; color: #e2e8f0;
+  width: 100%; max-width: min(520px, calc(100vw - 24px)); max-height: min(88dvh, 720px);
+  box-sizing: border-box;
+  display: flex; flex-direction: column; overflow: hidden;
+  padding: 0; border-radius: 18px;
+  border: 1px solid rgba(250, 204, 21, 0.32);
+  background: #0F172A; color: #F1F5F9;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
-.groupe-boite h2 { margin: 0 0 10px; font-size: 1.15rem; }
+.groupe-modale-tete {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+.groupe-modale-tete h2 {
+  margin: 0; font-size: 1.08rem; font-weight: 700; color: #FFFFFF; line-height: 1.3;
+}
+.groupe-modale-corps {
+  flex: 1; overflow-y: auto; padding: 14px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+.groupe-modale-corps::-webkit-scrollbar { width: 6px; }
+.groupe-modale-corps::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 999px; }
+.groupe-modale-pied {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px;
+  padding: 12px 18px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+.groupe-modale-pied #invite-envoyer {
+  width: 100%; min-height: 44px;
+}
+.groupe-btn-ico {
+  display: inline-flex !important; align-items: center; justify-content: center; gap: 7px;
+}
+.invite-intro {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  margin-bottom: 12px;
+}
+.invite-intro p { margin: 0; font-size: 0.88rem; color: #CBD5E1; line-height: 1.45; }
+.invite-info-env { position: relative; flex-shrink: 0; }
+.invite-info-btn {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08); color: #E2E8F0;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; padding: 0;
+}
+.invite-info-btn:hover { background: rgba(250, 204, 21, 0.2); color: #FACC15; }
+.invite-info-bulle {
+  position: absolute; top: calc(100% + 6px); right: 0; width: 220px;
+  padding: 8px 10px; border-radius: 10px; font-size: 0.8rem; line-height: 1.4;
+  background: #1E293B; color: #F8FAFC; border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); z-index: 10;
+}
+.invite-mode-groupe {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+}
+.invite-mode-btn {
+  min-height: 44px; padding: 10px 12px; border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05); color: #CBD5E1;
+  font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.invite-mode-btn:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+.invite-mode-btn.actif {
+  background: rgba(250, 204, 21, 0.2); border-color: #FACC15; color: #FACC15;
+}
+.invite-note-facultatif {
+  margin: 0 0 6px; font-size: 0.78rem; color: #94A3B8;
+}
+.invite-grille-2 {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start;
+}
+.invite-options {
+  margin-top: 8px; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.03);
+}
+.invite-options summary {
+  cursor: pointer; font-size: 0.85rem; font-weight: 600; color: #CBD5E1;
+}
+.invite-res-phrase {
+  display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 700;
+}
+.invite-res-actions {
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+@media (max-width: 600px) {
+  .invite-grille-2 { grid-template-columns: 1fr; gap: 0; }
+  .groupe-boite { max-height: 92dvh; }
+}
 .groupe-reste { margin: 10px 0 6px; font-weight: 700; }
 .groupe-alerte { margin: 0 0 8px; color: #facc15; }
 .groupe-liste { display: grid; gap: 4px; max-height: 45vh; overflow: auto; }
@@ -76,7 +163,7 @@
 .groupe-attentes:empty { display: none; }
 .groupe-lien { display: grid; gap: 8px; margin-top: 14px; padding: 12px; border-radius: 12px; border: 1px solid rgba(250, 204, 21, 0.45); }
 .groupe-lien p { margin: 0; font-weight: 700; }
-.groupe-champ { display: grid; gap: 4px; margin: 10px 0; font-weight: 700; }
+.groupe-champ { display: grid; gap: 4px; margin: 6px 0; font-weight: 600; font-size: 0.86rem; }
 .groupe-champ small, .groupe-lien small { font-weight: 400; opacity: 0.75; }
 .groupe-boite input:not([type="checkbox"]), .groupe-boite select {
   width: 100%; min-height: 42px; padding: 8px 12px; border-radius: 12px;

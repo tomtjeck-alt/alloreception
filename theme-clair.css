@@ -1644,3 +1644,159 @@ html[data-theme="clair"] body .barre-compte-sortir {
 html[data-theme="clair"] body .barre-compte-sortir:hover {
   background: rgba(185, 28, 28, 0.08) !important;
 }
+
+/* Panneau Liens et fichiers (mode clair) */
+html[data-theme="clair"] body .panneau-liens {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-left-color: rgba(30, 58, 138, 0.16) !important;
+  box-shadow: -12px 0 36px rgba(15, 23, 42, 0.14) !important;
+}
+html[data-theme="clair"] body .panneau-liens-entete {
+  border-bottom-color: rgba(30, 58, 138, 0.12) !important;
+}
+html[data-theme="clair"] body .panneau-liens-entete h3 {
+  color: #0F172A !important;
+}
+html[data-theme="clair"] body .panneau-liens-onglet {
+  background: #F1F5F9 !important;
+  color: #475569 !important;
+}
+html[data-theme="clair"] body .panneau-liens-onglet.actif {
+  background: rgba(250, 204, 21, 0.25) !important;
+  color: #0F172A !important;
+  box-shadow: inset 0 -2px 0 #EAB308 !important;
+}
+html[data-theme="clair"] body .panneau-liens-recherche input {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+  border-color: rgba(30, 58, 138, 0.22) !important;
+}
+html[data-theme="clair"] body .panneau-lien-carte,
+html[data-theme="clair"] body .panneau-photo-carte {
+  background: #F8FAFC !important;
+  border-color: rgba(30, 58, 138, 0.14) !important;
+}
+html[data-theme="clair"] body .panneau-lien-hote {
+  color: #0F172A !important;
+}
+html[data-theme="clair"] body .panneau-lien-url {
+  color: #1D4ED8 !important;
+}
+html[data-theme="clair"] body .panneau-lien-meta,
+html[data-theme="clair"] body .panneau-photo-meta,
+html[data-theme="clair"] body .panneau-liens-mois,
+html[data-theme="clair"] body .panneau-liens-vide {
+  color: #475569 !important;
+}
+html[data-theme="clair"] body .panneau-lien-btn {
+  background: #FFFFFF !important;
+  color: #1E3A8A !important;
+  border-color: rgba(30, 58, 138, 0.2) !important;
+}
+html[data-theme="clair"] body .panneau-lien-btn:hover {
+  background: #EFF4FF !important;
+  border-color: #1E3A8A !important;
+}
+html[data-theme="clair"] body .msg-fil-plus-menu {
+  background: #FFFFFF !important;
+  border-color: rgba(30, 58, 138, 0.18) !important;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16) !important;
+}
+html[data-theme="clair"] body .msg-fil-plus-item {
+  color: #0F172A !important;
+}
+html[data-theme="clair"] body .msg-fil-plus-item:hover {
+  background: #EFF4FF !important;
+}
+html[data-theme="clair"] body .msg-resultats-globaux {
+  background: #FFFFFF !important;
+  border-color: rgba(30, 58, 138, 0.18) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1) !important;
+}
+html[data-theme="clair"] body .msg-res-glob-item {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+}
+html[data-theme="clair"] body .msg-res-glob-item:hover {
+  background: #EFF4FF !important;
+}
+html[data-theme="clair"] body .msg-res-glob-haut strong {
+  color: #1E3A8A !important;
+}
+html[data-theme="clair"] body .msg-res-glob-extrait {
+  color: #475569 !important;
+}
+
+/* Fenêtres modales d'invitation & choix de groupe (mode clair) */
+html[data-theme="clair"] body .groupe-choix {
+  background: rgba(15, 23, 42, 0.45) !important;
+}
+html[data-theme="clair"] body .groupe-boite {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: rgba(30, 58, 138, 0.2) !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22) !important;
+}
+html[data-theme="clair"] body .groupe-modale-tete {
+  border-bottom-color: rgba(30, 58, 138, 0.12) !important;
+}
+html[data-theme="clair"] body .groupe-modale-tete h2 {
+  color: #0F172A !important;
+}
+html[data-theme="clair"] body .groupe-modale-pied {
+  border-top-color: rgba(30, 58, 138, 0.12) !important;
+}
+html[data-theme="clair"] body .invite-intro p,
+html[data-theme="clair"] body .invite-note-facultatif,
+html[data-theme="clair"] body .groupe-champ small,
+html[data-theme="clair"] body .groupe-lien small {
+  color: #475569 !important;
+}
+html[data-theme="clair"] body .groupe-champ,
+html[data-theme="clair"] body .groupe-invitations h3,
+html[data-theme="clair"] body .groupe-invitation,
+html[data-theme="clair"] body .groupe-ligne,
+html[data-theme="clair"] body .groupe-reste {
+  color: #0F172A !important;
+}
+html[data-theme="clair"] body .groupe-alerte {
+  color: #B45309 !important;
+}
+html[data-theme="clair"] body .groupe-boite input:not([type="checkbox"]),
+html[data-theme="clair"] body .groupe-boite select {
+  background: #F8FAFC !important;
+  color: #0F172A !important;
+  border-color: rgba(30, 58, 138, 0.25) !important;
+}
+html[data-theme="clair"] body .invite-mode-btn {
+  background: #F1F5F9 !important;
+  color: #334155 !important;
+  border-color: rgba(30, 58, 138, 0.18) !important;
+}
+html[data-theme="clair"] body .invite-mode-btn.actif {
+  background: rgba(250, 204, 21, 0.26) !important;
+  border-color: #EAB308 !important;
+  color: #0F172A !important;
+}
+html[data-theme="clair"] body .invite-info-btn {
+  background: #F1F5F9 !important;
+  color: #1E3A8A !important;
+  border-color: rgba(30, 58, 138, 0.22) !important;
+}
+html[data-theme="clair"] body .invite-info-bulle {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: rgba(30, 58, 138, 0.2) !important;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16) !important;
+}
+html[data-theme="clair"] body .invite-options {
+  background: #F8FAFC !important;
+  border-color: rgba(30, 58, 138, 0.14) !important;
+}
+html[data-theme="clair"] body .invite-options summary {
+  color: #1E3A8A !important;
+}
+html[data-theme="clair"] body .groupe-rappeler {
+  color: #B91C1C !important;
+}
