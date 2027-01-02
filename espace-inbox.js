@@ -178,9 +178,9 @@
     acts.className = "ec-detail-actions";
     if (tel) {
       const bTel = document.createElement("a");
-      bTel.href = "tel:" + tel; bTel.className = "principal"; bTel.textContent = "📞 Rappeler";
+      bTel.href = "tel:" + tel; bTel.className = "principal"; if (window.AlloIcones) window.AlloIcones.definirBouton(bTel, "telephone", "Rappeler", "B"); else bTel.textContent = "Rappeler";
       const bSms = document.createElement("a");
-      bSms.href = "sms:" + tel; bSms.textContent = "💬 SMS";
+      bSms.href = "sms:" + tel; if (window.AlloIcones) window.AlloIcones.definirBouton(bSms, "messagerie", "SMS", "B"); else bSms.textContent = "SMS";
       acts.append(bTel, bSms);
     }
     const bPme = document.createElement("a");
