@@ -678,6 +678,7 @@
 
   function bulleDe(m, suivreBas) {
     const bulle = creer("div", "messagerie-bulle" + (m.auteur_id === moi.user_id ? " moi" : ""));
+    if (m && m.id != null) bulle.dataset.msgId = String(m.id);
     if (m.supprime_le) {
       bulle.classList.add("supprime");
       bulle.appendChild(creer("p", "", "🚫 Message supprimé"));
@@ -1100,6 +1101,14 @@
     if (btnAppelVideo) btnAppelVideo.hidden = false;
     rendreConversations();
     if (window.AlloGroupe) window.AlloGroupe.conversation(id);
+    if (window.AlloLiens) {
+      window.AlloLiens.conversation(id, {
+        sb,
+        nomDe,
+        messages: () => messages,
+        recharger: () => chargerMessages(),
+      });
+    }
     window.AlloBulle.replacer();
     ecouterConversation(id);
     await chargerMessages();
@@ -1241,6 +1250,7 @@
   async function nouveauMessage(m) {
     if (!moi) return;
     if (m && m.conversation_id) derniersMessages.set(m.conversation_id, m);
+    if (window.AlloLiens) window.AlloLiens.majMessage(m);
     if (m.conversation_id === conversationActive && m.auteur_id !== moi.user_id) frappeEl.textContent = "";
     await chargerConversations();
     if (m.auteur_id !== moi.user_id && !ongletActif()) notifier(m);
@@ -2454,6 +2464,45 @@
     if (session && session.access_token) jetonAcces = session.access_token;
     if (evenement === "SIGNED_OUT" && moi) montrerConnexion();
   });
+
+  window.AlloMessagerieRecherche = {
+    async chercherPartout(terme) {
+      if (!moi || !terme) return [];
+      const propre = String(terme).trim().replace(/[%_\\]/g, "");
+      if (propre.length < 2) return [];
+      const rep = await sb
+        .from("messagerie_messages")
+        .select("id, conversation_id, auteur_id, contenu, cree_le")
+        .is("supprime_le", null)
+        .ilike("contenu", "%" + propre + "%")
+        .order("cree_le", { ascending: false })
+        .limit(25);
+      if (rep.error || !Array.isArray(rep.data)) return [];
+      const convParId = new Map(conversations.map((c) => [c.id, c]));
+      return rep.data
+        .filter((m) => convParId.has(m.conversation_id))
+        .map((m) => ({
+          id: m.id,
+          conversation_id: m.conversation_id,
+          titre: titreDe(convParId.get(m.conversation_id)),
+          auteur: nomDe(m.auteur_id),
+          contenu: m.contenu || "",
+          cree_le: m.cree_le || "",
+        }));
+    },
+    async allerAuMessage(convId, msgId) {
+      if (!moi || !convId) return;
+      await ouvrirConversation(convId);
+      const el = document.querySelector('#liste-messages .messagerie-bulle[data-msg-id="' + CSS.escape(String(msgId)) + '"]');
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.remove("msg-surligne");
+        void el.offsetWidth;
+        el.classList.add("msg-surligne");
+        setTimeout(() => el.classList.remove("msg-surligne"), 2200);
+      }
+    },
+  };
 
   demarrer();
 })();
