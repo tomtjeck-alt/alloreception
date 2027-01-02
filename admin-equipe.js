@@ -91,7 +91,7 @@
         const btnAct = document.createElement("button");
         btnAct.type = "button";
         btnAct.className = "bouton bouton-contour-clair bouton-petit";
-        btnAct.textContent = c.actif ? "Actif ✅" : "Désactivé";
+        if (window.AlloIcones && c.actif) window.AlloIcones.definirBouton(btnAct, "coche", "Actif", "B"); else btnAct.textContent = c.actif ? "Actif" : "Désactivé";
         btnAct.addEventListener("click", async () => {
           try {
             await appeler({ action: "admin_maj_collaborateur", id: c.id, actif: !c.actif });
@@ -274,7 +274,7 @@
           const btnVal = document.createElement("button");
           btnVal.type = "button";
           btnVal.className = "bouton bouton-contour-clair bouton-petit";
-          btnVal.textContent = h.valide ? "Validé ✅" : "En attente";
+          if (window.AlloIcones && h.valide) window.AlloIcones.definirBouton(btnVal, "coche", "Validé", "B"); else btnVal.textContent = h.valide ? "Validé" : "En attente";
           btnVal.addEventListener("click", async () => {
             try {
               await appeler({ action: "admin_valider_entree", id: h.id, valide: !h.valide });

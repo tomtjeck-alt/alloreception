@@ -876,7 +876,7 @@
   if (piloteVoixBtn) {
     piloteVoixBtn.addEventListener("click", function () {
       piloteVoixActive = !piloteVoixActive;
-      piloteVoixBtn.textContent = piloteVoixActive ? "🔊 Voix ON" : "🔇 Voix OFF";
+      if (window.AlloIcones) window.AlloIcones.definirBouton(piloteVoixBtn, "cloche", piloteVoixActive ? "Voix ON" : "Voix OFF", "B"); else piloteVoixBtn.textContent = piloteVoixActive ? "Voix ON" : "Voix OFF";
       if (!piloteVoixActive && window.speechSynthesis) window.speechSynthesis.cancel();
     });
   }
@@ -888,8 +888,8 @@
       var reco = new SR();
       reco.lang = "fr-CA";
       reco.interimResults = false;
-      reco.onstart = function () { piloteMicro.textContent = "🔴 Écoute…"; };
-      reco.onend = function () { piloteMicro.textContent = "🎙️ Parler"; };
+      reco.onstart = function () { if (window.AlloIcones) window.AlloIcones.definirBouton(piloteMicro, "micro", "Écoute…", "B"); else piloteMicro.textContent = "Écoute…"; };
+      reco.onend = function () { if (window.AlloIcones) window.AlloIcones.definirBouton(piloteMicro, "micro", "Parler", "B"); else piloteMicro.textContent = "Parler"; };
       reco.onresult = function (ev) {
         var dit = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
         if (dit) envoyerAuPilote(dit);
