@@ -2161,3 +2161,11 @@ html[data-theme="clair"] .tache-piece-telecharger { color: #1E40AF; }
 .taches-charge th:first-child { text-align: left; }
 .taches-charge thead th { font-size: 0.75rem; vertical-align: bottom; }
 .taches-charge td { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* Résumé : les choix d’affichage restent sur une seule ligne ; on glisse de côté si l’écran est étroit */
+.taches-resume { grid-template-columns: minmax(0, 1fr); }
+.taches-tableau-perso { min-width: 0; }
+.taches-tableau-perso h2 { flex: 0 0 100%; margin: 0; }
+.taches-perso-choix { display: flex; flex-wrap: nowrap; gap: 6px 18px; width: 100%; min-width: 0; overflow-x: auto; padding: 4px 2px; }
+.taches-perso-choix .taches-case { flex: 0 0 auto; gap: 6px; margin: 0; white-space: nowrap; font-size: 0.875rem; }
+.taches-perso-choix .taches-case input { margin: 0; flex: 0 0 auto; }

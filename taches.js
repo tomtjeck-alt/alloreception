@@ -4774,6 +4774,9 @@
     const titrePerso = document.createElement("h2");
     titrePerso.textContent = "Personnaliser le tableau";
     perso.appendChild(titrePerso);
+    const choixPerso = document.createElement("div");
+    choixPerso.className = "taches-perso-choix";
+    perso.appendChild(choixPerso);
     const nomsWidgets = {
       compteurs: "Compteurs",
       etat: "Vue d’ensemble de l’état",
@@ -4801,7 +4804,7 @@
       });
       label.appendChild(caseWidget);
       label.appendChild(document.createTextNode(nomsWidgets[id] || id));
-      perso.appendChild(label);
+      choixPerso.appendChild(label);
     });
     zone.appendChild(perso);
 
