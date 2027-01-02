@@ -19,7 +19,7 @@
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
   <script src="debut.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=82">
+  <link rel="stylesheet" href="style.css?v=83">
   <link rel="stylesheet" href="assistant.css?v=20">
   <link rel="stylesheet" href="anim.css?v=18">
   <link rel="stylesheet" href="vitrine-bento.css?v=2">
@@ -431,7 +431,7 @@
 
   <!-- ===== Fenêtre de paiement (style Canva) ===== -->
   <dialog class="paiement" id="paiement" aria-labelledby="paiement-titre">
-    <button type="button" class="paiement-fermer" aria-label="Fermer">✕</button>
+    <button type="button" class="paiement-fermer" data-allo-ico="fermer" data-allo-regle="A" aria-label="Fermer" data-tip="Fermer"></button>
     <div class="paiement-grille">
       <div class="paiement-resume">
         <p class="mono paiement-etiquette">Sans engagement en mensuel · annulable en un clic</p>
@@ -484,7 +484,7 @@
 
   <!-- ===== Inscription au forfait Gratuit (sans carte) ===== -->
   <dialog class="paiement inscription-gratuite" id="inscription-gratuite" aria-labelledby="gratuit-titre">
-    <button type="button" class="paiement-fermer" aria-label="Fermer">✕</button>
+    <button type="button" class="paiement-fermer" data-allo-ico="fermer" data-allo-regle="A" aria-label="Fermer" data-tip="Fermer"></button>
     <div class="inscription-gratuite-corps">
       <p class="mono paiement-etiquette">Forfait Gratuit · sans carte</p>
       <h2 id="gratuit-titre">Commencez gratuitement</h2>
@@ -518,6 +518,7 @@
   </dialog>
 
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="icones.js?v=1"></script>
   <script src="config.js?v=20"></script>
   <script src="script.js?v=50"></script>
   <script src="assistant.js?v=27"></script>

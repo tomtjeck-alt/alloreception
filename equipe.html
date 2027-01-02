@@ -15,7 +15,7 @@
   <script src="debut.js?v=1"></script>
   <link rel="stylesheet" href="style.css?v=83">
   <link rel="stylesheet" href="attente.css?v=2">
-  <link rel="stylesheet" href="equipe.css?v=3">
+  <link rel="stylesheet" href="equipe.css?v=4">
   <link rel="stylesheet" href="guide-visite.css?v=3">
   <link rel="stylesheet" href="liquid-glass.css?v=14">
   <link rel="stylesheet" href="theme-clair.css?v=26">
@@ -196,6 +196,18 @@
               <p class="eq-note-discret">Mon apport = mes points (tâches et contributions approuvées par le fondateur) divisés par le total des points des collaborateurs actifs. Mes points et mon pourcentage sont privés : personne d'autre ne les voit, et je ne vois pas ceux des autres.</p>
               <p class="eq-note-discret">Incorporation prévue au plus tard à 200 clients payants. <strong>Indication seulement, pas un engagement.</strong> La formule finale sera fixée dans l'entente, après relecture juridique. / <em>Indication only, not a commitment. The final formula will be set in the agreement, after legal review.</em></p>
             </div>
+
+            <section id="eq-mes-taches" class="eq-panneau" aria-labelledby="eq-mes-taches-h" hidden>
+              <div class="eq-mes-taches-haut">
+                <h3 id="eq-mes-taches-h">Tout mon travail depuis le début</h3>
+                <label class="eq-mes-taches-champ">Rechercher
+                  <input type="search" id="eq-mes-taches-recherche" autocomplete="off">
+                </label>
+              </div>
+              <p id="eq-mes-taches-etat" class="eq-note-discret" role="status"></p>
+              <ul id="eq-mes-taches-liste" class="eq-mes-taches-liste" tabindex="0" aria-labelledby="eq-mes-taches-h"></ul>
+              <button type="button" id="eq-mes-taches-suite" class="bouton" hidden>Afficher la suite</button>
+            </section>
 
             <div class="eq-grille-travail">
               <div class="eq-panneau">
@@ -464,8 +476,8 @@
   <script src="icones.js?v=1"></script>
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="bilan-taches.js?v=1"></script>
-  <script src="equipe.js?v=16"></script>
+  <script src="bilan-taches.js?v=2"></script>
+  <script src="equipe.js?v=17"></script>
   <script src="guide-visite.js?v=6"></script>
   <script src="theme-clair.js?v=5"></script>
   <script src="barre-equipe.js?v=2"></script>

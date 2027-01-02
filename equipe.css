@@ -518,3 +518,16 @@ body.equipe-page {
     font-size: 0.85rem;
   }
 }
+
+/* Tout le travail du fondateur, le même que dans la page Tâches */
+#eq-mes-taches { margin: 0 0 16px; }
+#eq-mes-taches[hidden] { display: none; }
+.eq-mes-taches-haut { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 16px; }
+.eq-mes-taches-haut h3 { margin: 0; }
+.eq-mes-taches-champ { display: grid; gap: 4px; flex: 0 1 260px; font-size: 0.8125rem; }
+.eq-mes-taches-champ input { width: 100%; min-height: 40px; box-sizing: border-box; }
+.eq-mes-taches-liste { list-style: none; margin: 8px 0; padding: 0; max-height: 420px; overflow-y: auto; }
+.eq-mes-taches-liste li { display: flex; justify-content: space-between; gap: 4px 16px; padding: 10px 4px; border-bottom: 1px solid rgba(148, 163, 184, 0.3); font-size: 0.875rem; }
+.eq-mes-taches-titre { min-width: 0; overflow-wrap: anywhere; }
+.eq-mes-taches-infos { flex: 0 0 auto; opacity: 0.8; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .eq-mes-taches-liste li { flex-direction: column; } .eq-mes-taches-champ { flex-basis: 100%; } }
