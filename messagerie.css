@@ -1214,6 +1214,9 @@ body.messagerie-page .nav .bouton {
   color: #ffffff !important;
   cursor: pointer;
   flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
 }
@@ -1472,6 +1475,18 @@ body.messagerie-page .nav .bouton {
   width: 20px;
   height: 20px;
   display: block;
+}
+.msg-fil-avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.msg-fil-avatar[hidden] {
+  display: none !important;
+}
+.msg-fil-avatar svg {
+  width: 18px;
+  height: 18px;
 }
 .msg-avatar-statut {
   position: absolute;

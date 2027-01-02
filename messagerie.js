@@ -64,6 +64,7 @@
   const listeConversations = $("liste-conversations");
   const listeMessages = $("liste-messages");
   const titreFil = $("titre-fil");
+  const iconeFil = $("icone-fil");
   const statutFil = $("statut-fil");
   const frappeEl = $("frappe");
   const champMessage = $("champ-message");
@@ -204,7 +205,7 @@
 
   function titreDe(conv) {
     if (!conv) return "Conversation";
-    return conv.type === "canal" ? "# " + conv.nom : nomDe(autreMembre(conv));
+    return conv.type === "canal" ? conv.nom : nomDe(autreMembre(conv));
   }
 
   function heure(iso) {
@@ -328,6 +329,10 @@
     listeConversations.textContent = "";
     listeMessages.textContent = "";
     titreFil.textContent = "Choisissez une conversation";
+    if (iconeFil) {
+      iconeFil.hidden = true;
+      iconeFil.innerHTML = "";
+    }
     statutFil.textContent = "";
     frappeEl.textContent = "";
     formEnvoi.hidden = true;
@@ -989,7 +994,17 @@
     listeMessages.textContent = "";
     listeMessages.appendChild(creer("p", "messagerie-vide", "Chargement…"));
     frappeEl.textContent = "";
-    titreFil.textContent = titreDe(conversations.find((c) => c.id === id));
+    const conv = conversations.find((c) => c.id === id);
+    titreFil.textContent = titreDe(conv);
+    if (iconeFil) {
+      if (conv && conv.type === "canal" && window.AlloBulle && window.AlloBulle.iconeSvg) {
+        iconeFil.innerHTML = window.AlloBulle.iconeSvg(iconeEquipeDe(conv.nom));
+        iconeFil.hidden = false;
+      } else {
+        iconeFil.hidden = true;
+        iconeFil.innerHTML = "";
+      }
+    }
     formEnvoi.hidden = false;
     if (btnAppelAudio) btnAppelAudio.hidden = false;
     if (btnAppelVideo) btnAppelVideo.hidden = false;
