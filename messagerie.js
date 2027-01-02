@@ -921,8 +921,29 @@
   }
 
   async function telecharger(m) {
-    const rep = await sb.storage.from("messagerie").download(m.fichier_chemin);
-    if (rep.error) throw new Error("Le fichier n'a pas pu être téléchargé.");
+    // Un PDF s'ouvre dans un nouvel onglet. L'onglet est ouvert au moment du clic, sinon le navigateur le bloque.
+    const estPdf = /\.pdf$/i.test(m.fichier_nom || "");
+    const onglet = estPdf ? window.open("", "_blank") : null;
+    if (onglet) {
+      onglet.opener = null;
+      onglet.document.title = m.fichier_nom;
+      onglet.document.body.textContent = "Ouverture du PDF…";
+    }
+    let rep;
+    try {
+      rep = await sb.storage.from("messagerie").download(m.fichier_chemin);
+    } catch (_) {
+      rep = { error: true };
+    }
+    if (rep.error) {
+      if (onglet) onglet.close();
+      throw new Error("Le fichier n'a pas pu être ouvert. Vérifiez votre connexion, puis réessayez.");
+    }
+    if (onglet && !onglet.closed) {
+      onglet.location.replace(URL.createObjectURL(new Blob([rep.data], { type: "application/pdf" })));
+      return;
+    }
+    afficher(msgEtat, "« " + m.fichier_nom + " » est téléchargé. Il est dans le dossier Téléchargements de votre appareil.", false);
     const url = URL.createObjectURL(rep.data);
     const lien = creer("a");
     lien.href = url;
