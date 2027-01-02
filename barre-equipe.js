@@ -42,6 +42,8 @@
   function lireIdentite() {
     let nom = "";
     let courriel = "";
+    let poste = "";
+    let role = "";
     const msgNom = document.getElementById("msg-nom");
     if (msgNom && msgNom.textContent) {
       const t = msgNom.textContent.replace(/^Bonjour\s+/i, "").trim();
@@ -52,24 +54,47 @@
       const m = msgMeta.textContent.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
       if (m) courriel = m[0];
     }
-    if (!courriel) {
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.includes("auth-token")) {
-            const raw = JSON.parse(localStorage.getItem(k) || "{}");
-            const u = raw && (raw.user || (raw.currentSession && raw.currentSession.user));
-            if (u && u.email) courriel = u.email;
-            if (!nom && u && u.user_metadata && u.user_metadata.nom_affiche) nom = u.user_metadata.nom_affiche;
-          }
-        }
-      } catch (_) {}
+    const eqMeta = document.getElementById("eq-meta") || document.getElementById("taches-meta");
+    if (eqMeta && eqMeta.textContent) {
+      const parts = eqMeta.textContent.split("·").map((s) => s.trim()).filter(Boolean);
+      const pMail = parts.find((s) => s.includes("@"));
+      if (!courriel && pMail) courriel = pMail;
+      const pPoste = parts.find((s) => !s.includes("@") && !/connecté|en ligne|tâche/i.test(s));
+      if (pPoste) poste = pPoste;
     }
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.includes("auth-token")) {
+          const raw = JSON.parse(localStorage.getItem(k) || "{}");
+          const u = raw && (raw.user || (raw.currentSession && raw.currentSession.user));
+          if (!courriel && u && u.email) courriel = u.email;
+          const md = (u && u.user_metadata) || {};
+          if (!nom && md.nom_affiche) nom = md.nom_affiche;
+          if (!poste && (md.poste || md.titre || md.fonction)) poste = md.poste || md.titre || md.fonction;
+          if (!role && md.role) role = String(md.role).toLowerCase();
+        }
+      }
+    } catch (_) {}
     if (!nom && courriel) {
       const base = courriel.split("@")[0].replace(/[._-]+/g, " ");
       nom = base.charAt(0).toUpperCase() + base.slice(1);
     }
-    return { nom: nom || "Mon compte", courriel: courriel || "", initiale: (nom || courriel || "C").trim().charAt(0).toUpperCase() || "C" };
+    const estEquipe = /@alloreception\.ca$/i.test(courriel) && role !== "etudiant" && role !== "invite";
+    const statut = estEquipe ? "Allo Réception" : "Invité";
+    if (!poste) {
+      if (role === "admin" || role === "fondateur") poste = "Administration";
+      else if (role === "etudiant") poste = "Étudiant invité";
+      else poste = estEquipe ? "Membre de l'équipe" : "Compte invité";
+    }
+    return {
+      nom: nom || "Mon compte",
+      courriel: courriel || "",
+      poste,
+      statut,
+      estEquipe,
+      initiale: (nom || courriel || "C").trim().charAt(0).toUpperCase() || "C",
+    };
   }
 
   function initialiser() {
@@ -163,6 +188,13 @@
 
     const infoNom = document.createElement("strong");
     infoNom.className = "barre-compte-nom";
+    const infoBadges = document.createElement("div");
+    infoBadges.className = "barre-compte-badges";
+    const infoStatut = document.createElement("span");
+    infoStatut.className = "barre-compte-statut";
+    const infoPoste = document.createElement("span");
+    infoPoste.className = "barre-compte-poste";
+    infoBadges.append(infoStatut, infoPoste);
     const infoMail = document.createElement("span");
     infoMail.className = "barre-compte-mail";
     const sep = document.createElement("hr");
@@ -178,7 +210,7 @@
       if (btnDeconnexion) btnDeconnexion.click();
     });
 
-    menuCompte.append(infoNom, infoMail, sep, btnSortir);
+    menuCompte.append(infoNom, infoBadges, infoMail, sep, btnSortir);
     enveloppeCompte.append(btnCompte, menuCompte);
     blocOutils.appendChild(enveloppeCompte);
 
@@ -214,9 +246,12 @@
       const id = lireIdentite();
       btnCompte.textContent = id.initiale;
       infoNom.textContent = id.nom;
+      infoStatut.textContent = id.statut;
+      infoStatut.className = "barre-compte-statut " + (id.estEquipe ? "est-equipe" : "est-invite");
+      infoPoste.textContent = id.poste;
       infoMail.textContent = id.courriel;
       infoMail.hidden = !id.courriel;
-      btnCompte.setAttribute("aria-label", "Compte : " + id.nom);
+      btnCompte.setAttribute("aria-label", "Compte : " + id.nom + " — " + id.poste + " (" + id.statut + ")");
     }
     majCompte();
     if (btnDeconnexion) {

@@ -4214,6 +4214,37 @@ body.barre-equipe-active .logo {
   color: #FFFFFF;
   word-break: break-word;
 }
+.barre-compte-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 4px;
+}
+.barre-compte-statut {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.barre-compte-statut.est-equipe {
+  background: rgba(250, 204, 21, 0.2);
+  color: #FACC15;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+}
+.barre-compte-statut.est-invite {
+  background: rgba(148, 163, 184, 0.2);
+  color: #CBD5E1;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+.barre-compte-poste {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #E2E8F0;
+}
 .barre-compte-mail {
   font-size: 0.8rem;
   color: #CBD5E1;
@@ -4348,8 +4379,16 @@ body.barre-equipe-active .logo {
   align-items: center;
   justify-content: center;
   gap: 7px;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  max-width: 100%;
   user-select: none;
   -webkit-user-select: none;
+}
+.allo-btn-avec-ico .allo-btn-txt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .allo-btn-ico {
   position: relative;
