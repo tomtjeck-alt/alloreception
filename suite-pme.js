@@ -110,22 +110,30 @@
       const btns = document.createElement("div");
       btns.className = "pme-btns";
       const bFac = document.createElement("button");
-      bFac.type = "button"; bFac.textContent = "🧾 Devis/Facture";
+      bFac.type = "button";
+      if (window.AlloIcones) window.AlloIcones.definirBouton(bFac, "pdf", "Devis/Facture", "B");
+      else bFac.textContent = "Devis/Facture";
       bFac.onclick = () => {
         $("fac-client-nom").value = c.nom;
         $("fac-client-courriel").value = c.courriel || "";
         activerOnglet("factures");
       };
       const bRdv = document.createElement("button");
-      bRdv.type = "button"; bRdv.textContent = "📅 RDV";
+      bRdv.type = "button";
+      if (window.AlloIcones) window.AlloIcones.definirBouton(bRdv, "agenda", "RDV", "B");
+      else bRdv.textContent = "RDV";
       bRdv.onclick = () => {
         $("rdv-client").value = c.nom;
         $("rdv-tel").value = c.telephone || "";
         activerOnglet("agenda");
       };
       const bSup = document.createElement("button");
-      bSup.type = "button"; bSup.textContent = "🗑️";
+      bSup.type = "button";
+      bSup.className = "allo-btn-danger";
+      if (window.AlloIcones) window.AlloIcones.definirBouton(bSup, "supprimer", "Supprimer ce client", "A");
+      else bSup.textContent = "Supprimer";
       bSup.onclick = async () => {
+        if (!window.confirm("Supprimer définitivement le client « " + c.nom + " » ?")) return;
         await sb.from("pme_clients").delete().eq("id", c.id);
         etat.clients = etat.clients.filter((x) => x.id !== c.id);
         majKpis(); dessinerCrm();
@@ -232,11 +240,17 @@
         majKpis(); dessinerFactures();
       };
       const bPdf = document.createElement("button");
-      bPdf.type = "button"; bPdf.textContent = "📄 PDF";
+      bPdf.type = "button";
+      if (window.AlloIcones) window.AlloIcones.definirBouton(bPdf, "imprimer", "Imprimer en PDF", "A");
+      else bPdf.textContent = "PDF";
       bPdf.onclick = () => imprimerFacturePdf(f);
       const bSup = document.createElement("button");
-      bSup.type = "button"; bSup.textContent = "🗑️";
+      bSup.type = "button";
+      bSup.className = "allo-btn-danger";
+      if (window.AlloIcones) window.AlloIcones.definirBouton(bSup, "supprimer", "Supprimer cette facture", "A");
+      else bSup.textContent = "Supprimer";
       bSup.onclick = async () => {
+        if (!window.confirm("Supprimer définitivement ce devis ou cette facture ?")) return;
         await sb.from("pme_factures").delete().eq("id", f.id);
         etat.factures = etat.factures.filter((x) => x.id !== f.id);
         majKpis(); dessinerFactures();
@@ -285,18 +299,26 @@
       const btns = document.createElement("div");
       btns.className = "pme-btns";
       const bIcs = document.createElement("button");
-      bIcs.type = "button"; bIcs.textContent = "📅 .ics";
+      bIcs.type = "button";
+      if (window.AlloIcones) window.AlloIcones.definirBouton(bIcs, "telecharger", "Exporter .ics", "B");
+      else bIcs.textContent = ".ics";
       bIcs.onclick = () => telechargerIcs(r);
       const bOk = document.createElement("button");
-      bOk.type = "button"; bOk.textContent = "✓ Terminé";
+      bOk.type = "button";
+      if (window.AlloIcones) window.AlloIcones.definirBouton(bOk, "coche", "Terminé", "B");
+      else bOk.textContent = "Terminé";
       bOk.onclick = async () => {
         r.statut = "termine";
         await sb.from("pme_rendez_vous").update({ statut: "termine" }).eq("id", r.id);
         majKpis(); dessinerAgenda();
       };
       const bSup = document.createElement("button");
-      bSup.type = "button"; bSup.textContent = "🗑️";
+      bSup.type = "button";
+      bSup.className = "allo-btn-danger";
+      if (window.AlloIcones) window.AlloIcones.definirBouton(bSup, "supprimer", "Supprimer ce rendez-vous", "A");
+      else bSup.textContent = "Supprimer";
       bSup.onclick = async () => {
+        if (!window.confirm("Supprimer définitivement ce rendez-vous ?")) return;
         await sb.from("pme_rendez_vous").delete().eq("id", r.id);
         etat.rdvs = etat.rdvs.filter((x) => x.id !== r.id);
         majKpis(); dessinerAgenda();
@@ -366,32 +388,47 @@
       if (s.statut === "en_attente" && s.signataire_courriel) {
         const bMail = document.createElement("button");
         bMail.type = "button";
-        bMail.textContent = s.courriel_envoye_le ? "✉️ Renvoyer" : "✉️ Envoyer";
+        const libMail = s.courriel_envoye_le ? "Renvoyer" : "Envoyer";
+        if (window.AlloIcones) window.AlloIcones.definirBouton(bMail, "envoyer", libMail, "B");
+        else bMail.textContent = libMail;
         bMail.onclick = async () => {
-          bMail.disabled = true; bMail.textContent = "Envoi…";
+          bMail.disabled = true;
+          if (window.AlloIcones) window.AlloIcones.definirBouton(bMail, "envoyer", "Envoi…", "B");
+          else bMail.textContent = "Envoi…";
           const ok = await envoyerInvitationSignature(s.id);
           if (ok) {
             s.courriel_envoye_le = new Date().toISOString();
             statutMsg("Invitation à signer envoyée par courriel à " + s.signataire_courriel + " !", "ok");
             dessinerSignatures();
           } else {
-            bMail.disabled = false; bMail.textContent = "✉️ Envoyer";
+            bMail.disabled = false;
+            if (window.AlloIcones) window.AlloIcones.definirBouton(bMail, "envoyer", "Envoyer", "B");
+            else bMail.textContent = "Envoyer";
           }
         };
         btns.appendChild(bMail);
       }
       const bCopy = document.createElement("button");
-      bCopy.type = "button"; bCopy.textContent = "🔗 Copier";
+      bCopy.type = "button";
+      if (window.AlloIcones) window.AlloIcones.definirBouton(bCopy, "copier", "Copier le lien", "A");
+      else bCopy.textContent = "Copier";
       bCopy.onclick = async () => {
         await navigator.clipboard.writeText(lien).catch(() => {});
         statutMsg("Lien de signature copié : " + lien, "ok");
       };
       const bOpen = document.createElement("button");
-      bOpen.type = "button"; bOpen.textContent = s.statut === "signe" ? "📄 PDF signé" : "👁️ Ouvrir";
+      bOpen.type = "button";
+      const libOpen = s.statut === "signe" ? "PDF signé" : "Ouvrir";
+      if (window.AlloIcones) window.AlloIcones.definirBouton(bOpen, s.statut === "signe" ? "pdf" : "lien", libOpen, "B");
+      else bOpen.textContent = libOpen;
       bOpen.onclick = () => window.open(lien, "_blank", "noopener");
       const bSup = document.createElement("button");
-      bSup.type = "button"; bSup.textContent = "🗑️";
+      bSup.type = "button";
+      bSup.className = "allo-btn-danger";
+      if (window.AlloIcones) window.AlloIcones.definirBouton(bSup, "supprimer", "Supprimer cette signature", "A");
+      else bSup.textContent = "Supprimer";
       bSup.onclick = async () => {
+        if (!window.confirm("Supprimer définitivement cette demande de signature ?")) return;
         await sb.from("pme_signatures").delete().eq("id", s.id);
         etat.signatures = etat.signatures.filter((x) => x.id !== s.id);
         dessinerSignatures();
@@ -443,8 +480,12 @@
         majKpis(); dessinerTickets();
       };
       const bSup = document.createElement("button");
-      bSup.type = "button"; bSup.textContent = "🗑️";
+      bSup.type = "button";
+      bSup.className = "allo-btn-danger";
+      if (window.AlloIcones) window.AlloIcones.definirBouton(bSup, "supprimer", "Supprimer ce ticket", "A");
+      else bSup.textContent = "Supprimer";
       bSup.onclick = async () => {
+        if (!window.confirm("Supprimer définitivement ce ticket ?")) return;
         await sb.from("pme_tickets").delete().eq("id", tk.id);
         etat.tickets = etat.tickets.filter((x) => x.id !== tk.id);
         majKpis(); dessinerTickets();
