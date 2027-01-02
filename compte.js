@@ -234,6 +234,21 @@
         }
       } catch (e) {}
     }
+    // Administration : le code de vérification est obligatoire. Sans code, on l'active avant d'entrer.
+    async function activerCodeAdmin() {
+      montrerCarteConnexion();
+      formC.hidden = true;
+      message("L'administration demande un code de vérification. Activez-le maintenant.", "info");
+      var f = await sb.auth.mfa.listFactors();
+      var inacheves = ((f.data && f.data.all) || []).filter(function (x) { return x.factor_type === "totp" && x.status !== "verified"; });
+      for (var i = 0; i < inacheves.length; i++) await sb.auth.mfa.unenroll({ factorId: inacheves[i].id });
+      var r = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Allo Réception" });
+      if (r.error) return message("Le code QR n'a pas pu être préparé. Rechargez la page et réessayez.", "erreur");
+      enrolementConnexionId = r.data.id;
+      document.getElementById("c-qr-2fa").src = r.data.totp.qr_code;
+      document.getElementById("c-secret-2fa").textContent = r.data.totp.secret;
+      form2faCfg.hidden = false;
+    }
     async function continuerApresMotDePasse() {
       var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
       if (aal.data && aal.data.currentLevel === "aal2") {
@@ -246,6 +261,7 @@
         message("Entrez le code à 6 chiffres de votre application d'authentification.", "info");
         return;
       }
+      if (retour === "admin.html" && form2faCfg && aal.data && aal.data.nextLevel === "aal1") return activerCodeAdmin();
       // 2FA facultative (activable dans Espace client) : accès direct sans bloquer le client
       location.replace(retour);
     }

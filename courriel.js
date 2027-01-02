@@ -197,6 +197,27 @@
     return av;
   }
 
+  // Écrit le texte d'un courriel et rend cliquables les adresses http(s). Rien n'est interprété comme du HTML.
+  function ecrireAvecLiens(el, texte) {
+    el.textContent = "";
+    String(texte || "").split(/(https?:\/\/[^\s<>"']+)/i).forEach((bout, i) => {
+      if (i % 2 === 0) { if (bout) el.appendChild(document.createTextNode(bout)); return; }
+      const fin = (bout.match(/[.,;:!?»)\]]+$/) || [""])[0];
+      let adresse = fin ? bout.slice(0, -fin.length) : bout;
+      let reste = fin;
+      if (reste.startsWith(")") && adresse.includes("(")) { adresse += ")"; reste = reste.slice(1); }
+      const a = document.createElement("a");
+      a.className = "boite-lien";
+      a.href = adresse;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.title = adresse;
+      a.textContent = adresse.length > 70 ? adresse.slice(0, 67) + "…" : adresse;
+      el.appendChild(a);
+      if (reste) el.appendChild(document.createTextNode(reste));
+    });
+  }
+
   function separerSignature(texte) {
     const t = String(texte || "");
     const idx = t.search(/\n--\s*\n/);
@@ -377,14 +398,14 @@
       const { corps, signature } = separerSignature(msg.texte);
       const p = document.createElement("p");
       p.className = "boite-carte-texte";
-      p.textContent = corps || msg.texte || "";
+      ecrireAvecLiens(p, corps || msg.texte || "");
 
       carte.appendChild(meta);
       carte.appendChild(p);
       if (signature) {
         const sigDiv = document.createElement("div");
         sigDiv.className = "boite-carte-sig";
-        sigDiv.textContent = signature;
+        ecrireAvecLiens(sigDiv, signature);
         carte.appendChild(sigDiv);
       }
       lectureMessages.appendChild(carte);

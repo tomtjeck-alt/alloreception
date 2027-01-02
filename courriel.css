@@ -627,3 +627,7 @@ body.courriel-page .entete .conteneur {
     display: inline-block;
   }
 }
+
+.boite-lien { color: #1d4ed8; text-decoration: underline; overflow-wrap: anywhere; }
+.boite-lien:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+html[data-theme="saphir"] .boite-lien, html:not([data-theme="clair"]) .boite-lien { color: #93c5fd; }

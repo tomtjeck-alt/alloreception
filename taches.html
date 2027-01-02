@@ -15,7 +15,7 @@
   <script src="debut.js?v=1"></script>
   <link rel="stylesheet" href="style.css?v=83">
   <link rel="stylesheet" href="attente.css?v=2">
-  <link rel="stylesheet" href="taches.css?v=45">
+  <link rel="stylesheet" href="taches.css?v=46">
   <link rel="stylesheet" href="guide-visite.css?v=2">
   <link rel="stylesheet" href="liquid-glass.css?v=14">
   <link rel="stylesheet" href="theme-clair.css?v=25">
@@ -176,14 +176,8 @@
 
           <form id="form-creer-membre" class="taches-form formulaire" hidden>
             <h2 style="margin-top:0">Ajouter un membre</h2>
-            <p class="taches-meta" id="membre-aide-ordre">
-              Ordre prévu : le fondateur crée d’abord chaque collaborateur autorisé et lui donne le droit de créer des comptes.
-              Ensuite seulement, ces collaborateurs utilisent cet écran pour ajouter les étudiants et les travailleurs.
-            </p>
-            <p class="taches-meta">
-              Le rôle de base reste distinct du droit de création. Un étudiant garde le rôle lecteur ou membre.
-              Un travailleur garde le rôle membre. La case ci-dessous ajoute seulement le droit de créer des sous-comptes.
-            </p>
+            <p class="taches-meta" id="membre-aide-ordre">Ajoutez les collaborateurs, les étudiants et les invités, comme les enseignants.</p>
+            <p class="taches-meta" id="membre-aide-cofondateur" hidden>Vous seul voyez l’option « Cofondateur ». Pour enlever ce titre à quelqu’un, ajoutez-le de nouveau comme collaborateur.</p>
             <label>Type de compte
               <select name="type" id="membre-type">
                 <option value="collaborateur">Collaborateur autorisé</option>
@@ -212,6 +206,10 @@
               Peut créer des comptes étudiant et travailleur
             </label>
             <button type="submit" class="bouton bouton-bleu bouton-petit">Créer le compte</button>
+            <div id="membres-bloc" hidden>
+              <h3>Retirer un membre</h3>
+              <ul id="membres-liste" class="membres-liste"></ul>
+            </div>
           </form>
         </div>
 
@@ -222,7 +220,7 @@
   <script src="icones.js?v=1"></script>
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="taches.js?v=51"></script>
+  <script src="taches.js?v=53"></script>
   <script src="guide-visite.js?v=5"></script>
   <script src="theme-clair.js?v=5"></script>
   <script src="barre-equipe.js?v=2"></script>

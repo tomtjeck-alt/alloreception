@@ -729,13 +729,13 @@
     ];
     if (r === "fondateur" || r === "admin") return tous.slice();
     if (r === "plateforme") {
-      return ["lire", "modifier_tache", "creer_tache", "assigner", "commenter", "joindre", "saisir_temps", "voir_rapports", "configurer_flux", "gerer_automatisations", "gerer_integrations"];
+      return ["lire", "modifier_tache", "creer_tache", "assigner", "commenter", "joindre", "saisir_temps", "voir_rapports", "configurer_flux", "gerer_automatisations", "gerer_integrations", "approuver"];
     }
     if (r === "administration") {
       return ["lire", "modifier_tache", "creer_tache", "assigner", "approuver", "commenter", "joindre", "saisir_temps", "voir_rapports", "gerer_roles"];
     }
     if (r === "contenu") {
-      return ["lire", "modifier_tache", "creer_tache", "commenter", "joindre", "saisir_temps", "voir_rapports"];
+      return ["lire", "modifier_tache", "creer_tache", "approuver", "commenter", "joindre", "saisir_temps", "voir_rapports"];
     }
     if (r === "membre") {
       return ["lire", "modifier_tache", "creer_tache", "commenter", "joindre", "saisir_temps", "voir_rapports"];
@@ -762,19 +762,35 @@
 
   function peutAccorderDroitCreation(role) {
     const r = String(role || "");
-    return r === "fondateur" || r === "admin" || r === "plateforme" || r === "administration";
+    return r === "fondateur" || r === "admin";
   }
 
+  // Le fondateur et les cofondateurs ajoutent des membres. Seul le fondateur nomme un cofondateur. La base vérifie aussi.
   function peutGererMembres(role, personne) {
     if (peutAccorderDroitCreation(role)) return true;
-    return !!(personne && personne.peut_creer_membres);
+    return !!(personne && personne.cofondateur);
+  }
+
+  const TYPES_MEMBRE = [["collaborateur", "Collaborateur"], ["travailleur", "Travailleur"], ["etudiant", "Étudiant"], ["invite", "Invité (enseignant ou autre)"]];
+  function typesMembrePermis(role) {
+    return role === "fondateur"
+      ? [["cofondateur", "Cofondateur"]].concat(TYPES_MEMBRE)
+      : TYPES_MEMBRE;
+  }
+
+  // Qui peut être retiré : jamais le fondateur ; un cofondateur ou un administrateur, seulement par le fondateur.
+  function peutRetirerMembre(role, auteur, cible) {
+    if (!cible || cible.role === "fondateur" || !peutGererMembres(role, auteur)) return false;
+    if (auteur && auteur.user_id && auteur.user_id === cible.user_id) return false;
+    return role === "fondateur" || !(cible.cofondateur || cible.role === "admin" || cible.role === "responsable");
   }
 
   function rolePourNouveauMembre(type, roleChoisi) {
     const t = String(type || "");
     if (t === "travailleur") return "membre";
+    if (t === "invite") return "lecteur";
     if (t === "etudiant") return String(roleChoisi || "") === "membre" ? "membre" : "lecteur";
-    if (t === "collaborateur") {
+    if (t === "collaborateur" || t === "cofondateur") {
       const r = String(roleChoisi || "plateforme");
       if (["plateforme", "administration", "contenu", "membre", "lecteur", "admin"].indexOf(r) !== -1) return r;
       return "plateforme";
@@ -797,8 +813,11 @@
     const nom = String((donnees && donnees.nom) || "").trim();
     const courriel = String((donnees && donnees.courriel) || "").trim().toLowerCase();
     const initiale = initialeMembre(nom, donnees && donnees.initiale);
-    if (["etudiant", "travailleur", "collaborateur"].indexOf(type) === -1) {
-      return { ok: false, erreur: "Choisissez un collaborateur, un étudiant ou un travailleur." };
+    if (["cofondateur", "collaborateur", "travailleur", "etudiant", "invite"].indexOf(type) === -1) {
+      return { ok: false, erreur: "Choisissez le type de compte." };
+    }
+    if (!typesMembrePermis(auteur && auteur.role).some((x) => x[0] === type)) {
+      return { ok: false, erreur: "Seul le fondateur peut ajouter un cofondateur." };
     }
     if (!courrielMembreValide(courriel)) {
       return { ok: false, erreur: "Utilisez un identifiant @alloreception.ca." };
@@ -810,10 +829,7 @@
     if (!role) return { ok: false, erreur: "Le rôle de base est invalide." };
     const auteurRole = auteur && auteur.role;
     const peutAccorder = peutAccorderDroitCreation(auteurRole);
-    const demandeCreation = !!(donnees && donnees.peut_creer_membres);
-    if (demandeCreation && !peutAccorder) {
-      return { ok: false, erreur: "Seul un collaborateur autorisé peut donner le droit de créer des comptes." };
-    }
+    if (role === "admin" && !peutAccorder) return { ok: false, erreur: "Seul le fondateur peut nommer un administrateur." };
     return {
       ok: true,
       membre: {
@@ -823,7 +839,7 @@
         initiale: initiale,
         role: role,
         peut_assigner: !!(donnees && donnees.peut_assigner),
-        peut_creer_membres: peutAccorder ? demandeCreation : false,
+        peut_creer_membres: false,
         actif: true,
       },
     };
@@ -2086,6 +2102,8 @@
     peutAdministrerRole,
     peutAccorderDroitCreation,
     peutGererMembres,
+    peutRetirerMembre,
+    typesMembrePermis,
     rolePourNouveauMembre,
     preparerNouveauMembre,
     peutAgirSurTache,
@@ -2302,7 +2320,10 @@
   }
 
   async function chargerDepuisNouvellesTables() {
-    let membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, peut_creer_membres, actif");
+    let membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, peut_creer_membres, cofondateur, actif");
+    if (membres.error) {
+      membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, peut_creer_membres, actif");
+    }
     if (membres.error) {
       membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, actif");
     }
@@ -2335,6 +2356,8 @@
       role: m.role,
       peut_assigner: m.peut_assigner,
       peut_creer_membres: !!m.peut_creer_membres,
+      cofondateur: !!m.cofondateur,
+      actif: m.actif !== false,
     }));
     const parTache = {};
     (assignes.data || []).forEach((a) => {
@@ -7579,7 +7602,7 @@
           sel2.appendChild(vide);
         }
         const vus = {};
-        Object.keys(etat.personnes).forEach((id) => {
+        Object.keys(etat.personnes).filter((id) => etat.personnes[id] && etat.personnes[id].actif !== false).forEach((id) => {
           const p = etat.personnes[id];
           if (!p || (!p.nom && !p.nom_affiche)) return;
           const valeur = p.id || id;
@@ -7975,12 +7998,19 @@
 
   function remplirRolesMembre() {
     if (!champMembreRole || !champMembreType) return;
-    const type = String(champMembreType.value || "collaborateur");
+    const types = typesMembrePermis(etat.role);
+    const voulu = champMembreType.value;
+    champMembreType.textContent = "";
+    types.forEach((item) => champMembreType.appendChild(new Option(item[1], item[0])));
+    champMembreType.value = types.some((item) => item[0] === voulu) ? voulu : types[0][0];
+    const type = champMembreType.value;
     const choix = type === "etudiant"
       ? [["lecteur", "Lecteur"], ["membre", "Membre"]]
+      : type === "invite"
+        ? [["lecteur", "Lecteur"]]
       : type === "travailleur"
         ? [["membre", "Membre"]]
-        : [["plateforme", "Plateforme"], ["administration", "Administration"], ["contenu", "Contenu"], ["membre", "Membre"], ["admin", "Administrateur"]];
+        : [["plateforme", "Plateforme"], ["administration", "Administration"], ["contenu", "Contenu"], ["membre", "Membre"]].concat(peutAccorderDroitCreation(etat.role) ? [["admin", "Administrateur"]] : []);
     const actuel = champMembreRole.value;
     champMembreRole.textContent = "";
     choix.forEach((item) => {
@@ -7991,19 +8021,64 @@
     });
     if (choix.some((item) => item[0] === actuel)) champMembreRole.value = actuel;
     const peutAccorder = peutAccorderDroitCreation(etat.role);
-    if (blocMembreCreation) blocMembreCreation.hidden = !peutAccorder;
+    // Ajouter des comptes dépend maintenant du titre (fondateur ou cofondateur), plus d'une case à cocher.
+    if (blocMembreCreation) blocMembreCreation.hidden = true;
     const caseCreation = document.getElementById("membre-peut-creer");
-    if (caseCreation && !peutAccorder) caseCreation.checked = false;
-    if (caseCreation && peutAccorder && type === "collaborateur" && !caseCreation.dataset.touche) {
-      caseCreation.checked = true;
-    }
-    if (caseCreation && peutAccorder && type !== "collaborateur" && !caseCreation.dataset.touche) {
-      caseCreation.checked = false;
-    }
+    if (caseCreation) caseCreation.checked = false;
   }
 
   function preparerFormulaireMembre() {
     remplirRolesMembre();
+    const aide = document.getElementById("membre-aide-cofondateur");
+    if (aide) aide.hidden = etat.role !== "fondateur";
+    rendreListeMembres();
+  }
+
+  function rendreListeMembres() {
+    const liste = document.getElementById("membres-liste");
+    if (!liste) return;
+    liste.textContent = "";
+    const vus = new Set();
+    Object.values(etat.personnes).forEach((p) => {
+      if (!p || !p.user_id || p.actif === false || vus.has(p.user_id) || !peutRetirerMembre(etat.role, etat.moi, p)) return;
+      vus.add(p.user_id);
+      const li = document.createElement("li");
+      const nom = document.createElement("span");
+      nom.textContent = nomComplet(p) + (p.cofondateur && etat.role === "fondateur" ? " · cofondateur" : "");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bouton bouton-contour-clair bouton-petit";
+      b.textContent = "Retirer";
+      b.setAttribute("aria-label", "Retirer " + nomComplet(p));
+      b.addEventListener("click", () => retirerMembre(p, b));
+      li.append(nom, b);
+      liste.appendChild(li);
+    });
+    const bloc = document.getElementById("membres-bloc");
+    if (bloc) bloc.hidden = !vus.size;
+  }
+
+  async function retirerMembre(personne, bouton) {
+    if (!window.confirm("Retirer " + nomComplet(personne) + " de la page des tâches ? Ses tâches et son travail passé restent.")) return;
+    bouton.disabled = true;
+    try {
+      const reponse = await sb.rpc("taches_retirer_membre", { p_user_id: personne.user_id });
+      verifierRefusAcces(reponse);
+      const { error } = reponse;
+      if (error) throw new Error(error.message || "Cette personne n’a pas pu être retirée.");
+      await demarrerEspace();
+      afficherMsg(msgTaches, nomComplet(personne) + " n’a plus accès à la page des tâches.", false);
+    } catch (err) {
+      bouton.disabled = false;
+      afficherMsg(msgTaches, err.message, true);
+    }
+  }
+
+  // Le robot gardien répond 403 sans détail : le geste est bloqué et le fondateur est averti.
+  function verifierRefusAcces(reponse) {
+    if (reponse && reponse.status === 403) {
+      throw new Error("Action bloquée : vous n’avez pas le droit de changer cet accès. Le fondateur a été averti.");
+    }
   }
 
   async function appelerAjoutMembre(corps) {
@@ -8045,7 +8120,7 @@
   }
 
   async function ajouterMembreParRpc(membre, userId) {
-    const { data, error } = await sb.rpc("taches_ajouter_membre", {
+    const reponse = await sb.rpc("taches_ajouter_membre", {
       p_user_id: userId,
       p_courriel: membre.courriel,
       p_nom: membre.nom,
@@ -8054,7 +8129,15 @@
       p_peut_assigner: membre.peut_assigner,
       p_peut_creer_membres: membre.peut_creer_membres,
     });
+    verifierRefusAcces(reponse);
+    const { data, error } = reponse;
     if (error) throw new Error(error.message || "La fiche membre n’a pas pu être enregistrée.");
+    // Le titre suit le type choisi : ajouter de nouveau une personne comme collaborateur lui retire le titre de cofondateur.
+    if (etat.role === "fondateur") {
+      const titre = await sb.rpc("taches_definir_cofondateur", { p_user_id: data, p_cofondateur: membre.type === "cofondateur" });
+      verifierRefusAcces(titre);
+      if (titre.error) throw new Error("Le compte est créé, mais le titre de cofondateur n’a pas pu être enregistré.");
+    }
     return data;
   }
 
@@ -8121,13 +8204,10 @@
       const caseCreation = document.getElementById("membre-peut-creer");
       if (caseCreation) delete caseCreation.dataset.touche;
       await demarrerEspace();
-      const droit = res.membre && res.membre.peut_creer_membres
-        ? " Droit de créer des comptes : oui."
-        : " Droit de créer des comptes : non.";
       const mdp = res.mot_de_passe_temporaire
         ? " Mot de passe temporaire, à copier maintenant : " + res.mot_de_passe_temporaire
         : " Le compte de connexion existait déjà.";
-      afficherMsg(msgTaches, "Compte créé pour " + (res.membre && res.membre.courriel) + "." + droit + mdp, false);
+      afficherMsg(msgTaches, "Compte créé pour " + (res.membre && res.membre.courriel) + "." + mdp, false);
     } catch (err) {
       afficherMsg(msgTaches, err.message, true);
     }
