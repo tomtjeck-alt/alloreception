@@ -1632,6 +1632,19 @@ html[data-theme="clair"] body .barre-equipe-liens.ouvert {
 html[data-theme="clair"] body .barre-compte-nom {
   color: #0F172A !important;
 }
+html[data-theme="clair"] body .barre-compte-statut.est-equipe {
+  background: rgba(250, 204, 21, 0.28) !important;
+  color: #1E3A8A !important;
+  border-color: #EAB308 !important;
+}
+html[data-theme="clair"] body .barre-compte-statut.est-invite {
+  background: #F1F5F9 !important;
+  color: #475569 !important;
+  border-color: rgba(100, 116, 139, 0.35) !important;
+}
+html[data-theme="clair"] body .barre-compte-poste {
+  color: #334155 !important;
+}
 html[data-theme="clair"] body .barre-compte-mail {
   color: #475569 !important;
 }

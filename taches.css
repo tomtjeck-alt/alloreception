@@ -955,7 +955,8 @@ html[data-theme="clair"] body.taches-page.est-chrono .taches-ajout-nav {
 
 .tache-cle {
   flex: none;
-  width: 4.6rem;
+  min-width: 6.2rem;
+  width: auto;
   font-family: ui-monospace, Consolas, monospace;
   white-space: nowrap;
   color: #93c5fd;
@@ -1414,7 +1415,7 @@ html[data-theme="clair"] body.taches-page.est-chrono .taches-ajout-nav {
 
 .tache-backlog-ligne {
   display: grid;
-  grid-template-columns: 22px 78px minmax(0, 1fr) 36px 120px 88px 28px 22px 56px;
+  grid-template-columns: 22px 96px minmax(0, 1fr) minmax(88px, auto) 120px 88px 28px 22px 56px;
   gap: 8px;
   align-items: center;
   width: 100%;
@@ -1447,6 +1448,7 @@ html[data-theme="clair"] body.taches-page.est-chrono .taches-ajout-nav {
   font: inherit;
   font-weight: 700;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
 }
 
