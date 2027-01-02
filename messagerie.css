@@ -1018,6 +1018,9 @@ body.messagerie-page .nav .bouton {
 
 /* Barre du haut compacte (« Bonjour Prénom » + cloche de notifications) */
 .messagerie-entete-bloc {
+  /* Au-dessus du cadre de la conversation : sinon les bulles de la cloche et du profil passent derrière. */
+  position: relative;
+  z-index: 30;
   flex-wrap: nowrap !important;
   gap: 10px !important;
   margin-bottom: 6px !important;
@@ -1121,6 +1124,10 @@ body.messagerie-page .nav .bouton {
   left: auto;
   right: 0;
 }
+/* L'explication est ouverte : le nom du bouton ne se superpose pas. */
+.msg-notif-enveloppe:has(.msg-info-bulle:not([hidden])) .msg-btn-notif::after {
+  display: none;
+}
 
 /* Barre de la conversation (# Général + statut en ligne + 3 icônes rondes) */
 .messagerie-fil-tete {
@@ -1207,6 +1214,9 @@ body.messagerie-page .nav .bouton {
   color: #ffffff !important;
   cursor: pointer;
   flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
 }
@@ -1465,6 +1475,18 @@ body.messagerie-page .nav .bouton {
   width: 20px;
   height: 20px;
   display: block;
+}
+.msg-fil-avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.msg-fil-avatar[hidden] {
+  display: none !important;
+}
+.msg-fil-avatar svg {
+  width: 18px;
+  height: 18px;
 }
 .msg-avatar-statut {
   position: absolute;

@@ -64,6 +64,7 @@
   const listeConversations = $("liste-conversations");
   const listeMessages = $("liste-messages");
   const titreFil = $("titre-fil");
+  const iconeFil = $("icone-fil");
   const statutFil = $("statut-fil");
   const frappeEl = $("frappe");
   const champMessage = $("champ-message");
@@ -204,7 +205,7 @@
 
   function titreDe(conv) {
     if (!conv) return "Conversation";
-    return conv.type === "canal" ? "# " + conv.nom : nomDe(autreMembre(conv));
+    return conv.type === "canal" ? conv.nom : nomDe(autreMembre(conv));
   }
 
   function heure(iso) {
@@ -328,6 +329,10 @@
     listeConversations.textContent = "";
     listeMessages.textContent = "";
     titreFil.textContent = "Choisissez une conversation";
+    if (iconeFil) {
+      iconeFil.hidden = true;
+      iconeFil.innerHTML = "";
+    }
     statutFil.textContent = "";
     frappeEl.textContent = "";
     formEnvoi.hidden = true;
@@ -1079,7 +1084,17 @@
     listeMessages.textContent = "";
     listeMessages.appendChild(creer("p", "messagerie-vide", "Chargement…"));
     frappeEl.textContent = "";
-    titreFil.textContent = titreDe(conversations.find((c) => c.id === id));
+    const conv = conversations.find((c) => c.id === id);
+    titreFil.textContent = titreDe(conv);
+    if (iconeFil) {
+      if (conv && conv.type === "canal" && window.AlloBulle && window.AlloBulle.iconeSvg) {
+        iconeFil.innerHTML = window.AlloBulle.iconeSvg(iconeEquipeDe(conv.nom));
+        iconeFil.hidden = false;
+      } else {
+        iconeFil.hidden = true;
+        iconeFil.innerHTML = "";
+      }
+    }
     formEnvoi.hidden = false;
     if (btnAppelAudio) btnAppelAudio.hidden = false;
     if (btnAppelVideo) btnAppelVideo.hidden = false;
@@ -1246,10 +1261,30 @@
     }
   }
 
+  // Choix gardé sur cet appareil : couper les avis de messages. Les appels, eux, sonnent toujours.
+  const CLE_NOTIF = "allo_notif_coupees";
+  let notifCoupees = false;
+  try { notifCoupees = localStorage.getItem(CLE_NOTIF) === "1"; } catch (_) {}
+
+  function choisirNotif(coupees) {
+    notifCoupees = coupees;
+    try {
+      if (coupees) localStorage.setItem(CLE_NOTIF, "1");
+      else localStorage.removeItem(CLE_NOTIF);
+    } catch (_) {}
+    majBoutonNotif();
+  }
+  // Un changement fait dans un autre onglet s'applique aussi ici.
+  window.addEventListener("storage", (e) => {
+    if (e.key !== CLE_NOTIF) return;
+    notifCoupees = e.newValue === "1";
+    majBoutonNotif();
+  });
+
   function majBoutonNotif() {
     if (!btnNotif) return;
     if (window.AlloBulle && window.AlloBulle.majClocheNotif) {
-      window.AlloBulle.majClocheNotif(btnNotif);
+      window.AlloBulle.majClocheNotif(btnNotif, undefined, notifCoupees);
       return;
     }
     btnNotif.hidden = !("Notification" in window);
@@ -1288,7 +1323,7 @@
     timerRappelNonLus = setInterval(() => {
       if (!totalNonLusActuel) return majRappelNonLus(0);
       const enAppel = !!(appelConv || appelEtabli || (window.AlloGroupe && window.AlloGroupe.enAppel && window.AlloGroupe.enAppel()));
-      if (enAppel) return;
+      if (enAppel || notifCoupees) return;
       son();
       if ("Notification" in window && Notification.permission === "granted" && !ongletActif()) {
         try {
@@ -1303,6 +1338,7 @@
   }
 
   function notifier(m) {
+    if (notifCoupees) return;
     son();
     if (!("Notification" in window) || Notification.permission !== "granted") return;
     try {
@@ -2353,16 +2389,20 @@
       return;
     }
     if (Notification.permission === "granted") {
+      choisirNotif(!notifCoupees);
       if (bulleNotifAide) {
-        const ouvrir = bulleNotifAide.hidden;
         fermerBullesEntete(bulleNotifAide);
-        bulleNotifAide.textContent = "Les notifications sont activées pour cette messagerie.";
-        bulleNotifAide.hidden = !ouvrir;
+        bulleNotifAide.textContent = notifCoupees
+          ? "Notifications des messages coupées sur cet appareil. Les appels sonnent toujours. Cliquez encore sur la cloche pour les remettre."
+          : "Notifications des messages activées. Cliquez encore sur la cloche pour les couper.";
+        bulleNotifAide.hidden = false;
       }
+      if (!notifCoupees) son();
       return;
     }
     fermerBullesEntete();
     await Notification.requestPermission();
+    if (Notification.permission === "granted") choisirNotif(false);
     majBoutonNotif();
     if (Notification.permission === "granted") son();
   });

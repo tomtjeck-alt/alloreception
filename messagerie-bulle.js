@@ -561,7 +561,7 @@
   });
 
   // Boutons ronds des barres d'en-tête de la messagerie (mêmes SVG au trait et mêmes classes).
-  function majClocheNotif(btn, permission) {
+  function majClocheNotif(btn, permission, coupees) {
     if (!btn) return;
     const etat = permission || ("Notification" in window ? Notification.permission : "unsupported");
     if (etat === "unsupported") {
@@ -570,13 +570,15 @@
     }
     btn.hidden = false;
     btn.disabled = false;
-    const active = etat === "granted";
+    const active = etat === "granted" && !coupees;
     const bloquee = etat === "denied";
     const lib = active
-      ? "Notifications activées"
+      ? "Couper les notifications"
       : bloquee
         ? "Notifications bloquées par le navigateur"
-        : "Activer les notifications";
+        : etat === "granted"
+          ? "Remettre les notifications"
+          : "Activer les notifications";
     const tip = bloquee ? "Notifications bloquées — cliquez pour l'aide" : lib;
     btn.classList.add("appel-btn-rond", "msg-btn-rond", "msg-btn-notif");
     btn.classList.toggle("notif-active", active);
@@ -585,7 +587,8 @@
       (active ? '<span class="msg-notif-point" aria-hidden="true"></span>' : "");
     btn.setAttribute("aria-label", lib);
     btn.setAttribute("data-tip", tip);
-    btn.setAttribute("aria-pressed", String(active));
+    // Le nom du bouton dit déjà l'action : pas d'état « enfoncé » en plus.
+    btn.removeAttribute("aria-pressed");
     btn.removeAttribute("title");
   }
 

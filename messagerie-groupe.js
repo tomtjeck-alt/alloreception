@@ -130,7 +130,7 @@
     barre.append(bMicro, bCam, bEcran, bMain, bPip);
     // Jamais créé pour un étudiant : il ne peut ajouter personne.
     if (!etudiant()) {
-      const bAjout = bouton("bouton bouton-bleu bouton-petit", "➕ Ajouter", () => ajouter());
+      const bAjout = bouton("bouton bouton-contour-clair bouton-petit", "Ajouter", () => ajouter());
       bAjout.id = "groupe-ajouter";
       barre.append(bAjout);
     }
