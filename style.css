@@ -4331,3 +4331,98 @@ body.barre-equipe-active .logo {
     display: none !important;
   }
 }
+
+/* ===== Système unifié de boutons à icônes SVG (Règles A, B, C) ===== */
+.allo-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.allo-ico svg {
+  display: block;
+}
+.allo-btn-avec-ico {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.allo-btn-ico {
+  position: relative;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: #F8FAFC;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.allo-btn-ico:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(250, 204, 21, 0.55);
+  transform: translateY(-1px);
+}
+.allo-btn-ico.actif {
+  background: rgba(250, 204, 21, 0.22);
+  border-color: rgba(250, 204, 21, 0.65);
+  color: #FACC15;
+}
+.allo-btn-ico.boite-btn-danger,
+.allo-btn-ico.allo-btn-danger {
+  color: #FCA5A5;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+.allo-btn-ico.boite-btn-danger:hover,
+.allo-btn-ico.allo-btn-danger:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.7);
+  color: #FFFFFF;
+}
+.allo-btn-ico[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-3px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #0F172A;
+  color: #F8FAFC;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s, transform 0.14s;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+  z-index: 900;
+}
+.allo-btn-ico[data-tip]:hover::after,
+.allo-btn-ico[data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+@media (max-width: 768px) {
+  .allo-btn-ico {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}

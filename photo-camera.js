@@ -52,21 +52,22 @@
 
   function creerModale() {
     if (modale) return modale;
+    const svg = (nom, t) => (window.AlloIcones ? window.AlloIcones.svg(nom, t || 18) : "");
     modale = document.createElement("dialog");
     modale.className = "boite-dialogue photo-cam-modale";
     modale.setAttribute("aria-label", "Prendre une photo");
     modale.innerHTML =
       '<div class="photo-cam-boite">' +
       '  <div class="photo-cam-tete">' +
-      '    <strong>📷 Prendre une photo</strong>' +
-      '    <button type="button" class="photo-cam-fermer" aria-label="Fermer">✕</button>' +
+      '    <strong class="allo-btn-avec-ico">' + svg("photo", 18) + '<span>Prendre une photo</span></strong>' +
+      '    <button type="button" class="photo-cam-fermer allo-btn-ico" aria-label="Fermer" data-tip="Fermer">' + (svg("fermer", 18) || "×") + "</button>" +
       "  </div>" +
       '  <video class="photo-cam-video" autoplay playsinline muted></video>' +
       '  <p class="photo-cam-msg" role="status"></p>' +
       '  <div class="photo-cam-actions">' +
-      '    <button type="button" class="bouton bouton-contour-clair bouton-petit photo-cam-flip" title="Changer de caméra">🔄 Caméra</button>' +
-      '    <button type="button" class="bouton bouton-jaune photo-cam-capturer">📸 Capturer</button>' +
-      '    <button type="button" class="bouton bouton-contour-clair bouton-petit photo-cam-fichier">📁 Fichier</button>' +
+      '    <button type="button" class="bouton bouton-contour-clair bouton-petit allo-btn-avec-ico photo-cam-flip" aria-label="Changer de caméra">' + svg("actualiser", 16) + "<span>Caméra</span></button>" +
+      '    <button type="button" class="bouton bouton-jaune allo-btn-avec-ico photo-cam-capturer">' + svg("photo", 16) + "<span>Capturer</span></button>" +
+      '    <button type="button" class="bouton bouton-contour-clair bouton-petit allo-btn-avec-ico photo-cam-fichier">' + svg("image", 16) + "<span>Fichier</span></button>" +
       "  </div>" +
       "</div>";
     document.body.appendChild(modale);
@@ -84,7 +85,8 @@
 
     modale.querySelector(".photo-cam-fichier").addEventListener("click", () => {
       fermer();
-      champPhoto.click();
+      ouvertureFichier = true;
+      try { champPhoto.click(); } finally { setTimeout(() => { ouvertureFichier = false; }, 0); }
     });
 
     modale.querySelector(".photo-cam-capturer").addEventListener("click", () => {
@@ -111,11 +113,17 @@
     return modale;
   }
 
+  let ouvertureFichier = false;
+
   btnPhoto.addEventListener("click", (e) => {
+    if (ouvertureFichier) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-    // Intercepte le clic sur le label/bouton (mais pas le déclenchement programmatique sur l'input)
-    if (e.target === champPhoto) return;
     e.preventDefault();
+    e.stopPropagation();
+    const menuPlus = document.getElementById("saisie-menu-plus");
+    const btnPlus = document.getElementById("btn-saisie-plus");
+    if (menuPlus) menuPlus.hidden = true;
+    if (btnPlus) btnPlus.setAttribute("aria-expanded", "false");
     creerModale().showModal();
     ouvrirCamera();
   });

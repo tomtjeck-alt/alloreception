@@ -260,8 +260,8 @@
       const etoile = document.createElement("button");
       etoile.type = "button";
       etoile.className = "boite-item-etoile" + (m.favori ? " actif" : "");
-      etoile.textContent = m.favori ? "★" : "☆";
-      etoile.setAttribute("aria-label", "Favori");
+      etoile.innerHTML = window.AlloIcones ? window.AlloIcones.svg("favori", 15) : (m.favori ? "★" : "☆");
+      etoile.setAttribute("aria-label", m.favori ? "Retirer des favoris" : "Ajouter aux favoris");
       etoile.addEventListener("click", (ev) => {
         ev.stopPropagation();
         basculerFavori(m);
@@ -270,9 +270,10 @@
       const bSup = document.createElement("button");
       bSup.type = "button";
       bSup.className = "boite-item-suppr";
-      bSup.textContent = "🗑️";
-      bSup.title = m.dossier === "corbeille" ? "Supprimer définitivement" : "Mettre à la corbeille";
-      bSup.setAttribute("aria-label", bSup.title);
+      bSup.innerHTML = window.AlloIcones ? window.AlloIcones.svg("supprimer", 15) : "×";
+      const libSup = m.dossier === "corbeille" ? "Supprimer définitivement" : "Mettre à la corbeille";
+      bSup.setAttribute("aria-label", libSup);
+      bSup.setAttribute("data-tip", libSup);
       bSup.addEventListener("click", (ev) => {
         ev.stopPropagation();
         supprimerCourriel(m);
@@ -331,8 +332,15 @@
     boiteVide.hidden = true;
     boiteFilConteneur.hidden = false;
     lectureSujet.textContent = sel.sujet || "(Sans objet)";
-    $("btn-favori").textContent = sel.favori ? "★ Retirer des favoris" : "☆ Favori";
-    $("btn-supprimer").textContent = sel.dossier === "corbeille" ? "Supprimer définitivement" : "Corbeille";
+    const bFav = $("btn-favori");
+    const libFav = sel.favori ? "Retirer des favoris" : "Ajouter aux favoris";
+    bFav.classList.toggle("actif", !!sel.favori);
+    if (window.AlloIcones) window.AlloIcones.definirBouton(bFav, "favori", libFav, "A");
+    else bFav.textContent = libFav;
+    const bSup = $("btn-supprimer");
+    const libSup = sel.dossier === "corbeille" ? "Supprimer définitivement" : "Mettre à la corbeille";
+    if (window.AlloIcones) window.AlloIcones.definirBouton(bSup, "supprimer", libSup, "A");
+    else bSup.textContent = libSup;
 
     const fil = etat.tous
       .filter((x) => x.fil_id === sel.fil_id && x.dossier !== "brouillons")
@@ -510,7 +518,9 @@
   } catch (_) {}
   $("btn-toggle-liste").addEventListener("click", () => {
     const masque = blocBoite.classList.toggle("liste-masquee");
-    $("btn-toggle-liste").textContent = masque ? "◧ Afficher la liste" : "◧ Pleine largeur";
+    const lib = masque ? "Afficher la liste" : "Pleine largeur";
+    if (window.AlloIcones) window.AlloIcones.definirBouton($("btn-toggle-liste"), "menu", lib, "A");
+    else $("btn-toggle-liste").textContent = lib;
   });
   $("btn-retour-liste").addEventListener("click", () => blocBoite.classList.remove("lecture-mobile"));
   $("btn-nouveau").addEventListener("click", () => ouvrirComposeur());
@@ -578,6 +588,10 @@
 
   async function supprimerCourriel(cible) {
     if (!cible) return;
+    const msgConf = cible.dossier === "corbeille"
+      ? "Supprimer définitivement ce courriel ? Cette action est irréversible."
+      : "Déplacer ce courriel dans la corbeille ?";
+    if (!window.confirm(msgConf)) return;
     if (cible.dossier === "corbeille") {
       await sb.from("boite_courriels").delete().eq("id", cible.id);
       etat.tous = etat.tous.filter((x) => x.id !== cible.id);

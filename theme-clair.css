@@ -1800,3 +1800,44 @@ html[data-theme="clair"] body .invite-options summary {
 html[data-theme="clair"] body .groupe-rappeler {
   color: #B91C1C !important;
 }
+
+/* Boutons unifiés à icônes SVG (mode clair) */
+html[data-theme="clair"] body .allo-btn-ico {
+  background: #F1F5F9 !important;
+  color: #1E293B !important;
+  border-color: rgba(30, 58, 138, 0.22) !important;
+}
+html[data-theme="clair"] body .allo-btn-ico:hover {
+  background: #E2E8F0 !important;
+  border-color: #1E3A8A !important;
+  color: #0F172A !important;
+}
+html[data-theme="clair"] body .allo-btn-ico.actif {
+  background: rgba(250, 204, 21, 0.28) !important;
+  border-color: #EAB308 !important;
+  color: #0F172A !important;
+}
+html[data-theme="clair"] body .allo-btn-ico.boite-btn-danger,
+html[data-theme="clair"] body .allo-btn-ico.allo-btn-danger {
+  color: #B91C1C !important;
+  border-color: rgba(185, 28, 28, 0.3) !important;
+}
+html[data-theme="clair"] body .allo-btn-ico.boite-btn-danger:hover,
+html[data-theme="clair"] body .allo-btn-ico.allo-btn-danger:hover {
+  background: rgba(185, 28, 28, 0.1) !important;
+  border-color: #B91C1C !important;
+}
+html[data-theme="clair"] body .photo-cam-modale,
+html[data-theme="clair"] body .photo-cam-boite,
+html[data-theme="clair"] body .photo-cam-tete strong,
+html[data-theme="clair"] body .photo-cam-tete strong *,
+html[data-theme="clair"] body .photo-cam-fermer,
+html[data-theme="clair"] body .photo-cam-msg {
+  color: #0F172A !important;
+}
+html[data-theme="clair"] body .photo-cam-actions .bouton-contour-clair,
+html[data-theme="clair"] body .photo-cam-actions .bouton-contour-clair * {
+  color: #0F172A !important;
+  border-color: rgba(30, 58, 138, 0.35) !important;
+  background: #F1F5F9 !important;
+}

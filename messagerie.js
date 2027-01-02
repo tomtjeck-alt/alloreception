@@ -646,7 +646,8 @@
 
   // Aperçu d'une image ; un clic la télécharge. En cas d'échec, le bouton de téléchargement reste.
   function apercuImage(m, suivreBas) {
-    const b = bouton("apercu-image", "📎 " + m.fichier_nom, () => telecharger(m).catch(signaler));
+    const b = bouton("apercu-image", m.fichier_nom, () => telecharger(m).catch(signaler));
+    if (window.AlloIcones) window.AlloIcones.definirBouton(b, "trombone", m.fichier_nom, "B");
     b.title = "Télécharger " + m.fichier_nom;
     const montrer = (url) => {
       const img = creer("img", "messagerie-image");
@@ -700,7 +701,7 @@
         if (cacheAudio.has(m.fichier_chemin)) {
           lecteur.src = cacheAudio.get(m.fichier_chemin);
         } else {
-          const btnEcouter = bouton("piece-jointe", "🎙️ Écouter le message vocal", async () => {
+          const btnEcouter = bouton("piece-jointe", "Écouter le message vocal", async () => {
             btnEcouter.disabled = true;
             btnEcouter.textContent = "Chargement du vocal…";
             try {
@@ -714,10 +715,12 @@
               lecteur.play().catch(() => {});
             } catch (err) {
               btnEcouter.disabled = false;
-              btnEcouter.textContent = "🎙️ Écouter le message vocal";
+              if (window.AlloIcones) window.AlloIcones.definirBouton(btnEcouter, "micro", "Écouter le message vocal", "B");
+              else btnEcouter.textContent = "Écouter le message vocal";
               signaler(err);
             }
           });
+          if (window.AlloIcones) window.AlloIcones.definirBouton(btnEcouter, "micro", "Écouter le message vocal", "B");
           lecteur.hidden = true;
           bulle.appendChild(btnEcouter);
         }
@@ -725,7 +728,9 @@
       } else if (EXT_IMAGE.test(m.fichier_nom || m.fichier_chemin)) {
         bulle.appendChild(apercuImage(m, suivreBas));
       } else {
-        bulle.appendChild(bouton("piece-jointe", "📎 " + m.fichier_nom, () => telecharger(m).catch(signaler)));
+        const bPj = bouton("piece-jointe", m.fichier_nom, () => telecharger(m).catch(signaler));
+        if (window.AlloIcones) window.AlloIcones.definirBouton(bPj, "trombone", m.fichier_nom, "B");
+        bulle.appendChild(bPj);
       }
     }
     // « Lu » seulement à deux : dans un canal, il suffirait qu'une seule personne ait lu.
