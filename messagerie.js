@@ -395,10 +395,14 @@
     const conv = conversations.find((c) => c.id === conversationActive);
     if (!conv) {
       statutFil.textContent = "";
+      delete statutFil.dataset.enLigne;
     } else if (conv.type === "canal") {
       statutFil.textContent = enLigne.size + " en ligne";
+      statutFil.dataset.enLigne = enLigne.size > 0 ? "1" : "0";
     } else {
-      statutFil.textContent = enLigne.has(autreMembre(conv)) ? "En ligne" : "Hors ligne";
+      const present = enLigne.has(autreMembre(conv));
+      statutFil.textContent = present ? "En ligne" : "Hors ligne";
+      statutFil.dataset.enLigne = present ? "1" : "0";
     }
   }
 
@@ -970,10 +974,29 @@
   }
 
   // ---------- Notifications ----------
+  const bulleNotifAide = $("msg-notif-aide");
+  const btnProfil = $("btn-msg-profil");
+
+  function fermerBullesEntete(sauf) {
+    if (elMeta && elMeta !== sauf && btnProfil) {
+      elMeta.hidden = true;
+      btnProfil.setAttribute("aria-expanded", "false");
+    }
+    if (bulleNotifAide && bulleNotifAide !== sauf) {
+      bulleNotifAide.hidden = true;
+    }
+  }
+
   function majBoutonNotif() {
-    btnNotif.hidden = !("Notification" in window) || Notification.permission === "granted";
-    btnNotif.disabled = "Notification" in window && Notification.permission === "denied";
-    btnNotif.textContent = btnNotif.disabled ? "🔕 Notifications bloquées par le navigateur" : "🔔 Activer les notifications";
+    if (!btnNotif) return;
+    if (window.AlloBulle && window.AlloBulle.majClocheNotif) {
+      window.AlloBulle.majClocheNotif(btnNotif);
+      return;
+    }
+    btnNotif.hidden = !("Notification" in window);
+    btnNotif.textContent = "Notification" in window && Notification.permission === "denied"
+      ? "Notifications bloquées par le navigateur"
+      : "Activer les notifications";
   }
 
   function preparerSon() {
@@ -1285,9 +1308,12 @@
     const rec = enregistreur;
     enregistreur = null;
     if (btnVocal) {
-      btnVocal.classList.remove("enregistrement");
-      btnVocal.textContent = "🎙️";
-      btnVocal.title = "Enregistrer un message vocal";
+      if (window.AlloBulle && window.AlloBulle.styliserVocal) {
+        window.AlloBulle.styliserVocal(btnVocal, false);
+      } else {
+        btnVocal.classList.remove("enregistrement");
+        btnVocal.setAttribute("aria-label", "Enregistrer un message vocal");
+      }
     }
     if (rec && rec.state !== "inactive") {
       if (annuler) {
@@ -1343,12 +1369,17 @@
         };
         enregistreur.start(250);
         debutVocal = Date.now();
-        btnVocal.classList.add("enregistrement");
-        btnVocal.textContent = "⏹ 0:00";
-        btnVocal.title = "Cliquez pour arrêter l'enregistrement";
+        if (window.AlloBulle && window.AlloBulle.styliserVocal) {
+          window.AlloBulle.styliserVocal(btnVocal, true, "0:00");
+        } else {
+          btnVocal.classList.add("enregistrement");
+        }
         timerVocal = setInterval(() => {
           const sec = Math.floor((Date.now() - debutVocal) / 1000);
-          btnVocal.textContent = "⏹ " + Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+          const txt = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+          if (window.AlloBulle && window.AlloBulle.styliserVocal) {
+            window.AlloBulle.styliserVocal(btnVocal, true, txt);
+          }
           if (sec >= 180) arreterEnregistrementVocal(false);
         }, 500);
       } catch (_) {
@@ -1998,12 +2029,56 @@
     }
   });
 
-  btnNotif.addEventListener("click", async function () {
+  if (btnProfil && elMeta) {
+    btnProfil.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const ouvrir = elMeta.hidden;
+      fermerBullesEntete(elMeta);
+      elMeta.hidden = !ouvrir;
+      btnProfil.setAttribute("aria-expanded", String(ouvrir));
+    });
+  }
+
+  btnNotif.addEventListener("click", async function (e) {
+    e.stopPropagation();
     preparerSon();
+    if (!("Notification" in window)) return;
+    if (Notification.permission === "denied") {
+      if (bulleNotifAide) {
+        const ouvrir = bulleNotifAide.hidden;
+        fermerBullesEntete(bulleNotifAide);
+        bulleNotifAide.textContent = "Les notifications sont bloquées par votre navigateur. Cliquez sur le cadenas dans la barre d'adresse, autorisez les notifications, puis rechargez la page.";
+        bulleNotifAide.hidden = !ouvrir;
+      }
+      return;
+    }
+    if (Notification.permission === "granted") {
+      if (bulleNotifAide) {
+        const ouvrir = bulleNotifAide.hidden;
+        fermerBullesEntete(bulleNotifAide);
+        bulleNotifAide.textContent = "Les notifications sont activées pour cette messagerie.";
+        bulleNotifAide.hidden = !ouvrir;
+      }
+      return;
+    }
+    fermerBullesEntete();
     await Notification.requestPermission();
     majBoutonNotif();
     if (Notification.permission === "granted") son();
   });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest || !e.target.closest(".msg-profil-enveloppe, .msg-notif-enveloppe")) {
+      fermerBullesEntete();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") fermerBullesEntete();
+  });
+
+  if (window.AlloBulle && window.AlloBulle.styliserEntetes) {
+    window.AlloBulle.styliserEntetes();
+  }
 
   btnRetour.addEventListener("click", () => cadre.classList.remove("fil-ouvert"));
   const btnSidebar = document.getElementById("btn-sidebar-toggle");
@@ -2011,7 +2086,10 @@
     const majSidebar = (cachee) => {
       cadre.classList.toggle("sidebar-cachee", cachee);
       btnSidebar.setAttribute("aria-expanded", String(!cachee));
-      btnSidebar.title = cachee ? "Afficher la liste des conversations" : "Masquer la liste des conversations";
+      const lib = cachee ? "Afficher la liste des conversations" : "Masquer la liste des conversations";
+      btnSidebar.setAttribute("aria-label", lib);
+      btnSidebar.setAttribute("data-tip", cachee ? "Afficher la liste" : "Masquer la liste");
+      btnSidebar.removeAttribute("title");
     };
     try { if (localStorage.getItem("allo-msg-sidebar") === "0") majSidebar(true); } catch (_) {}
     btnSidebar.addEventListener("click", () => {

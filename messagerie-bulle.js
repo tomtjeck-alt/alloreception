@@ -27,6 +27,13 @@
     raccrocher: `<svg ${SVG_ATTR}><path d="M3.5 14.5c4.8-3.8 12.2-3.8 17 0l1.2 1.2a1.6 1.6 0 0 1 0 2.3l-1.9 1.6a1.6 1.6 0 0 1-2.2-.1l-2.1-2.1a1.5 1.5 0 0 0-1.1-.4H9.6a1.5 1.5 0 0 0-1.1.4l-2.1 2.1a1.6 1.6 0 0 1-2.2.1L2.3 18a1.6 1.6 0 0 1 0-2.3z" fill="currentColor" stroke="none"/></svg>`,
     accepter: `<svg ${SVG_ATTR}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
     plus: `<svg ${SVG_ATTR}><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg>`,
+    "cloche-active": `<svg ${SVG_ATTR}><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" fill="currentColor"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+    "cloche-barree": `<svg ${SVG_ATTR}><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`,
+    panneau: `<svg ${SVG_ATTR}><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>`,
+    retour: `<svg ${SVG_ATTR}><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+    trombone: `<svg ${SVG_ATTR}><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`,
+    photo: `<svg ${SVG_ATTR}><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+    image: `<svg ${SVG_ATTR}><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
   };
 
   // Identifiants des boutons toujours visibles dans la barre principale (jamais cachés dans « trois points »).
@@ -545,6 +552,79 @@
     if (e.key === "Escape") fermerMenusPlus();
   });
 
+  // Boutons ronds des barres d'en-tête de la messagerie (mêmes SVG au trait et mêmes classes).
+  function majClocheNotif(btn, permission) {
+    if (!btn) return;
+    const etat = permission || ("Notification" in window ? Notification.permission : "unsupported");
+    if (etat === "unsupported") {
+      btn.hidden = true;
+      return;
+    }
+    btn.hidden = false;
+    btn.disabled = false;
+    const active = etat === "granted";
+    const bloquee = etat === "denied";
+    const lib = active
+      ? "Notifications activées"
+      : bloquee
+        ? "Notifications bloquées par le navigateur"
+        : "Activer les notifications";
+    const tip = bloquee ? "Notifications bloquées — cliquez pour l'aide" : lib;
+    btn.classList.add("appel-btn-rond", "msg-btn-rond", "msg-btn-notif");
+    btn.classList.toggle("notif-active", active);
+    btn.classList.toggle("notif-bloquee", bloquee);
+    btn.innerHTML = (active ? ICONES["cloche-active"] : ICONES["cloche-barree"]) +
+      (active ? '<span class="msg-notif-point" aria-hidden="true"></span>' : "");
+    btn.setAttribute("aria-label", lib);
+    btn.setAttribute("data-tip", tip);
+    btn.setAttribute("aria-pressed", String(active));
+    btn.removeAttribute("title");
+  }
+
+  function styliserVocal(btn, actif, dureeTxt) {
+    if (!btn) return;
+    btn.classList.add("appel-btn-rond", "msg-btn-rond");
+    btn.classList.toggle("enregistrement", !!actif);
+    if (actif) {
+      const lib = "Arrêter l'enregistrement" + (dureeTxt ? " (" + dureeTxt + ")" : "");
+      btn.innerHTML = ICONES["enregistrer-stop"] + '<span class="vocal-duree">' + (dureeTxt || "0:00") + "</span>";
+      btn.setAttribute("aria-label", lib);
+      btn.setAttribute("data-tip", "Arrêter l'enregistrement");
+    } else {
+      btn.innerHTML = ICONES.micro;
+      btn.setAttribute("aria-label", "Enregistrer un message vocal");
+      btn.setAttribute("data-tip", "Message vocal");
+    }
+    btn.removeAttribute("title");
+  }
+
+  function styliserEntetes() {
+    const appliquerEntete = (id, nomSvg, libelle, tip) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.classList.add("appel-btn-rond", "msg-btn-rond");
+      btn.innerHTML = ICONES[nomSvg] || "";
+      btn.setAttribute("aria-label", libelle);
+      btn.setAttribute("data-tip", tip || libelle);
+      btn.removeAttribute("title");
+    };
+    appliquerEntete("btn-retour", "retour", "Retour aux conversations", "Retour");
+    appliquerEntete("btn-sidebar-toggle", "panneau", "Masquer la liste des conversations", "Masquer la liste");
+    appliquerEntete("btn-appel-audio", "accepter", "Appel audio");
+    appliquerEntete("btn-appel-video", "camera", "Appel vidéo");
+    appliquerEntete("btn-inviter-externe", "ajouter", "Inviter");
+    document.querySelectorAll(".messagerie-outils [data-icone-svg]").forEach((el) => {
+      const nom = el.dataset.iconeSvg;
+      if (el.id === "btn-vocal") {
+        styliserVocal(el, el.classList.contains("enregistrement"));
+        return;
+      }
+      const cible = el.querySelector(".msg-outil-svg");
+      if (cible && ICONES[nom]) cible.innerHTML = ICONES[nom];
+      el.removeAttribute("title");
+    });
+  }
+
   const toutPlacer = () => bulles.forEach((b) => placer(b));
   window.addEventListener("resize", toutPlacer);
   window.addEventListener("scroll", toutPlacer, { passive: true });
@@ -553,6 +633,9 @@
     installer,
     icone,
     styliserBarre,
+    majClocheNotif,
+    styliserEntetes,
+    styliserVocal,
     replacer: toutPlacer,
     partagePossible: () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia),
   };
