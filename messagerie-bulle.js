@@ -34,6 +34,10 @@
     trombone: `<svg ${SVG_ATTR}><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`,
     photo: `<svg ${SVG_ATTR}><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
     image: `<svg ${SVG_ATTR}><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+    "equipe-general": `<svg ${SVG_ATTR}><path d="M17 11a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5c0 1.4.6 2.7 1.5 3.6L3 18l3.5-.9c.5.1 1 .2 1.5.2"/><path d="M14 19h3l3 1-.6-2.5A4.5 4.5 0 0 0 21 14a4.5 4.5 0 0 0-4.5-4.5H14A4.5 4.5 0 0 0 9.5 14a4.5 4.5 0 0 0 4.5 5z"/></svg>`,
+    "equipe-ventes": `<svg ${SVG_ATTR}><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
+    "equipe-technique": `<svg ${SVG_ATTR}><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+    "equipe-etudiants": `<svg ${SVG_ATTR}><path d="M22 10l-10-5-10 5 10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><line x1="22" y1="10" x2="22" y2="16"/></svg>`,
   };
 
   // Identifiants des boutons toujours visibles dans la barre principale (jamais cachés dans « trois points »).
@@ -635,6 +639,7 @@
   window.AlloBulle = {
     installer,
     icone,
+    iconeSvg: (nom) => ICONES[nom] || "",
     styliserBarre,
     majClocheNotif,
     styliserEntetes,

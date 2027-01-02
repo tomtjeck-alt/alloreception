@@ -7,6 +7,9 @@
 
   const EMOJIS = ["👍", "✅", "❤️"];
   const ORDRE_CANAUX = ["Général", "Ventes", "Technique", "Étudiants"];
+  const COULEURS_AVATAR = ["#1E3A8A", "#0F766E", "#6D28D9", "#B45309", "#BE123C", "#0369A1", "#15803D", "#4338CA"];
+  const JOURS_SEMAINE = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  const MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc."];
   const TAILLE_MAX = 10 * 1024 * 1024;
   const TYPES = {
     "application/pdf": "pdf",
@@ -105,6 +108,7 @@
   let membres = [];
   let conversations = [];
   let nonLus = new Map();
+  let derniersMessages = new Map();
   let conversationActive = null;
   let jeton = 0; // change à chaque ouverture : une réponse en retard est ignorée
   let messages = [];
@@ -210,6 +214,45 @@
     return d.toLocaleString("fr-CA", { dateStyle: "short", timeStyle: "short" });
   }
 
+  function dateCourte(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    const now = new Date();
+    const debutAuj = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const debutMsg = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const diffJours = Math.round((debutAuj - debutMsg) / 86400000);
+    if (diffJours === 0) return d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0");
+    if (diffJours === 1) return "Hier";
+    if (diffJours > 1 && diffJours < 7) return JOURS_SEMAINE[d.getDay()];
+    return d.getDate() + " " + MOIS_COURTS[d.getMonth()];
+  }
+
+  function couleurAvatar(cle) {
+    const s = String(cle || "");
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return COULEURS_AVATAR[h % COULEURS_AVATAR.length];
+  }
+
+  function initialeDe(nom) {
+    const propre = String(nom || "").trim();
+    return propre ? propre[0].toUpperCase() : "?";
+  }
+
+  function prenomDe(userId) {
+    const nom = String(nomDe(userId) || "").trim();
+    return nom.split(/\s+/)[0] || "Quelqu'un";
+  }
+
+  function iconeEquipeDe(nom) {
+    const n = String(nom || "").toLowerCase();
+    if (n.includes("vente")) return "equipe-ventes";
+    if (n.includes("tech")) return "equipe-technique";
+    if (n.includes("étud") || n.includes("etud")) return "equipe-etudiants";
+    return "equipe-general";
+  }
+
   // Certains navigateurs ne donnent pas le type du fichier : on le déduit alors de l'extension.
   function typeDe(f) {
     const mime = String(f.type || "").split(";")[0];
@@ -252,6 +295,7 @@
     conversationActive = null;
     membres = [];
     conversations = [];
+    derniersMessages = new Map();
     messages = [];
     reactions = [];
     signature = "";
@@ -335,43 +379,165 @@
 
   async function chargerConversations() {
     const session = moi;
-    const [rep, compte] = await Promise.all([
+    const [rep, compte, recents] = await Promise.all([
       sb
         .from("messagerie_conversations")
         .select("id, type, nom, membre_min, membre_max, dernier_message_le, cree_le")
         .order("dernier_message_le", { ascending: false, nullsFirst: false }),
       sb.rpc("messagerie_non_lus"),
+      sb
+        .from("messagerie_messages")
+        .select("conversation_id, auteur_id, contenu, fichier_nom, fichier_chemin, cree_le, supprime_le")
+        .order("cree_le", { ascending: false })
+        .limit(150),
     ]);
     if (session !== moi) return;
     if (rep.error || compte.error) throw new Error("La messagerie n'est pas à jour sur le serveur. Réessayez plus tard.");
     conversations = rep.data || [];
     nonLus = new Map((compte.data || []).map((l) => [l.conversation_id, Number(l.nb)]));
+    if (!recents.error && Array.isArray(recents.data)) {
+      const carte = new Map();
+      recents.data.forEach((m) => {
+        if (m && m.conversation_id && !carte.has(m.conversation_id)) carte.set(m.conversation_id, m);
+      });
+      const manquantes = conversations.filter((c) => c.dernier_message_le && !carte.has(c.id));
+      if (manquantes.length) {
+        await Promise.all(
+          manquantes.map((c) =>
+            sb
+              .from("messagerie_messages")
+              .select("conversation_id, auteur_id, contenu, fichier_nom, fichier_chemin, cree_le, supprime_le")
+              .eq("conversation_id", c.id)
+              .order("cree_le", { ascending: false })
+              .limit(1)
+              .then((r) => {
+                if (r && !r.error && r.data && r.data[0]) carte.set(c.id, r.data[0]);
+              })
+              .catch(() => {})
+          )
+        );
+      }
+      if (session !== moi) return;
+      derniersMessages = carte;
+    }
     rendreConversations();
   }
 
+  function construireApercu(conv, m) {
+    const el = creer("span", "detail msg-item-apercu");
+    if (!m) {
+      el.textContent = "Aucun message";
+      el.classList.add("msg-item-vide");
+      return el;
+    }
+    if (m.supprime_le) {
+      el.textContent = "Message supprimé";
+      el.classList.add("msg-item-vide");
+      return el;
+    }
+    let prefixe = "";
+    if (moi && m.auteur_id === moi.user_id) prefixe = "Vous : ";
+    else if (conv.type === "canal") prefixe = prenomDe(m.auteur_id) + " : ";
+
+    const texte = String(m.contenu || "").replace(/\s+/g, " ").trim();
+    const piece = m.fichier_nom || m.fichier_chemin || "";
+    if (texte) {
+      el.textContent = prefixe + texte;
+      return el;
+    }
+    if (piece) {
+      let nomSvg = "trombone";
+      let lib = "Fichier";
+      if (EXT_AUDIO.test(piece)) {
+        nomSvg = "micro";
+        lib = "Message vocal";
+      } else if (EXT_IMAGE.test(piece)) {
+        nomSvg = "photo";
+        lib = "Photo";
+      }
+      if (prefixe) el.appendChild(document.createTextNode(prefixe));
+      if (window.AlloBulle && window.AlloBulle.iconeSvg) {
+        const ico = creer("span", "msg-apercu-ico");
+        ico.setAttribute("aria-hidden", "true");
+        ico.innerHTML = window.AlloBulle.iconeSvg(nomSvg);
+        el.appendChild(ico);
+      }
+      el.appendChild(document.createTextNode(lib));
+      return el;
+    }
+    el.textContent = "Aucun message";
+    el.classList.add("msg-item-vide");
+    return el;
+  }
+
   function itemConversation(conv) {
-    const btn = bouton("messagerie-item" + (conversationActive === conv.id ? " actif" : ""), undefined, function () {
+    const nb = nonLus.get(conv.id) || 0;
+    const classes = ["messagerie-item"];
+    if (conversationActive === conv.id) classes.push("actif");
+    if (nb > 0) classes.push("non-lu");
+    const btn = bouton(classes.join(" "), undefined, function () {
       ouvrirConversation(conv.id).catch(signaler);
     });
-    const ligne = creer("span", "messagerie-ligne");
+
+    // 1. Rond de 40 px à gauche (initiale colorée pour une personne, icône SVG pour une équipe)
+    const avatarWrap = creer("span", "msg-avatar-wrap");
     const autre = autreMembre(conv);
-    if (autre) {
-      const point = creer("span", "point" + (enLigne.has(autre) ? " en-ligne" : ""));
-      point.title = enLigne.has(autre) ? "En ligne" : "Hors ligne";
-      ligne.appendChild(point);
+    const avatar = creer("span", "msg-avatar" + (conv.type === "canal" ? " msg-avatar-equipe" : ""));
+    avatar.setAttribute("aria-hidden", "true");
+    if (conv.type === "canal") {
+      if (window.AlloBulle && window.AlloBulle.iconeSvg) {
+        avatar.innerHTML = window.AlloBulle.iconeSvg(iconeEquipeDe(conv.nom));
+      } else {
+        avatar.textContent = "#";
+      }
+    } else {
+      const nomPers = nomDe(autre);
+      avatar.style.backgroundColor = couleurAvatar(autre || nomPers);
+      avatar.textContent = initialeDe(nomPers);
     }
-    ligne.appendChild(creer("strong", "", titreDe(conv)));
-    const nb = nonLus.get(conv.id) || 0;
-    if (nb) {
+    avatarWrap.appendChild(avatar);
+
+    if (autre) {
+      const estEnLigne = enLigne.has(autre);
+      const point = creer("span", "msg-avatar-statut" + (estEnLigne ? " en-ligne" : ""));
+      point.title = estEnLigne ? "En ligne" : "Hors ligne";
+      point.setAttribute("aria-hidden", "true");
+      avatarWrap.appendChild(point);
+      const sr = creer("span", "sr-only", estEnLigne ? "En ligne" : "Hors ligne");
+      avatarWrap.appendChild(sr);
+    }
+
+    // 2. Centre : nom + début du dernier message sur une seule ligne
+    const corps = creer("span", "msg-item-corps");
+    const nomEl = creer("strong", "msg-item-nom", conv.type === "canal" ? conv.nom : nomDe(autre));
+    const dernier = derniersMessages.get(conv.id) || null;
+    corps.append(nomEl, construireApercu(conv, dernier));
+
+    // 3. Droite : date courte (date complète au survol) + rond des non-lus dessous
+    const meta = creer("span", "msg-item-meta");
+    const dateIso = (dernier && dernier.cree_le) || conv.dernier_message_le;
+    if (dateIso) {
+      const heureEl = creer("span", "msg-item-heure", dateCourte(dateIso));
+      heureEl.title = heure(dateIso);
+      meta.appendChild(heureEl);
+    }
+    if (nb > 0) {
       const pastille = creer("span", "pastille", nb > 99 ? "99+" : String(nb));
       pastille.setAttribute("aria-label", nb + " non lu(s)");
-      ligne.appendChild(pastille);
+      meta.appendChild(pastille);
     }
-    btn.appendChild(ligne);
-    btn.appendChild(
-      creer("span", "detail", conv.dernier_message_le ? "Dernier message : " + heure(conv.dernier_message_le) : "Aucun message")
-    );
+
+    btn.append(avatarWrap, corps, meta);
     return btn;
+  }
+
+  function trierParRecence(a, b, secours) {
+    const da = (derniersMessages.get(a.id) && derniersMessages.get(a.id).cree_le) || a.dernier_message_le || "";
+    const db = (derniersMessages.get(b.id) && derniersMessages.get(b.id).cree_le) || b.dernier_message_le || "";
+    if (da && db && da !== db) return db.localeCompare(da);
+    if (da && !db) return -1;
+    if (!da && db) return 1;
+    return secours(a, b);
   }
 
   function rendreConversations() {
@@ -379,9 +545,11 @@
     listeConversations.textContent = "";
     conversations
       .filter((c) => c.type === "canal")
-      .sort((a, b) => ORDRE_CANAUX.indexOf(a.nom) - ORDRE_CANAUX.indexOf(b.nom))
+      .sort((a, b) => trierParRecence(a, b, (x, y) => ORDRE_CANAUX.indexOf(x.nom) - ORDRE_CANAUX.indexOf(y.nom)))
       .forEach((c) => listeCanaux.appendChild(itemConversation(c)));
-    const duos = conversations.filter((c) => c.type !== "canal");
+    const duos = conversations
+      .filter((c) => c.type !== "canal")
+      .sort((a, b) => trierParRecence(a, b, (x, y) => String(y.cree_le || "").localeCompare(String(x.cree_le || ""))));
     if (!duos.length) listeConversations.appendChild(creer("p", "messagerie-vide", "Aucune conversation pour le moment."));
     duos.forEach((c) => listeConversations.appendChild(itemConversation(c)));
     let total = 0;
@@ -967,6 +1135,7 @@
 
   async function nouveauMessage(m) {
     if (!moi) return;
+    if (m && m.conversation_id) derniersMessages.set(m.conversation_id, m);
     if (m.conversation_id === conversationActive && m.auteur_id !== moi.user_id) frappeEl.textContent = "";
     await chargerConversations();
     if (m.auteur_id !== moi.user_id && !ongletActif()) notifier(m);
