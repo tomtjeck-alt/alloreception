@@ -4348,8 +4348,16 @@ body.barre-equipe-active .logo {
   align-items: center;
   justify-content: center;
   gap: 7px;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  max-width: 100%;
   user-select: none;
   -webkit-user-select: none;
+}
+.allo-btn-avec-ico .allo-btn-txt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .allo-btn-ico {
   position: relative;
