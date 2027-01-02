@@ -4586,7 +4586,7 @@
     return carte;
   }
 
-  function creerBarrePourcent(libelle, n, total, couleur, texte) {
+  function creerBarrePourcent(libelle, n, total, couleur) {
     const ligne = document.createElement("div");
     ligne.className = "taches-resume-barre";
     const haut = document.createElement("div");
@@ -4595,7 +4595,7 @@
     nom.textContent = libelle;
     const val = document.createElement("span");
     const pct = total ? Math.round((n / total) * 100) : 0;
-    val.textContent = texte || n + " · " + pct + " %";
+    val.textContent = n + " · " + pct + " %";
     haut.appendChild(nom);
     haut.appendChild(val);
     const piste = document.createElement("div");
@@ -4879,30 +4879,41 @@
     sprints.appendChild(creerBarrePourcent("Hors sprint", stats.backlog, total, "#94a3b8"));
     if (widgetVisible("sprints")) grille.appendChild(sprints);
 
-    const charge = creerCarteResume("Charge de travail de l’équipe", "Pour chaque personne : les tâches terminées sur toutes ses tâches.");
+    const charge = creerCarteResume("Charge de travail de l’équipe", "Hors liste : le travail fait sans qu’on l’ait assigné.");
     const parPersonne = {};
     let totalAssign = 0;
     taches.forEach((t) => {
       const gens = assignesDe(t);
-      if (!gens.length) {
-        parPersonne.sans = parPersonne.sans || { nom: "Non assignée", n: 0, faites: 0 };
-        parPersonne.sans.n += 1;
-        if (estMarqueeTerminee(t)) parPersonne.sans.faites += 1;
-        totalAssign += 1;
-        return;
-      }
-      gens.forEach((p) => {
-        const id = p.id || p.user_id || nomComplet(p);
-        parPersonne[id] = parPersonne[id] || { nom: nomComplet(p), n: 0, faites: 0 };
-        parPersonne[id].n += 1;
-        if (estMarqueeTerminee(t)) parPersonne[id].faites += 1;
+      const horsListe = etiquettesLigne(t).some((e) => String(e).toLowerCase() === "hors liste");
+      (gens.length ? gens : [null]).forEach((p) => {
+        const id = p ? p.id || p.user_id || nomComplet(p) : "sans";
+        const ligne = (parPersonne[id] = parPersonne[id] || { nom: p ? nomComplet(p) : "Non assignée", assignees: 0, faites: 0, hors: 0 });
+        if (!horsListe) ligne.assignees += 1;
+        if (estMarqueeTerminee(t)) ligne[horsListe ? "hors" : "faites"] += 1;
         totalAssign += 1;
       });
     });
-    Object.keys(parPersonne).forEach((id) => {
-      const p = parPersonne[id];
-      charge.appendChild(creerBarrePourcent(p.nom, p.faites, p.n, "#34d399", p.faites + (p.faites > 1 ? " terminées sur " : " terminée sur ") + p.n));
-    });
+    if (totalAssign) {
+      const table = document.createElement("table");
+      table.className = "taches-charge";
+      const entete = table.createTHead().insertRow();
+      ["Personne", "Assignées", "Déjà faites", "Hors liste faites"].forEach((lib) => {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = lib;
+        entete.appendChild(th);
+      });
+      const corps = table.createTBody();
+      Object.values(parPersonne).forEach((p) => {
+        const rang = corps.insertRow();
+        const nom = document.createElement("th");
+        nom.scope = "row";
+        nom.textContent = p.nom;
+        rang.appendChild(nom);
+        [p.assignees, p.faites, p.hors].forEach((n) => { rang.insertCell().textContent = n; });
+      });
+      charge.appendChild(table);
+    }
     if (!totalAssign) {
       const vide = document.createElement("p");
       vide.className = "taches-vide";
