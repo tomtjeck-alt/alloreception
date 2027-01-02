@@ -6,18 +6,18 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>Suite PME — Alloreception.ca</title>
-  <meta name="description" content="Suite PME tout-en-un Allo Réception : CRM clients, devis & factures Canada, agenda, signatures à distance et tickets SAV.">
+  <title>Allo Gestion — Alloreception.ca</title>
+  <meta name="description" content="Allo Gestion par Allo Réception : vos clients, factures, rendez-vous, signatures et demandes au même endroit.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#070B1A">
   <script src="debut.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=81">
+  <link rel="stylesheet" href="style.css?v=82">
   <link rel="stylesheet" href="attente.css?v=2">
   <link rel="stylesheet" href="suite-pme.css?v=4">
   <link rel="stylesheet" href="liquid-glass.css?v=14">
   <link rel="stylesheet" href="guide-visite.css?v=2">
-  <link rel="stylesheet" href="theme-clair.css?v=17">
+  <link rel="stylesheet" href="theme-clair.css?v=22">
   <link rel="stylesheet" href="vues-pro.css?v=2">
 </head>
 <body data-page="suite-pme" class="pme-page">
@@ -33,7 +33,7 @@
         <a href="equipe.html" class="lien-equipe" hidden>Équipe</a>
         <a href="espace-client.html" class="lien-client">Tableau de bord</a>
         <a href="installation.html" class="lien-client">Réglages</a>
-        <button type="button" id="btn-guide-pme" class="bouton bouton-contour-clair bouton-petit" title="Revoir la visite guidée">❓ Guide</button>
+        <button type="button" id="btn-guide-pme" class="bouton bouton-contour-clair bouton-petit" title="Revoir la visite guidée">Guide</button>
         <button type="button" id="btn-deconnexion" class="bouton bouton-contour-clair bouton-petit" hidden>Déconnexion</button>
       </nav>
     </div>
@@ -41,13 +41,13 @@
 
   <main class="pme-main">
     <div id="bloc-attente" class="carte-compte bloc-attente" role="status">
-      <p>Ouverture de votre Suite PME…</p>
+      <p>Ouverture de votre espace Allo Gestion…</p>
     </div>
 
     <section id="bloc-pme" class="pme-app" hidden>
       <div class="pme-entete">
         <div>
-          <h1 id="pme-nom-entreprise">Suite PME</h1>
+          <h1 id="pme-nom-entreprise">Allo Gestion</h1>
           <p class="pme-sous">CRM Clients · Devis &amp; Factures Canada · Agenda RDV · Signatures à distance · Tickets SAV</p>
         </div>
         <div class="pme-kpis">
@@ -230,7 +230,8 @@
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="suite-pme.js?v=5"></script>
-  <script src="guide-visite.js?v=4"></script>
+  <script src="guide-visite.js?v=5"></script>
   <script src="theme-clair.js?v=5"></script>
+  <script src="barre-equipe.js?v=1"></script>
 </body>
 </html>

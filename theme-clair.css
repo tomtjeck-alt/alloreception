@@ -46,7 +46,7 @@ body {
   border-bottom: 1px solid rgba(250, 204, 21, 0.24) !important;
 }
 .logo .drapeau-ca {
-  margin-left: 6px;
+  margin-left: 4px !important;
   vertical-align: middle;
   flex-shrink: 0;
   border-radius: 2px;
@@ -1592,4 +1592,55 @@ html body .noel-ruban-hero.saison-ruban-nouvel-an .fete-sous { font-size: 0.86re
   html body .pdf-onglets { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
   html body main .option-carte, html body main .panneau-comparaison, html body main .section-bureau-carte, html body main .carte.revele { padding: 16px !important; }
   html body .bouton.bouton-petit { padding-block: 6px; }
+}
+
+/* Barre du haut unifiée (mode clair) */
+html[data-theme="clair"] body .barre-equipe-lien {
+  color: #334155 !important;
+}
+html[data-theme="clair"] body .barre-equipe-lien:hover {
+  color: #0F172A !important;
+  background: rgba(30, 58, 138, 0.07) !important;
+}
+html[data-theme="clair"] body .barre-equipe-lien.actif,
+html[data-theme="clair"] body .barre-equipe-lien[aria-current="page"] {
+  color: #0F172A !important;
+  background: rgba(250, 204, 21, 0.24) !important;
+  box-shadow: inset 0 -2.5px 0 #EAB308 !important;
+}
+html[data-theme="clair"] body .barre-btn-rond {
+  background: #F1F5F9 !important;
+  color: #1E293B !important;
+  border-color: rgba(30, 58, 138, 0.22) !important;
+}
+html[data-theme="clair"] body .barre-btn-rond:hover {
+  background: #E2E8F0 !important;
+  border-color: rgba(30, 58, 138, 0.42) !important;
+}
+html[data-theme="clair"] body .barre-btn-compte {
+  background: #1E3A8A !important;
+  color: #FFFFFF !important;
+  border-color: #1E3A8A !important;
+}
+html[data-theme="clair"] body .barre-compte-menu,
+html[data-theme="clair"] body .barre-equipe-liens.ouvert {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: rgba(30, 58, 138, 0.18) !important;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16) !important;
+}
+html[data-theme="clair"] body .barre-compte-nom {
+  color: #0F172A !important;
+}
+html[data-theme="clair"] body .barre-compte-mail {
+  color: #475569 !important;
+}
+html[data-theme="clair"] body .barre-compte-sep {
+  border-top-color: rgba(30, 58, 138, 0.12) !important;
+}
+html[data-theme="clair"] body .barre-compte-sortir {
+  color: #B91C1C !important;
+}
+html[data-theme="clair"] body .barre-compte-sortir:hover {
+  background: rgba(185, 28, 28, 0.08) !important;
 }
