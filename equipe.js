@@ -591,6 +591,7 @@
       if (st.lettre_a_lire) { montrerParcours("lettre"); return; }
 
       const res = await appelerServeur({ action: "mon_espace" });
+      if (window.AlloBilan) window.AlloBilan.afficher(sb);
       toutCacher();
       blocEspace.hidden = false;
       btnDeconnexion.hidden = false;
