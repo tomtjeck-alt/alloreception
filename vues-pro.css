@@ -282,3 +282,15 @@ html[data-theme="clair"] body .etat-texte em { color: #854D0E !important; backgr
   html body.pme-page .pme-kpis { grid-template-columns: 1fr 1fr; width: 100%; }
   html body.page-admin .vp-contenu .note-compte { overflow-wrap: anywhere; }
 }
+
+/* ===== Coffre-fort de l'administration ===== */
+.coffre-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+.coffre-form[hidden] { display: none; }
+.coffre-form label { display: flex; flex-direction: column; gap: 6px; flex: 1 1 220px; min-width: 0; font-weight: 600; }
+.coffre-form input, .coffre-form select { width: 100%; min-width: 0; }
+.coffre-liste { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.coffre-liste li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 16px; border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 12px; }
+.coffre-liste li > div:first-child { display: flex; flex-direction: column; gap: 2px; flex: 1 1 220px; min-width: 0; }
+.coffre-liste strong { overflow-wrap: anywhere; }
+.coffre-liste span { font-size: 0.84rem; opacity: 0.8; }
+.coffre-actions { display: flex; gap: 8px; }
