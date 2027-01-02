@@ -923,45 +923,135 @@
   }
 
   // ---------- Ouvrir une conversation ----------
+  let urlApercuFichier = null;
+
+  function libererApercuFichier() {
+    if (urlApercuFichier) {
+      URL.revokeObjectURL(urlApercuFichier);
+      urlApercuFichier = null;
+    }
+  }
+
+  function formaterTaille(octets) {
+    if (!octets) return "";
+    if (octets < 1024) return octets + " o";
+    if (octets < 1024 * 1024) return Math.round(octets / 1024) + " Ko";
+    return (octets / (1024 * 1024)).toFixed(1).replace(".", ",") + " Mo";
+  }
+
+  function ajusterHauteurSaisie() {
+    if (!champMessage) return;
+    champMessage.style.height = "auto";
+    const st = window.getComputedStyle(champMessage);
+    const lh = parseFloat(st.lineHeight) || 21;
+    const pad = (parseFloat(st.paddingTop) || 0) + (parseFloat(st.paddingBottom) || 0);
+    const maxH = Math.round(lh * 5 + pad);
+    const h = Math.min(champMessage.scrollHeight, maxH);
+    if (h > 0) champMessage.style.height = h + "px";
+    champMessage.style.overflowY = champMessage.scrollHeight > maxH ? "auto" : "hidden";
+  }
+
+  function majBoutonDroit() {
+    const enRec = !!(enregistreur && enregistreur.state === "recording");
+    const aContenu = !!(champMessage && champMessage.value.trim()) || !!fichier || !!editionDe;
+    if (btnVocal && btnEnvoyer) {
+      if (enRec) {
+        btnVocal.hidden = false;
+        btnEnvoyer.hidden = true;
+      } else if (aContenu) {
+        btnVocal.hidden = true;
+        btnEnvoyer.hidden = false;
+        if (window.AlloBulle && window.AlloBulle.styliserBoutonEnvoyer) {
+          window.AlloBulle.styliserBoutonEnvoyer(btnEnvoyer, !!editionDe);
+        }
+      } else {
+        btnVocal.hidden = false;
+        btnEnvoyer.hidden = true;
+        if (window.AlloBulle && window.AlloBulle.styliserVocal) {
+          window.AlloBulle.styliserVocal(btnVocal, false);
+        }
+      }
+    }
+  }
+
+  function boutonCroixBarre(libelle, action) {
+    const b = bouton("fermer barre-fermer", "", action);
+    b.setAttribute("aria-label", libelle);
+    b.title = libelle;
+    if (window.AlloBulle && window.AlloBulle.iconeSvg) {
+      b.innerHTML = window.AlloBulle.iconeSvg("fermer");
+    } else {
+      b.textContent = "×";
+    }
+    return b;
+  }
+
   function rendreBarres() {
     if (barreEdition) {
       barreEdition.textContent = "";
       barreEdition.hidden = !editionDe;
       if (editionDe) {
-        barreEdition.appendChild(creer("span", "", "✏️ Modification du message : " + extrait(editionDe)));
+        barreEdition.appendChild(creer("span", "barre-texte", "Modification : " + extrait(editionDe)));
         barreEdition.appendChild(
-          bouton("fermer", "Annuler", () => {
+          boutonCroixBarre("Annuler la modification", () => {
             editionDe = null;
             champMessage.value = "";
             rendreBarres();
           })
         );
       }
-      btnEnvoyer.textContent = editionDe ? "Enregistrer" : "Envoyer";
     }
     barreReponse.textContent = "";
     barreReponse.hidden = !reponseA;
     if (reponseA) {
-      barreReponse.appendChild(creer("span", "", "Réponse à " + nomDe(reponseA.auteur_id) + " : " + extrait(reponseA)));
+      barreReponse.appendChild(creer("span", "barre-texte", "Réponse à " + nomDe(reponseA.auteur_id) + " : " + extrait(reponseA)));
       barreReponse.appendChild(
-        bouton("fermer", "✕", () => {
+        boutonCroixBarre("Annuler la réponse", () => {
           reponseA = null;
           rendreBarres();
         })
       );
     }
+    libererApercuFichier();
     barreFichier.textContent = "";
     barreFichier.hidden = !fichier;
     if (fichier) {
-      barreFichier.appendChild(creer("span", "", "📎 " + fichier.name));
+      const infos = creer("span", "barre-fichier-infos");
+      const estImg = EXT_IMAGE.test(fichier.name) || /^image\//.test(fichier.type || "");
+      const estAud = EXT_AUDIO.test(fichier.name) || /^audio\//.test(fichier.type || "");
+      if (estImg) {
+        try {
+          urlApercuFichier = URL.createObjectURL(fichier);
+          const minia = document.createElement("img");
+          minia.className = "barre-fichier-miniature";
+          minia.src = urlApercuFichier;
+          minia.alt = fichier.name;
+          infos.appendChild(minia);
+        } catch (_) {}
+      } else if (window.AlloBulle && window.AlloBulle.iconeSvg) {
+        const ico = creer("span", "barre-fichier-ico");
+        ico.setAttribute("aria-hidden", "true");
+        ico.innerHTML = window.AlloBulle.iconeSvg(estAud ? "micro" : "trombone");
+        infos.appendChild(ico);
+      }
+      const metaNom = creer("span", "barre-fichier-meta");
+      metaNom.appendChild(creer("strong", "barre-fichier-nom", fichier.name));
+      const tStr = formaterTaille(fichier.size);
+      if (tStr) metaNom.appendChild(creer("small", "barre-fichier-taille", tStr));
+      infos.appendChild(metaNom);
+      barreFichier.appendChild(infos);
       barreFichier.appendChild(
-        bouton("fermer", "✕", () => {
+        boutonCroixBarre("Retirer le fichier", () => {
           fichier = null;
           champFichier.value = "";
+          if (champPhoto) champPhoto.value = "";
+          if (champImage) champImage.value = "";
           rendreBarres();
         })
       );
     }
+    majBoutonDroit();
+    ajusterHauteurSaisie();
   }
 
   async function ouvrirConversation(id) {
@@ -1484,6 +1574,7 @@
         btnVocal.setAttribute("aria-label", "Enregistrer un message vocal");
       }
     }
+    majBoutonDroit();
     if (rec && rec.state !== "inactive") {
       if (annuler) {
         rec.onstop = null;
@@ -1534,7 +1625,7 @@
           const ext = TYPES[mimePropre] || "webm";
           fichier = new File([blob], "vocal-" + new Date().toISOString().slice(11, 19).replace(/:/g, "-") + "." + ext, { type: mimePropre });
           rendreBarres();
-          afficher(msgEtat, "🎙️ Message vocal prêt : cliquez sur « Envoyer » pour l'expédier.", false);
+          afficher(msgEtat, "Message vocal prêt : cliquez sur Envoyer pour l'expédier.", false);
         };
         enregistreur.start(250);
         debutVocal = Date.now();
@@ -1543,6 +1634,7 @@
         } else {
           btnVocal.classList.add("enregistrement");
         }
+        majBoutonDroit();
         timerVocal = setInterval(() => {
           const sec = Math.floor((Date.now() - debutVocal) / 1000);
           const txt = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
@@ -2183,12 +2275,51 @@
   if (champPhoto) champPhoto.addEventListener("change", () => selectionnerFichier(champPhoto));
   if (champImage) champImage.addEventListener("change", () => selectionnerFichier(champImage));
 
+  const btnSaisiePlus = $("btn-saisie-plus");
+  const menuSaisiePlus = $("saisie-menu-plus");
+  function fermerMenuSaisiePlus() {
+    if (!menuSaisiePlus || !btnSaisiePlus) return;
+    menuSaisiePlus.hidden = true;
+    btnSaisiePlus.setAttribute("aria-expanded", "false");
+  }
+  if (btnSaisiePlus && menuSaisiePlus) {
+    btnSaisiePlus.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const ouvrir = menuSaisiePlus.hidden;
+      menuSaisiePlus.hidden = !ouvrir;
+      btnSaisiePlus.setAttribute("aria-expanded", String(ouvrir));
+    });
+    menuSaisiePlus.querySelectorAll(".saisie-menu-item").forEach((el) => {
+      el.addEventListener("click", () => setTimeout(fermerMenuSaisiePlus, 0));
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest || !e.target.closest(".saisie-plus-enveloppe")) fermerMenuSaisiePlus();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") fermerMenuSaisiePlus();
+    });
+  }
+
   champMessage.addEventListener("input", function () {
+    ajusterHauteurSaisie();
+    majBoutonDroit();
     const maintenant = Date.now();
     if (maintenant - dernierEnvoiFrappe < 2000) return;
     dernierEnvoiFrappe = maintenant;
     diffuser("frappe");
   });
+  champMessage.addEventListener("focus", function () {
+    if (window.innerWidth <= 800) {
+      setTimeout(() => formEnvoi.scrollIntoView({ block: "nearest", behavior: "smooth" }), 180);
+    }
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", () => {
+      if (document.activeElement === champMessage && window.innerWidth <= 800) {
+        formEnvoi.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
 
   champMessage.addEventListener("keydown", function (e) {
     // Sur ordinateur : Entrée envoie, Maj+Entrée va à la ligne. Sur téléphone, Entrée va à la ligne.
