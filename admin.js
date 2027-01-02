@@ -403,7 +403,7 @@
   }
 
   // ----- Une page par titre : le menu montre une seule section à la fois (rien n'est supprimé) -----
-  var PAGES = ["mes-taches", "systeme", "pilote", "jumeau", "clients", "prospects", "visiteurs", "travaux", "a-realiser", "comptes", "evolution", "equipe"];
+  var PAGES = ["mes-taches", "systeme", "pilote", "jumeau", "clients", "prospects", "visiteurs", "travaux", "a-realiser", "comptes", "coffre", "evolution", "equipe"];
   function montrerPage(nom, garderPosition) {
     if (PAGES.indexOf(nom) === -1) nom = "mes-taches";
     document.querySelectorAll(".admin-page").forEach(function (el) { el.hidden = el.getAttribute("data-page") !== nom; });
@@ -413,6 +413,7 @@
       if (ici) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     if (location.hash !== "#" + nom) history.replaceState(null, "", "#" + nom);
+    document.dispatchEvent(new CustomEvent("admin:page", { detail: nom }));
     if (!garderPosition) {
       var nav = document.querySelector(".admin-nav");
       if (nav && nav.getBoundingClientRect().top < 0) window.scrollTo(0, nav.getBoundingClientRect().top + window.scrollY - 90);

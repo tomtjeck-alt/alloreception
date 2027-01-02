@@ -34,10 +34,6 @@
     return typeof email === "string" && email.trim().toLowerCase().endsWith("@alloreception.ca");
   }
 
-  function estFondateurCoffre(email) {
-    return typeof email === "string" && email.trim().toLowerCase() === "tjeck@alloreception.ca";
-  }
-
   function afficherStatut(el, texte, type) {
     el.textContent = texte || "";
     el.hidden = !texte;
@@ -84,8 +80,6 @@
     $("panneau-modifier").hidden = nom !== "modifier";
     $("panneau-organiser").hidden = nom !== "organiser";
     $("panneau-fusionner").hidden = nom !== "fusionner";
-    $("panneau-coffre").hidden = nom !== "coffre";
-    if (nom === "coffre") chargerCoffre();
   }
 
   function viderConversion() {
@@ -863,14 +857,10 @@
       blocConnexion.hidden = true;
       blocOutils.hidden = false;
       btnDeco.hidden = false;
-      const accesCoffre = estFondateurCoffre(user.email);
-      $("onglet-coffre").hidden = !accesCoffre;
-      if (!accesCoffre) $("panneau-coffre").hidden = true;
     } else {
       blocOutils.hidden = true;
       blocConnexion.hidden = false;
       btnDeco.hidden = true;
-      $("onglet-coffre").hidden = true;
     }
   }
 
@@ -899,110 +889,6 @@
     if (sb) await sb.auth.signOut();
     verifierAcces();
   });
-
-  // ----- Coffre-fort privé (strictement tjeck@alloreception.ca, verrouillé par RLS Supabase) -----
-  async function chargerCoffre() {
-    if (!sb) return;
-    const statut = $("coffre-statut");
-    const ul = $("coffre-liste");
-    afficherStatut(statut, "Chargement du coffre-fort privé…", "");
-    const { data, error } = await sb
-      .from("coffre_documents")
-      .select("id, nom_fichier, categorie, chemin_stockage, taille_octets, cree_le")
-      .order("cree_le", { ascending: false });
-    if (error) {
-      afficherStatut(statut, "Coffre-fort non activé ou accès refusé.", "erreur");
-      return;
-    }
-    ul.textContent = "";
-    if (!data || !data.length) {
-      afficherStatut(statut, "Votre coffre-fort privé est vide. Déposez votre premier document ci-dessus.", "");
-      return;
-    }
-    afficherStatut(statut, data.length + " document(s) archivé(s) à Montréal (accès exclusif tjeck@alloreception.ca).", "ok");
-    data.forEach((doc) => {
-      const li = document.createElement("li");
-      li.className = "pdf-item";
-      const gauche = document.createElement("div");
-      const titre = document.createElement("strong");
-      titre.textContent = doc.nom_fichier + " ";
-      const meta = document.createElement("span");
-      meta.className = "pdf-item-meta";
-      meta.textContent = "[" + doc.categorie + "] · " + formaterTaille(doc.taille_octets || 0) + " · " + new Date(doc.cree_le).toLocaleDateString("fr-CA");
-      gauche.append(titre, meta);
-
-      const btns = document.createElement("div");
-      btns.className = "pdf-item-btns";
-      const bDl = document.createElement("button");
-      bDl.type = "button";
-      bDl.textContent = "Télécharger";
-      bDl.onclick = async () => {
-        const { data: blob, error: errDl } = await sb.storage.from("coffre-fondateur").download(doc.chemin_stockage);
-        if (errDl || !blob) {
-          afficherStatut(statut, "Impossible de télécharger ce document.", "erreur");
-          return;
-        }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = doc.nom_fichier;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-      };
-      const bSup = document.createElement("button");
-      bSup.type = "button";
-      bSup.textContent = "Supprimer";
-      bSup.onclick = async () => {
-        if (!window.confirm("Supprimer définitivement « " + doc.nom_fichier + " » du coffre-fort ?")) return;
-        await sb.storage.from("coffre-fondateur").remove([doc.chemin_stockage]);
-        await sb.from("coffre_documents").delete().eq("id", doc.id);
-        chargerCoffre();
-      };
-      btns.append(bDl, bSup);
-      li.append(gauche, btns);
-      ul.appendChild(li);
-    });
-  }
-
-  $("btn-coffre-deposer").addEventListener("click", async () => {
-    if (!sb) return;
-    const inp = $("coffre-fichier");
-    const f = inp.files && inp.files[0];
-    const statut = $("coffre-statut");
-    if (!f) {
-      afficherStatut(statut, "Choisissez d'abord un fichier à archiver.", "erreur");
-      return;
-    }
-    if (f.size > 20 * 1024 * 1024) {
-      afficherStatut(statut, "Taille maximale : 20 Mo par fichier.", "erreur");
-      return;
-    }
-    const cat = $("coffre-categorie").value || "autres";
-    const nomSafe = f.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
-    const chemin = cat + "/" + Date.now() + "-" + nomSafe;
-    afficherStatut(statut, "Archivage sécurisé en cours…", "");
-    const { error: errUp } = await sb.storage.from("coffre-fondateur").upload(chemin, f, { upsert: false });
-    if (errUp) {
-      afficherStatut(statut, "Échec de l'archivage : " + errUp.message, "erreur");
-      return;
-    }
-    const { error: errDb } = await sb.from("coffre_documents").insert({
-      nom_fichier: f.name.slice(0, 180),
-      categorie: cat,
-      chemin_stockage: chemin,
-      taille_octets: f.size,
-      type_mime: f.type || "application/octet-stream",
-    });
-    if (errDb) {
-      await sb.storage.from("coffre-fondateur").remove([chemin]);
-      afficherStatut(statut, "Échec de l'enregistrement en base.", "erreur");
-      return;
-    }
-    inp.value = "";
-    chargerCoffre();
-  });
-
-  $("btn-coffre-actualiser").addEventListener("click", chargerCoffre);
 
   // ----- Onglet Organiser / Extraire / Pivoter / Filigrane / PDF→PNG / PDF→Texte -----
   let orgBytes = null;

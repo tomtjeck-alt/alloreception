@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="liquid-glass.css?v=14">
   <link rel="stylesheet" href="guide-visite.css?v=2">
   <link rel="stylesheet" href="theme-clair.css?v=22">
-  <link rel="stylesheet" href="vues-pro.css?v=2">
+  <link rel="stylesheet" href="vues-pro.css?v=3">
 </head>
 <body class="page-admin">
 
@@ -66,6 +66,7 @@
             <a href="#prospects" data-vers="prospects"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m3.500 7 8.500 6.500L20.500 7"/></svg>Prospects</a>
             <a href="#visiteurs" data-vers="visiteurs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>Visiteurs</a>
             <a href="#comptes" data-vers="comptes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/></svg>Comptes à payer</a>
+            <a href="#coffre" data-vers="coffre"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="15" rx="2"/><circle cx="12" cy="11.5" r="3"/><path d="M12 8.5v1.2M12 13.3v1.2M7 19v1.5M17 19v1.5"/></svg>Coffre-fort</a>
             <p class="vp-menu-titre">Organisation</p>
             <a href="#equipe" data-vers="equipe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.6-3.600 3-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 5.200a3.300 3.300 0 0 1 0 6M18.500 15.200c1.700.8 2.700 2.400 3 4.800"/></svg>Équipe</a>
             <a href="#pilote" data-vers="pilote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.500h6L11 21l8-10.500h-6z"/></svg>Agent Pilote</a>
@@ -437,6 +438,30 @@
             <ul class="vp-tuiles" id="tb-couts"></ul>
           </section>
 
+          <section class="admin-bloc admin-page" data-page="coffre" aria-labelledby="titre-coffre">
+            <div class="vp-entete">
+              <h2 class="admin-titre" id="titre-coffre">Coffre-fort <span class="etat-direct">privé</span></h2>
+              <p class="vp-sous">Vos documents importants, gardés à Montréal. Seul votre compte d'administration, avec son code de vérification, peut les ouvrir.</p>
+            </div>
+            <form id="coffre-form" class="vp-carte coffre-form">
+              <label>Catégorie
+                <select id="coffre-categorie">
+                  <option value="juridique">Juridique et Loi 25</option>
+                  <option value="finances">Finances et subventions</option>
+                  <option value="contrats">Contrats et ententes</option>
+                  <option value="administration">Administration</option>
+                  <option value="autres">Autres documents</option>
+                </select>
+              </label>
+              <label>Fichier (20 Mo au maximum)
+                <input type="file" id="coffre-fichier" required>
+              </label>
+              <button type="submit" class="bouton bouton-jaune bouton-petit" id="coffre-deposer">Ajouter au coffre</button>
+            </form>
+            <p id="coffre-statut" class="vp-sous" role="status"></p>
+            <ul id="coffre-liste" class="coffre-liste"></ul>
+          </section>
+
           <section class="admin-bloc admin-page" data-page="evolution" aria-labelledby="titre-evolution">
             <div class="vp-entete">
               <h2 class="admin-titre" id="titre-evolution">Évolution <span class="etat-direct">site et serveur</span></h2>
@@ -600,8 +625,9 @@
   <script src="anim.js?v=29"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="admin-taches.js?v=1"></script>
-  <script src="admin.js?v=33"></script>
+  <script src="admin.js?v=34"></script>
   <script src="admin-equipe.js?v=8"></script>
+  <script src="admin-coffre.js?v=1"></script>
   <script src="guide-visite.js?v=5"></script>
   <script src="theme-clair.js?v=5"></script>
 </body>
