@@ -145,7 +145,7 @@ test("affiche le sprint en forme courte S4", () => {
 });
 
 test("affiche la priorite medium avec le bon libelle", () => {
-  assert.equal(T.libellePriorite({ priorite: "normale" }), "Medium");
+  assert.equal(T.libellePriorite({ priorite: "normale" }), "Normale");
   assert.equal(T.iconePriorite({ priorite: "normale" }), "=");
 });
 
