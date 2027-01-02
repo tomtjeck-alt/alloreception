@@ -1,71 +1,35 @@
 /* Visite guidée universelle Allo Réception (Clients, Équipe, Administrateur) */
-.allo-tour-bulle {
-  position: fixed;
-  z-index: 10000;
-  max-width: 330px;
-  padding: 13px 15px;
-  border-radius: 12px;
-  background: #111B3D;
-  border: 1.5px solid #FACC15;
-  color: #F8FAFC;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 0.83rem;
-  line-height: 1.48;
-}
-.allo-tour-fleche {
+.guide-fond { position: fixed; inset: 0; z-index: 10000; overflow: hidden; }
+.guide-lumiere {
   position: absolute;
-  width: 0;
-  height: 0;
-  border-left: 9px solid transparent;
-  border-right: 9px solid transparent;
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px #FACC15, 0 0 0 200vmax rgba(7, 11, 26, 0.62);
+  pointer-events: none;
 }
-.allo-tour-fleche.haut {
-  top: -10px;
-  border-bottom: 10px solid #FACC15;
+.guide-carte {
+  position: absolute;
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 24px));
+  padding: 20px;
+  border-radius: 16px;
+  background: #16214A;
+  color: #F8FAFC;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
+  text-align: left;
 }
-.allo-tour-fleche.bas {
-  bottom: -10px;
-  border-top: 10px solid #FACC15;
-}
-.allo-tour-titre {
-  font-weight: 800;
-  color: #FACC15;
-  margin-bottom: 5px;
-  font-size: 0.87rem;
-}
-.allo-tour-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-top: 11px;
-}
-.allo-tour-actions button {
-  padding: 5px 11px;
-  border-radius: 8px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.allo-tour-btn-passer {
-  background: transparent;
-  color: #CBD5E1;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-}
-.allo-tour-btn-suivant {
-  background: #FACC15;
-  color: #070B1A;
-  border: 1px solid #FACC15;
-}
-.allo-tour-cible {
-  position: relative;
-  z-index: 9999;
-  outline: 2.5px solid #FACC15 !important;
-  outline-offset: 3px;
-  box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.28) !important;
-  border-radius: 8px;
-}
+.guide-titre { margin: 0 0 6px; font-size: 1.125rem; line-height: 1.3; color: #FFFFFF; }
+.guide-texte { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: #D5DCEB; }
+.guide-pied { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+.guide-points { margin-right: auto; font-size: 0.8125rem; color: #AEB9D0; white-space: nowrap; }
+.guide-carte button { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 10px; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+.guide-passer { background: transparent; color: #D5DCEB; }
+.guide-passer[hidden] { display: none; }
+.guide-suivant { background: #FACC15; color: #111827; }
+.guide-carte button:focus-visible { outline: 3px solid #93C5FD; outline-offset: 2px; }
+html[data-theme="clair"] .guide-carte { background: #FFFFFF; }
+html[data-theme="clair"] .guide-titre { color: #111827; }
+html[data-theme="clair"] .guide-texte, html[data-theme="clair"] .guide-points, html[data-theme="clair"] .guide-passer { color: #475569; }
+@media (pointer: coarse) { .guide-carte button { min-height: 44px; } }
 .allo-tour-fab {
   position: fixed;
   left: 16px;
@@ -93,5 +57,5 @@
   color: #070B1A;
 }
 @media print {
-  .allo-tour-bulle, .allo-tour-fab { display: none !important; }
+  .guide-fond, .allo-tour-fab { display: none !important; }
 }
