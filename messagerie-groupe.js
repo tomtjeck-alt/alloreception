@@ -1369,13 +1369,17 @@
     });
 
     const icone = window.AlloBulle.icone;
-    icone(ui.bMicro, !a.flux.audio ? "🔇 Aucun micro" : a.micro ? "🎙️ Micro" : "🔇 Micro coupé", !a.micro);
     ui.bMicro.disabled = !a.flux.audio;
-    icone(ui.bCam, a.flux.video ? "📷 Caméra allumée" : "📷 Caméra éteinte", !a.flux.video);
-    icone(ui.bEcran, a.flux.ecran ? "🖥️ Arrêter le partage" : "🖥️ Partager l'écran");
-    ui.bMain.textContent = a.main ? "✋ Baisser la main" : "✋ Lever la main";
-    ui.bCam.setAttribute("aria-pressed", String(!!a.flux.video));
-    ui.bMain.setAttribute("aria-pressed", String(a.main));
+    icone(ui.bMicro, !a.flux.audio ? "Aucun micro" : a.micro ? "Micro" : "Micro coupé", !a.micro, { type: "micro" });
+    icone(ui.bCam, a.flux.video ? "Caméra allumée" : "Caméra éteinte", !a.flux.video, { type: "camera" });
+    icone(ui.bEcran, a.flux.ecran ? "Arrêter le partage" : "Partager l'écran", false, {
+      type: "ecran",
+      partageActif: !!a.flux.ecran,
+    });
+    icone(ui.bMain, a.main ? "Baisser la main" : "Lever la main", false, {
+      type: "main",
+      actif: !!a.main,
+    });
   }
 
   // ---------- Quitter ----------
