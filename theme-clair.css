@@ -1841,3 +1841,18 @@ html[data-theme="clair"] body .photo-cam-actions .bouton-contour-clair * {
   border-color: rgba(30, 58, 138, 0.35) !important;
   background: #F1F5F9 !important;
 }
+
+/* Volets et fenêtres : textes restés pâles sur fond blanc */
+html[data-theme="clair"] body dialog .boite-champ span { color: #334155 !important; }
+html[data-theme="clair"] body .groupe-champ small, html[data-theme="clair"] body .groupe-lien small { color: #334155 !important; opacity: 1; }
+html[data-theme="clair"] body .reunion-panneau, html[data-theme="clair"] body .reunion-tete { background: #FFFFFF !important; color: #1F2937 !important; }
+html[data-theme="clair"] body dialog .surtitre { color: #1E3A8A !important; }
+html[data-theme="clair"] body .facture-modale-entete .facture-fermer { color: #1E3A8A !important; background: #FFFFFF !important; border: 1px solid #1E3A8A !important; }
+html[data-theme="clair"] body dialog .paiement-etiquette { color: #1E3A8A !important; }
+html[data-theme="clair"] body dialog .promo-campagne-25j strong { color: #854D0E !important; }
+html[data-theme="clair"] body dialog.ds-modale h2, html[data-theme="clair"] body dialog.ds-modale label,
+html[data-theme="clair"] body dialog.ds-modale #btn-fermer-modale,
+html[data-theme="clair"] body dialog.ds-modale #pane-dessiner > div, html[data-theme="clair"] body dialog.ds-modale #pane-taper > div:not(.ds-apercu-type) { color: #1F2937 !important; }
+html[data-theme="clair"] body dialog.ds-modale .ds-onglets button:not(.actif) { color: #1E3A8A !important; border-color: #94A3B8 !important; }
+html[data-theme="clair"] body .reunion-panneau .reunion-statut { color: #713F12 !important; }
+html[data-theme="clair"] body .facture-modale-fond .surtitre { color: #1E3A8A !important; }

@@ -1456,9 +1456,9 @@
 
   function libellePriorite(tache) {
     const p = prioriteNormalisee(tache);
-    if (p === "haute") return "High";
-    if (p === "basse") return "Low";
-    return "Medium";
+    if (p === "haute") return "Haute";
+    if (p === "basse") return "Basse";
+    return "Normale";
   }
 
   function iconePriorite(tache) {
@@ -2952,6 +2952,50 @@
     document.querySelectorAll(".tache-menu").forEach((m) => m.remove());
   }
 
+  // En-tête commun des volets : titre et bouton « Fermer », toujours visibles.
+  function creerTeteVolet(titre, surFermer) {
+    const tete = document.createElement("div");
+    tete.className = "taches-volet-tete";
+    const t = document.createElement("h2");
+    t.textContent = titre;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "taches-volet-fermer";
+    b.textContent = "✕ Fermer";
+    b.setAttribute("aria-label", "Fermer");
+    b.addEventListener("click", surFermer);
+    tete.appendChild(t);
+    tete.appendChild(b);
+    return tete;
+  }
+
+  let retourVolet = null;
+
+  function fermerDetail() {
+    const panneau = document.getElementById("tache-detail");
+    if (!panneau || panneau.hidden) return;
+    if (panneau.dataset.modifie === "1" &&
+        !racine.confirm("Vous avez écrit quelque chose qui n’est pas enregistré. Fermer quand même ?")) return;
+    panneau.hidden = true;
+    panneau.dataset.modifie = "";
+    if (String(racine.location.hash || "").indexOf("#tache-") === 0) {
+      racine.history.replaceState(null, "", racine.location.pathname + racine.location.search);
+    }
+    if (retourVolet && retourVolet.isConnected) retourVolet.focus();
+    retourVolet = null;
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open]")) return;
+    const avis = document.getElementById("taches-notifications");
+    if (avis) {
+      avis.remove();
+      document.querySelector("[data-ouvre-notifications]")?.focus();
+      return;
+    }
+    fermerDetail();
+  });
+
   function ouvrirDetail(tache) {
     if (!peutOuvrir(tache, etat.tachesParId)) {
       afficherMsg(msgTaches, texteOuvertureBloquee(tache, etat.tachesParId), true);
@@ -2962,23 +3006,22 @@
       panneau = document.createElement("aside");
       panneau.id = "tache-detail";
       panneau.className = "tache-detail";
+      panneau.setAttribute("role", "dialog");
+      panneau.setAttribute("aria-label", "Fiche de la tâche");
+      panneau.addEventListener("input", () => { panneau.dataset.modifie = "1"; });
       document.body.appendChild(panneau);
+    }
+    if (panneau.hidden || !retourVolet) {
+      const actif = document.activeElement;
+      retourVolet = actif && actif !== document.body && !panneau.contains(actif) ? actif : null;
     }
     const cle = etat.cles[tache.id] || "ALLO";
     panneau.hidden = false;
     panneau.textContent = "";
-    const fermer = document.createElement("button");
-    fermer.type = "button";
-    fermer.className = "bouton bouton-contour-clair bouton-petit";
-    fermer.textContent = "Fermer";
-    fermer.addEventListener("click", () => {
-      panneau.hidden = true;
-      if (String(racine.location.hash || "").indexOf("#tache-") === 0) {
-        racine.history.replaceState(null, "", racine.location.pathname + racine.location.search);
-      }
-    });
+    panneau.dataset.modifie = "";
+    panneau.scrollTop = 0;
     const h = document.createElement("h2");
-    h.textContent = cle + " · " + (tache.titre || "");
+    h.textContent = tache.titre || cle;
     const infos = document.createElement("p");
     infos.textContent =
       libelleStatut(tache) +
@@ -2986,7 +3029,8 @@
       libellePriorite(tache) +
       (sprintCourt(tache) ? " · " + sprintCourt(tache) : "") +
       (estimationDe(tache) ? " · estimation " + estimationDe(tache) : "");
-    panneau.appendChild(fermer);
+    const tete = creerTeteVolet(cle, fermerDetail);
+    panneau.appendChild(tete);
     panneau.appendChild(h);
     panneau.appendChild(infos);
     if (tache.description) {
@@ -4757,7 +4801,7 @@
     compteurs.className = "taches-resume-compteurs";
     compteurs.appendChild(creerCompteurResume(stats.creees7j, "élément(s) créé(s)", "au cours des 7 derniers jours"));
     compteurs.appendChild(creerCompteurResume(stats.echeance7j, "à échéance proche", "dans les 7 prochains jours"));
-    compteurs.appendChild(creerCompteurResume(stats.estimation, "estimation totale", "somme des story estimates"));
+    compteurs.appendChild(creerCompteurResume(stats.estimation, "estimation totale", "somme des estimations"));
     compteurs.appendChild(
       creerCompteurResume(
         taches.filter((t) => estBloquee(t, etat.tachesParId)).length,
@@ -4812,9 +4856,9 @@
 
     const prio = creerCarteResume("Répartition des priorités", "Vue globale du travail selon la priorité.");
     [
-      ["haute", "High", "#fca5a5"],
-      ["normale", "Medium", "#facc15"],
-      ["basse", "Low", "#93c5fd"],
+      ["haute", "Haute", "#fca5a5"],
+      ["normale", "Normale", "#facc15"],
+      ["basse", "Basse", "#93c5fd"],
     ].forEach(([cle, lib, couleur]) => {
       prio.appendChild(creerBarrePourcent(lib, stats.priorites[cle] || 0, total, couleur));
     });
@@ -6240,6 +6284,7 @@
     }
     const nonLues = notificationsNonLues(etat.notifications, etat.moiId);
     bouton.textContent = nonLues.length ? "Notifications (" + nonLues.length + ")" : "Notifications";
+    bouton.setAttribute("data-ouvre-notifications", "");
     bouton.onclick = () => {
       let panneau = document.getElementById("taches-notifications");
       if (panneau) {
@@ -6249,9 +6294,9 @@
       panneau = document.createElement("aside");
       panneau.id = "taches-notifications";
       panneau.className = "taches-notifications";
-      const titre = document.createElement("h2");
-      titre.textContent = "Notifications";
-      panneau.appendChild(titre);
+      panneau.setAttribute("role", "dialog");
+      panneau.setAttribute("aria-label", "Notifications");
+      panneau.appendChild(creerTeteVolet("Notifications", () => { panneau.remove(); bouton.focus(); }));
       const liste = notificationsPourPersonne(etat.notifications, etat.moiId);
       if (!liste.length) {
         const vide = document.createElement("p");
