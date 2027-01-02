@@ -2169,3 +2169,6 @@ html[data-theme="clair"] .tache-piece-telecharger { color: #1E40AF; }
 .taches-perso-choix { display: flex; flex-wrap: nowrap; gap: 6px 18px; width: 100%; min-width: 0; overflow-x: auto; padding: 4px 2px; }
 .taches-perso-choix .taches-case { flex: 0 0 auto; gap: 6px; margin: 0; white-space: nowrap; font-size: 0.875rem; }
 .taches-perso-choix .taches-case input { margin: 0; flex: 0 0 auto; }
+
+/* Suite d’une longue liste, chargée en arrivant dessus */
+.taches-suite { display: block; width: 100%; min-height: 44px; padding: 10px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 0.875rem; cursor: pointer; }
