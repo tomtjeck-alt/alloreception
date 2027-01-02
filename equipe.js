@@ -586,12 +586,16 @@
     try {
       const st = await appelerServeur({ action: "statut" });
       versionAccord = st.version_accord || "";
+      // Un autre compte du fondateur (l'administration) n'a pas de mot de passe ni d'accord à refaire ici.
+      if (!modeRecuperation && (st.etape === "mot_de_passe" || st.etape === "accord")) {
+        const { data: principal } = await sb.rpc("compte_principal");
+        if (principal && principal !== user.id) { location.replace("admin.html#equipe"); return; }
+      }
       if (modeRecuperation || st.etape === "mot_de_passe") { montrerParcours("mot_de_passe"); return; }
       if (st.etape === "accord") { montrerParcours("accord"); return; }
       if (st.lettre_a_lire) { montrerParcours("lettre"); return; }
 
       const res = await appelerServeur({ action: "mon_espace" });
-      if (window.AlloBilan) window.AlloBilan.afficher(sb);
       toutCacher();
       blocEspace.hidden = false;
       btnDeconnexion.hidden = false;
@@ -604,6 +608,16 @@
       if (res.suivi) {
         setText("kpi-taches-total", res.suivi.total);
         setText("kpi-taches-term", res.suivi.faites);
+      }
+      // Mêmes nombres que dans la page Tâches et l'administration, travail hors liste compris.
+      if (window.AlloBilan) {
+        window.AlloBilan.afficher(sb).then((b) => {
+          if (!b) return;
+          setText("kpi-taches-total", b.total);
+          setText("kpi-taches-term", b.terminees);
+          setText("kpi-taches-cours", b.en_cours);
+        });
+        window.AlloBilan.historiqueFondateur(sb).catch((e) => console.error("Historique des tâches :", e));
       }
       rendreHistorique(res.historique || []);
       afficherEvolutionPersonnelle(res.historique || []);

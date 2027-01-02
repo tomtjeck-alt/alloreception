@@ -2156,11 +2156,36 @@ html:not([data-theme="clair"]) .taches-chrono-table, html:not([data-theme="clair
 html[data-theme="clair"] .tache-piece-telecharger { color: #1E40AF; }
 
 /* Résumé : assignées, déjà faites et hors liste, par personne */
-.taches-charge { width: 100%; border-collapse: collapse; font-size: 0.875rem; color: inherit; }
-.taches-charge th, .taches-charge td { padding: 8px 6px; text-align: right; font-weight: 500; border-bottom: 1px solid rgba(148, 163, 184, 0.3); color: inherit; }
-.taches-charge th:first-child { text-align: left; }
-.taches-charge thead th { font-size: 0.75rem; vertical-align: bottom; }
+.taches-resume-grille { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: stretch; }
+.taches-resume-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; }
+.taches-resume-donut-centre { font-size: 0.75rem; line-height: 1.3; }
+.taches-resume-activite li { overflow-wrap: anywhere; }
+/* Les trois colonnes finissent à la même hauteur : les petites cartes se partagent l’espace. */
+.taches-resume-pile { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.taches-resume-pile > .taches-resume-carte { flex: 1 1 auto; }
+.taches-resume-carte { min-width: 0; }
+.taches-resume-equipe { container-type: inline-size; }
+@media (min-width: 720px) {
+  .taches-resume-grille:has(> .taches-resume-equipe) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .taches-resume-grille > .taches-resume-equipe { grid-column: 1 / -1; order: -1; }
+}
+@media (min-width: 1100px) {
+  .taches-resume-grille:has(> .taches-resume-equipe) { grid-template-columns: minmax(0, 1fr) minmax(480px, 1.8fr) minmax(0, 1fr); }
+  .taches-resume-grille > .taches-resume-equipe { grid-column: auto; order: 0; }
+  .taches-resume-grille:has(> .taches-resume-equipe):not(:has(> :nth-child(3))) { grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); }
+}
+.taches-charge { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 0.9375rem; color: inherit; }
+.taches-charge th, .taches-charge td { padding: 10px 8px; text-align: right; font-weight: 500; border-bottom: 1px solid rgba(148, 163, 184, 0.3); color: inherit; white-space: nowrap; }
+.taches-charge tr > :first-child { padding-left: 10px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.taches-charge tr > :last-child { padding-right: 10px; }
+html body table.taches-charge thead th { font-size: 0.8125rem; vertical-align: bottom; background: transparent; }
+.taches-charge tbody tr:last-child > * { border-bottom: 0; }
 .taches-charge td { font-variant-numeric: tabular-nums; font-weight: 700; }
+@container (max-width: 420px) {
+  .taches-charge { font-size: 0.875rem; }
+  .taches-charge th, .taches-charge td { padding: 10px 4px; }
+  html body table.taches-charge thead th { font-size: 0.75rem; white-space: normal; }
+}
 
 /* Résumé : les choix d’affichage restent sur une seule ligne ; on glisse de côté si l’écran est étroit */
 .taches-resume { grid-template-columns: minmax(0, 1fr); }
