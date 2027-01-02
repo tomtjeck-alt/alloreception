@@ -72,11 +72,16 @@ body.courriel-page .entete .conteneur {
   overflow-y: auto;
 }
 
-.boite-btn-nouveau {
-  width: 100%;
-  padding: 8px 10px;
-  font-size: 0.85rem;
+.boite-gauche .bouton.boite-btn-nouveau {
+  width: auto;
+  align-self: flex-start;
+  justify-self: start;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.8125rem;
+  white-space: nowrap;
 }
+@media (pointer: coarse) { .boite-gauche .bouton.boite-btn-nouveau { min-height: 44px; } }
 
 .boite-adresse {
   margin: 0;
