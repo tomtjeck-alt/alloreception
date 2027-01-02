@@ -15,7 +15,7 @@
       phrase: "« Parfait, votre rendez-vous est confirmé pour demain à 10 h 30. Je vous envoie le SMS tout de suite. »",
     },
     {
-      etat: "● Suite PME · Fiche & contrat prêts",
+      etat: "● Allo Gestion · Fiche & contrat prêts",
       phrase: "« La fiche client est créée dans votre CRM et le devis avec lien de signature vient de partir. »",
     },
   ];

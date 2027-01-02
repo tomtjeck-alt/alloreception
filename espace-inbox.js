@@ -184,7 +184,8 @@
       acts.append(bTel, bSms);
     }
     const bPme = document.createElement("a");
-    bPme.href = "suite-pme.html"; bPme.textContent = "🧰 Suite PME";
+    bPme.href = "suite-pme.html";
+    bPme.innerHTML = '<svg class="ico-inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>Gestion';
     acts.appendChild(bPme);
     ent.append(titreWrap, acts);
     det.appendChild(ent);
