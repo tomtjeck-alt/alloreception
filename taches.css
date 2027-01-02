@@ -217,7 +217,7 @@ body.taches-page .menu button {
   flex: 1;
 }
 
-body.taches-page.est-chrono .taches-onglet-menu {
+html[data-theme="clair"] body.taches-page.est-chrono .taches-onglet-menu {
   background: #ffffff;
   color: #172b4d;
   border-color: #dfe1e6;
@@ -329,7 +329,7 @@ body.taches-page.est-chrono .taches-onglet-menu {
   margin-top: 4px;
 }
 
-body.taches-page.est-chrono .taches-ajout-nav {
+html[data-theme="clair"] body.taches-page.est-chrono .taches-ajout-nav {
   background: #ffffff;
   color: #172b4d;
   border-color: #dfe1e6;
@@ -1805,39 +1805,39 @@ body.taches-page.est-chrono .taches-ajout-nav {
   }
 }
 
-body.taches-page.est-chrono {
+html[data-theme="clair"] body.taches-page.est-chrono {
   background: #ffffff;
   color: #172b4d;
 }
 
-body.taches-page.est-chrono .section-compte,
-body.taches-page.est-chrono .taches-chrono-table,
-body.taches-page.est-chrono .tache-chrono-ligne,
-body.taches-page.est-chrono .taches-chrono-tri,
-body.taches-page.est-chrono .taches-chrono-echelles,
-body.taches-page.est-chrono .taches-liste-creer {
+html[data-theme="clair"] body.taches-page.est-chrono .section-compte,
+html[data-theme="clair"] body.taches-page.est-chrono .taches-chrono-table,
+html[data-theme="clair"] body.taches-page.est-chrono .tache-chrono-ligne,
+html[data-theme="clair"] body.taches-page.est-chrono .taches-chrono-tri,
+html[data-theme="clair"] body.taches-page.est-chrono .taches-chrono-echelles,
+html[data-theme="clair"] body.taches-page.est-chrono .taches-liste-creer {
   background: #ffffff;
   color: #172b4d;
 }
 
-body.taches-page.est-chrono .taches-chrono-table,
-body.taches-page.est-chrono .tache-chrono-ligne,
-body.taches-page.est-chrono .tache-chrono-detail,
-body.taches-page.est-chrono .taches-chrono-tri,
-body.taches-page.est-chrono .taches-chrono-echelles {
+html[data-theme="clair"] body.taches-page.est-chrono .taches-chrono-table,
+html[data-theme="clair"] body.taches-page.est-chrono .tache-chrono-ligne,
+html[data-theme="clair"] body.taches-page.est-chrono .tache-chrono-detail,
+html[data-theme="clair"] body.taches-page.est-chrono .taches-chrono-tri,
+html[data-theme="clair"] body.taches-page.est-chrono .taches-chrono-echelles {
   border-color: #dfe1e6;
 }
 
-body.taches-page.est-chrono .tache-chrono-groupe {
+html[data-theme="clair"] body.taches-page.est-chrono .tache-chrono-groupe {
   background: #f4f5f7;
 }
 
-body.taches-page.est-chrono .tache-backlog-cle {
+html[data-theme="clair"] body.taches-page.est-chrono .tache-backlog-cle {
   color: #0c66e4;
 }
 
-body.taches-page.est-chrono .tache-chrono-mois-precedente,
-body.taches-page.est-chrono .tache-chrono-mois-suivante {
+html[data-theme="clair"] body.taches-page.est-chrono .tache-chrono-mois-precedente,
+html[data-theme="clair"] body.taches-page.est-chrono .tache-chrono-mois-suivante {
   color: #172b4d;
 }
 
@@ -2114,3 +2114,61 @@ body.taches-page.est-chrono .tache-chrono-mois-suivante {
 .membres-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .membres-liste li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 10px; }
 .membres-liste span { min-width: 0; overflow-wrap: anywhere; }
+
+/* Volets : fiche d'une tâche et notifications. Ils passent par-dessus la barre du site. */
+.tache-detail, .taches-notifications { z-index: 400; background: #0b1224; color: #E2E8F0; }
+.tache-detail { top: 0; height: 100%; padding-top: 0; box-sizing: border-box; overscroll-behavior: contain; }
+.taches-volet-tete {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 -20px 14px; padding: 12px 20px; background: inherit; border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+}
+.taches-notifications { padding-top: 0; }
+.taches-notifications .taches-volet-tete { margin: 0 -16px 12px; padding: 10px 16px; }
+.taches-volet-tete h2, .taches-volet-tete p { margin: 0; font-size: 1rem; font-weight: 700; }
+.taches-volet-fermer {
+  flex: none; min-height: 40px; padding: 6px 14px; border: 1px solid rgba(148, 163, 184, 0.5); border-radius: 10px;
+  background: #16213d; color: #F8FAFC; font: inherit; font-weight: 700; cursor: pointer;
+}
+.taches-volet-fermer:focus-visible { outline: 3px solid #FACC15; outline-offset: 2px; }
+.tache-detail { overflow-wrap: anywhere; }
+.tache-commentaires-vide { opacity: 1; }
+html[data-theme="clair"] .tache-detail, html[data-theme="clair"] .taches-notifications {
+  background: #FFFFFF; color: #1F2937; border-color: #CBD5E1; box-shadow: -12px 0 32px rgba(15, 23, 42, 0.18);
+}
+html[data-theme="clair"] .taches-volet-fermer { background: #FFFFFF; color: #1E3A8A; border-color: #1E3A8A; }
+html[data-theme="clair"] .taches-notification, html[data-theme="clair"] .tache-commentaire { background: #F3F4F6; color: #1F2937; }
+html[data-theme="clair"] .taches-notification.est-non-lue { background: #DBEAFE; }
+
+/* Vues : fond plein, pour que les dessins de la page ne passent plus derrière le texte. */
+.taches-liste-jira, .taches-backlog-section, .taches-calendrier-jour, .taches-form, .taches-vue-carte {
+  background: #111C3D; border-radius: 12px;
+}
+.taches-liste-jira, .taches-backlog-section { padding: 10px 12px; margin-bottom: 12px; }
+html[data-theme="clair"] .taches-liste-jira, html[data-theme="clair"] .taches-backlog-section,
+html[data-theme="clair"] .taches-calendrier-jour, html[data-theme="clair"] .taches-form, html[data-theme="clair"] .taches-vue-carte {
+  background: #FFFFFF; border: 1px solid #E2E8F0;
+}
+html[data-theme="clair"] .tache-liste-cle, html[data-theme="clair"] .tache-backlog-cle,
+html[data-theme="clair"] .taches-resume-lien, html[data-theme="clair"] .taches-onglet-more-btn.actif,
+html[data-theme="clair"] body.taches-page.est-chrono .tache-backlog-cle { color: #1E40AF; }
+html:not([data-theme="clair"]) .taches-onglet-more-btn.actif { color: #93C5FD; }
+html:not([data-theme="clair"]) .taches-chrono-table, html:not([data-theme="clair"]) .tache-chrono-ligne { background: #111C3D; }
+html[data-theme="clair"] .tache-piece-telecharger { color: #1E40AF; }
+
+/* Résumé : assignées, déjà faites et hors liste, par personne */
+.taches-charge { width: 100%; border-collapse: collapse; font-size: 0.875rem; color: inherit; }
+.taches-charge th, .taches-charge td { padding: 8px 6px; text-align: right; font-weight: 500; border-bottom: 1px solid rgba(148, 163, 184, 0.3); color: inherit; }
+.taches-charge th:first-child { text-align: left; }
+.taches-charge thead th { font-size: 0.75rem; vertical-align: bottom; }
+.taches-charge td { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* Résumé : les choix d’affichage restent sur une seule ligne ; on glisse de côté si l’écran est étroit */
+.taches-resume { grid-template-columns: minmax(0, 1fr); }
+.taches-tableau-perso { min-width: 0; }
+.taches-tableau-perso h2 { flex: 0 0 100%; margin: 0; }
+.taches-perso-choix { display: flex; flex-wrap: nowrap; gap: 6px 18px; width: 100%; min-width: 0; overflow-x: auto; padding: 4px 2px; }
+.taches-perso-choix .taches-case { flex: 0 0 auto; gap: 6px; margin: 0; white-space: nowrap; font-size: 0.875rem; }
+.taches-perso-choix .taches-case input { margin: 0; flex: 0 0 auto; }
+
+/* Suite d’une longue liste, chargée en arrivant dessus */
+.taches-suite { display: block; width: 100%; min-height: 44px; padding: 10px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 0.875rem; cursor: pointer; }

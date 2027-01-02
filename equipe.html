@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="equipe.css?v=3">
   <link rel="stylesheet" href="guide-visite.css?v=2">
   <link rel="stylesheet" href="liquid-glass.css?v=14">
-  <link rel="stylesheet" href="theme-clair.css?v=25">
+  <link rel="stylesheet" href="theme-clair.css?v=26">
   <link rel="stylesheet" href="vues-pro.css?v=3">
 </head>
 <body class="equipe-page" data-page="equipe">
@@ -182,6 +182,7 @@
           <!-- 1. MON ESPACE -->
           <section class="admin-bloc admin-page" data-page="mon-espace" aria-labelledby="titre-mon-espace">
             <h2 class="admin-titre" id="titre-mon-espace">Mon espace &amp; suivi quotidien</h2>
+            <p class="vp-sous" id="mon-bilan-taches" role="status" hidden></p>
             <div class="vp-kpis">
               <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg></span>Mes tâches</p><p class="vp-kpi-val" id="kpi-taches-total">—</p><p class="vp-kpi-detail">assignées à moi</p></div>
               <div class="vp-kpi"><p class="vp-kpi-nom"><span class="vp-kpi-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6 5 12 2.500-6h4"/></svg></span>En cours</p><p class="vp-kpi-val" id="kpi-taches-cours">—</p><p class="vp-kpi-detail">à finir</p></div>
@@ -467,7 +468,8 @@
   <script src="icones.js?v=1"></script>
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="equipe.js?v=15"></script>
+  <script src="bilan-taches.js?v=1"></script>
+  <script src="equipe.js?v=16"></script>
   <script src="guide-visite.js?v=5"></script>
   <script src="theme-clair.js?v=5"></script>
   <script src="barre-equipe.js?v=2"></script>

@@ -39,6 +39,7 @@
       return message("Impossible de charger les clients. Réessayez dans un instant.", "erreur");
     }
     afficher(r.data);
+    if (window.AlloBilan) window.AlloBilan.afficher(sb);
   }
 
   function afficher(d) {

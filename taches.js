@@ -176,7 +176,7 @@
     const texte = String(titre || "");
     const crochet = texte.match(/\[sprint\s*([^\]]+)\]/i);
     if (crochet) return "Sprint " + String(crochet[1]).trim();
-    const prefixe = texte.match(/^(?:sprint\s+)?s?(\d+)\b/i);
+    const prefixe = texte.match(/^(?:sprint\s+|s)(\d+)\b/i);
     if (prefixe) return "Sprint " + prefixe[1];
     return "";
   }
@@ -184,7 +184,7 @@
   function titreAffiche(tache) {
     const brut = String((tache && tache.titre) || "").trim();
     const sansCrochet = brut.replace(/^\[sprint\s*[^\]]+\]\s*/i, "").trim();
-    const sansPrefixe = sansCrochet.replace(/^(?:sprint\s+)?s?\d+\b[\s:.\-–—]*/i, "").trim();
+    const sansPrefixe = sansCrochet.replace(/^(?:sprint\s+|s)\d+\b[\s:.\-–—]*/i, "").trim();
     return sansPrefixe || brut;
   }
 
@@ -1456,9 +1456,9 @@
 
   function libellePriorite(tache) {
     const p = prioriteNormalisee(tache);
-    if (p === "haute") return "High";
-    if (p === "basse") return "Low";
-    return "Medium";
+    if (p === "haute") return "Haute";
+    if (p === "basse") return "Basse";
+    return "Normale";
   }
 
   function iconePriorite(tache) {
@@ -2319,34 +2319,96 @@
     };
   }
 
+  // La base donne au plus 1 000 lignes par demande : on lit la suite jusqu'au bout, toujours dans le même ordre.
+  const LIGNES_PAR_LECTURE = 1000;
+  async function lireTout(table, colonnes, tri) {
+    const lire = (debut) => {
+      let demande = sb.from(table).select(colonnes, debut ? undefined : { count: "exact" });
+      tri.forEach((cle) => { demande = demande.order(cle, { ascending: true }); });
+      return demande.range(debut, debut + LIGNES_PAR_LECTURE - 1);
+    };
+    const premier = await lire(0);
+    if (premier.error) return { data: null, error: premier.error };
+    const lignes = (premier.data || []).slice();
+    // Le nombre total est connu dès la première lecture : les suivantes partent toutes en même temps.
+    const suites = [];
+    for (let debut = LIGNES_PAR_LECTURE; debut < (premier.count || 0); debut += LIGNES_PAR_LECTURE) suites.push(lire(debut));
+    for (const lot of await Promise.all(suites)) {
+      if (lot.error) return { data: null, error: lot.error };
+      lignes.push(...(lot.data || []));
+    }
+    return { data: lignes, error: null };
+  }
+
+  // Essaie la lecture la plus complète, puis les plus simples si une colonne ou une table manque.
+  async function lirePremiereQuiMarche(essais) {
+    let lecture = null;
+    for (const essai of essais) {
+      lecture = await essai();
+      if (!lecture.error) return lecture;
+    }
+    return lecture;
+  }
+
   async function chargerDepuisNouvellesTables() {
-    let membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, peut_creer_membres, cofondateur, actif");
-    if (membres.error) {
-      membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, peut_creer_membres, actif");
-    }
-    if (membres.error) {
-      membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, actif");
-    }
-    if (membres.error) return null;
-    let taches = await sb
-      .from("taches")
-      .select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero, projet_id, parent_id, epique_id, type_ticket");
-    if (taches.error) {
-      taches = await sb
-        .from("taches")
-        .select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero, projet_id");
-    }
-    if (taches.error) {
-      taches = await sb
-        .from("taches")
-        .select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero");
-    }
-    if (taches.error) {
-      taches = await sb.from("taches").select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id");
-    }
-    if (taches.error) return null;
-    const assignes = await sb.from("taches_assignes").select("tache_id, user_id, ordre");
-    const prereqs = await sb.from("taches_prerequis").select("tache_id, prerequis_id");
+    const { data: sess } = await sb.auth.getSession();
+    let uid = sess && sess.session && sess.session.user && sess.session.user.id;
+    const M = "user_id, nom_affiche, initiale, role, peut_assigner";
+    const T = "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id";
+    const lireTaches = (plus) => () => lireTout("taches", T + plus, ["id"]);
+    const parDate = (table, colonnes, ascending) => () => sb.from(table).select(colonnes).order("cree_le", { ascending: ascending });
+    // Plusieurs comptes peuvent appartenir à la même personne : on prend son compte principal.
+    const lirePersonnel = async () => {
+      const principal = uid ? await sb.rpc("compte_principal") : null;
+      if (principal && !principal.error && principal.data) uid = principal.data;
+      if (!uid) return [{ data: null, error: true }, { data: null, error: true }];
+      return Promise.all([
+        sb.from("taches_tableaux").select("widgets").eq("user_id", uid).maybeSingle(),
+        sb.from("taches_recherches").select("recherches").eq("user_id", uid).maybeSingle(),
+      ]);
+    };
+    // Toutes les lectures partent ensemble : l'attente est celle de la plus lente, pas la somme de toutes.
+    const [
+      membres, taches, assignes, prereqs, [tableauLecture, recherchesLecture], projetsLecture, liensLecture, commentairesLecture,
+      piecesLecture, sprintsLecture, notificationsLecture, historiqueLecture, tempsLecture, fluxLecture, autoLecture, integLecture,
+    ] = await Promise.all([
+      lirePremiereQuiMarche([
+        () => sb.from("taches_membres").select(M + ", peut_creer_membres, cofondateur, actif"),
+        () => sb.from("taches_membres").select(M + ", peut_creer_membres, actif"),
+        () => sb.from("taches_membres").select(M + ", actif"),
+      ]),
+      lirePremiereQuiMarche([
+        lireTaches(", sprint, etiquettes, echeance, numero, projet_id, parent_id, epique_id, type_ticket"),
+        lireTaches(", sprint, etiquettes, echeance, numero, parent_id, epique_id, type_ticket"),
+        lireTaches(", sprint, etiquettes, echeance, numero, projet_id"),
+        lireTaches(", sprint, etiquettes, echeance, numero"),
+        lireTaches(""),
+      ]),
+      lireTout("taches_assignes", "tache_id, user_id, ordre", ["tache_id", "user_id"]),
+      sb.from("taches_prerequis").select("tache_id, prerequis_id"),
+      lirePersonnel(),
+      sb.from("taches_projets").select("id, nom, actif"),
+      sb.from("taches_projet_membres").select("projet_id, user_id"),
+      parDate("taches_commentaires", "id, tache_id, auteur_id, texte, cree_le", true)(),
+      lirePremiereQuiMarche([
+        parDate("taches_pieces", "id, tache_id, auteur_id, nom, taille, type_mime, cree_le, chemin", true),
+        parDate("taches_pieces", "id, tache_id, auteur_id, nom, taille, type_mime, cree_le", true),
+      ]),
+      sb.from("taches_sprints").select("id, nom, debut, fin, etat, projet_id").order("debut", { ascending: true }),
+      parDate("taches_notifications", "id, type, tache_id, destinataire_id, auteur_id, texte, lue, cree_le", false)(),
+      lirePremiereQuiMarche([
+        parDate("taches_journal", "id, tache_id, auteur_id, champ, ancien, nouveau, cree_le", false),
+        parDate("taches_historique", "id, tache_id, auteur_id, ancien_statut, nouveau_statut, cree_le", false),
+      ]),
+      parDate("taches_temps", "id, tache_id, auteur_id, minutes, note, jour, cree_le", false)(),
+      sb.from("taches_flux").select("id, nom, projet_id, statuts, transitions"),
+      sb.from("taches_automatisations").select("id, type, actif, personne_id, projet_id"),
+      lirePremiereQuiMarche([
+        () => sb.from("taches_integrations").select("id, nom, evenement, actif, projet_id, url"),
+        () => sb.from("taches_integrations").select("id, nom, evenement, actif, projet_id"),
+      ]),
+    ]);
+    if (membres.error || taches.error) return null;
     const personnes = (membres.data || []).map((m) => ({
       id: m.user_id,
       user_id: m.user_id,
@@ -2369,59 +2431,7 @@
       if (!prereqParTache[p.tache_id]) prereqParTache[p.tache_id] = [];
       prereqParTache[p.tache_id].push(p.prerequis_id);
     });
-    const { data: sess } = await sb.auth.getSession();
-    const uid = sess && sess.session && sess.session.user && sess.session.user.id;
     const moi = personnes.find((p) => p.user_id === uid);
-    const projetsLecture = await sb.from("taches_projets").select("id, nom, actif");
-    const liensLecture = await sb.from("taches_projet_membres").select("projet_id, user_id");
-    const commentairesLecture = await sb
-      .from("taches_commentaires")
-      .select("id, tache_id, auteur_id, texte, cree_le")
-      .order("cree_le", { ascending: true });
-    let piecesLecture = await sb
-      .from("taches_pieces")
-      .select("id, tache_id, auteur_id, nom, taille, type_mime, cree_le, chemin")
-      .order("cree_le", { ascending: true });
-    if (piecesLecture.error) {
-      piecesLecture = await sb
-        .from("taches_pieces")
-        .select("id, tache_id, auteur_id, nom, taille, type_mime, cree_le")
-        .order("cree_le", { ascending: true });
-    }
-    const sprintsLecture = await sb
-      .from("taches_sprints")
-      .select("id, nom, debut, fin, etat, projet_id")
-      .order("debut", { ascending: true });
-    const notificationsLecture = await sb
-      .from("taches_notifications")
-      .select("id, type, tache_id, destinataire_id, auteur_id, texte, lue, cree_le")
-      .order("cree_le", { ascending: false });
-    let historiqueLecture = await sb
-      .from("taches_journal")
-      .select("id, tache_id, auteur_id, champ, ancien, nouveau, cree_le")
-      .order("cree_le", { ascending: false });
-    if (historiqueLecture.error) {
-      historiqueLecture = await sb
-        .from("taches_historique")
-        .select("id, tache_id, auteur_id, ancien_statut, nouveau_statut, cree_le")
-        .order("cree_le", { ascending: false });
-    }
-    const tempsLecture = await sb
-      .from("taches_temps")
-      .select("id, tache_id, auteur_id, minutes, note, jour, cree_le")
-      .order("cree_le", { ascending: false });
-    const fluxLecture = await sb.from("taches_flux").select("id, nom, projet_id, statuts, transitions");
-    const autoLecture = await sb.from("taches_automatisations").select("id, type, actif, personne_id, projet_id");
-    let integLecture = await sb.from("taches_integrations").select("id, nom, evenement, actif, projet_id, url");
-    if (integLecture.error) {
-      integLecture = await sb.from("taches_integrations").select("id, nom, evenement, actif, projet_id");
-    }
-    const tableauLecture = uid
-      ? await sb.from("taches_tableaux").select("widgets").eq("user_id", uid).maybeSingle()
-      : { data: null, error: true };
-    const recherchesLecture = uid
-      ? await sb.from("taches_recherches").select("recherches").eq("user_id", uid).maybeSingle()
-      : { data: null, error: true };
     const projets = !projetsLecture.error && projetsLecture.data && projetsLecture.data.length
       ? projetsLecture.data
       : [{ id: PROJET_DEFAUT_ID, nom: PROJET_DEFAUT_NOM, actif: true }];
@@ -2801,6 +2811,7 @@
     });
     etat.cles = attribuerCles(etat.taches);
     etat.source = charge.source;
+    if (sb && racine.AlloBilan) racine.AlloBilan.afficher(sb);
     etat.projets = charge.projets && charge.projets.length
       ? charge.projets
       : [{ id: PROJET_DEFAUT_ID, nom: PROJET_DEFAUT_NOM, actif: true }];
@@ -2948,6 +2959,50 @@
     document.querySelectorAll(".tache-menu").forEach((m) => m.remove());
   }
 
+  // En-tête commun des volets : titre et bouton « Fermer », toujours visibles.
+  function creerTeteVolet(titre, surFermer) {
+    const tete = document.createElement("div");
+    tete.className = "taches-volet-tete";
+    const t = document.createElement("h2");
+    t.textContent = titre;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "taches-volet-fermer";
+    b.textContent = "✕ Fermer";
+    b.setAttribute("aria-label", "Fermer");
+    b.addEventListener("click", surFermer);
+    tete.appendChild(t);
+    tete.appendChild(b);
+    return tete;
+  }
+
+  let retourVolet = null;
+
+  function fermerDetail() {
+    const panneau = document.getElementById("tache-detail");
+    if (!panneau || panneau.hidden) return;
+    if (panneau.dataset.modifie === "1" &&
+        !racine.confirm("Vous avez écrit quelque chose qui n’est pas enregistré. Fermer quand même ?")) return;
+    panneau.hidden = true;
+    panneau.dataset.modifie = "";
+    if (String(racine.location.hash || "").indexOf("#tache-") === 0) {
+      racine.history.replaceState(null, "", racine.location.pathname + racine.location.search);
+    }
+    if (retourVolet && retourVolet.isConnected) retourVolet.focus();
+    retourVolet = null;
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open]")) return;
+    const avis = document.getElementById("taches-notifications");
+    if (avis) {
+      avis.remove();
+      document.querySelector("[data-ouvre-notifications]")?.focus();
+      return;
+    }
+    fermerDetail();
+  });
+
   function ouvrirDetail(tache) {
     if (!peutOuvrir(tache, etat.tachesParId)) {
       afficherMsg(msgTaches, texteOuvertureBloquee(tache, etat.tachesParId), true);
@@ -2958,23 +3013,22 @@
       panneau = document.createElement("aside");
       panneau.id = "tache-detail";
       panneau.className = "tache-detail";
+      panneau.setAttribute("role", "dialog");
+      panneau.setAttribute("aria-label", "Fiche de la tâche");
+      panneau.addEventListener("input", () => { panneau.dataset.modifie = "1"; });
       document.body.appendChild(panneau);
+    }
+    if (panneau.hidden || !retourVolet) {
+      const actif = document.activeElement;
+      retourVolet = actif && actif !== document.body && !panneau.contains(actif) ? actif : null;
     }
     const cle = etat.cles[tache.id] || "ALLO";
     panneau.hidden = false;
     panneau.textContent = "";
-    const fermer = document.createElement("button");
-    fermer.type = "button";
-    fermer.className = "bouton bouton-contour-clair bouton-petit";
-    fermer.textContent = "Fermer";
-    fermer.addEventListener("click", () => {
-      panneau.hidden = true;
-      if (String(racine.location.hash || "").indexOf("#tache-") === 0) {
-        racine.history.replaceState(null, "", racine.location.pathname + racine.location.search);
-      }
-    });
+    panneau.dataset.modifie = "";
+    panneau.scrollTop = 0;
     const h = document.createElement("h2");
-    h.textContent = cle + " · " + (tache.titre || "");
+    h.textContent = tache.titre || cle;
     const infos = document.createElement("p");
     infos.textContent =
       libelleStatut(tache) +
@@ -2982,7 +3036,8 @@
       libellePriorite(tache) +
       (sprintCourt(tache) ? " · " + sprintCourt(tache) : "") +
       (estimationDe(tache) ? " · estimation " + estimationDe(tache) : "");
-    panneau.appendChild(fermer);
+    const tete = creerTeteVolet(cle, fermerDetail);
+    panneau.appendChild(tete);
     panneau.appendChild(h);
     panneau.appendChild(infos);
     if (tache.description) {
@@ -4141,6 +4196,47 @@
     return ligne;
   }
 
+  // Les longues listes se dessinent par morceaux : le début tout de suite, la suite quand on y arrive.
+  const LIGNES_PAR_MORCEAU = 60;
+  let morceauxMontres = {};
+  let morceauxFiltres = "";
+  function remplirParMorceaux(zone, liste, creer, cle) {
+    const filtresActuels = JSON.stringify(filtres);
+    if (filtresActuels !== morceauxFiltres) {
+      morceauxFiltres = filtresActuels;
+      morceauxMontres = {};
+    }
+    let fait = 0;
+    const suite = document.createElement("button");
+    suite.type = "button";
+    suite.className = "taches-suite";
+    function ajouter(combien) {
+      const lot = document.createDocumentFragment();
+      liste.slice(fait, fait + combien).forEach((t) => lot.appendChild(creer(t)));
+      fait = Math.min(liste.length, fait + combien);
+      if (suite.parentNode) zone.insertBefore(lot, suite);
+      else zone.appendChild(lot);
+      morceauxMontres[cle] = fait;
+      suite.textContent = "Afficher la suite (" + (liste.length - fait) + ")";
+      if (fait >= liste.length) suite.remove();
+    }
+    // Après une modification, on garde à l'écran autant de tâches qu'avant.
+    ajouter(Math.max(LIGNES_PAR_MORCEAU, morceauxMontres[cle] || 0));
+    if (fait >= liste.length) return;
+    zone.appendChild(suite);
+    suite.addEventListener("click", () => ajouter(LIGNES_PAR_MORCEAU));
+    if (!("IntersectionObserver" in racine)) return;
+    const guetteur = new IntersectionObserver((vues) => {
+      if (!suite.isConnected) return guetteur.disconnect();
+      if (!vues.some((v) => v.isIntersecting)) return;
+      ajouter(LIGNES_PAR_MORCEAU);
+      // On regarde de nouveau : si la suite est encore visible, le morceau suivant part aussitôt.
+      guetteur.unobserve(suite);
+      if (fait < liste.length) guetteur.observe(suite);
+    }, { rootMargin: "400px" });
+    guetteur.observe(suite);
+  }
+
   function creerTableauBacklog(taches, vide) {
     if (!taches.length) {
       const p = document.createElement("p");
@@ -4150,7 +4246,7 @@
     }
     const liste = document.createElement("div");
     liste.className = "taches-backlog-liste";
-    trierPrerequisPuisDependantes(taches).forEach((t) => liste.appendChild(creerLigneBacklog(t)));
+    remplirParMorceaux(liste, trierPrerequisPuisDependantes(taches), creerLigneBacklog, "backlog " + vide);
     return liste;
   }
 
@@ -4279,7 +4375,7 @@
     }
     const liste = document.createElement("div");
     liste.className = "taches-liste";
-    trierPrerequisPuisDependantes(taches).forEach((t) => liste.appendChild(creerLigne(t)));
+    remplirParMorceaux(liste, trierPrerequisPuisDependantes(taches), creerLigne, "tableau " + vide);
     return liste;
   }
 
@@ -4463,7 +4559,7 @@
       vide.textContent = "Aucune tâche pour le moment.";
       table.appendChild(vide);
     } else {
-      trierPrerequisPuisDependantes(taches).forEach((t) => table.appendChild(creerLigneListe(t)));
+      remplirParMorceaux(table, trierPrerequisPuisDependantes(taches), creerLigneListe, "liste");
     }
     zone.appendChild(table);
 
@@ -4718,6 +4814,9 @@
     const titrePerso = document.createElement("h2");
     titrePerso.textContent = "Personnaliser le tableau";
     perso.appendChild(titrePerso);
+    const choixPerso = document.createElement("div");
+    choixPerso.className = "taches-perso-choix";
+    perso.appendChild(choixPerso);
     const nomsWidgets = {
       compteurs: "Compteurs",
       etat: "Vue d’ensemble de l’état",
@@ -4745,7 +4844,7 @@
       });
       label.appendChild(caseWidget);
       label.appendChild(document.createTextNode(nomsWidgets[id] || id));
-      perso.appendChild(label);
+      choixPerso.appendChild(label);
     });
     zone.appendChild(perso);
 
@@ -4753,7 +4852,7 @@
     compteurs.className = "taches-resume-compteurs";
     compteurs.appendChild(creerCompteurResume(stats.creees7j, "élément(s) créé(s)", "au cours des 7 derniers jours"));
     compteurs.appendChild(creerCompteurResume(stats.echeance7j, "à échéance proche", "dans les 7 prochains jours"));
-    compteurs.appendChild(creerCompteurResume(stats.estimation, "estimation totale", "somme des story estimates"));
+    compteurs.appendChild(creerCompteurResume(stats.estimation, "estimation totale", "somme des estimations"));
     compteurs.appendChild(
       creerCompteurResume(
         taches.filter((t) => estBloquee(t, etat.tachesParId)).length,
@@ -4808,9 +4907,9 @@
 
     const prio = creerCarteResume("Répartition des priorités", "Vue globale du travail selon la priorité.");
     [
-      ["haute", "High", "#fca5a5"],
-      ["normale", "Medium", "#facc15"],
-      ["basse", "Low", "#93c5fd"],
+      ["haute", "Haute", "#fca5a5"],
+      ["normale", "Normale", "#facc15"],
+      ["basse", "Basse", "#93c5fd"],
     ].forEach(([cle, lib, couleur]) => {
       prio.appendChild(creerBarrePourcent(lib, stats.priorites[cle] || 0, total, couleur));
     });
@@ -4823,27 +4922,41 @@
     sprints.appendChild(creerBarrePourcent("Hors sprint", stats.backlog, total, "#94a3b8"));
     if (widgetVisible("sprints")) grille.appendChild(sprints);
 
-    const charge = creerCarteResume("Charge de travail de l’équipe", "Répartition des tâches selon la personne assignée.");
+    const charge = creerCarteResume("Charge de travail de l’équipe", "Hors liste : le travail fait sans qu’on l’ait assigné.");
     const parPersonne = {};
     let totalAssign = 0;
     taches.forEach((t) => {
       const gens = assignesDe(t);
-      if (!gens.length) {
-        parPersonne.sans = parPersonne.sans || { nom: "Non assignée", n: 0 };
-        parPersonne.sans.n += 1;
-        totalAssign += 1;
-        return;
-      }
-      gens.forEach((p) => {
-        const id = p.id || p.user_id || nomComplet(p);
-        parPersonne[id] = parPersonne[id] || { nom: nomComplet(p), n: 0 };
-        parPersonne[id].n += 1;
+      const horsListe = etiquettesLigne(t).some((e) => String(e).toLowerCase() === "hors liste");
+      (gens.length ? gens : [null]).forEach((p) => {
+        const id = p ? p.id || p.user_id || nomComplet(p) : "sans";
+        const ligne = (parPersonne[id] = parPersonne[id] || { nom: p ? nomComplet(p) : "Non assignée", assignees: 0, faites: 0, hors: 0 });
+        if (!horsListe) ligne.assignees += 1;
+        if (estMarqueeTerminee(t)) ligne[horsListe ? "hors" : "faites"] += 1;
         totalAssign += 1;
       });
     });
-    Object.keys(parPersonne).forEach((id) => {
-      charge.appendChild(creerBarrePourcent(parPersonne[id].nom, parPersonne[id].n, totalAssign, "#facc15"));
-    });
+    if (totalAssign) {
+      const table = document.createElement("table");
+      table.className = "taches-charge";
+      const entete = table.createTHead().insertRow();
+      ["Personne", "Assignées", "Déjà faites", "Hors liste faites"].forEach((lib) => {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = lib;
+        entete.appendChild(th);
+      });
+      const corps = table.createTBody();
+      Object.values(parPersonne).forEach((p) => {
+        const rang = corps.insertRow();
+        const nom = document.createElement("th");
+        nom.scope = "row";
+        nom.textContent = p.nom;
+        rang.appendChild(nom);
+        [p.assignees, p.faites, p.hors].forEach((n) => { rang.insertCell().textContent = n; });
+      });
+      charge.appendChild(table);
+    }
     if (!totalAssign) {
       const vide = document.createElement("p");
       vide.className = "taches-vide";
@@ -5015,7 +5128,7 @@
         vide.textContent = "Aucune tâche.";
         col.appendChild(vide);
       } else {
-        liste.forEach((t) => {
+        remplirParMorceaux(col, liste, (t) => {
           const carte = document.createElement("article");
           carte.className = "tache-kanban-carte";
           carte.dataset.tacheId = t.id;
@@ -5098,8 +5211,8 @@
           carte.appendChild(bas);
           const actions = creerActions(t);
           if (actions.childNodes.length) carte.appendChild(actions);
-          col.appendChild(carte);
-        });
+          return carte;
+        }, "colonne " + statut);
       }
       col.addEventListener("dragover", (e) => {
         e.preventDefault();
@@ -6236,6 +6349,7 @@
     }
     const nonLues = notificationsNonLues(etat.notifications, etat.moiId);
     bouton.textContent = nonLues.length ? "Notifications (" + nonLues.length + ")" : "Notifications";
+    bouton.setAttribute("data-ouvre-notifications", "");
     bouton.onclick = () => {
       let panneau = document.getElementById("taches-notifications");
       if (panneau) {
@@ -6245,9 +6359,9 @@
       panneau = document.createElement("aside");
       panneau.id = "taches-notifications";
       panneau.className = "taches-notifications";
-      const titre = document.createElement("h2");
-      titre.textContent = "Notifications";
-      panneau.appendChild(titre);
+      panneau.setAttribute("role", "dialog");
+      panneau.setAttribute("aria-label", "Notifications");
+      panneau.appendChild(creerTeteVolet("Notifications", () => { panneau.remove(); bouton.focus(); }));
       const liste = notificationsPourPersonne(etat.notifications, etat.moiId);
       if (!liste.length) {
         const vide = document.createElement("p");
@@ -7349,7 +7463,7 @@
       throw new Error("La création de projet sera possible dès que les tables de projets seront en place.");
     }
     const { data: sess } = await sb.auth.getSession();
-    const uid = sess && sess.session && sess.session.user && sess.session.user.id;
+    const uid = etat.moiId || (sess && sess.session && sess.session.user && sess.session.user.id);
     const insertion = await sb.from("taches_projets").insert({ nom: nom, cree_par: uid || null }).select("id").single();
     if (insertion.error) throw new Error(insertion.error.message);
     if (uid) {
@@ -7468,7 +7582,7 @@
     }
     if (etat.source !== "nouvelles-tables") throw new Error("Les épiques demandent les nouvelles tables de tâches.");
     const { data: sess } = await sb.auth.getSession();
-    const uid = sess && sess.session && sess.session.user && sess.session.user.id;
+    const uid = etat.moiId || (sess && sess.session && sess.session.user && sess.session.user.id);
     let insertion = await sb
       .from("taches")
       .insert({
@@ -7484,8 +7598,12 @@
     if (insertion.error) throw new Error(insertion.error.message);
   }
 
+  let vueDessinee = "";
   function rendre() {
     remplirSelecteurProjet();
+    // En changeant d'onglet après être descendu loin, on revient au début du nouvel onglet.
+    const remonter = vueDessinee && vueDessinee !== filtres.vueAffichee;
+    vueDessinee = filtres.vueAffichee;
     const toutes = etat.taches;
     let base = tachesVisibles(toutes);
     if (vue === "a-approuver") base = base.filter((t) => statutNormalise(t) === "terminee");
@@ -7546,6 +7664,10 @@
     rendreNotifications();
     majOnglets();
     document.body.classList.toggle("est-chrono", vue === "toutes" && filtres.vueAffichee === "chronologie");
+
+    if (remonter && zoneVue && zoneVue.getBoundingClientRect().top < 0) {
+      racine.scrollTo({ top: Math.max(0, racine.scrollY + zoneVue.getBoundingClientRect().top - 140), behavior: "instant" });
+    }
 
     if (meta) {
       const role =
@@ -7663,7 +7785,7 @@
 
   async function enregistrerHistorique(tacheId, ancien, nouveau) {
     const { data: sess } = await sb.auth.getSession();
-    const uid = sess && sess.session && sess.session.user && sess.session.user.id;
+    const uid = etat.moiId || (sess && sess.session && sess.session.user && sess.session.user.id);
     await sb.from("taches_historique").insert({
       tache_id: tacheId,
       ancien_statut: ancien || null,
@@ -7745,7 +7867,7 @@
     try {
       if (etat.source === "nouvelles-tables") {
         const { data: sess } = await sb.auth.getSession();
-        const uid = sess && sess.session && sess.session.user && sess.session.user.id;
+        const uid = etat.moiId || (sess && sess.session && sess.session.user && sess.session.user.id);
         const maj = await sb
           .from("taches")
           .update({
@@ -7867,7 +7989,7 @@
 
     if (etat.source === "nouvelles-tables") {
       const { data: sess } = await sb.auth.getSession();
-      const uid = sess && sess.session && sess.session.user && sess.session.user.id;
+      const uid = etat.moiId || (sess && sess.session && sess.session.user && sess.session.user.id);
       const base = {
         titre: formCreer.titre.value,
         description: formCreer.description.value || "",
