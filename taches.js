@@ -2322,39 +2322,93 @@
   // La base donne au plus 1 000 lignes par demande : on lit la suite jusqu'au bout, toujours dans le même ordre.
   const LIGNES_PAR_LECTURE = 1000;
   async function lireTout(table, colonnes, tri) {
-    const lignes = [];
-    for (;;) {
-      let demande = sb.from(table).select(colonnes);
+    const lire = (debut) => {
+      let demande = sb.from(table).select(colonnes, debut ? undefined : { count: "exact" });
       tri.forEach((cle) => { demande = demande.order(cle, { ascending: true }); });
-      const lot = await demande.range(lignes.length, lignes.length + LIGNES_PAR_LECTURE - 1);
+      return demande.range(debut, debut + LIGNES_PAR_LECTURE - 1);
+    };
+    const premier = await lire(0);
+    if (premier.error) return { data: null, error: premier.error };
+    const lignes = (premier.data || []).slice();
+    // Le nombre total est connu dès la première lecture : les suivantes partent toutes en même temps.
+    const suites = [];
+    for (let debut = LIGNES_PAR_LECTURE; debut < (premier.count || 0); debut += LIGNES_PAR_LECTURE) suites.push(lire(debut));
+    for (const lot of await Promise.all(suites)) {
       if (lot.error) return { data: null, error: lot.error };
       lignes.push(...(lot.data || []));
-      if ((lot.data || []).length < LIGNES_PAR_LECTURE) return { data: lignes, error: null };
     }
+    return { data: lignes, error: null };
+  }
+
+  // Essaie la lecture la plus complète, puis les plus simples si une colonne ou une table manque.
+  async function lirePremiereQuiMarche(essais) {
+    let lecture = null;
+    for (const essai of essais) {
+      lecture = await essai();
+      if (!lecture.error) return lecture;
+    }
+    return lecture;
   }
 
   async function chargerDepuisNouvellesTables() {
-    let membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, peut_creer_membres, cofondateur, actif");
-    if (membres.error) {
-      membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, peut_creer_membres, actif");
-    }
-    if (membres.error) {
-      membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, actif");
-    }
-    if (membres.error) return null;
-    let taches = await lireTout("taches", "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero, projet_id, parent_id, epique_id, type_ticket", ["id"]);
-    if (taches.error) {
-      taches = await lireTout("taches", "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero, projet_id", ["id"]);
-    }
-    if (taches.error) {
-      taches = await lireTout("taches", "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero", ["id"]);
-    }
-    if (taches.error) {
-      taches = await lireTout("taches", "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id", ["id"]);
-    }
-    if (taches.error) return null;
-    const assignes = await lireTout("taches_assignes", "tache_id, user_id, ordre", ["tache_id", "user_id"]);
-    const prereqs = await sb.from("taches_prerequis").select("tache_id, prerequis_id");
+    const { data: sess } = await sb.auth.getSession();
+    let uid = sess && sess.session && sess.session.user && sess.session.user.id;
+    const M = "user_id, nom_affiche, initiale, role, peut_assigner";
+    const T = "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id";
+    const lireTaches = (plus) => () => lireTout("taches", T + plus, ["id"]);
+    const parDate = (table, colonnes, ascending) => () => sb.from(table).select(colonnes).order("cree_le", { ascending: ascending });
+    // Plusieurs comptes peuvent appartenir à la même personne : on prend son compte principal.
+    const lirePersonnel = async () => {
+      const principal = uid ? await sb.rpc("compte_principal") : null;
+      if (principal && !principal.error && principal.data) uid = principal.data;
+      if (!uid) return [{ data: null, error: true }, { data: null, error: true }];
+      return Promise.all([
+        sb.from("taches_tableaux").select("widgets").eq("user_id", uid).maybeSingle(),
+        sb.from("taches_recherches").select("recherches").eq("user_id", uid).maybeSingle(),
+      ]);
+    };
+    // Toutes les lectures partent ensemble : l'attente est celle de la plus lente, pas la somme de toutes.
+    const [
+      membres, taches, assignes, prereqs, [tableauLecture, recherchesLecture], projetsLecture, liensLecture, commentairesLecture,
+      piecesLecture, sprintsLecture, notificationsLecture, historiqueLecture, tempsLecture, fluxLecture, autoLecture, integLecture,
+    ] = await Promise.all([
+      lirePremiereQuiMarche([
+        () => sb.from("taches_membres").select(M + ", peut_creer_membres, cofondateur, actif"),
+        () => sb.from("taches_membres").select(M + ", peut_creer_membres, actif"),
+        () => sb.from("taches_membres").select(M + ", actif"),
+      ]),
+      lirePremiereQuiMarche([
+        lireTaches(", sprint, etiquettes, echeance, numero, projet_id, parent_id, epique_id, type_ticket"),
+        lireTaches(", sprint, etiquettes, echeance, numero, parent_id, epique_id, type_ticket"),
+        lireTaches(", sprint, etiquettes, echeance, numero, projet_id"),
+        lireTaches(", sprint, etiquettes, echeance, numero"),
+        lireTaches(""),
+      ]),
+      lireTout("taches_assignes", "tache_id, user_id, ordre", ["tache_id", "user_id"]),
+      sb.from("taches_prerequis").select("tache_id, prerequis_id"),
+      lirePersonnel(),
+      sb.from("taches_projets").select("id, nom, actif"),
+      sb.from("taches_projet_membres").select("projet_id, user_id"),
+      parDate("taches_commentaires", "id, tache_id, auteur_id, texte, cree_le", true)(),
+      lirePremiereQuiMarche([
+        parDate("taches_pieces", "id, tache_id, auteur_id, nom, taille, type_mime, cree_le, chemin", true),
+        parDate("taches_pieces", "id, tache_id, auteur_id, nom, taille, type_mime, cree_le", true),
+      ]),
+      sb.from("taches_sprints").select("id, nom, debut, fin, etat, projet_id").order("debut", { ascending: true }),
+      parDate("taches_notifications", "id, type, tache_id, destinataire_id, auteur_id, texte, lue, cree_le", false)(),
+      lirePremiereQuiMarche([
+        parDate("taches_journal", "id, tache_id, auteur_id, champ, ancien, nouveau, cree_le", false),
+        parDate("taches_historique", "id, tache_id, auteur_id, ancien_statut, nouveau_statut, cree_le", false),
+      ]),
+      parDate("taches_temps", "id, tache_id, auteur_id, minutes, note, jour, cree_le", false)(),
+      sb.from("taches_flux").select("id, nom, projet_id, statuts, transitions"),
+      sb.from("taches_automatisations").select("id, type, actif, personne_id, projet_id"),
+      lirePremiereQuiMarche([
+        () => sb.from("taches_integrations").select("id, nom, evenement, actif, projet_id, url"),
+        () => sb.from("taches_integrations").select("id, nom, evenement, actif, projet_id"),
+      ]),
+    ]);
+    if (membres.error || taches.error) return null;
     const personnes = (membres.data || []).map((m) => ({
       id: m.user_id,
       user_id: m.user_id,
@@ -2377,62 +2431,7 @@
       if (!prereqParTache[p.tache_id]) prereqParTache[p.tache_id] = [];
       prereqParTache[p.tache_id].push(p.prerequis_id);
     });
-    const { data: sess } = await sb.auth.getSession();
-    let uid = sess && sess.session && sess.session.user && sess.session.user.id;
-    // Plusieurs comptes peuvent appartenir à la même personne : on prend son compte principal.
-    const principal = uid ? await sb.rpc("compte_principal") : null;
-    if (principal && !principal.error && principal.data) uid = principal.data;
     const moi = personnes.find((p) => p.user_id === uid);
-    const projetsLecture = await sb.from("taches_projets").select("id, nom, actif");
-    const liensLecture = await sb.from("taches_projet_membres").select("projet_id, user_id");
-    const commentairesLecture = await sb
-      .from("taches_commentaires")
-      .select("id, tache_id, auteur_id, texte, cree_le")
-      .order("cree_le", { ascending: true });
-    let piecesLecture = await sb
-      .from("taches_pieces")
-      .select("id, tache_id, auteur_id, nom, taille, type_mime, cree_le, chemin")
-      .order("cree_le", { ascending: true });
-    if (piecesLecture.error) {
-      piecesLecture = await sb
-        .from("taches_pieces")
-        .select("id, tache_id, auteur_id, nom, taille, type_mime, cree_le")
-        .order("cree_le", { ascending: true });
-    }
-    const sprintsLecture = await sb
-      .from("taches_sprints")
-      .select("id, nom, debut, fin, etat, projet_id")
-      .order("debut", { ascending: true });
-    const notificationsLecture = await sb
-      .from("taches_notifications")
-      .select("id, type, tache_id, destinataire_id, auteur_id, texte, lue, cree_le")
-      .order("cree_le", { ascending: false });
-    let historiqueLecture = await sb
-      .from("taches_journal")
-      .select("id, tache_id, auteur_id, champ, ancien, nouveau, cree_le")
-      .order("cree_le", { ascending: false });
-    if (historiqueLecture.error) {
-      historiqueLecture = await sb
-        .from("taches_historique")
-        .select("id, tache_id, auteur_id, ancien_statut, nouveau_statut, cree_le")
-        .order("cree_le", { ascending: false });
-    }
-    const tempsLecture = await sb
-      .from("taches_temps")
-      .select("id, tache_id, auteur_id, minutes, note, jour, cree_le")
-      .order("cree_le", { ascending: false });
-    const fluxLecture = await sb.from("taches_flux").select("id, nom, projet_id, statuts, transitions");
-    const autoLecture = await sb.from("taches_automatisations").select("id, type, actif, personne_id, projet_id");
-    let integLecture = await sb.from("taches_integrations").select("id, nom, evenement, actif, projet_id, url");
-    if (integLecture.error) {
-      integLecture = await sb.from("taches_integrations").select("id, nom, evenement, actif, projet_id");
-    }
-    const tableauLecture = uid
-      ? await sb.from("taches_tableaux").select("widgets").eq("user_id", uid).maybeSingle()
-      : { data: null, error: true };
-    const recherchesLecture = uid
-      ? await sb.from("taches_recherches").select("recherches").eq("user_id", uid).maybeSingle()
-      : { data: null, error: true };
     const projets = !projetsLecture.error && projetsLecture.data && projetsLecture.data.length
       ? projetsLecture.data
       : [{ id: PROJET_DEFAUT_ID, nom: PROJET_DEFAUT_NOM, actif: true }];
@@ -4197,6 +4196,47 @@
     return ligne;
   }
 
+  // Les longues listes se dessinent par morceaux : le début tout de suite, la suite quand on y arrive.
+  const LIGNES_PAR_MORCEAU = 60;
+  let morceauxMontres = {};
+  let morceauxFiltres = "";
+  function remplirParMorceaux(zone, liste, creer, cle) {
+    const filtresActuels = JSON.stringify(filtres);
+    if (filtresActuels !== morceauxFiltres) {
+      morceauxFiltres = filtresActuels;
+      morceauxMontres = {};
+    }
+    let fait = 0;
+    const suite = document.createElement("button");
+    suite.type = "button";
+    suite.className = "taches-suite";
+    function ajouter(combien) {
+      const lot = document.createDocumentFragment();
+      liste.slice(fait, fait + combien).forEach((t) => lot.appendChild(creer(t)));
+      fait = Math.min(liste.length, fait + combien);
+      if (suite.parentNode) zone.insertBefore(lot, suite);
+      else zone.appendChild(lot);
+      morceauxMontres[cle] = fait;
+      suite.textContent = "Afficher la suite (" + (liste.length - fait) + ")";
+      if (fait >= liste.length) suite.remove();
+    }
+    // Après une modification, on garde à l'écran autant de tâches qu'avant.
+    ajouter(Math.max(LIGNES_PAR_MORCEAU, morceauxMontres[cle] || 0));
+    if (fait >= liste.length) return;
+    zone.appendChild(suite);
+    suite.addEventListener("click", () => ajouter(LIGNES_PAR_MORCEAU));
+    if (!("IntersectionObserver" in racine)) return;
+    const guetteur = new IntersectionObserver((vues) => {
+      if (!suite.isConnected) return guetteur.disconnect();
+      if (!vues.some((v) => v.isIntersecting)) return;
+      ajouter(LIGNES_PAR_MORCEAU);
+      // On regarde de nouveau : si la suite est encore visible, le morceau suivant part aussitôt.
+      guetteur.unobserve(suite);
+      if (fait < liste.length) guetteur.observe(suite);
+    }, { rootMargin: "400px" });
+    guetteur.observe(suite);
+  }
+
   function creerTableauBacklog(taches, vide) {
     if (!taches.length) {
       const p = document.createElement("p");
@@ -4206,7 +4246,7 @@
     }
     const liste = document.createElement("div");
     liste.className = "taches-backlog-liste";
-    trierPrerequisPuisDependantes(taches).forEach((t) => liste.appendChild(creerLigneBacklog(t)));
+    remplirParMorceaux(liste, trierPrerequisPuisDependantes(taches), creerLigneBacklog, "backlog " + vide);
     return liste;
   }
 
@@ -4335,7 +4375,7 @@
     }
     const liste = document.createElement("div");
     liste.className = "taches-liste";
-    trierPrerequisPuisDependantes(taches).forEach((t) => liste.appendChild(creerLigne(t)));
+    remplirParMorceaux(liste, trierPrerequisPuisDependantes(taches), creerLigne, "tableau " + vide);
     return liste;
   }
 
@@ -4519,7 +4559,7 @@
       vide.textContent = "Aucune tâche pour le moment.";
       table.appendChild(vide);
     } else {
-      trierPrerequisPuisDependantes(taches).forEach((t) => table.appendChild(creerLigneListe(t)));
+      remplirParMorceaux(table, trierPrerequisPuisDependantes(taches), creerLigneListe, "liste");
     }
     zone.appendChild(table);
 
@@ -5088,7 +5128,7 @@
         vide.textContent = "Aucune tâche.";
         col.appendChild(vide);
       } else {
-        liste.forEach((t) => {
+        remplirParMorceaux(col, liste, (t) => {
           const carte = document.createElement("article");
           carte.className = "tache-kanban-carte";
           carte.dataset.tacheId = t.id;
@@ -5171,8 +5211,8 @@
           carte.appendChild(bas);
           const actions = creerActions(t);
           if (actions.childNodes.length) carte.appendChild(actions);
-          col.appendChild(carte);
-        });
+          return carte;
+        }, "colonne " + statut);
       }
       col.addEventListener("dragover", (e) => {
         e.preventDefault();
@@ -7558,8 +7598,12 @@
     if (insertion.error) throw new Error(insertion.error.message);
   }
 
+  let vueDessinee = "";
   function rendre() {
     remplirSelecteurProjet();
+    // En changeant d'onglet après être descendu loin, on revient au début du nouvel onglet.
+    const remonter = vueDessinee && vueDessinee !== filtres.vueAffichee;
+    vueDessinee = filtres.vueAffichee;
     const toutes = etat.taches;
     let base = tachesVisibles(toutes);
     if (vue === "a-approuver") base = base.filter((t) => statutNormalise(t) === "terminee");
@@ -7620,6 +7664,10 @@
     rendreNotifications();
     majOnglets();
     document.body.classList.toggle("est-chrono", vue === "toutes" && filtres.vueAffichee === "chronologie");
+
+    if (remonter && zoneVue && zoneVue.getBoundingClientRect().top < 0) {
+      racine.scrollTo({ top: Math.max(0, racine.scrollY + zoneVue.getBoundingClientRect().top - 140), behavior: "instant" });
+    }
 
     if (meta) {
       const role =
