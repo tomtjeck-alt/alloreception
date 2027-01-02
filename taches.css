@@ -2154,3 +2154,18 @@ html[data-theme="clair"] body.taches-page.est-chrono .tache-backlog-cle { color:
 html:not([data-theme="clair"]) .taches-onglet-more-btn.actif { color: #93C5FD; }
 html:not([data-theme="clair"]) .taches-chrono-table, html:not([data-theme="clair"]) .tache-chrono-ligne { background: #111C3D; }
 html[data-theme="clair"] .tache-piece-telecharger { color: #1E40AF; }
+
+/* Résumé : assignées, déjà faites et hors liste, par personne */
+.taches-charge { width: 100%; border-collapse: collapse; font-size: 0.875rem; color: inherit; }
+.taches-charge th, .taches-charge td { padding: 8px 6px; text-align: right; font-weight: 500; border-bottom: 1px solid rgba(148, 163, 184, 0.3); color: inherit; }
+.taches-charge th:first-child { text-align: left; }
+.taches-charge thead th { font-size: 0.75rem; vertical-align: bottom; }
+.taches-charge td { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* Résumé : les choix d’affichage restent sur une seule ligne ; on glisse de côté si l’écran est étroit */
+.taches-resume { grid-template-columns: minmax(0, 1fr); }
+.taches-tableau-perso { min-width: 0; }
+.taches-tableau-perso h2 { flex: 0 0 100%; margin: 0; }
+.taches-perso-choix { display: flex; flex-wrap: nowrap; gap: 6px 18px; width: 100%; min-width: 0; overflow-x: auto; padding: 4px 2px; }
+.taches-perso-choix .taches-case { flex: 0 0 auto; gap: 6px; margin: 0; white-space: nowrap; font-size: 0.875rem; }
+.taches-perso-choix .taches-case input { margin: 0; flex: 0 0 auto; }

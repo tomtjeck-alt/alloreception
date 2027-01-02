@@ -2319,6 +2319,20 @@
     };
   }
 
+  // La base donne au plus 1 000 lignes par demande : on lit la suite jusqu'au bout, toujours dans le même ordre.
+  const LIGNES_PAR_LECTURE = 1000;
+  async function lireTout(table, colonnes, tri) {
+    const lignes = [];
+    for (;;) {
+      let demande = sb.from(table).select(colonnes);
+      tri.forEach((cle) => { demande = demande.order(cle, { ascending: true }); });
+      const lot = await demande.range(lignes.length, lignes.length + LIGNES_PAR_LECTURE - 1);
+      if (lot.error) return { data: null, error: lot.error };
+      lignes.push(...(lot.data || []));
+      if ((lot.data || []).length < LIGNES_PAR_LECTURE) return { data: lignes, error: null };
+    }
+  }
+
   async function chargerDepuisNouvellesTables() {
     let membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, peut_creer_membres, cofondateur, actif");
     if (membres.error) {
@@ -2328,24 +2342,18 @@
       membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, actif");
     }
     if (membres.error) return null;
-    let taches = await sb
-      .from("taches")
-      .select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero, projet_id, parent_id, epique_id, type_ticket");
+    let taches = await lireTout("taches", "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero, projet_id, parent_id, epique_id, type_ticket", ["id"]);
     if (taches.error) {
-      taches = await sb
-        .from("taches")
-        .select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero, projet_id");
+      taches = await lireTout("taches", "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero, projet_id", ["id"]);
     }
     if (taches.error) {
-      taches = await sb
-        .from("taches")
-        .select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero");
+      taches = await lireTout("taches", "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero", ["id"]);
     }
     if (taches.error) {
-      taches = await sb.from("taches").select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id");
+      taches = await lireTout("taches", "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id", ["id"]);
     }
     if (taches.error) return null;
-    const assignes = await sb.from("taches_assignes").select("tache_id, user_id, ordre");
+    const assignes = await lireTout("taches_assignes", "tache_id, user_id, ordre", ["tache_id", "user_id"]);
     const prereqs = await sb.from("taches_prerequis").select("tache_id, prerequis_id");
     const personnes = (membres.data || []).map((m) => ({
       id: m.user_id,
@@ -4766,6 +4774,9 @@
     const titrePerso = document.createElement("h2");
     titrePerso.textContent = "Personnaliser le tableau";
     perso.appendChild(titrePerso);
+    const choixPerso = document.createElement("div");
+    choixPerso.className = "taches-perso-choix";
+    perso.appendChild(choixPerso);
     const nomsWidgets = {
       compteurs: "Compteurs",
       etat: "Vue d’ensemble de l’état",
@@ -4793,7 +4804,7 @@
       });
       label.appendChild(caseWidget);
       label.appendChild(document.createTextNode(nomsWidgets[id] || id));
-      perso.appendChild(label);
+      choixPerso.appendChild(label);
     });
     zone.appendChild(perso);
 
@@ -4871,27 +4882,41 @@
     sprints.appendChild(creerBarrePourcent("Hors sprint", stats.backlog, total, "#94a3b8"));
     if (widgetVisible("sprints")) grille.appendChild(sprints);
 
-    const charge = creerCarteResume("Charge de travail de l’équipe", "Répartition des tâches selon la personne assignée.");
+    const charge = creerCarteResume("Charge de travail de l’équipe", "Hors liste : le travail fait sans qu’on l’ait assigné.");
     const parPersonne = {};
     let totalAssign = 0;
     taches.forEach((t) => {
       const gens = assignesDe(t);
-      if (!gens.length) {
-        parPersonne.sans = parPersonne.sans || { nom: "Non assignée", n: 0 };
-        parPersonne.sans.n += 1;
-        totalAssign += 1;
-        return;
-      }
-      gens.forEach((p) => {
-        const id = p.id || p.user_id || nomComplet(p);
-        parPersonne[id] = parPersonne[id] || { nom: nomComplet(p), n: 0 };
-        parPersonne[id].n += 1;
+      const horsListe = etiquettesLigne(t).some((e) => String(e).toLowerCase() === "hors liste");
+      (gens.length ? gens : [null]).forEach((p) => {
+        const id = p ? p.id || p.user_id || nomComplet(p) : "sans";
+        const ligne = (parPersonne[id] = parPersonne[id] || { nom: p ? nomComplet(p) : "Non assignée", assignees: 0, faites: 0, hors: 0 });
+        if (!horsListe) ligne.assignees += 1;
+        if (estMarqueeTerminee(t)) ligne[horsListe ? "hors" : "faites"] += 1;
         totalAssign += 1;
       });
     });
-    Object.keys(parPersonne).forEach((id) => {
-      charge.appendChild(creerBarrePourcent(parPersonne[id].nom, parPersonne[id].n, totalAssign, "#facc15"));
-    });
+    if (totalAssign) {
+      const table = document.createElement("table");
+      table.className = "taches-charge";
+      const entete = table.createTHead().insertRow();
+      ["Personne", "Assignées", "Déjà faites", "Hors liste faites"].forEach((lib) => {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = lib;
+        entete.appendChild(th);
+      });
+      const corps = table.createTBody();
+      Object.values(parPersonne).forEach((p) => {
+        const rang = corps.insertRow();
+        const nom = document.createElement("th");
+        nom.scope = "row";
+        nom.textContent = p.nom;
+        rang.appendChild(nom);
+        [p.assignees, p.faites, p.hors].forEach((n) => { rang.insertCell().textContent = n; });
+      });
+      charge.appendChild(table);
+    }
     if (!totalAssign) {
       const vide = document.createElement("p");
       vide.className = "taches-vide";
