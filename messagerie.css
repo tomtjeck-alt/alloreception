@@ -1018,6 +1018,9 @@ body.messagerie-page .nav .bouton {
 
 /* Barre du haut compacte (« Bonjour Prénom » + cloche de notifications) */
 .messagerie-entete-bloc {
+  /* Au-dessus du cadre de la conversation : sinon les bulles de la cloche et du profil passent derrière. */
+  position: relative;
+  z-index: 30;
   flex-wrap: nowrap !important;
   gap: 10px !important;
   margin-bottom: 6px !important;
@@ -1120,6 +1123,10 @@ body.messagerie-page .nav .bouton {
 .msg-info-bulle-droite {
   left: auto;
   right: 0;
+}
+/* L'explication est ouverte : le nom du bouton ne se superpose pas. */
+.msg-notif-enveloppe:has(.msg-info-bulle:not([hidden])) .msg-btn-notif::after {
+  display: none;
 }
 
 /* Barre de la conversation (# Général + statut en ligne + 3 icônes rondes) */
