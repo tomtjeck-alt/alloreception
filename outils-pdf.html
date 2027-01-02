@@ -13,11 +13,11 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#070B1A">
   <script src="debut.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=82">
+  <link rel="stylesheet" href="style.css?v=83">
   <link rel="stylesheet" href="attente.css?v=2">
   <link rel="stylesheet" href="outils-pdf.css?v=3">
   <link rel="stylesheet" href="guide-visite.css?v=2">
-  <link rel="stylesheet" href="theme-clair.css?v=22">
+  <link rel="stylesheet" href="theme-clair.css?v=25">
 </head>
 <body data-page="outils-pdf" class="pdf-page">
 
@@ -91,9 +91,9 @@
             <input type="text" id="opt-nom" placeholder="document.pdf" maxlength="120">
           </label>
           <div class="pdf-actions">
-            <button type="button" id="btn-telecharger" class="bouton bouton-jaune bouton-petit" disabled>Télécharger en PDF</button>
-            <button type="button" id="btn-imprimer" class="bouton bouton-contour-clair bouton-petit" hidden>Imprimer en PDF (vectoriel)</button>
-            <button type="button" id="btn-vider" class="bouton bouton-contour-clair bouton-petit" hidden>Effacer</button>
+            <button type="button" id="btn-telecharger" class="bouton bouton-jaune bouton-petit" data-allo-ico="telecharger" data-allo-regle="B" disabled>Télécharger PDF</button>
+            <button type="button" id="btn-imprimer" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="imprimer" data-allo-regle="A" aria-label="Imprimer en PDF" data-tip="Imprimer en PDF" hidden></button>
+            <button type="button" id="btn-vider" class="bouton bouton-contour-clair bouton-petit allo-btn-danger" data-allo-ico="supprimer" data-allo-regle="A" aria-label="Effacer" data-tip="Effacer" hidden></button>
           </div>
         </div>
 
@@ -298,7 +298,7 @@
           <div class="pdf-actions" style="margin-left:0">
             <button type="button" id="btn-org-pdf" class="bouton bouton-jaune bouton-petit">Appliquer et télécharger le PDF</button>
             <button type="button" id="btn-org-png" class="bouton bouton-contour-clair bouton-petit">Exporter les pages en PNG</button>
-            <button type="button" id="btn-org-texte" class="bouton bouton-contour-clair bouton-petit">Extraire le texte (.txt)</button>
+            <button type="button" id="btn-org-texte" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="exporter" data-allo-regle="B">Extraire (.txt)</button>
           </div>
           <p id="org-statut" class="pdf-statut" role="status" hidden></p>
           <textarea id="org-texte-sortie" rows="8" hidden style="width:100%;padding:10px;border-radius:8px;background:#0D142C;color:#E2E8F0;border:1px solid rgba(255,255,255,0.14);font-family:inherit;font-size:0.84rem"></textarea>
@@ -318,8 +318,8 @@
             <input type="text" id="opt-nom-fusion" value="dossier-fusionne.pdf" maxlength="120">
           </label>
           <div class="pdf-actions">
-            <button type="button" id="btn-fusionner" class="bouton bouton-jaune bouton-petit" disabled>Fusionner et télécharger</button>
-            <button type="button" id="btn-vider-fusion" class="bouton bouton-contour-clair bouton-petit" hidden>Effacer</button>
+            <button type="button" id="btn-fusionner" class="bouton bouton-jaune bouton-petit" data-allo-ico="telecharger" data-allo-regle="B" disabled>Fusionner</button>
+            <button type="button" id="btn-vider-fusion" class="bouton bouton-contour-clair bouton-petit allo-btn-danger" data-allo-ico="supprimer" data-allo-regle="A" aria-label="Effacer" data-tip="Effacer" hidden></button>
           </div>
         </div>
 
@@ -329,6 +329,7 @@
     </section>
   </main>
 
+  <script src="icones.js?v=1"></script>
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" crossorigin="anonymous"></script>
