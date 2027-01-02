@@ -38,6 +38,10 @@
     "equipe-ventes": `<svg ${SVG_ATTR}><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
     "equipe-technique": `<svg ${SVG_ATTR}><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
     "equipe-etudiants": `<svg ${SVG_ATTR}><path d="M22 10l-10-5-10 5 10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><line x1="22" y1="10" x2="22" y2="16"/></svg>`,
+    "ajout-plus": `<svg ${SVG_ATTR}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+    envoyer: `<svg ${SVG_ATTR}><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
+    valider: `<svg ${SVG_ATTR}><polyline points="20 6 9 17 4 12"/></svg>`,
+    fermer: `<svg ${SVG_ATTR}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
   };
 
   // Identifiants des boutons toujours visibles dans la barre principale (jamais cachés dans « trois points »).
@@ -605,6 +609,15 @@
     btn.removeAttribute("title");
   }
 
+  function styliserBoutonEnvoyer(btn, enEdition) {
+    if (!btn) return;
+    btn.classList.add("appel-btn-rond", "msg-btn-rond", "saisie-btn-envoyer");
+    btn.innerHTML = enEdition ? ICONES.valider : ICONES.envoyer;
+    btn.setAttribute("aria-label", enEdition ? "Enregistrer la modification" : "Envoyer le message");
+    btn.setAttribute("data-tip", enEdition ? "Enregistrer" : "Envoyer");
+    btn.removeAttribute("title");
+  }
+
   function styliserEntetes() {
     const appliquerEntete = (id, nomSvg, libelle, tip) => {
       const btn = document.getElementById(id);
@@ -620,12 +633,14 @@
     appliquerEntete("btn-appel-audio", "accepter", "Appel audio");
     appliquerEntete("btn-appel-video", "camera", "Appel vidéo");
     appliquerEntete("btn-inviter-externe", "ajouter", "Inviter");
-    document.querySelectorAll(".messagerie-outils [data-icone-svg]").forEach((el) => {
+    appliquerEntete("btn-saisie-plus", "ajout-plus", "Joindre un fichier ou une photo", "Joindre");
+    const btnEnv = document.getElementById("btn-envoyer");
+    if (btnEnv) styliserBoutonEnvoyer(btnEnv, false);
+    const btnVoc = document.getElementById("btn-vocal");
+    if (btnVoc) styliserVocal(btnVoc, btnVoc.classList.contains("enregistrement"));
+    document.querySelectorAll(".saisie-menu-plus [data-icone-svg], .messagerie-outils [data-icone-svg]").forEach((el) => {
       const nom = el.dataset.iconeSvg;
-      if (el.id === "btn-vocal") {
-        styliserVocal(el, el.classList.contains("enregistrement"));
-        return;
-      }
+      if (el.id === "btn-vocal") return;
       const cible = el.querySelector(".msg-outil-svg");
       if (cible && ICONES[nom]) cible.innerHTML = ICONES[nom];
       el.removeAttribute("title");
@@ -644,6 +659,7 @@
     majClocheNotif,
     styliserEntetes,
     styliserVocal,
+    styliserBoutonEnvoyer,
     replacer: toutPlacer,
     partagePossible: () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia),
   };

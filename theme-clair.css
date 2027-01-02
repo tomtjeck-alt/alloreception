@@ -1136,6 +1136,50 @@ html[data-theme="clair"] body .msg-item-meta .pastille {
   color: #0f172a !important;
 }
 
+/* 7d. Zone de saisie unifiée (mode clair) */
+html[data-theme="clair"] body .messagerie-envoi {
+  background: #f8fafc !important;
+  border-top-color: rgba(30, 58, 138, 0.12) !important;
+}
+html[data-theme="clair"] body .saisie-pilule {
+  background: #ffffff !important;
+  border-color: rgba(30, 58, 138, 0.22) !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+}
+html[data-theme="clair"] body .messagerie-envoi textarea#champ-message {
+  color: #0f172a !important;
+}
+html[data-theme="clair"] body .saisie-menu-plus {
+  background: #ffffff !important;
+  border-color: rgba(30, 58, 138, 0.2) !important;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16) !important;
+}
+html[data-theme="clair"] body .saisie-menu-item {
+  color: #0f172a !important;
+}
+html[data-theme="clair"] body .saisie-menu-item:hover {
+  background: #eff4ff !important;
+  color: #1e3a8a !important;
+}
+html[data-theme="clair"] body .saisie-menu-item .msg-outil-svg {
+  color: #1e3a8a !important;
+}
+html[data-theme="clair"] body .messagerie-envoi #btn-envoyer.saisie-btn-envoyer {
+  background: #facc15 !important;
+  color: #0f172a !important;
+  border-color: #eab308 !important;
+}
+html[data-theme="clair"] body .barre-fichier-ico {
+  background: #eff4ff !important;
+  color: #1e3a8a !important;
+}
+html[data-theme="clair"] body .barre-fichier-nom {
+  color: #0f172a !important;
+}
+html[data-theme="clair"] body .barre-fichier-taille {
+  color: #64748b !important;
+}
+
 /* 8. Style : tableau de bord plus net, dans les deux modes */
 .espace-client-page .stat .pastille-statut { align-self: flex-start; width: auto !important; border-radius: 999px; padding: 4px 12px; font-weight: 700; }
 .espace-client-page .stat-val { font-size: 1.9rem; line-height: 1.15; }
