@@ -10,7 +10,7 @@
   <meta name="description" content="Lisez et signez votre document en ligne avec Alloreception.ca.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <script src="debut.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=82">
+  <link rel="stylesheet" href="style.css?v=83">
   <link rel="stylesheet" href="liquid-glass.css?v=14">
   <style>
     body{background:#070B1A;color:#E2E8F0;min-height:100dvh;padding:18px 14px 48px;font-family:system-ui,-apple-system,sans-serif}
@@ -51,7 +51,7 @@
 
     @media print { body{background:#FFF;color:#0F172A;padding:0} .sig-boite{border:0;background:#FFF;color:#0F172A} .sig-guide-barre,#btn-imprimer,.sig-pdf-bar a{display:none!important} }
   </style>
-  <link rel="stylesheet" href="theme-clair.css?v=22">
+  <link rel="stylesheet" href="theme-clair.css?v=25">
 </head>
 <body>
   <main class="sig-boite">
@@ -62,15 +62,15 @@
     <div id="ds-guide-barre" class="sig-guide-barre" hidden>
       <span id="ds-guide-txt" class="sig-guide-txt">🟡 Cliquez sur la flèche jaune « Signer ici » directement sur le document.</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" id="btn-aller-fleche" class="bouton bouton-jaune bouton-petit">🟡 Commencer — Aller à la signature ↓</button>
-        <button type="button" id="btn-terminer" class="bouton bouton-jaune bouton-petit" hidden>✓ Terminer et envoyer le document signé</button>
+        <button type="button" id="btn-aller-fleche" class="bouton bouton-jaune bouton-petit" data-allo-ico="modifier" data-allo-regle="C">Commencer — Aller à la signature</button>
+        <button type="button" id="btn-terminer" class="bouton bouton-jaune bouton-petit" data-allo-ico="coche" data-allo-regle="C" hidden>Terminer et envoyer le document signé</button>
       </div>
     </div>
 
     <div id="sig-pdf-wrap" class="sig-pdf-wrap" hidden>
       <div class="sig-pdf-bar">
         <span id="sig-pdf-nom">📎 Contrat PDF joint</span>
-        <a id="sig-pdf-dl" href="#" download class="bouton bouton-contour-clair bouton-petit">📥 Télécharger le PDF</a>
+        <a id="sig-pdf-dl" href="#" download class="bouton bouton-contour-clair bouton-petit" data-allo-ico="telecharger" data-allo-regle="B">Télécharger PDF</a>
       </div>
       <div id="sig-pdf-pages" class="sig-pdf-pages"></div>
     </div>
@@ -79,15 +79,15 @@
 
     <!-- Fallback si le document est uniquement en texte (sans PDF joint) -->
     <div id="sig-texte-cta" hidden style="margin-top:14px">
-      <button type="button" id="btn-ouvrir-modale-texte" class="bouton bouton-jaune">▶ Signer ici ce document</button>
+      <button type="button" id="btn-ouvrir-modale-texte" class="bouton bouton-jaune" data-allo-ico="modifier" data-allo-regle="C">Signer ici ce document</button>
     </div>
 
     <div id="sig-preuve" hidden style="margin-top:16px">
       <img id="sig-img" alt="Signature enregistrée" style="max-width:260px;background:#FFF;border-radius:6px;padding:6px">
       <div id="sig-cert" class="sig-cert"></div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <a id="btn-dl-pdf-signe" href="#" download class="bouton bouton-jaune bouton-petit" hidden>📥 Télécharger le PDF signé (+ Certificat)</a>
-        <button type="button" id="btn-imprimer" class="bouton bouton-contour-clair bouton-petit">🖨️ Imprimer la preuve</button>
+        <a id="btn-dl-pdf-signe" href="#" download class="bouton bouton-jaune bouton-petit" data-allo-ico="telecharger" data-allo-regle="C" hidden>Télécharger le PDF signé (+ Certificat)</a>
+        <button type="button" id="btn-imprimer" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="imprimer" data-allo-regle="B">Imprimer la preuve</button>
       </div>
     </div>
   </main>
@@ -95,14 +95,14 @@
   <dialog id="ds-modale" class="ds-modale">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <h2 style="margin:0;font-size:1.1rem;color:#FACC15">✍️ Adopter votre signature</h2>
-      <button type="button" id="btn-fermer-modale" style="background:none;border:0;color:#CBD5E1;font-size:1.2rem;cursor:pointer">✕</button>
+      <button type="button" id="btn-fermer-modale" data-allo-ico="fermer" data-allo-regle="A" aria-label="Fermer" data-tip="Fermer"></button>
     </div>
     <label style="display:block;font-size:.82rem;color:#CBD5E1;margin-top:10px">Votre nom complet *
       <input type="text" id="sig-nom" class="sig-input" maxlength="140" required>
     </label>
     <div class="ds-onglets">
-      <button type="button" id="tab-dessiner" class="actif">✍️ Dessiner</button>
-      <button type="button" id="tab-taper">⌨️ Taper (style manuscrit)</button>
+      <button type="button" id="tab-dessiner" class="actif" data-allo-ico="modifier" data-allo-regle="B">Dessiner</button>
+      <button type="button" id="tab-taper" data-allo-ico="brouillon" data-allo-regle="B">Taper (manuscrit)</button>
     </div>
     <div id="pane-dessiner">
       <div style="font-size:.78rem;color:#94A3B8">Dessinez votre signature ci-dessous (doigt ou souris) :</div>
@@ -115,10 +115,11 @@
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
       <button type="button" id="btn-annuler-modale" class="bouton bouton-contour-clair bouton-petit">Annuler</button>
-      <button type="button" id="btn-adopter" class="bouton bouton-jaune bouton-petit">✓ Adopter et poser sur le document</button>
+      <button type="button" id="btn-adopter" class="bouton bouton-jaune bouton-petit" data-allo-ico="coche" data-allo-regle="C">Adopter et poser sur le document</button>
     </div>
   </dialog>
 
+  <script src="icones.js?v=1"></script>
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" crossorigin="anonymous"></script>

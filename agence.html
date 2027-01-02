@@ -17,8 +17,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co https://*.goatcounter.com; font-src 'self'; frame-ancestors 'none'; base-uri 'self'">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <script src="debut.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=82">
-  <link rel="stylesheet" href="theme-clair.css?v=22">
+  <link rel="stylesheet" href="style.css?v=83">
+  <link rel="stylesheet" href="theme-clair.css?v=25">
 </head>
 <body>
   <header class="entete">
@@ -108,7 +108,7 @@
                 <label>Couleur d'accent de votre portail<input name="couleur_accent" type="color" value="#FACC15" style="height:44px;padding:4px"></label>
                 <label>Prix de revente mensuel conseillé ($ CAD)<input name="prix_revente_defaut" type="number" min="49" max="2000" step="1" value="249"></label>
               </div>
-              <button type="submit" class="bouton bouton-jaune">Enregistrer ma marque blanche</button>
+              <button type="submit" class="bouton bouton-jaune" data-allo-ico="enregistrer" data-allo-regle="B">Enregistrer</button>
             </form>
 
             <div id="bloc-liens-agence" hidden style="margin-top:18px;padding:14px;border-radius:10px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.3)">
@@ -116,8 +116,8 @@
               <p style="margin:0 0 6px;font-size:.9rem"><strong>Portail client à vos couleurs :</strong> <code id="url-portail-marque"></code></p>
               <p style="margin:0 0 12px;font-size:.9rem"><strong>Lien d'inscription sous-compte client :</strong> <code id="url-invite-marque"></code></p>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button type="button" id="btn-copier-portail" class="bouton bouton-jaune bouton-petit">Copier le lien portail</button>
-                <button type="button" id="btn-copier-invite" class="bouton bouton-contour-clair bouton-petit">Copier le lien d'inscription client</button>
+                <button type="button" id="btn-copier-portail" class="bouton bouton-jaune bouton-petit" data-allo-ico="copier" data-allo-regle="B">Copier le lien</button>
+                <button type="button" id="btn-copier-invite" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="copier" data-allo-regle="B">Copier l'invitation</button>
                 <a id="btn-wa-invite" href="#" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">Partager par WhatsApp</a>
               </div>
             </div>
@@ -165,6 +165,7 @@
     <p class="pied-legal">ALLO RÉCEPTION, entreprise individuelle enregistrée en Ontario, BIN 1001814814, Ottawa (Ontario)</p>
   </footer>
 
+  <script src="icones.js?v=1"></script>
   <script src="config.js?v=18"></script>
   <script src="script.js?v=50"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>

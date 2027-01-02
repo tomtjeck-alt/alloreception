@@ -17,14 +17,14 @@
   <meta name="apple-mobile-web-app-title" content="Allo Réception">
   <meta name="theme-color" content="#070B1A">
   <script src="debut.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=82">
+  <link rel="stylesheet" href="style.css?v=83">
   <link rel="stylesheet" href="assistant.css?v=20">
   <link rel="stylesheet" href="anim.css?v=18">
   <link rel="stylesheet" href="espace-client.css?v=1">
   <link rel="stylesheet" href="espace-inbox.css?v=1">
   <link rel="stylesheet" href="liquid-glass.css?v=14">
   <link rel="stylesheet" href="guide-visite.css?v=2">
-  <link rel="stylesheet" href="theme-clair.css?v=22">
+  <link rel="stylesheet" href="theme-clair.css?v=25">
   <link rel="stylesheet" href="vues-pro.css?v=3">
 </head>
 <body class="espace-client-page" data-page="espace">
@@ -54,9 +54,9 @@
             <div><p class="surtitre">Espace client</p><h1 id="e-nom"></h1></div>
             <div class="actions-espace">
               <a href="suite-pme.html" class="bouton bouton-jaune bouton-petit"><svg class="ico-inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>Gestion</a>
-              <a href="installation.html" class="bouton bouton-contour-clair bouton-petit">Mes réglages</a>
+              <a href="installation.html" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="reglages" data-allo-regle="B">Mes réglages</a>
               <button id="bouton-portail" class="bouton bouton-contour-clair bouton-petit">Abonnement et factures</button>
-              <button id="bouton-deconnexion" class="bouton bouton-contour-clair bouton-petit">Se déconnecter</button>
+              <button id="bouton-deconnexion" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="deconnexion" data-allo-regle="B">Déconnexion</button>
             </div>
           </div>
 
@@ -95,7 +95,7 @@
 
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
             <h2 class="titre-appels" id="titre-appels" style="margin:0">Derniers appels</h2>
-            <button type="button" id="bouton-export-csv" class="bouton bouton-contour-clair bouton-petit" hidden>Exporter CSV</button>
+            <button type="button" id="bouton-export-csv" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="exporter" data-allo-regle="B" hidden>Exporter CSV</button>
           </div>
           <div id="liste-appels" class="liste-appels"></div>
 
@@ -148,8 +148,8 @@
                   <input type="search" id="ec-recherche" placeholder="Rechercher un appelant ou motif…">
                   <div class="ec-pills">
                     <button type="button" class="ec-pill actif" data-filtre="tous">Tous</button>
-                    <button type="button" class="ec-pill" data-filtre="urg">🔴 Urgences</button>
-                    <button type="button" class="ec-pill" data-filtre="rdv">📅 RDV</button>
+                    <button type="button" class="ec-pill" data-filtre="urg" data-allo-ico="cloche" data-allo-regle="B">Urgences</button>
+                    <button type="button" class="ec-pill" data-filtre="rdv" data-allo-ico="agenda" data-allo-regle="B">RDV</button>
                   </div>
                 </div>
                 <div id="ec-items" class="ec-items"></div>
@@ -186,7 +186,7 @@
                 <input name="service" type="text" placeholder="Service / raison" maxlength="100">
                 <input name="montant" type="number" step="0.01" min="0" placeholder="Montant ($)" style="max-width:125px">
                 <input name="debut" type="datetime-local" required>
-                <button type="submit" class="bouton bouton-jaune bouton-petit">+ Ajouter RDV</button>
+                <button type="submit" class="bouton bouton-jaune bouton-petit" data-allo-ico="ajouter" data-allo-regle="B">Nouveau RDV</button>
               </form>
               <form id="form-auto-rdv" class="crm-barre-form" style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)">
                 <span id="badge-anti-noshow" class="mono" style="font-size:.76rem;color:#7ee2a8;white-space:nowrap">🔔 Anti-no-show 24h/2h</span>
@@ -204,7 +204,7 @@
                 <input name="telephone" type="tel" placeholder="Téléphone" maxlength="20">
                 <input name="courriel" type="email" placeholder="Courriel" maxlength="120">
                 <input name="notes" type="text" placeholder="Note rapide (véhicule, besoin…)" maxlength="200">
-                <button type="submit" class="bouton bouton-jaune bouton-petit">+ Ajouter client</button>
+                <button type="submit" class="bouton bouton-jaune bouton-petit" data-allo-ico="ajouter" data-allo-regle="B">Nouveau client</button>
               </form>
               <div class="crm-barre-form">
                 <input id="recherche-crm-natif" type="search" placeholder="Rechercher un client par nom, téléphone ou note…">
@@ -220,7 +220,7 @@
               <h3 style="margin:0 0 6px">Code QR imprimable &amp; bouton d'appel pour votre site web</h3>
               <p style="margin:0 0 12px;opacity:.85;font-size:.92rem">Affichez ce code QR à l'entrée ou ajoutez en 10 secondes le bouton « Parler maintenant » sur votre site web (WordPress, Wix, Shopify…) pour appeler votre réceptionniste virtuelle en un clic.</p>
               <div style="display:flex;gap:10px;flex-wrap:wrap">
-                <button type="button" id="bouton-imprimer-qr" class="bouton bouton-jaune bouton-petit">Imprimer l'affiche</button>
+                <button type="button" id="bouton-imprimer-qr" class="bouton bouton-jaune bouton-petit" data-allo-ico="imprimer" data-allo-regle="B">Imprimer l'affiche</button>
                 <button type="button" id="bouton-copier-widget" class="bouton bouton-contour-clair bouton-petit">Copier le bouton d'appel</button>
                 <button type="button" id="bouton-copier-bulle" class="bouton bouton-contour-clair bouton-petit">Copier la bulle flottante (Appel + SMS)</button>
               </div>
@@ -250,7 +250,7 @@
               <p class="mono" id="lien-parrainage-texte" style="margin:0;font-size:.82rem;word-break:break-all;opacity:.9"></p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" id="bouton-copier-parrain" class="bouton bouton-jaune bouton-petit">Copier mon lien</button>
+              <button type="button" id="bouton-copier-parrain" class="bouton bouton-jaune bouton-petit" data-allo-ico="copier" data-allo-regle="B">Copier mon lien</button>
               <a id="bouton-wa-parrain" href="#" target="_blank" rel="noopener" class="bouton bouton-contour-clair bouton-petit">Partager sur WhatsApp</a>
             </div>
           </div>
@@ -392,6 +392,7 @@
     </div>
   </div>
 
+  <script src="icones.js?v=1"></script>
   <script src="config.js?v=18"></script>
   <script src="script.js?v=50"></script>
   <script src="assistant.js?v=27"></script>
@@ -399,7 +400,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="qrcode.js?v=1"></script>
   <script src="compte.js?v=65"></script>
-  <script src="espace-inbox.js?v=3"></script>
+  <script src="espace-inbox.js?v=4"></script>
   <script src="guide-visite.js?v=5"></script>
   <script src="theme-clair.js?v=5"></script>
 </body>
