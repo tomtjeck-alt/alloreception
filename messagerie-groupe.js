@@ -168,18 +168,18 @@
       ui.bAjoutDeux = b;
     }
 
-    // « 🔗 Inviter » dans l'en-tête de la conversation, même sans appel en cours.
+    // Bouton « Inviter » (icône ronde personne +) dans l'en-tête de la conversation, réservé aux non-étudiants.
     const tete2 = document.querySelector(".messagerie-tete-droite");
     if (tete2 && !etudiant()) {
-      const b = bouton("bouton bouton-contour-clair bouton-petit", "🔗 Inviter", () => {
+      const b = bouton("bouton appel-btn-rond msg-btn-rond", "Inviter", () => {
         const conv = ctx && ctx.conversationActive();
         if (conv) ouvrirInvitation(conv, appel && appel.convId === conv ? appel.salonId : null);
       });
       b.id = "btn-inviter-externe";
-      b.title = "Inviter une personne de l'extérieur à un appel vidéo";
       b.hidden = true;
       tete2.append(b);
       ui.bInviter = b;
+      if (window.AlloBulle && window.AlloBulle.styliserEntetes) window.AlloBulle.styliserEntetes();
     }
   }
 

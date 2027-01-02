@@ -1049,6 +1049,49 @@ html[data-theme="clair"] body .messagerie-appel,
 html[data-theme="clair"] body .messagerie-appel span:not(.appel-btn-libelle),
 html[data-theme="clair"] body .messagerie-appel p { color: #FFFFFF !important; }
 
+/* 7b. Barres d'en-tête messagerie en icônes rondes (lisibilité mode clair) */
+html[data-theme="clair"] body .msg-btn-rond {
+  background: #EFF4FF !important;
+  color: #0F172A !important;
+  border-color: rgba(30, 58, 138, 0.22) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+}
+html[data-theme="clair"] body .msg-btn-rond:hover {
+  background: #DBEAFE !important;
+  color: #1E3A8A !important;
+  border-color: rgba(30, 58, 138, 0.42) !important;
+}
+html[data-theme="clair"] body .msg-btn-notif.notif-active {
+  background: #ECFDF5 !important;
+  color: #065F46 !important;
+  border-color: rgba(22, 163, 74, 0.42) !important;
+}
+html[data-theme="clair"] body .msg-btn-notif .msg-notif-point {
+  background: #16A34A !important;
+  border-color: #FFFFFF !important;
+}
+html[data-theme="clair"] body .msg-btn-notif.notif-bloquee {
+  background: #FEF2F2 !important;
+  color: #B91C1C !important;
+  border-color: rgba(220, 38, 38, 0.4) !important;
+}
+html[data-theme="clair"] body .msg-profil-btn {
+  color: #0F172A !important;
+}
+html[data-theme="clair"] body .msg-profil-btn:hover {
+  background: rgba(30, 58, 138, 0.08) !important;
+  border-color: rgba(30, 58, 138, 0.2) !important;
+}
+html[data-theme="clair"] body .msg-info-bulle {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: rgba(30, 58, 138, 0.22) !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16) !important;
+}
+html[data-theme="clair"] body .messagerie-fil-identite #statut-fil {
+  color: #475569 !important;
+}
+
 /* 8. Style : tableau de bord plus net, dans les deux modes */
 .espace-client-page .stat .pastille-statut { align-self: flex-start; width: auto !important; border-radius: 999px; padding: 4px 12px; font-weight: 700; }
 .espace-client-page .stat-val { font-size: 1.9rem; line-height: 1.15; }
