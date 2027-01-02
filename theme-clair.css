@@ -1830,11 +1830,14 @@ html[data-theme="clair"] body .allo-btn-ico.allo-btn-danger:hover {
 html[data-theme="clair"] body .photo-cam-modale,
 html[data-theme="clair"] body .photo-cam-boite,
 html[data-theme="clair"] body .photo-cam-tete strong,
+html[data-theme="clair"] body .photo-cam-tete strong *,
+html[data-theme="clair"] body .photo-cam-fermer,
 html[data-theme="clair"] body .photo-cam-msg {
   color: #0F172A !important;
 }
-html[data-theme="clair"] body .photo-cam-actions .bouton-contour-clair {
-  color: #1E293B !important;
-  border-color: rgba(30, 58, 138, 0.3) !important;
-  background: #F8FAFC !important;
+html[data-theme="clair"] body .photo-cam-actions .bouton-contour-clair,
+html[data-theme="clair"] body .photo-cam-actions .bouton-contour-clair * {
+  color: #0F172A !important;
+  border-color: rgba(30, 58, 138, 0.35) !important;
+  background: #F1F5F9 !important;
 }
