@@ -1457,7 +1457,10 @@
     if (!btnAppelEcran) return;
     const possible = window.AlloBulle.partagePossible() && voieEcran && voieEcran.readyState === "open" && emetteurImage();
     btnAppelEcran.hidden = !actif || !possible;
-    window.AlloBulle.icone(btnAppelEcran, pisteEcran ? "🖥️ Arrêter le partage" : "🖥️ Partager l'écran");
+    window.AlloBulle.icone(btnAppelEcran, pisteEcran ? "Arrêter le partage" : "Partager l'écran", false, {
+      type: "ecran",
+      partageActif: !!pisteEcran,
+    });
   }
 
   function majBoutonsImage() {
@@ -1465,8 +1468,8 @@
     const image = fluxLocal && fluxLocal.getVideoTracks()[0];
     const parle = !son || son.enabled;
     const filme = !image || image.enabled;
-    window.AlloBulle.icone(btnAppelMicro, parle ? "🎙️ Micro" : "🔇 Micro coupé", !parle);
-    window.AlloBulle.icone(btnAppelCamera, filme ? "📷 Caméra" : "🚫 Caméra coupée", !filme);
+    window.AlloBulle.icone(btnAppelMicro, parle ? "Micro" : "Micro coupé", !parle, { type: "micro" });
+    window.AlloBulle.icone(btnAppelCamera, filme ? "Caméra" : "Caméra coupée", !filme, { type: "camera" });
   }
 
   async function arreterPartage() {

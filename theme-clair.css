@@ -388,7 +388,7 @@ html[data-theme="clair"] ::placeholder {
 }
 
 /* Boutons, puces et onglets (Blanc #FFFFFF, Jaune #FACC15 -> #111827, Orange #F97316 -> #111827) */
-html[data-theme="clair"] .bouton-contour-clair,
+html[data-theme="clair"] .bouton-contour-clair:not(.appel-btn-rond),
 html[data-theme="clair"] .boite-btn-action,
 html[data-theme="clair"] .boite-btn-icone,
 html[data-theme="clair"] .metier-puce,
@@ -479,13 +479,13 @@ html[data-theme="clair"] .bouton-danger *,
 html[data-theme="clair"] .boite-avatar,
 html[data-theme="clair"] .solma-etat,
 html[data-theme="clair"] #bulle-appel,
-html[data-theme="clair"] #bulle-appel *,
+html[data-theme="clair"] #bulle-appel *:not(.appel-btn-rond):not(.appel-btn-rond *),
 html[data-theme="clair"] .bulle.grande,
-html[data-theme="clair"] .bulle.grande *,
+html[data-theme="clair"] .bulle.grande *:not(.appel-btn-rond):not(.appel-btn-rond *),
 html[data-theme="clair"] .bulle.reduite,
-html[data-theme="clair"] .bulle.reduite *,
+html[data-theme="clair"] .bulle.reduite *:not(.appel-btn-rond):not(.appel-btn-rond *),
 html[data-theme="clair"] .groupe-appel,
-html[data-theme="clair"] .groupe-appel *,
+html[data-theme="clair"] .groupe-appel *:not(.appel-btn-rond):not(.appel-btn-rond *),
 html[data-theme="clair"] .photo-cam-modale,
 html[data-theme="clair"] .photo-cam-modale *,
 html[data-theme="clair"] .allo-tour-bulle,
@@ -1046,7 +1046,7 @@ html[data-theme="clair"] body .carte-compte pre { background: #F3F4F6 !important
 
 /* 7. Zone d'appel vidéo : elle reste foncée, avec un texte blanc */
 html[data-theme="clair"] body .messagerie-appel,
-html[data-theme="clair"] body .messagerie-appel span,
+html[data-theme="clair"] body .messagerie-appel span:not(.appel-btn-libelle),
 html[data-theme="clair"] body .messagerie-appel p { color: #FFFFFF !important; }
 
 /* 8. Style : tableau de bord plus net, dans les deux modes */

@@ -75,7 +75,10 @@
     document.body.appendChild(div);
     etat.panneau = div;
 
-    div.querySelector("#reunion-fermer").addEventListener("click", () => { div.hidden = true; });
+    div.querySelector("#reunion-fermer").addEventListener("click", () => {
+      div.hidden = true;
+      majBoutonsNotes(false);
+    });
     div.querySelector("#reunion-langue").addEventListener("change", (e) => {
       etat.langue = e.target.value;
       if (etat.enEcoute) { arreterTranscription(); demarrerTranscription(); }
@@ -317,12 +320,28 @@
   function majBoutonsRec(actif, dureeTxt) {
     document.querySelectorAll(".btn-reunion-rec").forEach((b) => {
       b.classList.toggle("reunion-btn-actif", actif);
-      b.textContent = actif ? "⏹ Arrêter (" + (dureeTxt || "00:00") + ")" : "⏺ Enregistrer vidéo";
+      if (window.AlloBulle && window.AlloBulle.icone) {
+        window.AlloBulle.icone(b, actif ? "Arrêter" : "Enregistrer vidéo", false, {
+          type: "enregistrer",
+          actif: !!actif,
+          duree: dureeTxt || "",
+        });
+      } else {
+        b.textContent = actif ? "Arrêter (" + (dureeTxt || "00:00") + ")" : "Enregistrer vidéo";
+      }
     });
     document.querySelectorAll(".reunion-rec-badge").forEach((badge) => {
       badge.hidden = !actif;
       const t = badge.querySelector(".reunion-rec-temps");
       if (t && dureeTxt) t.textContent = dureeTxt;
+    });
+  }
+
+  function majBoutonsNotes(ouvert) {
+    document.querySelectorAll(".btn-reunion-notes").forEach((b) => {
+      if (window.AlloBulle && window.AlloBulle.icone) {
+        window.AlloBulle.icone(b, "Notes", false, { type: "notes", actif: !!ouvert });
+      }
     });
   }
 
@@ -413,25 +432,29 @@
     const bNotes = document.createElement("button");
     bNotes.type = "button";
     bNotes.className = "bouton bouton-contour-clair bouton-petit btn-reunion-notes";
-    bNotes.textContent = "📝 Notes";
-    bNotes.title = "Prise de notes automatique & compte-rendu pro";
+    bNotes.textContent = "Notes";
     bNotes.addEventListener("click", () => {
       const p = creerPanneauNotes();
       p.hidden = !p.hidden;
+      majBoutonsNotes(!p.hidden);
     });
 
     const bRec = document.createElement("button");
     bRec.type = "button";
     bRec.className = "bouton bouton-contour-clair bouton-petit btn-reunion-rec";
-    bRec.textContent = "⏺ Enregistrer vidéo";
-    bRec.title = "Enregistrer la réunion en vidéo HD (téléchargement local Loi 25)";
+    bRec.textContent = "Enregistrer la vidéo";
     bRec.addEventListener("click", basculerEnregistrementVideo);
 
     conteneur.append(badge, bNotes, bRec);
+    if (window.AlloBulle && window.AlloBulle.icone) {
+      window.AlloBulle.icone(bNotes, "Notes", false, { type: "notes", actif: !!(etat.panneau && !etat.panneau.hidden) });
+      window.AlloBulle.icone(bRec, "Enregistrer la vidéo", false, { type: "enregistrer", actif: false });
+      if (window.AlloBulle.styliserBarre) window.AlloBulle.styliserBarre(conteneur);
+    }
   }
 
   function scannerBarres() {
-    document.querySelectorAll(".appel-controles, .groupe-barre").forEach(injecterBoutonsBarre);
+    document.querySelectorAll(".appel-controles, .groupe-appel > .groupe-barre").forEach(injecterBoutonsBarre);
   }
 
   new MutationObserver(scannerBarres).observe(document.body, { childList: true, subtree: true });
