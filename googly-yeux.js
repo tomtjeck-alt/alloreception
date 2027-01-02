@@ -102,8 +102,17 @@
       champ.setAttribute("aria-label", "Rechercher une conversation ou un message");
 
       wrap.appendChild(champ);
+      const boxGlob = document.createElement("div");
+      boxGlob.id = "msg-resultats-globaux";
+      boxGlob.className = "msg-resultats-globaux";
+      boxGlob.hidden = true;
+      wrap.appendChild(boxGlob);
+
       col.insertBefore(wrap, col.firstChild);
       integrerDansChamp(champ, "Rechercher une conversation ou un message");
+
+      let timerRech = null;
+      let jetonRech = 0;
 
       champ.addEventListener("input", () => {
         const q = champ.value.trim().toLowerCase();
@@ -121,6 +130,62 @@
           if (match && !premierMsg) premierMsg = m;
         });
         if (premierMsg) premierMsg.scrollIntoView({ behavior: "smooth", block: "center" });
+
+        // 3. Recherche d'un mot dans TOUTES les conversations autorisées
+        clearTimeout(timerRech);
+        if (q.length < 2 || !window.AlloMessagerieRecherche) {
+          boxGlob.hidden = true;
+          boxGlob.textContent = "";
+          return;
+        }
+        const monJeton = ++jetonRech;
+        timerRech = setTimeout(async () => {
+          try {
+            const res = await window.AlloMessagerieRecherche.chercherPartout(q);
+            if (monJeton !== jetonRech) return;
+            boxGlob.textContent = "";
+            if (!res.length) {
+              const vide = document.createElement("p");
+              vide.className = "msg-res-glob-vide";
+              vide.textContent = "Aucun message trouvé dans vos conversations.";
+              boxGlob.appendChild(vide);
+              boxGlob.hidden = false;
+              return;
+            }
+            const titre = document.createElement("p");
+            titre.className = "msg-res-glob-titre";
+            titre.textContent = "Messages trouvés (" + res.length + ")";
+            boxGlob.appendChild(titre);
+
+            res.forEach((r) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "msg-res-glob-item";
+
+              const haut = document.createElement("div");
+              haut.className = "msg-res-glob-haut";
+              const conv = document.createElement("strong");
+              conv.textContent = r.titre;
+              const dt = document.createElement("span");
+              const d = r.cree_le ? new Date(r.cree_le) : null;
+              dt.textContent = d && !isNaN(d.getTime()) ? d.toLocaleDateString("fr-CA", { day: "numeric", month: "short" }) : "";
+              haut.append(conv, dt);
+
+              const ext = document.createElement("p");
+              ext.className = "msg-res-glob-extrait";
+              ext.textContent = r.auteur + " : " + r.contenu;
+
+              btn.append(haut, ext);
+              btn.addEventListener("click", () => {
+                window.AlloMessagerieRecherche.allerAuMessage(r.conversation_id, r.id);
+              });
+              boxGlob.appendChild(btn);
+            });
+            boxGlob.hidden = false;
+          } catch (_) {
+            if (monJeton === jetonRech) boxGlob.hidden = true;
+          }
+        }, 260);
       });
     }
 

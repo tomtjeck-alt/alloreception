@@ -188,7 +188,7 @@
       <div class="totaux"><div><span>Sous-total</span><span>${argent(f.sous_total_cents)}</span></div>
       <div><span>${echapperHtml(t.libelle)}</span><span>${argent(f.taxes_cents)}</span></div>
       <div class="grand"><span>TOTAL</span><span>${argent(f.total_cents)}</span></div></div>
-      <p style="margin-top:32px;font-size:11px;color:#64748B">Généré par Suite PME Allo Réception (alloreception.ca).</p></body></html>`;
+      <p style="margin-top:32px;font-size:11px;color:#64748B">Généré par Allo Gestion — Allo Réception (alloreception.ca).</p></body></html>`;
     const w = window.open("", "_blank");
     if (!w) return;
     w.document.open(); w.document.write(html); w.document.close();
@@ -704,7 +704,7 @@
     }
     etat.courrielUser = (user.email || "").toLowerCase();
     etat.entreprise = ent;
-    $("pme-nom-entreprise").textContent = "Suite PME — " + ent.nom;
+    $("pme-nom-entreprise").textContent = "Allo Gestion — " + ent.nom;
     $("bloc-attente").hidden = true;
     $("bloc-pme").hidden = false;
     $("btn-deconnexion").hidden = false;

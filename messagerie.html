@@ -13,15 +13,15 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#070B1A">
   <script src="debut.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=81">
+  <link rel="stylesheet" href="style.css?v=82">
   <link rel="stylesheet" href="attente.css?v=2">
-  <link rel="stylesheet" href="messagerie.css?v=22">
-  <link rel="stylesheet" href="messagerie-groupe.css?v=3">
+  <link rel="stylesheet" href="messagerie.css?v=24">
+  <link rel="stylesheet" href="messagerie-groupe.css?v=4">
   <link rel="stylesheet" href="messagerie-bulle.css?v=9">
   <link rel="stylesheet" href="messagerie-reunion.css?v=1">
   <link rel="stylesheet" href="liquid-glass.css?v=14">
   <link rel="stylesheet" href="guide-visite.css?v=2">
-  <link rel="stylesheet" href="theme-clair.css?v=21">
+  <link rel="stylesheet" href="theme-clair.css?v=24">
 </head>
 <body data-page="messagerie" class="messagerie-page">
 
@@ -31,7 +31,7 @@
       <nav class="menu" id="menu">
         <a href="courriel.html">Courriel</a>
         <a href="outils-pdf.html">PDF</a>
-        <a href="suite-pme.html">Suite PME</a>
+        <a href="suite-pme.html">Gestion</a>
         <a href="equipe.html">Espace équipe</a>
         <button type="button" id="btn-deconnexion" class="bouton bouton-contour-clair bouton-petit" hidden>Déconnexion</button>
       </nav>
@@ -149,6 +149,7 @@
                   <span id="statut-fil" class="statut"></span>
                 </div>
                 <div class="messagerie-tete-droite">
+                  <button type="button" id="btn-liens-fichiers" class="bouton appel-btn-rond msg-btn-rond msg-btn-liens" aria-label="Liens et fichiers" data-tip="Liens et fichiers" hidden></button>
                   <button type="button" id="btn-appel-audio" class="bouton appel-btn-rond msg-btn-rond btn-appel" aria-label="Appel audio" data-tip="Appel audio" hidden></button>
                   <button type="button" id="btn-appel-video" class="bouton appel-btn-rond msg-btn-rond btn-appel" aria-label="Appel vidéo" data-tip="Appel vidéo" hidden></button>
                 </div>
@@ -200,12 +201,14 @@
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="messagerie-bulle.js?v=9"></script>
-  <script src="messagerie-groupe.js?v=13"></script>
-  <script src="messagerie.js?v=25"></script>
+  <script src="messagerie-liens.js?v=1"></script>
+  <script src="messagerie-groupe.js?v=14"></script>
+  <script src="messagerie.js?v=26"></script>
   <script src="messagerie-reunion.js?v=2"></script>
-  <script src="guide-visite.js?v=4"></script>
-  <script src="googly-yeux.js?v=5"></script>
+  <script src="guide-visite.js?v=5"></script>
+  <script src="googly-yeux.js?v=6"></script>
   <script src="theme-clair.js?v=5"></script>
   <script src="photo-camera.js?v=1"></script>
+  <script src="barre-equipe.js?v=1"></script>
 </body>
 </html>
