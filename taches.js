@@ -2319,6 +2319,20 @@
     };
   }
 
+  // La base donne au plus 1 000 lignes par demande : on lit la suite jusqu'au bout, toujours dans le même ordre.
+  const LIGNES_PAR_LECTURE = 1000;
+  async function lireTout(table, colonnes, tri) {
+    const lignes = [];
+    for (;;) {
+      let demande = sb.from(table).select(colonnes);
+      tri.forEach((cle) => { demande = demande.order(cle, { ascending: true }); });
+      const lot = await demande.range(lignes.length, lignes.length + LIGNES_PAR_LECTURE - 1);
+      if (lot.error) return { data: null, error: lot.error };
+      lignes.push(...(lot.data || []));
+      if ((lot.data || []).length < LIGNES_PAR_LECTURE) return { data: lignes, error: null };
+    }
+  }
+
   async function chargerDepuisNouvellesTables() {
     let membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, peut_creer_membres, cofondateur, actif");
     if (membres.error) {
@@ -2328,24 +2342,18 @@
       membres = await sb.from("taches_membres").select("user_id, nom_affiche, initiale, role, peut_assigner, actif");
     }
     if (membres.error) return null;
-    let taches = await sb
-      .from("taches")
-      .select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero, projet_id, parent_id, epique_id, type_ticket");
+    let taches = await lireTout("taches", "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero, projet_id, parent_id, epique_id, type_ticket", ["id"]);
     if (taches.error) {
-      taches = await sb
-        .from("taches")
-        .select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero, projet_id");
+      taches = await lireTout("taches", "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero, projet_id", ["id"]);
     }
     if (taches.error) {
-      taches = await sb
-        .from("taches")
-        .select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero");
+      taches = await lireTout("taches", "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id, sprint, etiquettes, echeance, numero", ["id"]);
     }
     if (taches.error) {
-      taches = await sb.from("taches").select("id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id");
+      taches = await lireTout("taches", "id, titre, description, statut, priorite, ordre, cree_le, terminee_le, approuvee_le, controleur_id", ["id"]);
     }
     if (taches.error) return null;
-    const assignes = await sb.from("taches_assignes").select("tache_id, user_id, ordre");
+    const assignes = await lireTout("taches_assignes", "tache_id, user_id, ordre", ["tache_id", "user_id"]);
     const prereqs = await sb.from("taches_prerequis").select("tache_id, prerequis_id");
     const personnes = (membres.data || []).map((m) => ({
       id: m.user_id,
