@@ -176,7 +176,7 @@
     const texte = String(titre || "");
     const crochet = texte.match(/\[sprint\s*([^\]]+)\]/i);
     if (crochet) return "Sprint " + String(crochet[1]).trim();
-    const prefixe = texte.match(/^(?:sprint\s+)?s?(\d+)\b/i);
+    const prefixe = texte.match(/^(?:sprint\s+|s)(\d+)\b/i);
     if (prefixe) return "Sprint " + prefixe[1];
     return "";
   }
@@ -184,7 +184,7 @@
   function titreAffiche(tache) {
     const brut = String((tache && tache.titre) || "").trim();
     const sansCrochet = brut.replace(/^\[sprint\s*[^\]]+\]\s*/i, "").trim();
-    const sansPrefixe = sansCrochet.replace(/^(?:sprint\s+)?s?\d+\b[\s:.\-–—]*/i, "").trim();
+    const sansPrefixe = sansCrochet.replace(/^(?:sprint\s+|s)\d+\b[\s:.\-–—]*/i, "").trim();
     return sansPrefixe || brut;
   }
 
@@ -2370,7 +2370,10 @@
       prereqParTache[p.tache_id].push(p.prerequis_id);
     });
     const { data: sess } = await sb.auth.getSession();
-    const uid = sess && sess.session && sess.session.user && sess.session.user.id;
+    let uid = sess && sess.session && sess.session.user && sess.session.user.id;
+    // Plusieurs comptes peuvent appartenir à la même personne : on prend son compte principal.
+    const principal = uid ? await sb.rpc("compte_principal") : null;
+    if (principal && !principal.error && principal.data) uid = principal.data;
     const moi = personnes.find((p) => p.user_id === uid);
     const projetsLecture = await sb.from("taches_projets").select("id, nom, actif");
     const liensLecture = await sb.from("taches_projet_membres").select("projet_id, user_id");
@@ -2801,6 +2804,7 @@
     });
     etat.cles = attribuerCles(etat.taches);
     etat.source = charge.source;
+    if (sb && racine.AlloBilan) racine.AlloBilan.afficher(sb);
     etat.projets = charge.projets && charge.projets.length
       ? charge.projets
       : [{ id: PROJET_DEFAUT_ID, nom: PROJET_DEFAUT_NOM, actif: true }];
@@ -7349,7 +7353,7 @@
       throw new Error("La création de projet sera possible dès que les tables de projets seront en place.");
     }
     const { data: sess } = await sb.auth.getSession();
-    const uid = sess && sess.session && sess.session.user && sess.session.user.id;
+    const uid = etat.moiId || (sess && sess.session && sess.session.user && sess.session.user.id);
     const insertion = await sb.from("taches_projets").insert({ nom: nom, cree_par: uid || null }).select("id").single();
     if (insertion.error) throw new Error(insertion.error.message);
     if (uid) {
@@ -7468,7 +7472,7 @@
     }
     if (etat.source !== "nouvelles-tables") throw new Error("Les épiques demandent les nouvelles tables de tâches.");
     const { data: sess } = await sb.auth.getSession();
-    const uid = sess && sess.session && sess.session.user && sess.session.user.id;
+    const uid = etat.moiId || (sess && sess.session && sess.session.user && sess.session.user.id);
     let insertion = await sb
       .from("taches")
       .insert({
@@ -7663,7 +7667,7 @@
 
   async function enregistrerHistorique(tacheId, ancien, nouveau) {
     const { data: sess } = await sb.auth.getSession();
-    const uid = sess && sess.session && sess.session.user && sess.session.user.id;
+    const uid = etat.moiId || (sess && sess.session && sess.session.user && sess.session.user.id);
     await sb.from("taches_historique").insert({
       tache_id: tacheId,
       ancien_statut: ancien || null,
@@ -7745,7 +7749,7 @@
     try {
       if (etat.source === "nouvelles-tables") {
         const { data: sess } = await sb.auth.getSession();
-        const uid = sess && sess.session && sess.session.user && sess.session.user.id;
+        const uid = etat.moiId || (sess && sess.session && sess.session.user && sess.session.user.id);
         const maj = await sb
           .from("taches")
           .update({
@@ -7867,7 +7871,7 @@
 
     if (etat.source === "nouvelles-tables") {
       const { data: sess } = await sb.auth.getSession();
-      const uid = sess && sess.session && sess.session.user && sess.session.user.id;
+      const uid = etat.moiId || (sess && sess.session && sess.session.user && sess.session.user.id);
       const base = {
         titre: formCreer.titre.value,
         description: formCreer.description.value || "",
