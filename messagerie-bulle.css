@@ -242,6 +242,9 @@ html[data-theme="clair"] .appel-barre-icones .appel-btn-rond {
   color: #ffffff !important;
   cursor: pointer;
   flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32) !important;
   transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
 }
