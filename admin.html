@@ -14,12 +14,12 @@
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#070B1A">
   <script src="debut.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=82">
+  <link rel="stylesheet" href="style.css?v=83">
   <link rel="stylesheet" href="anim.css?v=18">
   <link rel="stylesheet" href="admin-ui.css?v=1">
   <link rel="stylesheet" href="liquid-glass.css?v=14">
   <link rel="stylesheet" href="guide-visite.css?v=2">
-  <link rel="stylesheet" href="theme-clair.css?v=22">
+  <link rel="stylesheet" href="theme-clair.css?v=25">
   <link rel="stylesheet" href="vues-pro.css?v=3">
 </head>
 <body class="page-admin">
@@ -49,8 +49,8 @@
           <div class="entete-espace">
             <div><p class="surtitre">Administration</p><h1>Tableau de bord</h1></div>
             <div class="actions-espace">
-              <button id="bouton-actualiser" class="bouton bouton-contour-clair bouton-petit">Actualiser</button>
-              <button id="bouton-deconnexion" class="bouton bouton-contour-clair bouton-petit">Se déconnecter</button>
+              <button id="bouton-actualiser" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="actualiser" data-allo-regle="A" aria-label="Actualiser" data-tip="Actualiser"></button>
+              <button id="bouton-deconnexion" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="deconnexion" data-allo-regle="B">Déconnexion</button>
             </div>
           </div>
           <div class="vp-espace">
@@ -93,7 +93,7 @@
             </div>
             <p class="admin-intro">Votre agent dédié Allo Réception, connecté en temps réel à vos clients, appels et prospection B2B, formé sur votre méthode consultative et la Loi 25.</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-              <button type="button" id="pilote-autonome" class="bouton bouton-jaune bouton-petit">⚡ Décisions autonomes maintenant</button>
+              <button type="button" id="pilote-autonome" class="bouton bouton-jaune bouton-petit" data-allo-ico="lecture" data-allo-regle="B">Décisions autonomes</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit pilote-rapide" data-prompt="Fais-moi mon briefing du jour en 5 points avec mes vrais chiffres actuels et mes 3 priorités immédiates.">📊 Briefing du jour</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit pilote-rapide" data-prompt="Rédige un court message de suivi B2B pour une agence web d'Ottawa qui a ouvert notre courriel sans encore répondre.">✉️ Relance agence chaude</button>
               <button type="button" class="bouton bouton-contour-clair bouton-petit pilote-rapide" data-prompt="Cherche sur le web 3 cours ou ressources ultra-spécifiques (vente B2B SaaS, rétention PME canadiennes, conformité Loi 25) et résume les leçons actionnables pour faire évoluer Allo Réception.">📚 Chercher cours web</button>
@@ -104,9 +104,9 @@
             </div>
             <form id="pilote-form" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:20px">
               <input id="pilote-input" type="text" placeholder="Ex. Prépare un courriel pour un garage à Gatineau…" style="flex:1;min-width:220px;margin:0" required>
-              <button type="button" id="pilote-micro" class="bouton bouton-contour-clair bouton-petit" title="Parler à Allo Pilote">🎙️ Parler</button>
-              <button type="button" id="pilote-voix" class="bouton bouton-contour-clair bouton-petit" title="Activer ou couper la voix">🔊 Voix ON</button>
-              <button type="submit" id="pilote-envoyer" class="bouton bouton-jaune bouton-petit">Envoyer</button>
+              <button type="button" id="pilote-micro" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="micro" data-allo-regle="B" aria-label="Parler à Allo Pilote">Parler</button>
+              <button type="button" id="pilote-voix" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="cloche" data-allo-regle="B" aria-label="Activer ou couper la voix">Voix ON</button>
+              <button type="submit" id="pilote-envoyer" class="bouton bouton-jaune bouton-petit" data-allo-ico="envoyer" data-allo-regle="B">Envoyer</button>
             </form>
             <details open style="padding:14px 16px;border:1px solid rgba(250,204,21,.28);border-radius:14px;background:rgba(10,17,38,.7)">
               <summary style="cursor:pointer;font-weight:700;color:#FACC15">Schéma conceptuel d'Allo Pilote (architecture complète)</summary>
@@ -254,7 +254,7 @@
           </div>
           <p class="note-compte" id="a-maj"></p>
           <dialog class="paiement" id="dialog-stripe" aria-labelledby="stripe-titre" style="max-width:520px;padding:28px">
-            <button type="button" class="paiement-fermer" id="fermer-stripe" aria-label="Fermer">✕</button>
+            <button type="button" class="paiement-fermer" id="fermer-stripe" data-allo-ico="fermer" data-allo-regle="A" aria-label="Fermer" data-tip="Fermer"></button>
             <p class="surtitre">Détails client Stripe</p>
             <h3 id="stripe-titre" style="margin-top:4px">—</h3>
             <div id="stripe-details" style="margin:16px 0;line-height:1.7"></div>
@@ -332,8 +332,8 @@
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
               <h2 class="admin-titre" id="titre-prospection-auto" style="margin:0">Prospection B2B autonome <span class="etat-direct">Agences &amp; PME · LCAP</span></h2>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                <button type="button" id="pa-pause" class="bouton bouton-contour-clair bouton-petit">⏸ Mettre en pause</button>
-                <button type="button" id="pa-lancer" class="bouton bouton-jaune bouton-petit">▶ Envoyer un lot maintenant</button>
+                <button type="button" id="pa-pause" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="pause" data-allo-regle="A" aria-label="Mettre en pause" data-tip="Mettre en pause"></button>
+                <button type="button" id="pa-lancer" class="bouton bouton-jaune bouton-petit" data-allo-ico="lecture" data-allo-regle="B">Envoyer un lot</button>
               </div>
             </div>
             <p class="admin-intro">Hyper-personnalisation par ville/spécialité/signal d'achat, suivi des ouvertures/clics/rebonds (Webhook Resend), file d'approbation humaine et arrêt d'urgence en 1 clic.</p>
@@ -346,7 +346,7 @@
             <div class="admin-filtres" style="margin-bottom:12px">
               <label>Quota / jour <input id="pa-max" type="number" min="1" max="25" value="5" style="width:68px"></label>
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="pa-approb"> File d'approbation obligatoire</label>
-              <button type="button" id="pa-sauver-cfg" class="bouton bouton-contour-clair bouton-petit">Enregistrer réglages</button>
+              <button type="button" id="pa-sauver-cfg" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="enregistrer" data-allo-regle="B">Enregistrer</button>
             </div>
             <details style="margin:0 0 14px;padding:12px 16px;border:1px solid rgba(255,255,255,.14);border-radius:12px">
               <summary style="cursor:pointer;font-weight:700">+ Ajouter une agence ou une PME directe à la file</summary>
@@ -370,7 +370,7 @@
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px">
               <h2 class="admin-titre" id="titre-prospects" style="margin:0">Recherche locale &amp; prospection automatique (OpenStreetMap · LCAP)</h2>
-              <button type="button" id="pr-toggle-auto" class="bouton bouton-contour-clair bouton-petit">⏸ Pause la prospection</button>
+              <button type="button" id="pr-toggle-auto" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="pause" data-allo-regle="B">Pause prospection</button>
             </div>
             <p class="admin-intro">Recherche gratuite via OpenStreetMap. L'envoi automatique LCAP tourne du lundi au vendredi à 9 h 15 (plombiers &amp; électriciens, Ottawa-Gatineau et Montréal) avec contrôle qualité et pause en un clic.</p>
             <div class="admin-filtres">
@@ -399,7 +399,7 @@
                   <option value="restaurant">Restaurant / Café</option>
                 </select>
               </label>
-              <button type="button" id="pr-rechercher" class="bouton bouton-jaune bouton-petit">Rechercher des entreprises</button>
+              <button type="button" id="pr-rechercher" class="bouton bouton-jaune bouton-petit" data-allo-ico="rechercher" data-allo-regle="B">Rechercher</button>
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
                 <input type="checkbox" id="pr-auto"> Recherche auto (1 par heure)
               </label>
@@ -456,7 +456,7 @@
               <label>Fichier (20 Mo au maximum)
                 <input type="file" id="coffre-fichier" required>
               </label>
-              <button type="submit" class="bouton bouton-jaune bouton-petit" id="coffre-deposer">Ajouter au coffre</button>
+              <button type="submit" class="bouton bouton-jaune bouton-petit" id="coffre-deposer" data-allo-ico="verrou" data-allo-regle="B">Ajouter au coffre</button>
             </form>
             <p id="coffre-statut" class="vp-sous" role="status"></p>
             <ul id="coffre-liste" class="coffre-liste"></ul>
@@ -620,13 +620,14 @@
     </div>
   </div>
 
+  <script src="icones.js?v=1"></script>
   <script src="config.js?v=18"></script>
   <script src="script.js?v=50"></script>
   <script src="anim.js?v=29"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="admin-taches.js?v=1"></script>
-  <script src="admin.js?v=34"></script>
-  <script src="admin-equipe.js?v=8"></script>
+  <script src="admin.js?v=32"></script>
+  <script src="admin-equipe.js?v=12"></script>
   <script src="admin-coffre.js?v=1"></script>
   <script src="guide-visite.js?v=5"></script>
   <script src="theme-clair.js?v=5"></script>
