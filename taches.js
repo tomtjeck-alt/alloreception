@@ -8062,13 +8062,22 @@
     if (!window.confirm("Retirer " + nomComplet(personne) + " de la page des tâches ? Ses tâches et son travail passé restent.")) return;
     bouton.disabled = true;
     try {
-      const { error } = await sb.rpc("taches_retirer_membre", { p_user_id: personne.user_id });
+      const reponse = await sb.rpc("taches_retirer_membre", { p_user_id: personne.user_id });
+      verifierRefusAcces(reponse);
+      const { error } = reponse;
       if (error) throw new Error(error.message || "Cette personne n’a pas pu être retirée.");
       await demarrerEspace();
       afficherMsg(msgTaches, nomComplet(personne) + " n’a plus accès à la page des tâches.", false);
     } catch (err) {
       bouton.disabled = false;
       afficherMsg(msgTaches, err.message, true);
+    }
+  }
+
+  // Le robot gardien répond 403 sans détail : le geste est bloqué et le fondateur est averti.
+  function verifierRefusAcces(reponse) {
+    if (reponse && reponse.status === 403) {
+      throw new Error("Action bloquée : vous n’avez pas le droit de changer cet accès. Le fondateur a été averti.");
     }
   }
 
@@ -8111,7 +8120,7 @@
   }
 
   async function ajouterMembreParRpc(membre, userId) {
-    const { data, error } = await sb.rpc("taches_ajouter_membre", {
+    const reponse = await sb.rpc("taches_ajouter_membre", {
       p_user_id: userId,
       p_courriel: membre.courriel,
       p_nom: membre.nom,
@@ -8120,10 +8129,13 @@
       p_peut_assigner: membre.peut_assigner,
       p_peut_creer_membres: membre.peut_creer_membres,
     });
+    verifierRefusAcces(reponse);
+    const { data, error } = reponse;
     if (error) throw new Error(error.message || "La fiche membre n’a pas pu être enregistrée.");
     // Le titre suit le type choisi : ajouter de nouveau une personne comme collaborateur lui retire le titre de cofondateur.
     if (etat.role === "fondateur") {
       const titre = await sb.rpc("taches_definir_cofondateur", { p_user_id: data, p_cofondateur: membre.type === "cofondateur" });
+      verifierRefusAcces(titre);
       if (titre.error) throw new Error("Le compte est créé, mais le titre de cofondateur n’a pas pu être enregistré.");
     }
     return data;
