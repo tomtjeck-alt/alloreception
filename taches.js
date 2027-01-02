@@ -4586,7 +4586,7 @@
     return carte;
   }
 
-  function creerBarrePourcent(libelle, n, total, couleur) {
+  function creerBarrePourcent(libelle, n, total, couleur, texte) {
     const ligne = document.createElement("div");
     ligne.className = "taches-resume-barre";
     const haut = document.createElement("div");
@@ -4595,7 +4595,7 @@
     nom.textContent = libelle;
     const val = document.createElement("span");
     const pct = total ? Math.round((n / total) * 100) : 0;
-    val.textContent = n + " · " + pct + " %";
+    val.textContent = texte || n + " · " + pct + " %";
     haut.appendChild(nom);
     haut.appendChild(val);
     const piste = document.createElement("div");
@@ -4879,26 +4879,29 @@
     sprints.appendChild(creerBarrePourcent("Hors sprint", stats.backlog, total, "#94a3b8"));
     if (widgetVisible("sprints")) grille.appendChild(sprints);
 
-    const charge = creerCarteResume("Charge de travail de l’équipe", "Répartition des tâches selon la personne assignée.");
+    const charge = creerCarteResume("Charge de travail de l’équipe", "Pour chaque personne : les tâches terminées sur toutes ses tâches.");
     const parPersonne = {};
     let totalAssign = 0;
     taches.forEach((t) => {
       const gens = assignesDe(t);
       if (!gens.length) {
-        parPersonne.sans = parPersonne.sans || { nom: "Non assignée", n: 0 };
+        parPersonne.sans = parPersonne.sans || { nom: "Non assignée", n: 0, faites: 0 };
         parPersonne.sans.n += 1;
+        if (estMarqueeTerminee(t)) parPersonne.sans.faites += 1;
         totalAssign += 1;
         return;
       }
       gens.forEach((p) => {
         const id = p.id || p.user_id || nomComplet(p);
-        parPersonne[id] = parPersonne[id] || { nom: nomComplet(p), n: 0 };
+        parPersonne[id] = parPersonne[id] || { nom: nomComplet(p), n: 0, faites: 0 };
         parPersonne[id].n += 1;
+        if (estMarqueeTerminee(t)) parPersonne[id].faites += 1;
         totalAssign += 1;
       });
     });
     Object.keys(parPersonne).forEach((id) => {
-      charge.appendChild(creerBarrePourcent(parPersonne[id].nom, parPersonne[id].n, totalAssign, "#facc15"));
+      const p = parPersonne[id];
+      charge.appendChild(creerBarrePourcent(p.nom, p.faites, p.n, "#34d399", p.faites + (p.faites > 1 ? " terminées sur " : " terminée sur ") + p.n));
     });
     if (!totalAssign) {
       const vide = document.createElement("p");
