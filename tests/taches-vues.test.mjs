@@ -774,59 +774,45 @@ test("applique l assignation automatique et prepare un crochet d integration", (
   assert.equal(T.vueDepuisHash("#automatisations", "toutes"), "automatisations");
 });
 
-test("autorise la creation de membres selon le role ou la colonne peut_creer_membres", () => {
+test("seuls le fondateur et les cofondateurs ajoutent des membres", () => {
   assert.equal(T.peutGererMembres("fondateur"), true);
   assert.equal(T.peutGererMembres("admin"), true);
-  assert.equal(T.peutGererMembres("plateforme"), true);
-  assert.equal(T.peutGererMembres("administration"), true);
-  assert.equal(T.peutGererMembres("membre"), false);
-  assert.equal(T.peutGererMembres("lecteur"), false);
-  assert.equal(T.peutGererMembres("contenu"), false);
-  assert.equal(T.peutGererMembres("membre", { peut_creer_membres: true }), true);
+  ["plateforme", "administration", "contenu", "membre", "lecteur"].forEach((r) => {
+    assert.equal(T.peutGererMembres(r), false);
+    assert.equal(T.peutGererMembres(r, { peut_creer_membres: true }), false);
+  });
+  assert.equal(T.peutGererMembres("plateforme", { cofondateur: true }), true);
   assert.equal(T.peutAccorderDroitCreation("fondateur"), true);
-  assert.equal(T.peutAccorderDroitCreation("membre"), false);
+  assert.equal(T.peutAccorderDroitCreation("administration"), false);
 });
 
-test("prepare un etudiant, un travailleur et un collaborateur avec le droit de creation au choix", () => {
-  assert.equal(T.rolePourNouveauMembre("etudiant", "lecteur"), "lecteur");
-  assert.equal(T.rolePourNouveauMembre("etudiant", "membre"), "membre");
-  assert.equal(T.rolePourNouveauMembre("travailleur", "lecteur"), "membre");
-  const etudiant = T.preparerNouveauMembre({
-    type: "etudiant",
-    courriel: "etudiant@alloreception.ca",
-    nom: "Etudiant Test",
-    role: "lecteur",
-    peut_creer_membres: false,
-  }, { role: "fondateur" });
-  assert.equal(etudiant.ok, true);
-  assert.equal(etudiant.membre.role, "lecteur");
-  assert.equal(etudiant.membre.peut_creer_membres, false);
-  const travailleur = T.preparerNouveauMembre({
-    type: "travailleur",
-    courriel: "travailleur@alloreception.ca",
-    nom: "Travailleur Test",
-    peut_assigner: true,
-    peut_creer_membres: false,
-  }, { role: "plateforme" });
-  assert.equal(travailleur.membre.role, "membre");
-  assert.equal(travailleur.membre.peut_assigner, true);
-  const collab = T.preparerNouveauMembre({
-    type: "collaborateur",
-    courriel: "collab@alloreception.ca",
-    nom: "Collab Test",
-    role: "plateforme",
-    peut_creer_membres: true,
-  }, { role: "fondateur" });
-  assert.equal(collab.membre.role, "plateforme");
-  assert.equal(collab.membre.peut_creer_membres, true);
-  const refus = T.preparerNouveauMembre({
-    type: "etudiant",
-    courriel: "etudiant@alloreception.ca",
-    nom: "Etudiant Test",
-    role: "lecteur",
-    peut_creer_membres: true,
-  }, { role: "membre", peut_creer_membres: true });
-  assert.equal(refus.ok, false);
+test("seul le fondateur ajoute un cofondateur ou un administrateur", () => {
+  const essai = (type, role, auteur) => T.preparerNouveauMembre(
+    { type: type, role: role, courriel: "essai@alloreception.ca", nom: "Essai Test", peut_creer_membres: true }, { role: auteur });
+  assert.equal(essai("cofondateur", "plateforme", "fondateur").ok, true);
+  assert.equal(essai("cofondateur", "plateforme", "administration").ok, false);
+  assert.equal(essai("collaborateur", "admin", "administration").ok, false);
+  assert.equal(essai("collaborateur", "plateforme", "administration").ok, true);
+  assert.equal(essai("collaborateur", "plateforme", "fondateur").membre.peut_creer_membres, false);
+  assert.equal(essai("invite", "admin", "plateforme").membre.role, "lecteur");
+  assert.equal(essai("travailleur", "lecteur", "plateforme").membre.role, "membre");
+  assert.equal(essai("etudiant", "lecteur", "plateforme").membre.role, "lecteur");
+  assert.equal(essai("etudiant", "membre", "plateforme").membre.role, "membre");
+  assert.equal(essai("inconnu", "membre", "fondateur").ok, false);
+});
+
+test("retirer un membre respecte les titres", () => {
+  const chef = { user_id: "1", role: "fondateur" };
+  const co = { user_id: "2", role: "plateforme", cofondateur: true };
+  const co2 = { user_id: "3", role: "administration", cofondateur: true };
+  const collab = { user_id: "4", role: "administration" };
+  assert.equal(T.peutRetirerMembre("fondateur", chef, co), true);
+  assert.equal(T.peutRetirerMembre("plateforme", co, collab), true);
+  assert.equal(T.peutRetirerMembre("plateforme", co, co2), false);
+  assert.equal(T.peutRetirerMembre("plateforme", co, chef), false);
+  assert.equal(T.peutRetirerMembre("administration", collab, co), false);
+  assert.equal(T.typesMembrePermis("fondateur")[0][0], "cofondateur");
+  assert.equal(T.typesMembrePermis("administration").some((x) => x[0] === "cofondateur"), false);
 });
 
 test("cree une epique, y lie des taches et calcule l avancement", () => {
