@@ -13,12 +13,12 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#070B1A">
   <script src="debut.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=82">
+  <link rel="stylesheet" href="style.css?v=83">
   <link rel="stylesheet" href="attente.css?v=2">
   <link rel="stylesheet" href="courriel.css?v=6">
   <link rel="stylesheet" href="liquid-glass.css?v=14">
   <link rel="stylesheet" href="guide-visite.css?v=2">
-  <link rel="stylesheet" href="theme-clair.css?v=22">
+  <link rel="stylesheet" href="theme-clair.css?v=25">
 </head>
 <body data-page="courriel" class="courriel-page">
 
@@ -59,23 +59,23 @@
 
     <section id="bloc-boite" class="boite-app" hidden>
       <aside class="boite-gauche" id="boite-gauche" aria-label="Dossiers">
-        <button type="button" id="btn-nouveau" class="bouton bouton-jaune boite-btn-nouveau">+ Nouveau message</button>
+        <button type="button" id="btn-nouveau" class="bouton bouton-jaune boite-btn-nouveau" data-allo-ico="ajouter" data-allo-regle="B">Nouveau message</button>
         <p id="boite-adresse" class="boite-adresse"></p>
         <nav class="boite-dossiers" id="boite-dossiers">
-          <button type="button" class="boite-dossier actif" data-dossier="reception"><span>📥 Boîte de réception</span><span class="boite-compteur" data-compteur="reception"></span></button>
-          <button type="button" class="boite-dossier" data-dossier="favoris"><span>★ Favoris</span><span class="boite-compteur" data-compteur="favoris"></span></button>
-          <button type="button" class="boite-dossier" data-dossier="envoyes"><span>📤 Envoyés</span><span class="boite-compteur" data-compteur="envoyes"></span></button>
-          <button type="button" class="boite-dossier" data-dossier="brouillons"><span>📝 Brouillons</span><span class="boite-compteur" data-compteur="brouillons"></span></button>
-          <button type="button" class="boite-dossier" data-dossier="archives"><span>📦 Archives</span><span class="boite-compteur" data-compteur="archives"></span></button>
-          <button type="button" class="boite-dossier" data-dossier="corbeille"><span>🗑️ Corbeille</span><span class="boite-compteur" data-compteur="corbeille"></span></button>
+          <button type="button" class="boite-dossier actif" data-dossier="reception"><span class="allo-btn-avec-ico" data-allo-ico="boite-reception" data-allo-regle="B">Boîte de réception</span><span class="boite-compteur" data-compteur="reception"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="favoris"><span class="allo-btn-avec-ico" data-allo-ico="favori" data-allo-regle="B">Favoris</span><span class="boite-compteur" data-compteur="favoris"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="envoyes"><span class="allo-btn-avec-ico" data-allo-ico="envoyer" data-allo-regle="B">Envoyés</span><span class="boite-compteur" data-compteur="envoyes"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="brouillons"><span class="allo-btn-avec-ico" data-allo-ico="brouillon" data-allo-regle="B">Brouillons</span><span class="boite-compteur" data-compteur="brouillons"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="archives"><span class="allo-btn-avec-ico" data-allo-ico="archiver" data-allo-regle="B">Archives</span><span class="boite-compteur" data-compteur="archives"></span></button>
+          <button type="button" class="boite-dossier" data-dossier="corbeille"><span class="allo-btn-avec-ico" data-allo-ico="supprimer" data-allo-regle="B">Corbeille</span><span class="boite-compteur" data-compteur="corbeille"></span></button>
         </nav>
       </aside>
 
       <section class="boite-liste-col" aria-label="Liste des courriels">
         <div class="boite-barre-recherche">
-          <button type="button" id="btn-toggle-dossiers" class="boite-btn-icone" title="Afficher ou masquer les dossiers" aria-label="Dossiers">☰</button>
+          <button type="button" id="btn-toggle-dossiers" class="boite-btn-icone" data-allo-ico="menu" data-allo-regle="A" aria-label="Afficher ou masquer les dossiers" data-tip="Dossiers"></button>
           <input type="search" id="champ-recherche" placeholder="Rechercher un courriel, expéditeur, objet…" autocomplete="off">
-          <button type="button" id="btn-actualiser" class="boite-btn-icone" title="Actualiser" aria-label="Actualiser">↻</button>
+          <button type="button" id="btn-actualiser" class="boite-btn-icone" data-allo-ico="actualiser" data-allo-regle="A" aria-label="Actualiser" data-tip="Actualiser"></button>
         </div>
         <p id="boite-alerte" class="boite-alerte" hidden></p>
         <div id="boite-liste" class="boite-liste" role="list"></div>
@@ -87,15 +87,15 @@
         </div>
         <div id="boite-fil-conteneur" class="boite-fil-conteneur" hidden>
           <div class="boite-lecture-outils">
-            <button type="button" id="btn-retour-liste" class="boite-btn-action boite-mobile-seul">← Retour</button>
-            <button type="button" id="btn-toggle-liste" class="boite-btn-action" title="Masquer ou afficher la liste des courriels">◧ Pleine largeur</button>
-            <button type="button" id="btn-repondre" class="boite-btn-action boite-btn-principal">↩ Répondre</button>
-            <button type="button" id="btn-repondre-tous" class="boite-btn-action">↩↩ Tous</button>
-            <button type="button" id="btn-transferer" class="boite-btn-action">↪ Transférer</button>
-            <button type="button" id="btn-favori" class="boite-btn-action">★ Favori</button>
-            <button type="button" id="btn-non-lu" class="boite-btn-action">Non lu</button>
-            <button type="button" id="btn-archiver" class="boite-btn-action">📦 Archiver</button>
-            <button type="button" id="btn-supprimer" class="boite-btn-action boite-btn-danger">🗑️ Supprimer</button>
+            <button type="button" id="btn-retour-liste" class="boite-btn-action boite-mobile-seul" data-allo-ico="retour" data-allo-regle="A" aria-label="Retour à la liste" data-tip="Retour"></button>
+            <button type="button" id="btn-toggle-liste" class="boite-btn-action" data-allo-ico="menu" data-allo-regle="A" aria-label="Pleine largeur" data-tip="Pleine largeur"></button>
+            <button type="button" id="btn-repondre" class="boite-btn-action boite-btn-principal" data-allo-ico="repondre" data-allo-regle="B">Répondre</button>
+            <button type="button" id="btn-repondre-tous" class="boite-btn-action" data-allo-ico="repondre" data-allo-regle="B">Tous</button>
+            <button type="button" id="btn-transferer" class="boite-btn-action" data-allo-ico="transferer" data-allo-regle="B">Transférer</button>
+            <button type="button" id="btn-favori" class="boite-btn-action" data-allo-ico="favori" data-allo-regle="A" aria-label="Ajouter aux favoris" data-tip="Favori"></button>
+            <button type="button" id="btn-non-lu" class="boite-btn-action" data-allo-ico="non-lu" data-allo-regle="A" aria-label="Marquer comme non lu" data-tip="Non lu"></button>
+            <button type="button" id="btn-archiver" class="boite-btn-action" data-allo-ico="archiver" data-allo-regle="A" aria-label="Archiver" data-tip="Archiver"></button>
+            <button type="button" id="btn-supprimer" class="boite-btn-action boite-btn-danger" data-allo-ico="supprimer" data-allo-regle="A" aria-label="Mettre à la corbeille" data-tip="Supprimer"></button>
           </div>
           <h2 id="lecture-sujet" class="boite-lecture-sujet"></h2>
           <div id="lecture-messages" class="boite-lecture-messages"></div>
@@ -108,7 +108,7 @@
     <form id="form-composer" class="boite-composer">
       <div class="boite-composer-entete">
         <h2 id="composer-titre">Nouveau message</h2>
-        <button type="button" id="btn-fermer-composer" class="boite-btn-icone" aria-label="Fermer">✕</button>
+        <button type="button" id="btn-fermer-composer" class="boite-btn-icone" data-allo-ico="fermer" data-allo-regle="A" aria-label="Fermer" data-tip="Fermer"></button>
       </div>
       <div id="composer-equipe-raccourcis" class="boite-raccourcis"></div>
       <label class="boite-champ"><span>À</span>
@@ -125,8 +125,8 @@
       </label>
       <textarea id="comp-texte" rows="12" maxlength="25000" placeholder="Écrivez votre message ici…" required></textarea>
       <div class="boite-pj-zone" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0">
-        <label class="bouton bouton-contour-clair bouton-petit" style="cursor:pointer;margin:0">
-          📎 Joindre un fichier / PDF
+        <label class="bouton bouton-contour-clair bouton-petit allo-btn-avec-ico" style="cursor:pointer;margin:0">
+          <span class="allo-btn-avec-ico" data-allo-ico="trombone" data-allo-regle="B">Joindre un fichier</span>
           <input type="file" id="comp-fichiers" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,.txt,.csv,.zip" hidden>
         </label>
         <div id="comp-pj-liste" style="display:flex;gap:6px;flex-wrap:wrap;font-size:.78rem"></div>
@@ -134,15 +134,16 @@
       <div id="composer-signature-apercu" class="boite-sig-apercu" hidden></div>
       <p id="composer-statut" class="boite-statut" hidden></p>
       <div class="boite-composer-pied">
-        <button type="submit" id="btn-envoyer" class="bouton bouton-jaune bouton-petit">Envoyer</button>
-        <button type="button" id="btn-brouillon" class="bouton bouton-contour-clair bouton-petit">Enregistrer le brouillon</button>
+        <button type="submit" id="btn-envoyer" class="bouton bouton-jaune bouton-petit" data-allo-ico="envoyer" data-allo-regle="B">Envoyer</button>
+        <button type="button" id="btn-brouillon" class="bouton bouton-contour-clair bouton-petit" data-allo-ico="enregistrer" data-allo-regle="B">Brouillon</button>
       </div>
     </form>
   </dialog>
 
+  <script src="icones.js?v=1"></script>
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="courriel.js?v=5"></script>
+  <script src="courriel.js?v=6"></script>
   <script src="guide-visite.js?v=5"></script>
   <script src="googly-yeux.js?v=4"></script>
   <script src="theme-clair.js?v=5"></script>
