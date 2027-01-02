@@ -4635,7 +4635,7 @@
     nom.textContent = libelle;
     const val = document.createElement("span");
     const pct = total ? Math.round((n / total) * 100) : 0;
-    val.textContent = n + " · " + pct + " %";
+    val.textContent = n + " sur " + total;
     haut.appendChild(nom);
     haut.appendChild(val);
     const piste = document.createElement("div");
@@ -4850,13 +4850,13 @@
 
     const compteurs = document.createElement("div");
     compteurs.className = "taches-resume-compteurs";
-    compteurs.appendChild(creerCompteurResume(stats.creees7j, "élément(s) créé(s)", "au cours des 7 derniers jours"));
+    compteurs.appendChild(creerCompteurResume(stats.creees7j, "tâches créées", "au cours des 7 derniers jours"));
     compteurs.appendChild(creerCompteurResume(stats.echeance7j, "à échéance proche", "dans les 7 prochains jours"));
     compteurs.appendChild(creerCompteurResume(stats.estimation, "estimation totale", "somme des estimations"));
     compteurs.appendChild(
       creerCompteurResume(
         taches.filter((t) => estBloquee(t, etat.tachesParId)).length,
-        "bloquée(s)",
+        "tâches bloquées",
         "en attente d’un prérequis"
       )
     );
@@ -4876,7 +4876,9 @@
     });
     etatCarte.appendChild(lienListe);
     etatCarte.appendChild(creerDonutStatuts(stats.statuts, total));
-    if (widgetVisible("etat")) zone.appendChild(etatCarte);
+    const duo = document.createElement("div");
+    duo.className = "taches-resume-duo";
+    if (widgetVisible("etat")) duo.appendChild(etatCarte);
 
     const activite = creerCarteResume("Activité récente", "Dernières tâches créées dans l’espace.");
     const recentes = taches
@@ -4900,10 +4902,14 @@
       });
       activite.appendChild(liste);
     }
-    if (widgetVisible("activite")) zone.appendChild(activite);
+    if (widgetVisible("activite")) duo.appendChild(activite);
+    if (duo.children.length) zone.appendChild(duo);
 
     const grille = document.createElement("div");
     grille.className = "taches-resume-grille";
+    const pileGauche = document.createElement("div");
+    const pileDroite = document.createElement("div");
+    pileGauche.className = pileDroite.className = "taches-resume-pile";
 
     const prio = creerCarteResume("Répartition des priorités", "Vue globale du travail selon la priorité.");
     [
@@ -4913,16 +4919,24 @@
     ].forEach(([cle, lib, couleur]) => {
       prio.appendChild(creerBarrePourcent(lib, stats.priorites[cle] || 0, total, couleur));
     });
-    if (widgetVisible("priorites")) grille.appendChild(prio);
+    if (widgetVisible("priorites")) pileGauche.appendChild(prio);
 
-    const sprints = creerCarteResume("Répartition des sprints", "Tâches placées dans un sprint, ou encore hors sprint.");
-    stats.sprints.forEach((s) => {
-      sprints.appendChild(creerBarrePourcent(s.nom, s.n, total, "#93c5fd"));
+    // Une tâche « En cours » n'est pas dans un sprint pour autant : on ne compte que les sprints réellement choisis.
+    const parSprint = {};
+    taches.forEach((t) => {
+      const nom = String(t.sprint || "").trim() || extraireSprintDepuisTitre(t.titre);
+      if (nom) parSprint[nom] = (parSprint[nom] || 0) + 1;
     });
-    sprints.appendChild(creerBarrePourcent("Hors sprint", stats.backlog, total, "#94a3b8"));
-    if (widgetVisible("sprints")) grille.appendChild(sprints);
+    const nomsSprints = Object.keys(parSprint);
+    const dansSprint = nomsSprints.reduce((somme, nom) => somme + parSprint[nom], 0);
+    const sprints = creerCarteResume("Répartition des sprints", nomsSprints.length ? "Tâches placées dans un sprint." : "Aucun sprint créé pour le moment.");
+    if (nomsSprints.length) {
+      nomsSprints.forEach((nom) => sprints.appendChild(creerBarrePourcent(nom, parSprint[nom], total, "#93c5fd")));
+      sprints.appendChild(creerBarrePourcent("Hors sprint", total - dansSprint, total, "#94a3b8"));
+    }
+    if (widgetVisible("sprints")) pileGauche.appendChild(sprints);
 
-    const charge = creerCarteResume("Charge de travail de l’équipe", "Hors liste : le travail fait sans qu’on l’ait assigné.");
+    const charge = creerCarteResume("Charge de travail de l’équipe", "Hors liste : travail fait sans qu’on l’ait assigné.");
     const parPersonne = {};
     let totalAssign = 0;
     taches.forEach((t) => {
@@ -4940,7 +4954,7 @@
       const table = document.createElement("table");
       table.className = "taches-charge";
       const entete = table.createTHead().insertRow();
-      ["Personne", "Assignées", "Déjà faites", "Hors liste faites"].forEach((lib) => {
+      ["Personne", "Assignées", "Déjà faites", "Hors liste"].forEach((lib) => {
         const th = document.createElement("th");
         th.scope = "col";
         th.textContent = lib;
@@ -4963,7 +4977,7 @@
       vide.textContent = "Aucune personne assignée pour le moment.";
       charge.appendChild(vide);
     }
-    if (widgetVisible("charge")) grille.appendChild(charge);
+    charge.classList.add("taches-resume-equipe");
 
     const parents = taches.filter((t) => taches.some((autre) => autre.parent_id === t.id));
     const epic = creerCarteResume("Avancement des tâches parentes", "Suivi des tâches qui ont des sous-tâches.");
@@ -4986,7 +5000,7 @@
         );
       });
     }
-    if (widgetVisible("parents")) grille.appendChild(epic);
+    if (widgetVisible("parents")) pileDroite.appendChild(epic);
 
     const carteEpiques = creerCarteResume("Avancement des épiques", "Tâches liées à chaque épique.");
     const listeEpiques = taches.filter(estEpique);
@@ -5008,9 +5022,12 @@
         );
       });
     }
-    if (widgetVisible("epiques")) grille.appendChild(carteEpiques);
+    if (widgetVisible("epiques")) pileDroite.appendChild(carteEpiques);
 
-    zone.appendChild(grille);
+    if (pileGauche.children.length) grille.appendChild(pileGauche);
+    if (widgetVisible("charge")) grille.appendChild(charge);
+    if (pileDroite.children.length) grille.appendChild(pileDroite);
+    if (grille.children.length) zone.appendChild(grille);
 
     const extras = document.createElement("div");
     extras.className = "taches-resume-compteurs";
@@ -5019,7 +5036,7 @@
     extras.appendChild(creerCompteurResume(stats.statuts.terminee, "Revue en cours"));
     extras.appendChild(creerCompteurResume(stats.statuts.approuvee, "Approuvées"));
     extras.appendChild(creerCompteurResume(taches.filter((t) => estEnRetard(t)).length, "En retard"));
-    extras.appendChild(creerCompteurResume(stats.backlog, "Hors sprint"));
+    if (dansSprint) extras.appendChild(creerCompteurResume(total - dansSprint, "Hors sprint"));
     if (widgetVisible("retards")) zone.appendChild(extras);
 
     return zone;
